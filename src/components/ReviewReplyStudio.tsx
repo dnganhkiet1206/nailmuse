@@ -1,5 +1,7 @@
 "use client";
 
+import { PAGE_STRINGS, type Locale } from "@/lib/i18n";
+
 import Link from "next/link";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -109,11 +111,14 @@ export default function ReviewReplyStudio({
   salonName,
   initialUsage,
   planLabel,
+  locale = "en",
 }: {
   salonName: string;
   initialUsage: { used: number; limit: number };
   planLabel: string;
+  locale?: Locale;
 }) {
+  const s = PAGE_STRINGS[locale];
   const [rating, setRating] = useState(5);
   const [reviewerName, setReviewerName] = useState("");
   const [reviewText, setReviewText] = useState("");
@@ -223,14 +228,12 @@ export default function ReviewReplyStudio({
     <div className="space-y-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow">Review replies</p>
+          <p className="eyebrow">{s.reviewsEyebrow}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Reply to Google reviews, calmly
+            {s.reviewsTitle}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-muted">
-            Paste a review and get a short, polite public reply you copy and
-            post yourself. We never offer refunds or discounts in replies, and
-            never ask anyone to change a review.
+            {s.reviewsBody}
           </p>
         </div>
       </header>

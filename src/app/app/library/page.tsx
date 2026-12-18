@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getLocale } from "@/lib/locale";
 import LibraryView from "@/components/LibraryView";
 import { getCurrentUser } from "@/lib/auth";
 import { countContent, listContent } from "@/lib/db";
@@ -12,5 +13,5 @@ export default async function LibraryPage() {
   const items = listContent(user.id, { limit: 300 });
   const total = countContent(user.id);
 
-  return <LibraryView initialItems={items} total={total} />;
+  return <LibraryView initialItems={items} total={total} locale={await getLocale()} />;
 }
