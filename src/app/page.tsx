@@ -1,9 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { BrandMark } from "@/components/AppShell";
 import DemoButton from "@/components/DemoButton";
 import {
   ArrowRightIcon,
-  BoltIcon,
   CalendarIcon,
   CheckIcon,
   FolderIcon,
@@ -141,20 +141,9 @@ export default async function LandingPage() {
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div
-          className="pointer-events-none absolute -right-32 -top-24 h-96 w-96 rounded-full bg-blush blur-3xl"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -left-24 top-64 h-72 w-72 rounded-full bg-sand blur-3xl"
-          aria-hidden="true"
-        />
         <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10 lg:pb-28 lg:pt-24">
           <div>
-            <span className="pill-rose">
-              <SparklesIcon className="h-3.5 w-3.5" />
-              Built for nail salons, not generic marketers
-            </span>
+            <p className="eyebrow">For US nail salons</p>
             <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
               A week of nail salon posts,{" "}
               <span className="italic text-rose-dark">written for you</span>.
@@ -186,67 +175,57 @@ export default async function LandingPage() {
             </ul>
           </div>
 
-          {/* Hero preview */}
+          {/* Hero visual: salon photo with this week's posts card */}
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="relative rounded-[2rem] border border-line bg-white/70 p-4 shadow-[0_24px_60px_-30px_rgba(71,35,58,0.45)] backdrop-blur sm:p-6">
-              <div className="flex items-center justify-between">
+            <div className="overflow-hidden rounded-2xl border border-line shadow-[0_32px_64px_-32px_rgba(71,35,58,0.5)]">
+              <Image
+                src="/images/salon-hero.webp"
+                alt="An elegant nail salon with plum and gold accents"
+                width={1792}
+                height={1344}
+                priority
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </div>
+            <div className="relative mx-4 -mt-16 rounded-2xl border border-line bg-white p-5 shadow-[0_24px_48px_-24px_rgba(71,35,58,0.45)] sm:mx-8">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-rose-dark">
-                    This week at
-                  </p>
-                  <p className="font-display text-2xl font-semibold">
+                  <p className="meta-line">This week at</p>
+                  <p className="font-display text-xl font-semibold">
                     Luxe Nails &amp; Spa
                   </p>
                 </div>
-                <span className="pill-plum">7 posts ready</span>
+                <span className="pill-plum shrink-0">7 posts ready</span>
               </div>
-
-              <div className="mt-5 space-y-3">
-                <article className="rounded-2xl border border-line bg-white p-4 shadow-sm">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="pill-rose">Day 1 · Monday</span>
-                    <span className="pill-plum">Instagram</span>
-                    <span className="pill-plum">Reel</span>
-                  </div>
-                  <h3 className="mt-3 font-display text-lg font-semibold leading-snug">
-                    Your sign to book that fresh set 💅
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    Luxe Nails &amp; Spa has openings this week — your next gel
-                    manicure is waiting. Tap the link in bio to grab your spot
-                    before the weekend fills up.
+              <article className="mt-4 border-t border-line pt-4">
+                <p className="meta-line">Day 1 · Monday · Instagram · Reel</p>
+                <h3 className="mt-1.5 font-semibold leading-snug">
+                  Your sign to book that fresh set
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted">
+                  Openings this week — your next gel manicure is waiting. Tap
+                  the link in bio before the weekend fills up.
+                </p>
+                <p className="mt-1.5 text-xs font-medium text-rose-dark">
+                  #nails #gelmanicure #nailinspo #austin
+                </p>
+              </article>
+              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4">
+                <div>
+                  <p className="meta-line">SMS · Slow-day filler</p>
+                  <p className="mt-1 text-sm font-medium leading-snug">
+                    “Open chairs Tuesday &amp; Wednesday — 20% off your first
+                    visit.”
                   </p>
-                  <p className="mt-2 text-xs font-medium text-rose-dark">
-                    #nails #gelmanicure #nailinspo #austin
+                </div>
+                <div>
+                  <p className="meta-line">Review request</p>
+                  <p className="mt-1 text-sm font-medium leading-snug">
+                    “Loved your nails? Would you leave us a quick Google
+                    review?”
                   </p>
-                </article>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <article className="rotate-[-1.5deg] rounded-2xl border border-line bg-blush/60 p-3.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-rose-dark">
-                      SMS · Slow-day filler
-                    </p>
-                    <p className="mt-1.5 text-sm font-medium leading-snug">
-                      “Open chairs Tuesday &amp; Wednesday — 20% off your first
-                      visit.”
-                    </p>
-                  </article>
-                  <article className="rotate-[1.5deg] rounded-2xl border border-line bg-white p-3.5 shadow-sm">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-rose-dark">
-                      Review request ⭐
-                    </p>
-                    <p className="mt-1.5 text-sm font-medium leading-snug">
-                      “Loved your nails? Would you leave us a quick Google
-                      review?”
-                    </p>
-                  </article>
                 </div>
               </div>
-            </div>
-
-            <div className="absolute -bottom-5 -left-4 hidden items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold shadow-lg sm:flex">
-              <BoltIcon className="h-4 w-4 text-rose" />
-              Ready to copy & post
             </div>
           </div>
         </div>

@@ -19,15 +19,16 @@ import {
 interface NavItem {
   href: string;
   label: string;
+  short: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
 const NAV: NavItem[] = [
-  { href: "/app", label: "Overview", icon: HomeIcon },
-  { href: "/app/create", label: "Content calendar", icon: CalendarIcon },
-  { href: "/app/campaigns", label: "Campaigns", icon: MegaphoneIcon },
-  { href: "/app/library", label: "Library", icon: FolderIcon },
-  { href: "/app/settings", label: "Salon settings", icon: SettingsIcon },
+  { href: "/app", label: "Overview", short: "Home", icon: HomeIcon },
+  { href: "/app/create", label: "Content calendar", short: "Posts", icon: CalendarIcon },
+  { href: "/app/campaigns", label: "Campaigns", short: "Campaigns", icon: MegaphoneIcon },
+  { href: "/app/library", label: "Library", short: "Library", icon: FolderIcon },
+  { href: "/app/settings", label: "Salon settings", short: "Settings", icon: SettingsIcon },
 ];
 
 export function BrandMark({ light = false }: { light?: boolean }) {
@@ -79,10 +80,9 @@ function SidebarContent({
         <p className="mt-4 truncate text-sm font-semibold text-ink">
           {salonName || "Your salon"}
         </p>
-        <div className="mt-1 flex items-center gap-2">
-          <span className="pill-plum">{planLabel} plan</span>
-          {isDemo && <span className="pill-rose">Demo workspace</span>}
-        </div>
+        <p className="meta-line mt-1">
+          {planLabel} plan{isDemo ? " · Demo workspace" : ""}
+        </p>
       </div>
 
       <nav className="flex-1 space-y-1 px-3">
@@ -246,7 +246,7 @@ export default function AppShell({
         </a>
         <main
           id="main-content"
-          className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10"
+          className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:py-10"
         >
           {isDemo && (
             <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -263,6 +263,36 @@ export default function AppShell({
           {children}
         </main>
       </div>
+
+      {/* Bottom nav: thumb-reachable between clients on a phone. */}
+      <nav
+        aria-label="Primary"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      >
+        <ul className="grid grid-cols-5">
+          {NAV.map((item) => {
+            const active =
+              item.href === "/app"
+                ? pathname === "/app"
+                : pathname.startsWith(item.href);
+            const Icon = item.icon;
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-2 text-[11px] font-medium transition active:scale-95 ${
+                    active ? "text-rose-dark" : "text-muted"
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                  {item.short}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </div>
   );
 }

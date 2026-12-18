@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -78,17 +80,20 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     <div className="flex min-h-screen bg-cream">
       {/* Left brand panel */}
       <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-plum p-10 text-white lg:flex xl:p-14">
-        <div
-          className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-rose/30 blur-3xl"
-          aria-hidden="true"
+        <Image
+          src="/images/manicure.webp"
+          alt=""
+          fill
+          priority
+          className="object-cover opacity-45"
         />
         <div
-          className="pointer-events-none absolute -bottom-20 -left-16 h-72 w-72 rounded-full bg-blush/20 blur-3xl"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-plum via-plum/55 to-plum/25"
           aria-hidden="true"
         />
         <div className="relative">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15">
               <LogoMark className="h-5 w-5" />
             </span>
             <span className="font-display text-xl font-semibold tracking-tight">
@@ -106,7 +111,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <ul className="relative space-y-3">
           {PERKS.map((perk) => (
             <li key={perk} className="flex items-center gap-3 text-sm">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/15">
                 <CheckIcon className="h-3.5 w-3.5" />
               </span>
               {perk}

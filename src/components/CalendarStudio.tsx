@@ -224,6 +224,11 @@ export default function CalendarStudio({
         return;
       }
       setPosts(data?.posts ?? []);
+      requestAnimationFrame(() => {
+        document
+          .getElementById("calendar-results")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
       setSource(data?.source ?? "");
       setNotice(data?.notice ?? "");
       if (data?.usage) setUsage(data.usage);
@@ -467,7 +472,7 @@ export default function CalendarStudio({
       )}
 
       {!loading && posts.length > 0 && (
-        <section className="space-y-4">
+        <section id="calendar-results" className="scroll-mt-24 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-2xl font-semibold">

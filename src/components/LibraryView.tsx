@@ -8,9 +8,10 @@ import { FolderIcon, SparklesIcon } from "./icons";
 import { captionWithTags, contentToText } from "@/lib/format";
 import type { ContentItem } from "@/lib/types";
 
-type Filter = "all" | "post" | "campaign" | "used";
+type Filter = "ready" | "all" | "post" | "campaign" | "used";
 
 const FILTERS: { value: Filter; label: string }[] = [
+  { value: "ready", label: "Ready to post" },
   { value: "all", label: "All" },
   { value: "post", label: "Social posts" },
   { value: "campaign", label: "Campaigns" },
@@ -18,6 +19,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 ];
 
 function matchesFilter(item: ContentItem, filter: Filter): boolean {
+  if (filter === "ready") return item.status !== "used";
   if (filter === "all") return true;
   if (filter === "post") return item.kind === "post";
   if (filter === "campaign") return item.kind === "campaign";
@@ -143,12 +145,13 @@ export default function LibraryView({
   initialItems: ContentItem[];
 }) {
   const [items, setItems] = useState(initialItems);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>("ready");
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<ContentItem | null>(null);
 
   const counts = useMemo(
     () => ({
+      ready: items.filter((i) => i.status !== "used").length,
       all: items.length,
       post: items.filter((i) => i.kind === "post").length,
       campaign: items.filter((i) => i.kind === "campaign").length,
