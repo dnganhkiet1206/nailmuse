@@ -1,5 +1,7 @@
 "use client";
 
+import { STUDIO_STRINGS, type Locale } from "@/lib/i18n";
+
 import Link from "next/link";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import type { FormEvent } from "react";
@@ -156,13 +158,16 @@ export default function CalendarStudio({
   defaultStartDate,
   initialUsage,
   planLabel,
+  locale = "en",
 }: {
   salonName: string;
   defaultTone: ToneValue;
   defaultStartDate: string;
   initialUsage: { used: number; limit: number };
   planLabel: string;
+  locale?: Locale;
 }) {
+  const s = STUDIO_STRINGS[locale];
   const [goal, setGoal] = useState<GoalValue>("more_bookings");
   const [platforms, setPlatforms] = useState<Platform[]>([
     "Instagram",
@@ -296,14 +301,12 @@ export default function CalendarStudio({
     <div className="space-y-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow">Content calendar</p>
+          <p className="eyebrow">{s.calendarEyebrow}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Plan your next week of posts
+            {s.calendarTitle}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-muted">
-            Pick a goal and the platforms you post on. Polisha AI writes hooks,
-            captions, hashtags, visual ideas and posting times you can copy
-            straight into your apps.
+            {s.calendarBody}
           </p>
         </div>
       </header>
@@ -323,7 +326,7 @@ export default function CalendarStudio({
 
       <form onSubmit={handleSubmit} className="card space-y-6 p-6 sm:p-7">
         <fieldset>
-          <legend className="label">1 · What’s the goal?</legend>
+          <legend className="label">{s.goalLegend}</legend>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {GOALS.map((g) => (
               <button
@@ -344,7 +347,7 @@ export default function CalendarStudio({
         </fieldset>
 
         <fieldset>
-          <legend className="label">2 · Where will you post?</legend>
+          <legend className="label">{s.platformLegend}</legend>
           <div className="flex flex-wrap gap-2">
             {PLATFORMS.map((platform) => (
               <button
@@ -363,7 +366,7 @@ export default function CalendarStudio({
         </fieldset>
 
         <fieldset>
-          <legend className="label">3 · Voice for this batch</legend>
+          <legend className="label">{s.voiceLegend}</legend>
           <div className="flex flex-wrap gap-2">
             {TONES.map((t) => (
               <button
@@ -382,7 +385,7 @@ export default function CalendarStudio({
         <div className="grid gap-5 sm:grid-cols-[150px_170px_1fr]">
           <div>
             <label htmlFor="days" className="label">
-              4 · How many posts?
+              {s.countLegend}
             </label>
             <select
               id="days"
@@ -455,7 +458,7 @@ export default function CalendarStudio({
               className="btn-primary px-6 py-3 text-base"
             >
               <SparklesIcon className="h-4 w-4" />
-              {loading ? "Writing your posts…" : "Write my posts"}
+              {loading ? s.writingPosts : s.writePosts}
             </button>
           )}
           <p className="text-xs text-muted">

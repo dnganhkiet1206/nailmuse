@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import CopyButton from "@/components/CopyButton";
+import { STUDIO_STRINGS, type Locale } from "@/lib/i18n";
 
 interface PhotoPost {
   hook: string;
@@ -23,7 +24,12 @@ async function fileToResizedDataUrl(file: File): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.82);
 }
 
-export default function PhotoCaptionStudio() {
+export default function PhotoCaptionStudio({
+  locale = "en",
+}: {
+  locale?: Locale;
+}) {
+  const s = STUDIO_STRINGS[locale];
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string>("");
   const [note, setNote] = useState("");
@@ -79,11 +85,10 @@ export default function PhotoCaptionStudio() {
   return (
     <section className="card mb-8 p-5 sm:p-6" aria-label="Photo to caption">
       <h2 className="text-lg font-semibold tracking-tight">
-        Photo → caption
+        {s.photoTitle}
       </h2>
       <p className="mt-1 text-sm text-muted">
-        Finished a set? Add the photo and Polisha AI writes the caption for
-        it. Your photo is not stored.
+        {s.photoBody}
       </p>
 
       <div className="mt-4 flex flex-col gap-4 sm:flex-row">
@@ -100,7 +105,7 @@ export default function PhotoCaptionStudio() {
               className="h-full w-full object-cover"
             />
           ) : (
-            "Add photo"
+            s.addPhoto
           )}
         </button>
         <input
@@ -113,7 +118,7 @@ export default function PhotoCaptionStudio() {
         />
         <div className="flex-1">
           <label className="label" htmlFor="photo-note">
-            Anything to mention? (optional)
+            {s.photoNoteLabel}
           </label>
           <input
             id="photo-note"
@@ -129,7 +134,7 @@ export default function PhotoCaptionStudio() {
             disabled={!preview || busy}
             className="btn-primary mt-3 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {busy ? "Writing your caption…" : "Write caption from photo"}
+            {busy ? s.writingPhotoCaption : s.writePhotoCaption}
           </button>
           {error && (
             <p className="mt-2 text-sm text-rose-dark" role="alert">

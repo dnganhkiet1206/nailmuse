@@ -3,6 +3,7 @@ import CampaignStudio from "@/components/CampaignStudio";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage } from "@/lib/db";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
+import { getLocale } from "@/lib/locale";
 
 export const metadata = { title: "Campaigns" };
 
@@ -13,6 +14,7 @@ export default async function CampaignsPage() {
   const profile = getProfile(user.id);
   const used = getUsage(user.id, monthKey());
   const limit = monthlyLimit(user.plan);
+  const locale = await getLocale();
 
   return (
     <CampaignStudio
@@ -20,6 +22,7 @@ export default async function CampaignsPage() {
       defaultOffer={profile.offer}
       initialUsage={{ used, limit }}
       planLabel={planName(user.plan)}
+      locale={locale}
     />
   );
 }
