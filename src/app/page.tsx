@@ -19,7 +19,7 @@ const FEATURES = [
   {
     icon: CalendarIcon,
     title: "A week of posts in one sitting",
-    body: "Ready-to-post captions, scroll-stopping hooks, hashtags, visual ideas and posting times — all built from your salon’s services and style.",
+    body: "Captions, hashtags, photo ideas and posting times — written around your services, prices and style.",
   },
   {
     icon: MegaphoneIcon,
@@ -161,8 +161,7 @@ export default async function LandingPage() {
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
               NailMuse turns your salon details into a week of ready-to-post
-              captions, promos, and client win-backs — without staring at a blank page. No
-              marketing degree. No blank page.
+              captions, promos, and client win-backs. You review, copy, and post — that’s it.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/signup" className="btn-primary px-6 py-3 text-base">
@@ -173,8 +172,8 @@ export default async function LandingPage() {
             </div>
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
               <li className="inline-flex items-center gap-1.5">
-                <CheckIcon className="h-4 w-4 text-rose-dark" /> 7 free
-                generations every month
+                <CheckIcon className="h-4 w-4 text-rose-dark" /> 7 free calendars or
+                campaigns every month
               </li>
               <li className="inline-flex items-center gap-1.5">
                 <CheckIcon className="h-4 w-4 text-rose-dark" /> Made for US nail
@@ -275,7 +274,7 @@ export default async function LandingPage() {
             </h2>
             <p className="mt-4 text-muted">
               You didn’t open a nail salon to write captions at midnight.
-              NailMuse handles the blank page so you can get back to the chair.
+              NailMuse writes the posts so you can get back to your clients.
             </p>
           </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -304,7 +303,7 @@ export default async function LandingPage() {
         <div className="max-w-2xl">
           <p className="eyebrow">How it works</p>
           <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            From blank page to a week of posts in three steps
+            A week of posts in three steps
           </h2>
         </div>
         <div className="mt-12 grid gap-5 md:grid-cols-3">
@@ -487,8 +486,7 @@ export default async function LandingPage() {
             Your next week of content is one click away
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-blush">
-            Tell NailMuse about your salon, pick a goal, and start posting like
-            you have a marketing team behind you.
+            Tell NailMuse about your salon, pick a goal, and have this week’s posts ready in minutes.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link

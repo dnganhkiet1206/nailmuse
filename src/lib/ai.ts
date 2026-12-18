@@ -64,6 +64,43 @@ function parseJsonLoose(content: unknown): unknown {
   return null;
 }
 
+// Global AI guardrails: cap concurrent provider calls and total calls per
+// day (AI_DAILY_CALL_LIMIT, default 2000) so a signup flood cannot turn
+// into an unbounded provider bill. Over the cap we fall back to templates.
+let aiActive = 0;
+const aiQueue: Array<() => void> = [];
+const AI_MAX_CONCURRENT = 6;
+let aiDay = "";
+let aiCallsToday = 0;
+
+async function acquireAiSlot(): Promise<boolean> {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== aiDay) {
+    aiDay = today;
+    aiCallsToday = 0;
+  }
+  const dailyLimit = Math.max(
+    0,
+    Number(process.env.AI_DAILY_CALL_LIMIT || 2000),
+  );
+  if (aiCallsToday >= dailyLimit) {
+    console.warn("[ai] daily call limit reached; using templates");
+    return false;
+  }
+  aiCallsToday += 1;
+  if (aiActive >= AI_MAX_CONCURRENT) {
+    await new Promise<void>((resolve) => aiQueue.push(resolve));
+  }
+  aiActive += 1;
+  return true;
+}
+
+function releaseAiSlot(): void {
+  aiActive = Math.max(0, aiActive - 1);
+  const next = aiQueue.shift();
+  if (next) next();
+}
+
 async function callAi(
   system: string,
   user: string,
@@ -85,6 +122,21 @@ async function callAi(
     console.error("[ai] refusing non-HTTPS AI_BASE_URL with an API key");
     return null;
   }
+  if (!(await acquireAiSlot())) return null;
+  try {
+    return await callAiProvider(baseUrl, apiKey, system, user, maxTokens);
+  } finally {
+    releaseAiSlot();
+  }
+}
+
+async function callAiProvider(
+  baseUrl: string,
+  apiKey: string | undefined,
+  system: string,
+  user: string,
+  maxTokens: number,
+): Promise<unknown | null> {
   const res = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
     headers: {

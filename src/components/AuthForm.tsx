@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRightIcon, CheckIcon, SparklesIcon } from "./icons";
+import { ArrowRightIcon, CheckIcon, LogoMark } from "./icons";
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/password";
 
 const PERKS = [
-  "7 free AI generations every month",
+  "7 free calendars or campaigns every month",
   "A full week of posts in about 60 seconds",
   "Promos, win-backs and review requests",
   "Built for US nail salons",
@@ -89,7 +89,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <div className="relative">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
-              <SparklesIcon className="h-4 w-4" />
+              <LogoMark className="h-5 w-5" />
             </span>
             <span className="font-display text-xl font-semibold tracking-tight">
               NailMuse
@@ -122,8 +122,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
             href="/"
             className="mb-8 inline-flex items-center gap-2 font-display text-xl font-semibold text-ink lg:hidden"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-plum text-white">
-              <SparklesIcon className="h-4 w-4" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-plum text-white">
+              <LogoMark className="h-5 w-5" />
             </span>
             NailMuse
           </Link>
@@ -133,7 +133,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           </h1>
           <p className="mt-2 text-sm text-muted">
             {isSignup
-              ? "Start with 7 free generations every month. No card required."
+              ? "Start with 7 free calendars or campaigns every month. No card required."
               : "Log in to your salon’s marketing workspace."}
           </p>
 

@@ -29,7 +29,7 @@ export default async function SettingsPage({
     <div className="space-y-8">
       <header>
         <p className="eyebrow">Salon settings</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
           Tell NailMuse about your salon
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">

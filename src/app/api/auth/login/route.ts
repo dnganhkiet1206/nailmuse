@@ -10,6 +10,11 @@ import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, clientIp, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function POST(req: Request) {
+  // Limit before parsing the body so floods cost us almost nothing.
+  const ip = clientIp(req);
+  const ipLimit = checkRateLimit(`login-ip:${ip}`, 10, 5 * 60 * 1000);
+  if (!ipLimit.ok) return rateLimitResponse(ipLimit.retryAfterSec);
+
   const body = await readJsonObject(req);
   if (!body) {
     return NextResponse.json(
@@ -21,11 +26,13 @@ export async function POST(req: Request) {
   const email = normalizeEmail(getStr(body, "email", 200));
   const password = typeof body.password === "string" ? body.password : "";
 
-  const ip = clientIp(req);
-  const ipLimit = checkRateLimit(`login-ip:${ip}`, 30, 5 * 60 * 1000);
-  if (!ipLimit.ok) return rateLimitResponse(ipLimit.retryAfterSec);
   const pairLimit = checkRateLimit(`login-pair:${ip}:${email}`, 8, 5 * 60 * 1000);
   if (!pairLimit.ok) return rateLimitResponse(pairLimit.retryAfterSec);
+  // Per-account ceiling regardless of source IP (credential stuffing with
+  // rotating IPs). Generous enough that a real owner is not locked out by
+  // an attacker for long, tight enough to make guessing impractical.
+  const accountLimit = checkRateLimit(`login-acct:${email}`, 30, 15 * 60 * 1000);
+  if (!accountLimit.ok) return rateLimitResponse(accountLimit.retryAfterSec);
 
   if (!email || !password) {
     return NextResponse.json(
@@ -41,7 +48,7 @@ export async function POST(req: Request) {
     "00000000000000000000000000000000:" +
     "0".repeat(128);
   const found = password.length <= 72 ? getUserWithHash(email) : null;
-  const passwordOk = verifyPassword(
+  const passwordOk = await verifyPassword(
     password.slice(0, 72),
     found?.passwordHash || DUMMY_HASH,
   );

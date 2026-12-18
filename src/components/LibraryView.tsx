@@ -46,24 +46,18 @@ function LibraryCard({
 
   return (
     <article className="card flex flex-col">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="pill-rose">{isPost ? "Post" : "Campaign"}</span>
-        {isPost ? (
-          <>
-            {item.dayLabel && <span className="pill-plum">{item.dayLabel}</span>}
-            <span className="pill-plum">{item.platform}</span>
-            {item.format && <span className="pill-plum">{item.format}</span>}
-          </>
-        ) : (
-          <>
-            <span className="pill-plum">{item.channel}</span>
-            <span className="pill-plum">{item.title || "Campaign"}</span>
-          </>
-        )}
+      <div className="flex items-center gap-2">
+        <p className="meta-line">
+          {isPost
+            ? [item.dayLabel, item.platform, item.format]
+                .filter(Boolean)
+                .join(" · ")
+            : [item.channel, item.title || "Campaign"]
+                .filter(Boolean)
+                .join(" · ")}
+        </p>
         {item.status === "used" && (
-          <span className="ml-auto text-[11px] font-semibold uppercase tracking-wider text-rose-dark">
-            Used
-          </span>
+          <span className="pill-rose ml-auto">Used</span>
         )}
       </div>
 
@@ -74,7 +68,7 @@ function LibraryCard({
         </p>
       )}
       <h3
-        className={`font-display text-lg font-semibold leading-snug ${
+        className={`text-base font-semibold leading-snug tracking-tight ${
           !isPost && item.channel === "Email" ? "mt-1.5" : "mt-3"
         }`}
       >
@@ -114,7 +108,7 @@ function LibraryCard({
               : contentToText(item)
           }
           label={isPost ? "Copy caption" : "Copy message"}
-          className="btn-secondary btn-sm"
+          className="btn-primary btn-sm"
         />
         <button
           type="button"
@@ -221,7 +215,7 @@ export default function LibraryView({
     <div className="space-y-6">
       <header>
         <p className="eyebrow">Library</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
           Everything you’ve written
         </h1>
         <p className="mt-2 max-w-xl text-sm text-muted">
@@ -236,7 +230,7 @@ export default function LibraryView({
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blush text-rose-dark">
             <FolderIcon className="h-5 w-5" />
           </span>
-          <h2 className="mt-4 font-display text-xl font-semibold">
+          <h2 className="mt-4 text-xl font-semibold">
             Your library is empty
           </h2>
           <p className="mt-1 max-w-sm text-sm text-muted">
@@ -248,7 +242,7 @@ export default function LibraryView({
               <SparklesIcon className="h-3.5 w-3.5" />
               Create a calendar
             </Link>
-            <Link href="/app/campaigns" className="btn-secondary btn-sm">
+            <Link href="/app/campaigns" className="btn-primary btn-sm">
               Write a campaign
             </Link>
           </div>
@@ -300,7 +294,7 @@ export default function LibraryView({
 
           {filtered.length === 0 ? (
             <div className="card flex flex-col items-center py-12 text-center">
-              <h2 className="font-display text-xl font-semibold">
+              <h2 className="text-xl font-semibold">
                 Nothing matches yet
               </h2>
               <p className="mt-1 max-w-sm text-sm text-muted">
@@ -314,7 +308,7 @@ export default function LibraryView({
                     setFilter("all");
                     setQuery("");
                   }}
-                  className="btn-secondary btn-sm"
+                  className="btn-primary btn-sm"
                 >
                   Clear filters
                 </button>

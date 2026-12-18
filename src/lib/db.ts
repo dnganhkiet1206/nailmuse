@@ -514,7 +514,13 @@ export function savePasswordReset(
   expiresAt: string,
 ): void {
   const db = getDb();
-  db.prepare("DELETE FROM password_resets WHERE user_id = ?").run(userId);
+  // Keep earlier unexpired tokens valid: otherwise anyone can invalidate a
+  // victim's reset link by requesting a new one. Cap stored tokens instead.
+  db.prepare(
+    `DELETE FROM password_resets WHERE user_id = ? AND token NOT IN
+       (SELECT token FROM password_resets WHERE user_id = ?
+        ORDER BY expires_at DESC LIMIT 4)`,
+  ).run(userId, userId);
   db.prepare(
     "INSERT INTO password_resets (token, user_id, expires_at) VALUES (?, ?, ?)",
   ).run(tokenHash, userId, expiresAt);
@@ -595,6 +601,15 @@ export function findUserIdByStripeSubscription(
     .prepare("SELECT id FROM users WHERE stripe_subscription_id = ?")
     .get(subscriptionId) as Row | undefined;
   return row ? Number(row.id) : null;
+}
+
+/** True if this Stripe event was already fully processed. */
+export function hasStripeEvent(eventId: string): boolean {
+  if (!eventId) return false;
+  const row = getDb()
+    .prepare("SELECT event_id FROM stripe_events WHERE event_id = ?")
+    .get(eventId);
+  return Boolean(row);
 }
 
 /** Records a Stripe webhook event; false if it was already processed. */

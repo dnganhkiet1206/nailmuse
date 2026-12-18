@@ -53,7 +53,7 @@ export async function POST(req: Request) {
 
   let user;
   try {
-    user = createUser(email, hashPassword(password), "free");
+    user = createUser(email, await hashPassword(password), "free");
   } catch {
     return NextResponse.json(
       {

@@ -90,13 +90,13 @@ function seedDemoContent(userId: number): void {
  * Creates a private demo workspace for one visitor, pre-filled with a fictional
  * salon and a few sample posts/campaigns. Old guest workspaces are pruned.
  */
-export function createDemoWorkspace(): User {
+export async function createDemoWorkspace(): Promise<User> {
   deleteOldGuests(new Date(Date.now() - GUEST_TTL_MS).toISOString());
 
   const email = `demo+${randomBytes(5).toString("hex")}@nailmuse.app`;
   const user = createUser(
     email,
-    hashPassword(randomBytes(24).toString("hex")),
+    await hashPassword(randomBytes(24).toString("hex")),
     "demo",
     true,
   );

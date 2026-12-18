@@ -92,7 +92,7 @@ export default function AccountPanel({
       <section className="card p-6 sm:p-7">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="font-display text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold">
               Plan &amp; usage
             </h2>
             <p className="mt-1 text-sm text-muted">
@@ -104,7 +104,7 @@ export default function AccountPanel({
 
         <div className="mt-5">
           <div className="flex items-center justify-between text-sm">
-            <span className="font-medium">This month’s generations</span>
+            <span className="font-medium">Used this month</span>
             <span className="text-muted">
               {used} of {limit} used
             </span>
@@ -128,21 +128,21 @@ export default function AccountPanel({
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display text-xl font-semibold">{p.name}</h3>
+                  <h3 className="text-xl font-semibold">{p.name}</h3>
                   {current && (
                     <span className="pill-rose">
                       <CheckIcon className="h-3 w-3" /> Current
                     </span>
                   )}
                 </div>
-                <p className="mt-2 font-display text-3xl font-semibold">
+                <p className="mt-2 text-3xl font-semibold">
                   ${p.price}
                   <span className="ml-1 text-xs font-normal text-muted">
                     / month
                   </span>
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted">
-                  {p.blurb} {p.limit} generations per month.
+                  {p.blurb} {p.limit} calendars or campaigns per month.
                 </p>
                 <button
                   type="button"
@@ -186,7 +186,7 @@ export default function AccountPanel({
 
       {/* Data & account */}
       <section className="card p-6 sm:p-7">
-        <h2 className="font-display text-2xl font-semibold">Your data</h2>
+        <h2 className="text-2xl font-semibold">Your data</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted">
           Download a copy of your salon profile and every saved post or campaign
           as a JSON file. You can also delete your account and all of its data —

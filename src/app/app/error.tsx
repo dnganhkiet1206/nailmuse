@@ -17,7 +17,7 @@ export default function AppError({
   return (
     <div className="card flex flex-col items-center px-6 py-14 text-center">
       <span className="pill-rose">Something went wrong</span>
-      <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight">
+      <h1 className="mt-4 text-3xl font-semibold tracking-tight">
         That page hit a snag
       </h1>
       <p className="mt-2 max-w-md text-sm text-muted">

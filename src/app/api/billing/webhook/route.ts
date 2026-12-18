@@ -5,6 +5,7 @@ import {
   findUserIdByStripeSubscription,
   getBillingEventAt,
   getBillingInfo,
+  hasStripeEvent,
   recordStripeEvent,
   setBillingEventAt,
 } from "@/lib/db";
@@ -46,7 +47,9 @@ export async function POST(req: Request) {
   }
 
   // Idempotency: Stripe retries deliveries; process each event once.
-  if (!recordStripeEvent(str(event.id))) {
+  // Only record the event AFTER it applied successfully — recording first
+  // would make a failed apply permanently unretryable.
+  if (hasStripeEvent(str(event.id))) {
     return NextResponse.json({ received: true, duplicate: true });
   }
 
@@ -108,8 +111,10 @@ export async function POST(req: Request) {
       const items = obj(object.items).data;
       const firstItem = Array.isArray(items) ? obj(items[0]) : {};
       const priceId = str(obj(firstItem.price).id);
-      const paidPlan =
-        planForPriceId(priceId) || str(obj(object.metadata).plan) || "free";
+      // Only a configured NailMuse price can grant a paid plan; metadata
+      // alone must not (another product on the same Stripe account could
+      // otherwise upgrade a NailMuse account).
+      const paidPlan = planForPriceId(priceId) || "free";
       const active =
         type !== "customer.subscription.deleted" &&
         (status === "active" || status === "trialing" || status === "past_due");
@@ -125,5 +130,6 @@ export async function POST(req: Request) {
     }
   }
 
+  recordStripeEvent(str(event.id));
   return NextResponse.json({ received: true });
 }

@@ -16,7 +16,7 @@ export const PLANS: PlanInfo[] = [
     limit: 7,
     blurb: "Try NailMuse with a few weeks of content on us.",
     features: [
-      "7 generations/month (1 generation = one calendar or one campaign)",
+      "7 calendars or campaigns a month",
       "1- to 14-day content calendars",
       "All campaign types (SMS, Email, IG DM)",
       "Saved content library",
@@ -29,7 +29,7 @@ export const PLANS: PlanInfo[] = [
     limit: 30,
     blurb: "For a salon posting every week.",
     features: [
-      "30 generations/month — about a fresh calendar every week, plus campaigns",
+      "30 calendars or campaigns a month — a fresh week of posts, plus campaigns",
       "1- to 14-day content calendars",
       "All campaign types (SMS, Email, IG DM)",
       "Saved content library",
@@ -43,7 +43,7 @@ export const PLANS: PlanInfo[] = [
     limit: 200,
     blurb: "For busy salons filling the calendar every week.",
     features: [
-      "200 generations/month for daily posting and frequent campaigns",
+      "200 calendars or campaigns a month for daily posting",
       "1- to 14-day content calendars",
       "All campaign types (SMS, Email, IG DM)",
       "Everything in Starter, with room to post daily",

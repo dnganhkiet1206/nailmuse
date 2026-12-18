@@ -12,7 +12,8 @@ import {
   MegaphoneIcon,
   MenuIcon,
   SettingsIcon,
-  SparklesIcon,
+  HomeIcon,
+  LogoMark,
 } from "./icons";
 
 interface NavItem {
@@ -22,7 +23,7 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
-  { href: "/app", label: "Overview", icon: SparklesIcon },
+  { href: "/app", label: "Overview", icon: HomeIcon },
   { href: "/app/create", label: "Content calendar", icon: CalendarIcon },
   { href: "/app/campaigns", label: "Campaigns", icon: MegaphoneIcon },
   { href: "/app/library", label: "Library", icon: FolderIcon },
@@ -33,11 +34,11 @@ export function BrandMark({ light = false }: { light?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <span
-        className={`flex h-9 w-9 items-center justify-center rounded-full ${
+        className={`flex h-9 w-9 items-center justify-center rounded-lg ${
           light ? "bg-white/15 text-white" : "bg-plum text-white"
         }`}
       >
-        <SparklesIcon className="h-4 w-4" />
+        <LogoMark className="h-5 w-5" />
       </span>
       <span
         className={`font-display text-xl font-semibold tracking-tight ${

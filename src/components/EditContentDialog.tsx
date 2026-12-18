@@ -105,7 +105,7 @@ export default function EditContentDialog({
             <p className="eyebrow">Edit before posting</p>
             <h2
               id="edit-dialog-title"
-              className="mt-1 font-display text-2xl font-semibold"
+              className="mt-1 text-2xl font-semibold"
             >
               {isPost ? "Edit post" : "Edit campaign"}
             </h2>

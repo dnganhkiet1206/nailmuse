@@ -12,6 +12,7 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 export function isBillingConfigured(): boolean {
   return Boolean(
     process.env.STRIPE_SECRET_KEY &&
+      process.env.STRIPE_WEBHOOK_SECRET &&
       process.env.STRIPE_PRICE_STARTER &&
       process.env.STRIPE_PRICE_PRO,
   );
@@ -32,6 +33,7 @@ export function planForPriceId(priceId: string): string | null {
 async function stripePost(
   path: string,
   params: Record<string, string>,
+  idempotencyKey?: string,
 ): Promise<Record<string, unknown> | null> {
   const secret = process.env.STRIPE_SECRET_KEY;
   if (!secret) return null;
@@ -41,7 +43,7 @@ async function stripePost(
       headers: {
         Authorization: `Bearer ${secret}`,
         "Content-Type": "application/x-www-form-urlencoded",
-        "Idempotency-Key": randomUUID(),
+        "Idempotency-Key": idempotencyKey || randomUUID(),
       },
       body: new URLSearchParams(params).toString(),
       signal: AbortSignal.timeout(20_000),
@@ -80,7 +82,10 @@ export async function createCheckoutSession(input: {
   successUrl: string;
   cancelUrl: string;
 }): Promise<string | null> {
-  const data = await stripePost("/checkout/sessions", {
+  const bucket = Math.floor(Date.now() / (10 * 60 * 1000));
+  const data = await stripePost(
+    "/checkout/sessions",
+    {
     mode: "subscription",
     customer: input.customerId,
     "line_items[0][price]": input.priceId,
@@ -92,8 +97,10 @@ export async function createCheckoutSession(input: {
     "metadata[plan]": input.plan,
     "subscription_data[metadata][user_id]": String(input.userId),
     "subscription_data[metadata][plan]": input.plan,
-    allow_promotion_codes: "true",
-  });
+      allow_promotion_codes: "true",
+    },
+    `checkout-${input.userId}-${input.plan}-${bucket}`,
+  );
   return typeof data?.url === "string" ? data.url : null;
 }
 

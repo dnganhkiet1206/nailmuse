@@ -68,7 +68,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
   return (
     <form onSubmit={handleSubmit} className="card space-y-6 p-6 sm:p-7">
       <div>
-        <h2 className="font-display text-2xl font-semibold">Salon profile</h2>
+        <h2 className="text-2xl font-semibold">Salon profile</h2>
         <p className="mt-1 text-sm text-muted">
           Everything you write here shapes your captions, campaigns, hashtags
           and posting ideas. You can change it anytime.

@@ -44,7 +44,7 @@ export default async function DashboardPage() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">Overview</p>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
             {profile.salonName
               ? `Welcome back, ${profile.salonName}`
               : "Welcome to NailMuse"}
@@ -56,7 +56,7 @@ export default async function DashboardPage() {
           </p>
         </div>
         <span className="pill-plum self-start sm:self-auto">
-          {planName(user.plan)} plan · {used}/{limit} generations used
+          {planName(user.plan)} plan · {used}/{limit} calendars & campaigns used
         </span>
       </header>
 
@@ -150,7 +150,7 @@ export default async function DashboardPage() {
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">
             Saved content
           </p>
-          <p className="mt-2 font-display text-4xl font-semibold">
+          <p className="mt-2 text-4xl font-semibold">
             {counts.posts + counts.campaigns}
           </p>
           <p className="mt-1 text-xs text-muted">
@@ -161,16 +161,16 @@ export default async function DashboardPage() {
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">
             Marked as used
           </p>
-          <p className="mt-2 font-display text-4xl font-semibold">
+          <p className="mt-2 text-4xl font-semibold">
             {counts.used}
           </p>
           <p className="mt-1 text-xs text-muted">Posted or sent to clients</p>
         </div>
         <div className="card">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-            This month’s generations
+            Used this month
           </p>
-          <p className="mt-2 font-display text-4xl font-semibold">
+          <p className="mt-2 text-4xl font-semibold">
             {used}
             <span className="text-lg font-normal text-muted"> / {limit}</span>
           </p>
@@ -190,7 +190,7 @@ export default async function DashboardPage() {
           className="group relative overflow-hidden rounded-2xl bg-plum p-6 text-white transition hover:bg-ink"
         >
           <CalendarIcon className="h-6 w-6 text-blush" />
-          <h2 className="mt-4 font-display text-2xl font-semibold">
+          <h2 className="mt-4 text-2xl font-semibold">
             Plan your week of posts
           </h2>
           <p className="mt-2 text-sm text-blush/90">
@@ -208,7 +208,7 @@ export default async function DashboardPage() {
           className="group rounded-2xl border border-line bg-white p-6 transition hover:border-rose"
         >
           <MegaphoneIcon className="h-6 w-6 text-rose-dark" />
-          <h2 className="mt-4 font-display text-2xl font-semibold">
+          <h2 className="mt-4 text-2xl font-semibold">
             Fill a slow day or win back clients
           </h2>
           <p className="mt-2 text-sm text-muted">
@@ -226,7 +226,7 @@ export default async function DashboardPage() {
           className="group rounded-2xl border border-line bg-white p-6 transition hover:border-rose"
         >
           <SettingsIcon className="h-6 w-6 text-rose-dark" />
-          <h2 className="mt-4 font-display text-2xl font-semibold">
+          <h2 className="mt-4 text-2xl font-semibold">
             Tune your salon profile
           </h2>
           <p className="mt-2 text-sm text-muted">
@@ -243,7 +243,7 @@ export default async function DashboardPage() {
       {/* Recent */}
       <section>
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl font-semibold">Recent content</h2>
+          <h2 className="text-2xl font-semibold">Recent content</h2>
           <Link
             href="/app/library"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark hover:underline"
@@ -258,7 +258,7 @@ export default async function DashboardPage() {
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blush text-rose-dark">
               <SparklesIcon className="h-5 w-5" />
             </span>
-            <h3 className="mt-4 font-display text-xl font-semibold">
+            <h3 className="mt-4 text-xl font-semibold">
               Nothing here yet
             </h3>
             <p className="mt-1 max-w-sm text-sm text-muted">

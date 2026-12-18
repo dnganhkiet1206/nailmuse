@@ -32,9 +32,17 @@ export function checkRateLimit(
   const now = Date.now();
 
   // Opportunistically drop expired buckets so the map cannot grow forever.
-  if (store.size > 5000) {
+  // Probabilistic: a full scan on every request would let an attacker turn
+  // the limiter itself into a CPU amplifier by minting many buckets.
+  if (store.size > 5000 && Math.random() < 0.01) {
     for (const [k, b] of store) {
       if (b.resetAt <= now) store.delete(k);
+    }
+    // Hard cap: evict oldest-inserted buckets if still oversized.
+    while (store.size > 20000) {
+      const first = store.keys().next().value;
+      if (first === undefined) break;
+      store.delete(first);
     }
   }
 
