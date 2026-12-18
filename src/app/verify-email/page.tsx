@@ -40,8 +40,8 @@ function VerifyInner() {
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-12">
       <div className="w-full max-w-md text-center">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-plum text-white">
-          <LogoMark className="h-6 w-6" />
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-plum via-[#5c2a47] to-rose text-white shadow-md">
+          <LogoMark className="h-8 w-8" />
         </span>
         <h1 className="mt-6 font-display text-3xl font-semibold tracking-tight">
           {state === "done"

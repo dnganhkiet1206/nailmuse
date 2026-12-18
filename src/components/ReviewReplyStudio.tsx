@@ -233,9 +233,6 @@ export default function ReviewReplyStudio({
             never ask anyone to change a review.
           </p>
         </div>
-        <span className="pill-plum self-start whitespace-nowrap sm:self-auto">
-          {usage.used}/{usage.limit} used this month · {planLabel}
-        </span>
       </header>
 
       {!salonName && (

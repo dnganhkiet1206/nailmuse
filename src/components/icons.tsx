@@ -20,13 +20,17 @@ function Base({ children, ...props }: IconProps) {
 }
 
 export function LogoMark(props: IconProps) {
-  // Nail polish bottle: cap, neck and a rounded bottle with a shine line.
+  // Nail polish bottle with a muse sparkle — filled shapes so the mark
+  // stays readable at favicon size, unlike a thin outline.
   return (
-    <Base {...props}>
-      <path d="M10 2.5h4v5h-4z" />
-      <path d="M9 7.5h6l.6 2.2c1.7.7 2.9 2.4 2.9 4.3v4.5a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3V14c0-1.9 1.2-3.6 2.9-4.3L9 7.5z" />
-      <path d="M9 14.5c0 1.8.7 3.2 2 4" />
-    </Base>
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M9.2 2h5.6a.8.8 0 0 1 .8.8v4.4H8.4V2.8a.8.8 0 0 1 .8-.8Z" />
+      <path d="M8.4 8.4h7.2l.7 2.1c1.6.8 2.7 2.4 2.7 4.3v3.4a3.8 3.8 0 0 1-3.8 3.8H8.8A3.8 3.8 0 0 1 5 18.2v-3.4c0-1.9 1.1-3.5 2.7-4.3l.7-2.1Z" />
+      <path
+        d="M12 12.6l.85 2.15L15 15.6l-2.15.85L12 18.6l-.85-2.15L9 15.6l2.15-.85L12 12.6Z"
+        fill="#96425c"
+      />
+    </svg>
   );
 }
 

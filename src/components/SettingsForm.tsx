@@ -166,7 +166,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
         <textarea
           id="services"
           name="services"
-          className="input min-h-[140px] resize-y font-mono text-[13px] leading-relaxed"
+          className="input min-h-[140px] resize-y leading-relaxed"
           maxLength={3000}
           rows={6}
           placeholder={"Classic Manicure $30\nGel Manicure $45\nGel-X Extensions $65\nClassic Pedicure $40"}

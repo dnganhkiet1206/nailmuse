@@ -21,7 +21,14 @@ html {
 }
 
 body {
-  background: var(--color-cream);
+  /* Warm salon backdrop: soft blush/gold glows over cream, fixed so
+     cards float on it while scrolling. */
+  background:
+    radial-gradient(60rem 34rem at 85% -10%, rgba(247, 225, 228, 0.75), transparent 60%),
+    radial-gradient(48rem 30rem at -10% 0%, rgba(244, 234, 225, 0.9), transparent 55%),
+    radial-gradient(40rem 26rem at 50% 115%, rgba(195, 154, 95, 0.12), transparent 60%),
+    var(--color-cream);
+  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -48,7 +55,7 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-plum px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-150 hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-br from-plum to-[#5c2a47] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-150 hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-rose {
     @apply inline-flex items-center justify-center gap-2 rounded-lg bg-rose px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-150 hover:bg-rose-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
@@ -69,7 +76,7 @@ body {
     @apply mb-1.5 block text-sm font-medium text-ink;
   }
   .card {
-    @apply rounded-xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(43,30,26,0.04)];
+    @apply rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_1px_2px_rgba(43,30,26,0.05),0_10px_30px_-18px_rgba(71,35,58,0.25)];
   }
   .chip {
     @apply inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 text-xs font-medium text-ink transition duration-150 hover:border-rose hover:text-rose-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 active:scale-[0.97];
