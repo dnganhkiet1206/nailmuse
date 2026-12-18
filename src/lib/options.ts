@@ -1,0 +1,74 @@
+export const GOALS = [
+  { value: "more_bookings", label: "More bookings" },
+  { value: "fill_slow_days", label: "Fill slow days" },
+  { value: "grow_instagram", label: "Grow on social media" },
+  { value: "win_back", label: "Win back lapsed clients" },
+  { value: "holiday", label: "Holiday / seasonal promo" },
+] as const;
+
+export type GoalValue = (typeof GOALS)[number]["value"];
+
+export const PLATFORMS = [
+  "Instagram",
+  "Facebook",
+  "TikTok",
+  "Google Business Profile",
+] as const;
+
+export type Platform = (typeof PLATFORMS)[number];
+
+export const TONES = [
+  { value: "friendly", label: "Warm & friendly" },
+  { value: "luxury", label: "Luxury & polished" },
+  { value: "playful", label: "Fun & playful" },
+  { value: "minimal", label: "Clean & minimal" },
+] as const;
+
+export type ToneValue = (typeof TONES)[number]["value"];
+
+export const CAMPAIGN_TYPES = [
+  { value: "slow_day", label: "Fill a slow day" },
+  { value: "win_back", label: "Win back lapsed clients" },
+  { value: "review_request", label: "Ask for Google reviews" },
+  { value: "holiday", label: "Holiday / seasonal promo" },
+  { value: "new_service", label: "Announce a new service" },
+  { value: "referral", label: "Refer-a-friend offer" },
+] as const;
+
+export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];
+
+export const CAMPAIGN_CHANNELS = ["SMS", "Email", "Instagram DM"] as const;
+
+export type CampaignChannel = (typeof CAMPAIGN_CHANNELS)[number];
+
+export function isGoal(value: string): value is GoalValue {
+  return GOALS.some((g) => g.value === value);
+}
+
+export function isPlatform(value: string): value is Platform {
+  return (PLATFORMS as readonly string[]).includes(value);
+}
+
+export function isTone(value: string): value is ToneValue {
+  return TONES.some((t) => t.value === value);
+}
+
+export function isCampaignType(value: string): value is CampaignTypeValue {
+  return CAMPAIGN_TYPES.some((t) => t.value === value);
+}
+
+export function isCampaignChannel(value: string): value is CampaignChannel {
+  return (CAMPAIGN_CHANNELS as readonly string[]).includes(value);
+}
+
+export function goalLabel(value: string): string {
+  return GOALS.find((g) => g.value === value)?.label ?? value;
+}
+
+export function campaignTypeLabel(value: string): string {
+  return CAMPAIGN_TYPES.find((t) => t.value === value)?.label ?? value;
+}
+
+export function toneLabel(value: string): string {
+  return TONES.find((t) => t.value === value)?.label ?? value;
+}

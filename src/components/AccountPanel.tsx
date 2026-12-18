@@ -1,0 +1,171 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { CheckIcon, TrashIcon } from "./icons";
+import { PLANS } from "@/lib/plans";
+
+export default function AccountPanel({
+  email,
+  plan,
+  planLabel,
+  limit,
+  used,
+  isDemo,
+}: {
+  email: string;
+  plan: string;
+  planLabel: string;
+  limit: number;
+  used: number;
+  isDemo: boolean;
+}) {
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+  const router = useRouter();
+  const pct = Math.min(100, Math.round((used / limit) * 100));
+
+  async function handleDelete() {
+    if (isDemo) return;
+    const confirmed = window.confirm(
+      "Delete your account and all saved content? This cannot be undone.",
+    );
+    if (!confirmed) return;
+    setError("");
+    setDeleting(true);
+    try {
+      const res = await fetch("/api/account", { method: "DELETE" });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as {
+          message?: string;
+        } | null;
+        setError(data?.message || "Could not delete your account. Please try again.");
+        setDeleting(false);
+        return;
+      }
+      router.push("/");
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Plan & usage */}
+      <section className="card p-6 sm:p-7">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">
+              Plan &amp; usage
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Signed in as <span className="font-medium text-ink">{email}</span>
+            </p>
+          </div>
+          <span className="pill-plum self-start">{planLabel} plan</span>
+        </div>
+
+        <div className="mt-5">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium">This month’s generations</span>
+            <span className="text-muted">
+              {used} of {limit} used
+            </span>
+          </div>
+          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-sand">
+            <div
+              className="h-full rounded-full bg-rose transition-all"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="mt-7 grid gap-4 md:grid-cols-3">
+          {PLANS.map((p) => {
+            const current = p.id === plan;
+            return (
+              <div
+                key={p.id}
+                className={`rounded-2xl border p-5 ${
+                  current ? "border-plum bg-cream" : "border-line bg-white"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-xl font-semibold">{p.name}</h3>
+                  {current && (
+                    <span className="pill-rose">
+                      <CheckIcon className="h-3 w-3" /> Current
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2 font-display text-3xl font-semibold">
+                  ${p.price}
+                  <span className="ml-1 text-xs font-normal text-muted">
+                    / month
+                  </span>
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-muted">
+                  {p.blurb} {p.limit} generations per month.
+                </p>
+                <button
+                  type="button"
+                  disabled
+                  className="btn-secondary btn-sm mt-4 w-full"
+                  title="Billing is not connected yet"
+                >
+                  {current ? "Your current plan" : "Billing coming soon"}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-4 text-xs text-muted">
+          Payments are not connected yet, so nothing here charges a card. When
+          billing opens you’ll be able to switch plans from this page.
+        </p>
+      </section>
+
+      {/* Data & account */}
+      <section className="card p-6 sm:p-7">
+        <h2 className="font-display text-2xl font-semibold">Your data</h2>
+        <p className="mt-1 max-w-2xl text-sm text-muted">
+          Download a copy of your salon profile and every saved post or campaign
+          as a JSON file. You can also delete your account and all of its data —
+          this takes effect immediately and can’t be undone.
+        </p>
+
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <a href="/api/export" download className="btn-secondary">
+            Export my data (.json)
+          </a>
+          <button
+            type="button"
+            onClick={handleDelete}
+            disabled={deleting || isDemo}
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-rose/40 px-5 py-2.5 text-sm font-semibold text-rose-dark transition hover:bg-blush disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <TrashIcon className="h-4 w-4" />
+            {deleting ? "Deleting…" : "Delete my account"}
+          </button>
+        </div>
+        {isDemo && (
+          <p className="mt-3 text-xs text-muted">
+            This is a temporary demo workspace. It’s cleared automatically
+            after 24 hours, so account deletion is turned off here. Create a
+            free account to keep your own salon content.
+          </p>
+        )}
+        {error && (
+          <p
+            role="alert"
+            className="mt-3 rounded-xl border border-rose/40 bg-blush/60 px-4 py-3 text-sm text-rose-dark"
+          >
+            {error}
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}

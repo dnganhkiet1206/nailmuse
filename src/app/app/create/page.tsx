@@ -1,0 +1,28 @@
+import { redirect } from "next/navigation";
+import CalendarStudio from "@/components/CalendarStudio";
+import { getCurrentUser } from "@/lib/auth";
+import { getProfile, getUsage } from "@/lib/db";
+import { todayIso } from "@/lib/dates";
+import { toneLabel } from "@/lib/options";
+import { monthKey, monthlyLimit, planName } from "@/lib/plans";
+
+export const metadata = { title: "Content calendar" };
+
+export default async function CreatePage() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+
+  const profile = getProfile(user.id);
+  const used = getUsage(user.id, monthKey());
+  const limit = monthlyLimit(user.plan);
+
+  return (
+    <CalendarStudio
+      salonName={profile.salonName}
+      defaultTone={toneLabel(profile.tone)}
+      defaultStartDate={todayIso()}
+      initialUsage={{ used, limit }}
+      planLabel={planName(user.plan)}
+    />
+  );
+}

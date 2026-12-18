@@ -1,0 +1,247 @@
+"use client";
+
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { CheckIcon } from "./icons";
+import { TONES, isTone, type ToneValue } from "@/lib/options";
+import type { Profile } from "@/lib/types";
+
+export default function SettingsForm({ initialProfile }: { initialProfile: Profile }) {
+  const [salonName, setSalonName] = useState(initialProfile.salonName);
+  const [city, setCity] = useState(initialProfile.city);
+  const [services, setServices] = useState(initialProfile.services);
+  const [specialties, setSpecialties] = useState(initialProfile.specialties);
+  const [tone, setTone] = useState<string>(initialProfile.tone);
+  const [bookingLink, setBookingLink] = useState(initialProfile.bookingLink);
+  const [audience, setAudience] = useState(initialProfile.audience);
+  const [offer, setOffer] = useState(initialProfile.offer);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setSaved(false);
+
+    const link = bookingLink.trim();
+    if (link && !/^https?:\/\//i.test(link)) {
+      setError("Booking link must start with http:// or https://");
+      return;
+    }
+    if (!isTone(tone)) {
+      setError("Please pick a tone.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          salonName,
+          city,
+          services,
+          specialties,
+          tone,
+          bookingLink: link,
+          audience,
+          offer,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        message?: string;
+      } | null;
+      if (!res.ok) {
+        setError(data?.message || "Could not save your settings. Please try again.");
+        return;
+      }
+      setSaved(true);
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="card space-y-6 p-6 sm:p-7">
+      <div>
+        <h2 className="font-display text-2xl font-semibold">Salon profile</h2>
+        <p className="mt-1 text-sm text-muted">
+          Everything you write here shapes your captions, campaigns, hashtags
+          and posting ideas. You can change it anytime.
+        </p>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="salonName" className="label">
+            Salon name
+          </label>
+          <input
+            id="salonName"
+            type="text"
+            className="input"
+            maxLength={120}
+            placeholder="e.g. Luxe Nails & Spa"
+            value={salonName}
+            onChange={(e) => setSalonName(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="city" className="label">
+            City &amp; state
+          </label>
+          <input
+            id="city"
+            type="text"
+            className="input"
+            maxLength={120}
+            placeholder="e.g. Austin, TX"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="services" className="label">
+          Services &amp; prices
+        </label>
+        <textarea
+          id="services"
+          className="input min-h-[140px] resize-y font-mono text-[13px] leading-relaxed"
+          maxLength={3000}
+          rows={6}
+          placeholder={"Classic Manicure $30\nGel Manicure $45\nGel-X Extensions $65\nClassic Pedicure $40"}
+          value={services}
+          onChange={(e) => setServices(e.target.value)}
+        />
+        <p className="mt-1.5 text-xs text-muted">
+          One service per line with the price. The first service is treated as
+          your signature service in captions.
+        </p>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="specialties" className="label">
+            Specialties
+          </label>
+          <input
+            id="specialties"
+            type="text"
+            className="input"
+            maxLength={1000}
+            placeholder="e.g. Gel-X, chrome, cat-eye, bridal sets"
+            value={specialties}
+            onChange={(e) => setSpecialties(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="bookingLink" className="label">
+            Booking link
+          </label>
+          <input
+            id="bookingLink"
+            type="url"
+            className="input"
+            maxLength={300}
+            placeholder="https://yoursalon.com/book"
+            value={bookingLink}
+            onChange={(e) => setBookingLink(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <fieldset>
+        <legend className="label">Voice &amp; tone</legend>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {TONES.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setTone(option.value satisfies ToneValue)}
+              aria-pressed={tone === option.value}
+              className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
+                tone === option.value
+                  ? "border-plum bg-plum text-white shadow-sm"
+                  : "border-line bg-white text-ink hover:border-rose"
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="audience" className="label">
+            Who are your clients? (optional)
+          </label>
+          <input
+            id="audience"
+            type="text"
+            className="input"
+            maxLength={1000}
+            placeholder="e.g. Women 25–45, students, brides, regulars"
+            value={audience}
+            onChange={(e) => setAudience(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="offer" className="label">
+            Current offer (optional)
+          </label>
+          <input
+            id="offer"
+            type="text"
+            className="input"
+            maxLength={300}
+            placeholder="e.g. 20% off your first visit"
+            value={offer}
+            onChange={(e) => setOffer(e.target.value)}
+          />
+          <p className="mt-1.5 text-xs text-muted">
+            Only write offers you actually run — NailMuse will never invent a
+            discount.
+          </p>
+        </div>
+      </div>
+
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-rose/40 bg-blush/60 px-4 py-3 text-sm text-rose-dark"
+        >
+          {error}
+        </p>
+      )}
+      {saved && (
+        <p
+          role="status"
+          className="flex items-center gap-2 rounded-xl border border-line bg-sand/70 px-4 py-3 text-sm text-ink"
+        >
+          <CheckIcon className="h-4 w-4 text-rose-dark" />
+          Saved. Your next calendar or campaign will use these details.
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          disabled={saving}
+          className="btn-primary px-6 py-3 text-base"
+        >
+          {saving ? "Saving…" : "Save salon profile"}
+        </button>
+        <span className="text-xs text-muted">
+          Changes apply to everything you generate next.
+        </span>
+      </div>
+    </form>
+  );
+}

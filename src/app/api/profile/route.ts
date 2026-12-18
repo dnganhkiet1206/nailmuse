@@ -1,0 +1,49 @@
+import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { updateProfile } from "@/lib/db";
+import { getStr, readJsonObject } from "@/lib/http";
+import { isTone } from "@/lib/options";
+
+export async function PUT(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "unauthorized", message: "Please log in." },
+      { status: 401 },
+    );
+  }
+
+  const body = await readJsonObject(req);
+  if (!body) {
+    return NextResponse.json(
+      { error: "invalid_request", message: "Invalid request." },
+      { status: 400 },
+    );
+  }
+
+  const toneRaw = getStr(body, "tone", 30);
+  const bookingLink = getStr(body, "bookingLink", 300);
+
+  if (bookingLink && !/^https?:\/\//i.test(bookingLink)) {
+    return NextResponse.json(
+      {
+        error: "invalid_link",
+        message: "Booking link must start with http:// or https://",
+      },
+      { status: 400 },
+    );
+  }
+
+  updateProfile(user.id, {
+    salonName: getStr(body, "salonName", 120),
+    city: getStr(body, "city", 120),
+    services: getStr(body, "services", 3000),
+    specialties: getStr(body, "specialties", 1000),
+    tone: isTone(toneRaw) ? toneRaw : "friendly",
+    bookingLink,
+    audience: getStr(body, "audience", 1000),
+    offer: getStr(body, "offer", 300),
+  });
+
+  return NextResponse.json({ ok: true });
+}

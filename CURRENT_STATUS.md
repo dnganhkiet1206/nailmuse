@@ -1,0 +1,44 @@
+# CURRENT_STATUS — Trạng thái NailMuse
+
+Cập nhật lần cuối: 17/12/2026.
+
+## Tình trạng hiện tại
+
+Prototype hoàn chỉnh cho kiểm thử nội bộ: landing + bảng giá + FAQ, đăng ký/đăng nhập/demo workspace riêng, tạo lịch nội dung 1–14 ngày (có ngày bắt đầu), tạo chiến dịch SMS/Email/Instagram DM, thư viện nội dung, sửa nội dung sau khi tạo, hồ sơ tiệm, đổi mật khẩu, xuất/xoá dữ liệu, trang pháp lý mẫu, robots/sitemap, trang lỗi thân thiện, rate limit cơ bản, DB tự nâng cấp cho DB cũ.
+
+Kiến trúc: Next.js 16.5.2 (App Router, Turbopack) + React 19 + TypeScript strict + Tailwind CSS 4; SQLite qua `node:sqlite`; auth scrypt + session cookie httpOnly; AI OpenAI-compatible với fallback template.
+
+## Đã kiểm chứng (bằng chứng gần nhất)
+
+| Hạng mục | Kết quả |
+|---|---|
+| `npm run lint` | sạch (0 lỗi/cảnh báo) — kiểm lại 17/12/2026 |
+| `npm run typecheck` | sạch — kiểm lại 17/12/2026 |
+| `npm run build` | thành công, 25 route — kiểm lại 17/12/2026 |
+| Smoke test API (148 check) | PASS=148 FAIL=0 (bản trước khi sửa menu mobile) — bao gồm: demo riêng, giới hạn tần suất, hạn mức gói, đổi mật khẩu, sửa/xoá nội dung, export, cross-user 404, migration DB cũ |
+| Kiểm thử trình duyệt (desktop + 390px) | landing/login/signup/demo, tạo lịch 1 bài, sửa bài, tạo campaign, sửa chiến dịch, library tìm kiếm, settings (lưu hồ sơ, đổi mật khẩu, xoá tài khoản demo) đều hoạt động; không tràn ngang; không lỗi console |
+| Migration DB cũ (thiếu cột `users.is_guest`) | tự thêm cột, demo có `is_guest=1`, signup `is_guest=0` |
+| Nhánh AI qua endpoint miễn phí không cần key (Kilo Code gateway, model `kilo-auto/free`) | thành công — tạo calendar (1 bài) và tạo campaign (`slow_day`/SMS) trả về `source: "ai"`, `notice: null`; nội dung tuân theo hồ sơ tiệm (đãi 20% off first visit, booking link, nhắc "Reply STOP to opt out." cho SMS) |
+| Nhánh AI qua **Google Gemini** (key AI Studio trong `.env.local`, `AI_MODEL=gemini-3.8-flash`) | thành công — calendar (`source: "ai"`, 9.4s) và campaign `slow_day`/SMS (`source: "ai"`, 11.4s, có "20% off your first visit", booking link, "Reply STOP to opt out."); request đầu tiên sau khi khởi động bị quá 45s → fallback template (app xử lý an toàn) |
+| Chính sách mật khẩu 12–72 ký tự | signup 11 → 400, 73 → 400, 12 → 200; đổi mật khẩu 10 → 400, 73 → 400, 12 → 200; login mới 200/cũ 401; HTML `/signup` có `minLength="12"`, `maxLength="72"` |
+| Tin cậy IP (`TRUST_PROXY`) | mặc định: 30 login với 30 `X-Forwarded-For` giả vẫn chung bucket → request 31 → 429; `TRUST_PROXY=1`: IP `9.9.9.9` → 429 ở request 31 nhưng IP `8.8.8.8` vẫn được xử lý bình thường |
+| Rate limit mới cho `/api/generate/campaign` (burst 25/5min/user), `PATCH status` và `DELETE /api/content/[id]` (edit 120/5min/user) | code kiểm chứng qua lint/typecheck/build + thao tác thủ công (PATCH status hợp lệ/400, DELETE 200, oversized body → 400) |
+| Atomic usage (`insertContentBatchWithUsage`) | test: 6 request thành công (used=6/7), 2 request song song → một 200 + một 402 `limit_reached`; request thứ 8 tuần tự → 402 |
+| Xóa title chiến dịch qua PUT (body có `"title": ""`) | thành công — title về `""` sau khi cập nhật |
+| Confirm trước xoá tài khoại | đã có `window.confirm` trong `AccountPanel.handleDelete` |
+
+Lưu ý: sau khi sửa `src/components/AppShell.tsx` (menu mobile: đóng bằng Escape, khóa cuộn, `role="dialog"`) tôi đã build lại và kiểm lại trên trình duyệt; smoke 148 check chưa chạy lại (thay đổi chỉ giao diện menu).
+
+## Chưa kiểm (cần key/thử thực tế)
+
+1. ~~Chạy thử với `AI_API_KEY` thật~~ — đã test với key Google Gemini (AI Studio) và endpoint miễn phí Kilo; chưa test provider trả phí khác (OpenRouter/Groq/Cohere).
+2. Thanh toán thật (Stripe hoặc tương đương) và webhook cập nhật `users.plan`.
+3. Deploy thật (SQLite không chạy được trên Vercel/serverless; cần Postgres/Turso hoặc VPS).
+4. Luật sư rà soát `/privacy` và `/terms`; điền tên doanh nghiệp, email liên hệ.
+5. Phỏng vấn 5–10 chủ tiệm nail thật (đã có gợi ý trong `docs/MARKET_NOTES.md` mục 4).
+
+## Điểm cần biết trước khi bán
+
+- Mọi dữ liệu mẫu là hư cấu; chưa có khách trả tiền.
+- `privacy`/`terms` là bản mẫu tiếng Anh.
+- Rate limit chỉ đúng trong 1 tiến trình.

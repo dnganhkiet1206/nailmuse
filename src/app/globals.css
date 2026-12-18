@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+
+  --color-cream: #fbf7f3;
+  --color-sand: #f4eae1;
+  --color-blush: #f7e1e4;
+  --color-rose: #c76b7e;
+  --color-rose-dark: #a9506a;
+  --color-plum: #47233a;
+  --color-ink: #2b1e1a;
+  --color-muted: #7b6a65;
+  --color-line: #eadfd6;
+  --color-gold: #c39a5f;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-blush);
+  color: var(--color-plum);
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-plum px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-rose {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-rose px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-dark disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-rose hover:text-rose-dark disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-muted transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply px-3.5 py-1.5 text-xs;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 outline-none transition focus:border-rose focus:ring-2 focus:ring-rose/20;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(43,30,26,0.04)];
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink transition hover:border-rose hover:text-rose-dark;
+  }
+  .chip-active {
+    @apply border-plum bg-plum text-white hover:border-plum hover:text-white;
+  }
+  .pill-rose {
+    @apply inline-flex items-center gap-1 rounded-full bg-blush px-2.5 py-1 text-[11px] font-semibold text-rose-dark;
+  }
+  .pill-plum {
+    @apply inline-flex items-center gap-1 rounded-full bg-sand px-2.5 py-1 text-[11px] font-semibold text-plum;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-rose-dark;
+  }
+}

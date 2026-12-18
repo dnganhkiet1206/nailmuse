@@ -1,0 +1,87 @@
+import { NextResponse } from "next/server";
+import {
+  attachSessionCookie,
+  createSessionForUser,
+  hashPassword,
+  isValidEmail,
+  normalizeEmail,
+} from "@/lib/auth";
+import { createUser, getUserWithHash, updateProfile } from "@/lib/db";
+import { getStr, readJsonObject } from "@/lib/http";
+import { passwordPolicyError } from "@/lib/password";
+import { checkRateLimit, clientIp, rateLimitResponse } from "@/lib/ratelimit";
+
+export async function POST(req: Request) {
+  const ip = clientIp(req);
+  const limited = checkRateLimit(`signup:${ip}`, 5, 10 * 60 * 1000);
+  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
+
+  const body = await readJsonObject(req);
+  if (!body) {
+    return NextResponse.json(
+      { error: "invalid_request", message: "Invalid request." },
+      { status: 400 },
+    );
+  }
+
+  const email = normalizeEmail(getStr(body, "email", 200));
+  const password = typeof body.password === "string" ? body.password : "";
+  const salonName = getStr(body, "salonName", 120);
+
+  if (!isValidEmail(email)) {
+    return NextResponse.json(
+      { error: "invalid_email", message: "Please enter a valid email address." },
+      { status: 400 },
+    );
+  }
+  const passwordError = passwordPolicyError(password);
+  if (passwordError) {
+    return NextResponse.json(
+      { error: "weak_password", message: passwordError },
+      { status: 400 },
+    );
+  }
+  if (getUserWithHash(email)) {
+    return NextResponse.json(
+      {
+        error: "email_taken",
+        message: "An account with this email already exists. Try logging in.",
+      },
+      { status: 409 },
+    );
+  }
+
+  let user;
+  try {
+    user = createUser(email, hashPassword(password), "free");
+  } catch {
+    return NextResponse.json(
+      {
+        error: "email_taken",
+        message: "An account with this email already exists. Try logging in.",
+      },
+      { status: 409 },
+    );
+  }
+
+  if (salonName) {
+    updateProfile(user.id, {
+      salonName,
+      city: "",
+      services: "",
+      specialties: "",
+      tone: "friendly",
+      bookingLink: "",
+      audience: "",
+      offer: "",
+    });
+  }
+
+  const session = createSessionForUser(user.id);
+  const res = NextResponse.json({
+    ok: true,
+    user: { email: user.email, plan: user.plan },
+  });
+  attachSessionCookie(res, session.token, session.expiresAt);
+  return res;
+}

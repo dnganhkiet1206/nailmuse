@@ -1,0 +1,30 @@
+# TASKS — NailMuse
+
+Cập nhật lần cuối: 17/12/2026.
+
+## P1 — đã xong (cần tái kiểm nếu thay đổi route generate/content)
+
+1. **Rate limit cho `/api/generate/campaign`**: đã thêm burst `gen:${user.id}` (25 request / 5 phút), giống route calendar.
+2. **Rate limit cho `PATCH status` và `DELETE /api/content/[id]`**: đã thêm `edit:${user.id}` (120/5min), giống PUT edit.
+3. **Atomic usage**: đã thêm `insertContentBatchWithUsage` (BEGIN IMMEDIATE, kiểm limit + insert + increment trong 1 transaction) dùng bởi cả 2 route generate. Test: 6 request thành công (used=6/7) rồi 2 request song song → một request 200, một request 402 `limit_reached`; request thứ 8 tuần tự cũng 402.
+
+## P2 — đã xong
+
+4. **Xoá tài khoản có confirm**: `AccountPanel.handleDelete` đã dùng `window.confirm` ("Delete your account and all saved content? This cannot be undone.") — đã có từ trước, xác nhận bằng đọc code.
+5. **Giới hạn request body**: `readJsonObject` (src/lib/http.ts) giờ đọc text và reject nếu > 1.000.000 ký tự (test: body 1.1MB → 400 invalid_request).
+6. **Tin cậy IP cho rate limit**: `clientIp` (src/lib/ratelimit.ts) chỉ đọc `X-Forwarded-For`/`X-Real-IP` khi `VERCEL=1` hoặc `TRUST_PROXY=1`; còn lại dùng bucket `local`. Test: không set `TRUST_PROXY` → 30 login request với 30 `X-Forwarded-For` giả khác nhau vẫn chung bucket, request 31 → 429; set `TRUST_PROXY=1` → IP `9.9.9.9` hết lượt (request 31 → 429) nhưng IP `8.8.8.8` vẫn 401 như bình thường.
+
+## P3 — đã xong
+
+7. **Chính sách mật khẩu 12–72 ký tự**: hằng số + `passwordPolicyError` trong `src/lib/password.ts` (dùng chung server/client). Áp dụng cho `POST /api/auth/signup`, `PUT /api/account/password`, `AuthForm`, `PasswordForm`. Test: signup 11 ký tự → 400, 73 ký tự → 400, 12 ký tự → 200; đổi mật khẩu 10 ký tự → 400, 73 ký tự → 400, 12 ký tự → 200; login mật khẩu mới 200, mật khẩu cũ 401; HTML `/signup` có `minLength="12"`, `maxLength="72"`, hint "At least 12 characters".
+
+## P3 — còn lại (tuỳ chọn)
+
+8. Gộp ba component thẻ nội dung (CalendarStudio / CampaignStudio / LibraryView) nếu cần — refactor rủi ro hồi quy cao, chưa làm.
+
+## Đã xong / không cần làm lại
+
+- Nhánh AI qua endpoint không cần key (Kilo Code gateway) — đã test calendar + campaign (`source: "ai"`).
+- Nhánh AI qua **Google Gemini** (AI Studio key trong `.env.local`, model `gemini-3.8-flash`) — đã test calendar + campaign trả `source: "ai"`, `notice: null`; nội dung dùng đúng offer/booking link/số điện thoại opt-out. Lưu ý: request đầu tiên có thể chậm > 45s (timeout → fallback template); request sau ~9–11s.
+- lint, typecheck, build sạch sau các sửa trên.
+- Đã tạo git repo + push lên GitHub (private) ngày 17/12/2026.

@@ -1,0 +1,465 @@
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import type {
+  ContentItem,
+  ContentKind,
+  ContentStatus,
+  NewContent,
+  Profile,
+  User,
+} from "./types";
+
+const DB_PATH =
+  process.env.NM_DB_PATH || path.join(process.cwd(), "data", "nailmuse.db");
+
+const globalForDb = globalThis as unknown as { __nailmuseDb?: DatabaseSync };
+
+function openDb(): DatabaseSync {
+  mkdirSync(path.dirname(DB_PATH), { recursive: true });
+  const db = new DatabaseSync(DB_PATH);
+  db.exec("PRAGMA journal_mode = WAL;");
+  db.exec("PRAGMA foreign_keys = ON;");
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+      password_hash TEXT NOT NULL,
+      plan TEXT NOT NULL DEFAULT 'free',
+      is_guest INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS sessions (
+      token TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS profiles (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      salon_name TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL DEFAULT '',
+      services TEXT NOT NULL DEFAULT '',
+      specialties TEXT NOT NULL DEFAULT '',
+      tone TEXT NOT NULL DEFAULT 'friendly',
+      booking_link TEXT NOT NULL DEFAULT '',
+      audience TEXT NOT NULL DEFAULT '',
+      offer TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS content_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL,
+      title TEXT NOT NULL DEFAULT '',
+      platform TEXT NOT NULL DEFAULT '',
+      format TEXT NOT NULL DEFAULT '',
+      day_label TEXT NOT NULL DEFAULT '',
+      hook TEXT NOT NULL DEFAULT '',
+      body TEXT NOT NULL DEFAULT '',
+      hashtags TEXT NOT NULL DEFAULT '[]',
+      visual_idea TEXT NOT NULL DEFAULT '',
+      cta TEXT NOT NULL DEFAULT '',
+      best_time TEXT NOT NULL DEFAULT '',
+      tips TEXT NOT NULL DEFAULT '[]',
+      status TEXT NOT NULL DEFAULT 'new',
+      goal TEXT NOT NULL DEFAULT '',
+      channel TEXT NOT NULL DEFAULT '',
+      source TEXT NOT NULL DEFAULT 'template',
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS usage (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      month TEXT NOT NULL,
+      count INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (user_id, month)
+    );
+    CREATE INDEX IF NOT EXISTS idx_content_user ON content_items(user_id, id DESC);
+  `);
+
+  // Lightweight in-place migration for databases created by earlier builds.
+  const userColumns = db.prepare("PRAGMA table_info(users)").all() as Row[];
+  if (!userColumns.some((col) => col.name === "is_guest")) {
+    db.exec("ALTER TABLE users ADD COLUMN is_guest INTEGER NOT NULL DEFAULT 0;");
+  }
+  return db;
+}
+
+export function getDb(): DatabaseSync {
+  if (!globalForDb.__nailmuseDb) {
+    globalForDb.__nailmuseDb = openDb();
+  }
+  return globalForDb.__nailmuseDb;
+}
+
+type Row = Record<string, unknown>;
+
+function mapUser(row: Row): User {
+  return {
+    id: Number(row.id),
+    email: String(row.email),
+    plan: String(row.plan),
+    isGuest: Boolean(row.is_guest),
+    createdAt: String(row.created_at),
+  };
+}
+
+function parseStringArray(value: unknown): string[] {
+  if (typeof value !== "string") return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((v): v is string => typeof v === "string");
+  } catch {
+    return [];
+  }
+}
+
+// ---------- Users ----------
+
+export function createUser(
+  email: string,
+  passwordHash: string,
+  plan = "free",
+  isGuest = false,
+): User {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const info = db
+    .prepare(
+      "INSERT INTO users (email, password_hash, plan, is_guest, created_at) VALUES (?, ?, ?, ?, ?)",
+    )
+    .run(email, passwordHash, plan, isGuest ? 1 : 0, now);
+  const id = Number(info.lastInsertRowid);
+  ensureProfile(id);
+  return { id, email, plan, isGuest, createdAt: now };
+}
+
+export function getUserWithHash(
+  email: string,
+): { user: User; passwordHash: string } | null {
+  const db = getDb();
+  const row = db
+    .prepare("SELECT * FROM users WHERE email = ?")
+    .get(email) as Row | undefined;
+  if (!row) return null;
+  return { user: mapUser(row), passwordHash: String(row.password_hash) };
+}
+
+export function getUserById(id: number): User | null {
+  const row = getDb()
+    .prepare("SELECT * FROM users WHERE id = ?")
+    .get(id) as Row | undefined;
+  return row ? mapUser(row) : null;
+}
+
+export function updateUserPlan(userId: number, plan: string): void {
+  getDb().prepare("UPDATE users SET plan = ? WHERE id = ?").run(plan, userId);
+}
+
+export function deleteUser(userId: number): void {
+  getDb().prepare("DELETE FROM users WHERE id = ?").run(userId);
+}
+
+export function updatePassword(userId: number, passwordHash: string): void {
+  getDb()
+    .prepare("UPDATE users SET password_hash = ? WHERE id = ?")
+    .run(passwordHash, userId);
+}
+
+/** Removes guest (demo) workspaces older than the cutoff date. */
+export function deleteOldGuests(cutoffIso: string): number {
+  const info = getDb()
+    .prepare("DELETE FROM users WHERE is_guest = 1 AND created_at < ?")
+    .run(cutoffIso);
+  return Number(info.changes);
+}
+
+// ---------- Sessions ----------
+
+export function saveSession(
+  tokenHash: string,
+  userId: number,
+  expiresAt: string,
+): void {
+  getDb()
+    .prepare(
+      "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)",
+    )
+    .run(tokenHash, userId, expiresAt);
+}
+
+export function getUserBySession(tokenHash: string): User | null {
+  const row = getDb()
+    .prepare(
+      `SELECT u.* FROM sessions s
+       JOIN users u ON u.id = s.user_id
+       WHERE s.token = ? AND s.expires_at > ?`,
+    )
+    .get(tokenHash, new Date().toISOString()) as Row | undefined;
+  return row ? mapUser(row) : null;
+}
+
+export function deleteSession(tokenHash: string): void {
+  getDb().prepare("DELETE FROM sessions WHERE token = ?").run(tokenHash);
+}
+
+// ---------- Profiles ----------
+
+export function ensureProfile(userId: number): void {
+  const db = getDb();
+  db.prepare(
+    "INSERT OR IGNORE INTO profiles (user_id, updated_at) VALUES (?, ?)",
+  ).run(userId, new Date().toISOString());
+}
+
+export function getProfile(userId: number): Profile {
+  const db = getDb();
+  ensureProfile(userId);
+  const row = db
+    .prepare("SELECT * FROM profiles WHERE user_id = ?")
+    .get(userId) as Row;
+  return {
+    userId: Number(row.user_id),
+    salonName: String(row.salon_name),
+    city: String(row.city),
+    services: String(row.services),
+    specialties: String(row.specialties),
+    tone: String(row.tone),
+    bookingLink: String(row.booking_link),
+    audience: String(row.audience),
+    offer: String(row.offer),
+    updatedAt: String(row.updated_at),
+  };
+}
+
+export type ProfileFields = Omit<Profile, "userId" | "updatedAt">;
+
+export function updateProfile(userId: number, fields: ProfileFields): void {
+  ensureProfile(userId);
+  getDb()
+    .prepare(
+      `UPDATE profiles SET
+        salon_name = ?, city = ?, services = ?, specialties = ?, tone = ?,
+        booking_link = ?, audience = ?, offer = ?, updated_at = ?
+       WHERE user_id = ?`,
+    )
+    .run(
+      fields.salonName,
+      fields.city,
+      fields.services,
+      fields.specialties,
+      fields.tone,
+      fields.bookingLink,
+      fields.audience,
+      fields.offer,
+      new Date().toISOString(),
+      userId,
+    );
+}
+
+// ---------- Usage ----------
+
+export function getUsage(userId: number, month: string): number {
+  const row = getDb()
+    .prepare("SELECT count FROM usage WHERE user_id = ? AND month = ?")
+    .get(userId, month) as Row | undefined;
+  return row ? Number(row.count) : 0;
+}
+
+export function incrementUsage(userId: number, month: string): number {
+  const row = getDb()
+    .prepare(
+      `INSERT INTO usage (user_id, month, count) VALUES (?, ?, 1)
+       ON CONFLICT(user_id, month) DO UPDATE SET count = count + 1
+       RETURNING count`,
+    )
+    .get(userId, month) as Row;
+  return Number(row.count);
+}
+
+// ---------- Content ----------
+
+function mapContent(row: Row): ContentItem {
+  return {
+    id: Number(row.id),
+    kind: String(row.kind) === "campaign" ? "campaign" : "post",
+    title: String(row.title),
+    platform: String(row.platform),
+    format: String(row.format),
+    dayLabel: String(row.day_label),
+    hook: String(row.hook),
+    body: String(row.body),
+    hashtags: parseStringArray(row.hashtags),
+    visualIdea: String(row.visual_idea),
+    cta: String(row.cta),
+    bestTime: String(row.best_time),
+    tips: parseStringArray(row.tips),
+    status: String(row.status) === "used" ? "used" : "new",
+    goal: String(row.goal),
+    channel: String(row.channel),
+    source: String(row.source),
+    createdAt: String(row.created_at),
+  };
+}
+
+export function insertContent(userId: number, item: NewContent): ContentItem {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const info = db
+    .prepare(
+      `INSERT INTO content_items
+        (user_id, kind, title, platform, format, day_label, hook, body, hashtags,
+         visual_idea, cta, best_time, tips, status, goal, channel, source, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?, ?, ?)`,
+    )
+    .run(
+      userId,
+      item.kind,
+      item.title,
+      item.platform,
+      item.format,
+      item.dayLabel,
+      item.hook,
+      item.body,
+      JSON.stringify(item.hashtags),
+      item.visualIdea,
+      item.cta,
+      item.bestTime,
+      JSON.stringify(item.tips),
+      item.goal,
+      item.channel,
+      item.source,
+      now,
+    );
+  const id = Number(info.lastInsertRowid);
+  const row = db
+    .prepare("SELECT * FROM content_items WHERE id = ?")
+    .get(id) as Row;
+  return mapContent(row);
+}
+
+/**
+ * Atomically insert multiple items and bump usage in one transaction.
+ * Returns null if the monthly limit would be exceeded (race-safe).
+ */
+export function insertContentBatchWithUsage(
+  userId: number,
+  items: NewContent[],
+  month: string,
+  limit: number,
+): ContentItem[] | null {
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const row = db
+      .prepare("SELECT count FROM usage WHERE user_id = ? AND month = ?")
+      .get(userId, month) as Row | undefined;
+    if ((row ? Number(row.count) : 0) >= limit) {
+      db.exec("ROLLBACK");
+      return null;
+    }
+    const inserted = items.map((item) => insertContent(userId, item));
+    incrementUsage(userId, month);
+    db.exec("COMMIT");
+    return inserted;
+  } catch (error) {
+    try {
+      db.exec("ROLLBACK");
+    } catch {
+      // ignore rollback errors
+    }
+    throw error;
+  }
+}
+
+export function listContent(userId: number): ContentItem[] {
+  const rows = getDb()
+    .prepare("SELECT * FROM content_items WHERE user_id = ? ORDER BY id DESC")
+    .all(userId) as Row[];
+  return rows.map(mapContent);
+}
+
+export function updateContentStatus(
+  userId: number,
+  id: number,
+  status: ContentStatus,
+): boolean {
+  const info = getDb()
+    .prepare("UPDATE content_items SET status = ? WHERE id = ? AND user_id = ?")
+    .run(status, id, userId);
+  return Number(info.changes) > 0;
+}
+
+export function getContent(userId: number, id: number): ContentItem | null {
+  const row = getDb()
+    .prepare("SELECT * FROM content_items WHERE id = ? AND user_id = ?")
+    .get(id, userId) as Row | undefined;
+  return row ? mapContent(row) : null;
+}
+
+export type ContentEdits = Partial<
+  Pick<
+    ContentItem,
+    "title" | "hook" | "body" | "hashtags" | "visualIdea" | "cta" | "bestTime"
+  >
+>;
+
+/** Updates editable copy fields on a saved item. Returns null if not owned. */
+export function updateContent(
+  userId: number,
+  id: number,
+  edits: ContentEdits,
+): ContentItem | null {
+  const db = getDb();
+  const row = db
+    .prepare("SELECT * FROM content_items WHERE id = ? AND user_id = ?")
+    .get(id, userId) as Row | undefined;
+  if (!row) return null;
+  const current = mapContent(row);
+  const next = {
+    title: edits.title ?? current.title,
+    hook: edits.hook ?? current.hook,
+    body: edits.body ?? current.body,
+    hashtags: edits.hashtags ?? current.hashtags,
+    visualIdea: edits.visualIdea ?? current.visualIdea,
+    cta: edits.cta ?? current.cta,
+    bestTime: edits.bestTime ?? current.bestTime,
+  };
+  db.prepare(
+    `UPDATE content_items
+     SET title = ?, hook = ?, body = ?, hashtags = ?, visual_idea = ?, cta = ?, best_time = ?
+     WHERE id = ? AND user_id = ?`,
+  ).run(
+    next.title,
+    next.hook,
+    next.body,
+    JSON.stringify(next.hashtags),
+    next.visualIdea,
+    next.cta,
+    next.bestTime,
+    id,
+    userId,
+  );
+  return { ...current, ...next };
+}
+
+export function deleteContent(userId: number, id: number): boolean {
+  const info = getDb()
+    .prepare("DELETE FROM content_items WHERE id = ? AND user_id = ?")
+    .run(id, userId);
+  return Number(info.changes) > 0;
+}
+
+export function countByKind(
+  items: { kind: ContentKind; status: ContentStatus }[],
+): { posts: number; campaigns: number; used: number } {
+  return items.reduce(
+    (acc, item) => {
+      if (item.kind === "post") acc.posts += 1;
+      else acc.campaigns += 1;
+      if (item.status === "used") acc.used += 1;
+      return acc;
+    },
+    { posts: 0, campaigns: 0, used: 0 },
+  );
+}

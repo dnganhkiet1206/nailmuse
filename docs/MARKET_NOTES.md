@@ -1,0 +1,120 @@
+# MARKET_NOTES — NailMuse
+
+Ngày kiểm tra toàn bộ nguồn: **16/12/2026** (trừ khi ghi khác). Phạm vi: thị trường Mỹ.
+Quy ước: **[Sự thật]** = có nguồn dẫn ngay sau; **[Suy luận]** = diễn giải của người nghiên cứu; **[Chưa xác minh]** = có nhắc nhưng chưa kiểm chứng được từ nguồn gốc.
+Lưu ý: giá và tính năng thay đổi nhanh — mọi con số dưới đây chỉ đúng tại ngày truy cập.
+
+---
+
+## 1. Đối thủ trực tiếp & gián tiếp
+
+### 1.1. GlossGenius — booking + payments + AI marketing cho tiệm beauty (có trang riêng cho nail salon)
+- **Khách hàng:** tiệm tóc/nail/beauty độc lập và nhóm nhỏ tại Mỹ; có trang `/customers/nail-salon-software`.
+- **Marketing/AI:** Email marketing, Text Marketing (500–2.500 text credits tùy gói), Social Media Templates, Review Management, AI Writing Assistant (bảng so sánh ghi "Limited trial"), Genius AI assistance trong email/text, Growth Analyst (5 câu hỏi gói Standard / 20 câu/tháng gói Gold / không giới hạn gói Platinum).
+- **Agent Marketer mới:** tự chạy tìm kiếm như khách hàng (Google/ChatGPT/Gemini), sửa website + Google Profile, xin Google review và soạn trả lời review, nhắc rebooking theo chu kỳ từng khách. Đang **free early access**, chưa chốt giá ("We're in the process of finalizing the pricing").
+- **Giá (trang pricing chính thức, truy cập 16/12/2026):** Standard $28/tháng ($24 nếu trả năm); Gold $56/tháng ($48 trả năm); Platinum $168/tháng ($148 trả năm). Add-on Reception $50/tháng; Payroll $40/tháng + $6/người. Phí card 2,4% + 15¢ (tại quầy), 2,9% + 30¢ (hóa đơn online). Trial 14 ngày.
+- **Mạnh:** tất cả trong một (booking + thanh toán + marketing + AI), thương hiệu mạnh, AI chủ động làm thay.
+- **Yếu (so với NailMuse):** giá vào cao hơn $19/$39; muốn dùng AI phải chuyển toàn bộ hệ thống booking/thanh toán sang GlossGenius; Writing Assistant mới ở mức dùng thử giới hạn; không có gói chỉ làm nội dung.
+- Nguồn: https://glossgenius.com/pricing ; https://glossgenius.com/marketer (truy cập 16/12/2026).
+
+### 1.2. Fresha — booking + marketplace beauty toàn cầu (có mục Nail Salon)
+- **Khách hàng:** salon/barber/nail/spa độc lập đến chuỗi lớn; nền tảng ghi "trusted by over 120,000 businesses".
+- **Marketing/AI:** marketing tools (deals, promotions, automated campaigns, client referrals), Facebook/Instagram bookings miễn phí; **AI Concierge** là add-on trả phí (trả lời tin nhắn/cuộc gọi).
+- **Giá (trang pricing chính thức, truy cập 16/12/2026):** Independent $19,95/tháng (1 người); Team $14,95/người đăng ký/tháng; Enterprise báo giá. Gồm 50 email marketing miễn phí/tháng rồi $0,02/email; marketing text $0,08/tin; tin nhắn tự động 100 tin miễn phí/tháng rồi $0,02/tin. Add-on AI Concierge: $29,95/tháng (chỉ messaging) hoặc $99,95/tháng (gọi + messaging, 200 phút). Phí marketplace: 20% một lần cho khách mới (tối thiểu $6). Trial 7 ngày.
+- **Mạnh:** rẻ, có marketplace kéo khách mới, booking qua Instagram/Facebook.
+- **Yếu:** AI Concierge tốn thêm $29,95–$99,95/tháng; phí 20% khách mới từ marketplace; AI chủ yếu trả lời tin/cuộc gọi, không phải lịch nội dung 1–14 ngày; vẫn cần đổi phần mềm booking.
+- Nguồn: https://www.fresha.com/pricing (truy cập 16/12/2026).
+
+### 1.3. Vagaro — phần mềm quản lý salon có mục Nail riêng
+- **Khách hàng:** salon, spa, nail, barber, fitness… tại Mỹ.
+- **Marketing/AI:** email marketing (miễn phí để bắt đầu) và text marketing (từ $20/tháng) là add-on; booking trên Instagram/Facebook/Apple Maps; "AI-powered business tools & marketing" và "Fill My Books (Vera)" dùng AI để tự quảng bá qua email/push/Daily Deals ("fees apply", không ghi giá cụ thể).
+- **Giá (trang pricing chính thức, truy cập 16/12/2026):** Standard $30/tháng (giá ưu đãi 6 tháng đầu $23,99/tháng); có lựa chọn $0/tháng nếu thu đủ phí giao dịch để bù subscription (có thể cộng platform fee tối đa 3%); thêm $10/lịch cho lịch thứ 2–7. Add-on: Text Marketing từ $20/tháng, Email Marketing free to start, Forms $10/tháng, MySite $20/tháng, Branded App $100/tháng. Trial 30 ngày.
+- **Mạnh:** hệ sinh thái rộng, nhiều add-on.
+- **Yếu:** tính năng marketing bị chia nhỏ thành add-on trả phí; giá thực tế phụ thuộc giao dịch; không có sản phẩm "chỉ nội dung".
+- Nguồn: https://www.vagaro.com/pricing (truy cập 16/12/2026).
+
+### 1.4. Booksy — booking + marketplace (có trang Nail salon software)
+- **Khách hàng:** salon, barber, nail… Mỹ và quốc tế; marketplace ghi 44 triệu khách hàng toàn cầu.
+- **Marketing/AI:** mọi công cụ marketing đi kèm gói: email marketing, **2.000 tin SMS marketing miễn phí/tháng**, template tin nhắn, nhóm khách hàng, automation (win-back, cảm ơn khách mới, sinh nhật), Flash Sales/Last Minute Discounts/Happy Hours, **Social Media Marketing Tool** ("instantly create and post social media content" từ review 5 sao, thông báo, ảnh tác phẩm), AI Receptionist (beta), review requests tự động, Reserve with Google.
+- **Giá (trang pricing chính thức, truy cập 16/12/2026):** $34,99/tháng + $20/tháng cho mỗi người thêm; Boost: 30% giá trị lần đầu của khách mới qua Boost, tối đa $100. Trial 14 ngày.
+- **Mạnh:** SMS marketing hào phóng (2.000 tin/tháng), marketplace lớn, giá một gói.
+- **Yếu:** đắt hơn NailMuse Starter/Pro khi có nhân viên thêm; social tool là tạo post từ review/tác phẩm, không phải lịch nội dung + chiến dịch đa kênh có chiến lược; vẫn gắn với việc dùng Booksy làm hệ thống chính.
+- Nguồn: https://biz.booksy.com/pricing ; https://biz.booksy.com/features/marketing-tools (truy cập 16/12/2026).
+
+### 1.5. StyleSeat — booking + marketplace + "full AI marketing suite" (có trang Nail artists)
+- **Khách hàng:** stylist, barber, nail artist, esthetician… tại Mỹ; marketplace "2M+ clients".
+- **Marketing/AI:** email + text marketing campaigns, automated reminders/follow-ups, rebooking nudges, loyalty/promos, **AI social post builder**, review requests, **AI assistant đặt lịch và trả lời 24/7**.
+- **Giá (trang chính thức /join/pricing19, truy cập 16/12/2026):** $19/tháng cho người mới (giá khuyến mãi có hạn) hoặc $199/năm, sau 21 ngày trial; blog chính thức của StyleSeat ghi giá thường là $35/tháng.
+- **Mạnh:** rẻ nhất trong nhóm all-in-one, có AI social post builder, marketing đi kèm không add-on.
+- **Yếu:** giá $19 là giá khuyến mãi; AI social post builder gắn trong hệ sinh thái StyleSeat; không có lịch nội dung 1–14 ngày/chiến dịch SMS–Email–IG DM độc lập; phải chuyển booking sang StyleSeat mới dùng trọn gói.
+- Nguồn: https://www.styleseat.com/join/pricing19 ; https://www.styleseat.com/blog/styleseat-review/ (truy cập 16/12/2026).
+
+### 1.6. Podium — reviews + inbox + text marketing + AI (gián tiếp, không chuyên salon)
+- **Khách hàng:** SMB nhiều ngành (auto, home services, retail, aesthetics…), ghi "Over 100K businesses".
+- **Marketing/AI:** review requests qua text (Google/Facebook), Text Marketing "generate and send high-converting text marketing campaigns using AI", AI Employee (trả lời, tóm tắt cuộc gọi, tự động hóa bán hàng/CSKH), webchat, inbox đa kênh.
+- **Giá:** trang https://www.podium.com/pricing/ yêu cầu chọn ngành/gặp sales, **không công bố giá** (truy cập 16/12/2026). Bên thứ ba (theoryroad.com, pabau.com, socialpilot.co) ghi Core ~$399/tháng, Pro ~$599/tháng, hợp đồng năm — **[Chưa xác minh]** từ Podium.
+- **Mạnh:** mạnh về xin review Google và nhắn tin chuyển đổi lead.
+- **Yếu:** đắt gấp nhiều lần NailMuse (theo nguồn thứ ba), không chuyên nail, không tạo lịch nội dung mạng xã hội.
+- Nguồn: https://www.podium.com/pricing/ (truy cập 16/12/2026).
+
+### 1.7. Empacer — trợ lý AI viết nội dung cho tiệm nail (đối thủ trực tiếp về "chỉ nội dung")
+- **Khách hàng:** SMB nhiều ngành, có trang riêng **AI Assistant for Nail Salons** (caption nail set, bài đăng, tin nhắn khách, trả lời review, cập nhật giá).
+- **Giá:** trang pricing không công bố giá cố định — người dùng phải làm quiz để xem gói ("The price depends on the offer available to you"), có gói 1/4/12 tuần (truy cập 16/12/2026). Công ty: EMPACER LIMITED (Cyprus).
+- **Mạnh:** tập trung vào viết nội dung, không buộc đổi phần mềm booking.
+- **Yếu:** không phải sản phẩm chuyên biệt cho nail (38 ngành), không thấy lịch nội dung + campaign SMS/Email/IG DM theo tình huống như NailMuse; giá không minh bạch.
+- Nguồn: https://www.empacer.com/pricing ; https://www.empacer.com/ai-assistant/nail-salons/ (truy cập 16/12/2026).
+
+### 1.8. Poppify — AI làm reel/video ngắn từ ảnh (gián tiếp, không chuyên salon)
+- **Khách hàng:** cá nhân/SMB có ảnh sản phẩm; không có trang riêng cho nail.
+- **Giá (trang chính thức, truy cập 16/12/2026):** 25 "seeds" miễn phí; $5,99/100 seeds (một reel từ ảnh riêng ≈ 1 seed ≈ 6¢; ảnh/voice/music AI 5 seeds); dịch vụ white-glove từ $1.500/tháng (30 reel/tháng).
+- **Mạnh:** rẻ, nhanh, tạo video từ ảnh; lập kế hoạch tuần + đăng bài.
+- **Yếu:** trọng tâm là video/reel, không có chiến dịch SMS/Email/IG DM hay lịch nội dung theo mục tiêu kinh doanh của tiệm nail; ít chuyên sâu ngành.
+- Nguồn: https://poppify.ai/ (truy cập 16/12/2026).
+
+---
+
+## 2. Số liệu thị trường Mỹ
+
+- **[Sự thật] Ngành "Personal Waxing & Nail Salons" (Mỹ, IBISWorld, báo cáo tháng 11/2026):** doanh thu **$27,9 tỷ năm 2026**; **352.000 doanh nghiệp** năm 2026 (tăng CAGR 3,8%/năm 2021–2026); doanh thu CAGR 2,4%/năm 2021–2026; lợi nhuận dự kiến 5,1% doanh thu; ngành phân mảnh cao, không công ty nào giữ >5% thị phần. Lưu ý: định nghĩa của IBISWorld bao gồm cả waxing và có thể gộp cả hộ/nonemployer. Nguồn: https://www.ibisworld.com/united-states/industry/personal-waxing-nail-salons/4411/ (truy cập 16/12/2026; số liệu nằm trong phần FAQ công khai của IBISWorld).
+- **[Sự thật] NAICS 812113 Nail Salons (dữ liệu liên bang do Palanor tổng hợp, truy cập 16/12/2026):**
+  - 34.914 cơ sở có trả lương (employer establishments) và 166.859 lao động — BLS QCEW, quý 2/2026.
+  - 33.212 cơ sở, 33.066 doanh nghiệp, doanh thu **$11,4 tỷ** — Economic Census 2022 (nguồn: U.S. Census Bureau).
+  - 34.417 cơ sở, 148.059 lao động, quỹ lương $3,9 tỷ — County Business Patterns 2023.
+  - Nguồn: https://palanor.com/industries/812113 (truy cập 16/12/2026). Lưu ý: QCEW/CBP chỉ đếm cơ sở có nhân viên; tech làm tự do/nonemployer không được đếm đủ → số tiệm thực tế cao hơn 35.000.
+- **[Sự thật] Yếu tố nhập cư:** UCLA "Nail Files" (2018) ghi đa số lao động tiệm nail tại Mỹ sinh ra ở Việt Nam (ví dụ 69% ở California, 73% ở Georgia trong mẫu nghiên cứu); Bảo tàng Lịch sử Quốc gia Smithsonian ghi "hơn một nửa số tiệm nail ở Mỹ do người Mỹ gốc Việt sở hữu". Nguồn: https://www.labor.ucla.edu/wp-content/uploads/2018/11/NAILFILES_FINAL.pdf ; https://americanhistory.si.edu/explore/stories/finding-sanctuary-unexpected-place (truy cập 16/12/2026).
+- **Tỷ lệ tiệm nail dùng mạng xã hội / booking online:** **không tìm thấy nguồn đáng tin** (số liệu quốc gia, khảo sát diện rộng) trong thời gian tra cứu. Không đưa con số ước đoán vào đây.
+- **[Suy luận]** Một mình NAICS 812113 đã có ~33–35 nghìn cơ sở có nhân viên, doanh thu $11,4 tỷ (2022); nếu chỉ cần ~0,1% trong số này trả $19–$39/tháng thì đã là hàng trăm khách hàng — quy mô thị trường không phải nút thắt, khả năng tiếp cận và thuyết phục trả tiền mới là nút thắt.
+
+---
+
+## 3. Khoảng trống & cơ hội cho NailMuse
+
+1. **Không đối thủ lớn nào định vị là "chỉ làm nội dung, không thay booking software".** Tất cả GlossGenius/Fresha/Vagaro/Booksy/StyleSeat đều bán hệ điều hành tiệm (booking + thanh toán). Chủ tiệm đã trả tiền cho một phần mềm khác sẽ không muốn đổi chỉ để lấy caption. NailMuse có thể bán như lớp cộng thêm, không cần migration. **[Suy luận từ bảng giá/tính năng ở mục 1]**
+2. **AI viết nội dung của đối thủ hoặc mới ở mức dùng thử, hoặc bị khoá sau gói đắt/add-on.** GlossGenius: Writing Assistant "Limited trial", agency Marketer chưa chốt giá; Fresha: AI Concierge $29,95–$99,95/tháng; Vagaro: Fill My Books "fees apply"; StyleSeat: AI social post builder chỉ có khi dùng hệ sinh thái StyleSeat. Chưa có công cụ nào quảng bá **lịch nội dung 1–14 ngày + campaign SMS/Email/IG DM theo tình huống (ngày vắng, khách quên, review, lễ, dịch vụ mới, refer-a-friend)** cho riêng tiệm nail. **[Sự thật về tính năng/giá, suy luận về khoảng trống]**
+3. **Yếu tố ngôn ngữ và văn hoá:** chủ tiệm/tech gốc Việt chiếm tỷ trọng lớn (mục 2). Một giao diện tiếng Việt đơn giản + caption tiếng Anh tự nhiên để đăng cho khách Mỹ là lợi thế khó bắt chước cho các app tổng quát. Đây là **[giả định cần kiểm chứng]** qua phỏng vấn, không phải sự thật đã đo.
+4. **Về giá:** Starter $19 ngang với Fresha Independent ($19,95) và giá khuyến mãi StyleSeat ($19) nhưng rẻ hơn đáng kể so với gói marketing thực tế của GlossGenius ($56/tháng trở lên cho Gold có text marketing + Google reviews), Vagaro cộng add-on, Booksy ($34,99 + $20/người) hay Podium (theo nguồn thứ ba ~$399/tháng). Tuy nhiên, người mua sẽ so sánh "$19 cho phần mềm làm hết mọi thứ" với "$19 chỉ cho nội dung" → cần định giá theo kết quả (lấp slot trống) và chứng minh tiết kiệm thời gian. **[Suy luận từ số liệu công khai]**
+5. **Rủi ro bị "nuốt tính năng":** GlossGenius đang đẩy Marketer (free early access) và StyleSeat đã có AI social post builder miễn phí trong gói → cửa sổ lợi thế hẹp, NailMuse cần nhanh và tập trung vào thứ họ chưa làm (chiến dịch đa kênh + ngách nail + song ngữ). **[Suy luận]**
+6. **Rào cản pháp lý khi gửi SMS:** campaign SMS/IG DM thực tế chịu quy định về tin nhắn quảng cáo và đăng ký số gửi (US 10DLC — chính Podium có nhắc "base 10DLC fee" trên trang pricing). Việc NailMuse chỉ *soạn nội dung* để chủ tiệm tự gửi qua công cụ sẵn có giúp giảm rủi ro này; nếu sau này gửi thay khách sẽ phải kiểm tra luật. **[Chưa xác minh chi tiết luật — cần chuyên gia trước khi gửi tin thay khách]**
+
+---
+
+## 4. Gợi ý điều chỉnh sản phẩm / định giá / marketing
+
+| Khu vực | Đề xuất | Căn cứ |
+|---|---|---|
+| Định vị | "Không thay phần mềm booking của bạn" — chỉ viết nội dung và kế hoạch đăng bài; dùng chung với GlossGenius/Fresha/Booksy/Vagaro/StyleSeat. | Cả 5 đối thủ all-in-one đều gắn marketing với việc dùng hệ thống của họ (mục 1). |
+| Định giá | Giữ Starter $19 (rào cản thấp, dưới Booksy/GlossGenius Gold/Booksy+team), nhưng cân nhắc Free là **1 lịch 7 ngày/tháng** thay vì "5 lượt" để khách thấy giá trị đủ dài (lịch 14 ngày đã hết 14 lượt). | Starter $19 phải rẻ hơn chi phí marketing của GlossGenius ($56), Vagaro text ($20 add-on), Fresha AI Concierge ($29,95). Free 5 lượt hiện tại **[suy luận]** quá ngắn để trải nghiệm lịch 14 ngày. |
+| Pro $39 | Phải bán bằng outcome: 1 campaign lấp ngày vắng / xin review / win-back + 14 ngày nội dung + nhiều thương hiệu/chi nhánh hoặc nhiều biến thể caption. Tránh chỉ hơn Starter ở "số lượt". | StyleSeat $19 đã có AI social post builder; GlossGenius Marketer miễn phí early access → Pro dễ bị so sánh nếu chỉ là số lượng. |
+| Ngách & ngôn ngữ | Giao diện + onboarding tiếng Việt, caption xuất tiếng Anh; thêm mẫu câu cho tình huống thật của tiệm nail (gel/dip/acrylic, walk-in, voucher, Tết/lễ, review Google). | Smithsonian/UCLA: đa số chủ/lao động tiệm nail là người gốc Việt; Empacer/Poppify không có tiếng Việt hay chuyên ngành nail. |
+| Kênh tiếp cận | Thử trước: nhóm Facebook chủ tiệm nail người Việt, đại lý bán sỉ đồ nghề/hóa chất nail, tiệm nail trong 1 thành phố cụ thể (concierge MVP: tự viết lịch 14 ngày cho 5–10 tiệm, đo tỷ lệ dùng thật). | **[Suy luận]** cộng đồng người Việt tập trung, giới thiệu truyền miệng cao; chưa có số liệu kênh nào cho ngành này. |
+| Bằng chứng cần thu | Phỏng vấn 10–15 chủ tiệm: đang dùng phần mềm gì, trả bao nhiêu, ai viết caption, mất bao lâu, có sẵn sàng trả $19–$39 không; đối chiếu với mức $0–$35 họ đã trả cho công cụ khác. | Chưa có bằng chứng sẵn lòng trả tiền nào ngoài suy luận giá đối thủ. |
+| Không nên | Không xây booking/thanh toán, không tự động đăng thay khách ở giai đoạn đầu, không định vị "rẻ hơn GlossGenius" (dễ thua so sánh cả gói). | **[Suy luận]** giữ MVP nhỏ, tránh cạnh tranh trực diện với nền tảng vốn lớn. |
+
+---
+
+## 5. Giới hạn nghiên cứu
+- Trang giá Podium không hiển thị giá công khai; số $399/$599 chỉ từ bên thứ ba, chưa xác minh.
+- Empacer không công bố giá; chỉ xác nhận mô hình thuê bao qua quiz.
+- Không tìm được thống kê đáng tin về tỷ lệ tiệm nail Mỹ dùng mạng xã hội / booking online; không tìm được khảo sát mức sẵn lòng trả cho AI content trong ngành nail.
+- Giá các nền tảng có khuyến mãi/thay đổi theo ngày; cần kiểm tra lại trước khi đưa vào landing page hoặc tài liệu bán hàng.
+- Số IBISWorld, BLS, Census là số thống kê từ trang công khai (IBISWorld FAQ, Palanor tổng hợp); chưa mua báo cáo gốc.

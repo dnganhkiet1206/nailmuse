@@ -1,0 +1,591 @@
+import type {
+  CampaignInput,
+  CalendarInput,
+  GeneratedCampaign,
+  GeneratedPost,
+  Profile,
+} from "./types";
+import type { CampaignTypeValue, GoalValue, Platform } from "./options";
+import { dayLabelFor } from "./dates";
+
+const FORMATS_BY_PLATFORM: Record<string, string[]> = {
+  Instagram: ["Reel", "Carousel", "Single image", "Carousel", "Reel"],
+  Facebook: ["Single image", "Carousel", "Reel"],
+  TikTok: ["Short video"],
+  "Google Business Profile": ["Google update"],
+};
+
+const BEST_TIME: Record<string, string> = {
+  Instagram: "7:00 PM",
+  Facebook: "12:00 PM",
+  TikTok: "8:00 PM",
+  "Google Business Profile": "10:00 AM",
+};
+
+const BASE_TAGS = [
+  "#nails",
+  "#nailart",
+  "#naildesign",
+  "#manicure",
+  "#pedicure",
+  "#gelmanicure",
+  "#gelx",
+  "#nailinspo",
+  "#nailsoftheday",
+  "#nailtrends",
+  "#selfcare",
+  "#freshset",
+  "#chromenails",
+  "#catnails",
+  "#nailtech",
+  "#nailstagram",
+];
+
+const FALLBACK_OFFERS: Partial<Record<string, string>> = {
+  fill_slow_days: "ask about this week's weekday special",
+  win_back: "a little welcome-back thank-you from us",
+  holiday: "a festive set for the season",
+  slow_day: "ask about this week's weekday special",
+  new_service: "a new service we think you'll love",
+  referral: "a thank-you perk for you and your friend",
+  default: "a little something special",
+};
+
+function fill(template: string, vars: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => vars[key] ?? "");
+}
+
+function topService(services: string): string {
+  const first = services
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find(Boolean);
+  if (!first) return "";
+  return first
+    .replace(/\s*[-–—|]\s*\$?\d.*$/, "")
+    .replace(/\s*\$?\d+(\.\d+)?\s*$/, "")
+    .replace(/^[-•*]\s*/, "")
+    .trim();
+}
+
+function buildVars(
+  profile: Profile,
+  offerFallbackKey: string,
+  offerOverride?: string,
+): Record<string, string> {
+  const salon = profile.salonName.trim() || "our nail studio";
+  const cityRaw = profile.city.trim();
+  const fallbackOffer =
+    FALLBACK_OFFERS[offerFallbackKey] ?? FALLBACK_OFFERS.default;
+  return {
+    salon,
+    city: cityRaw || "your neighborhood",
+    service: topService(profile.services) || "fresh gel manicure",
+    offer: offerOverride?.trim() || profile.offer.trim() || fallbackOffer || "",
+    link: profile.bookingLink.trim() || "the link in bio",
+    specialties: profile.specialties.trim() || "custom nail art",
+    cityTag: cityRaw
+      ? `#${cityRaw.split(",")[0].replace(/[^a-z0-9]/gi, "").toLowerCase()}nails`
+      : "",
+  };
+}
+
+function hashtagsFor(
+  platform: string,
+  index: number,
+  vars: Record<string, string>,
+): string[] {
+  if (platform === "Google Business Profile") return [];
+  const pool = [...BASE_TAGS];
+  if (vars.cityTag && vars.cityTag.length > 3) pool.push(vars.cityTag);
+  const tags: string[] = [];
+  for (let k = 0; k < 9; k += 1) {
+    tags.push(pool[(index * 3 + k) % pool.length]);
+  }
+  return Array.from(new Set(tags));
+}
+
+function formatFor(platform: string, index: number): string {
+  const list = FORMATS_BY_PLATFORM[platform] ?? ["Single image"];
+  return list[index % list.length];
+}
+
+interface PostTemplate {
+  goals: GoalValue[];
+  hook: string;
+  caption: string;
+  visual: string;
+  cta: string;
+}
+
+const POST_TEMPLATES: PostTemplate[] = [
+  // ---- more_bookings ----
+  {
+    goals: ["more_bookings"],
+    hook: "Your sign to book that fresh set 💅",
+    caption:
+      "{salon} has openings this week — and your next {service} is waiting. Whether you want clean classics or a full design moment, we've got you. Tap {link} to grab your spot before the weekend fills up.",
+    visual:
+      "10-second Reel: slow pan across 4 fresh sets, trending audio, text overlay 'openings this week'.",
+    cta: "Book your appointment",
+  },
+  {
+    goals: ["more_bookings"],
+    hook: "Before vs. after: the reset your hands deserve",
+    caption:
+      "A little self-care goes a long way. Swipe through this week's transformations at {salon} — from grown-out gels to glossy, healthy sets. Ready for your turn? Book at {link}.",
+    visual:
+      "Carousel of 5 before/after pairs, hands only, natural window light.",
+    cta: "Book your glow-up",
+  },
+  {
+    goals: ["more_bookings"],
+    hook: "Not sure what to ask for? Start here.",
+    caption:
+      "Bring us a vibe, a color, or a screenshot — we'll handle the rest. Our nail techs at {salon} in {city} love a good 'make it cute' challenge. Save this post for your next appointment and book at {link}.",
+    visual:
+      "Carousel: 6 design ideas labeled by name (cat-eye, chrome French, milky white, etc.).",
+    cta: "Save & book",
+  },
+  {
+    goals: ["more_bookings"],
+    hook: "Weekend nails > everything else",
+    caption:
+      "Friday, Saturday, Sunday — whatever day you're planning, don't wait until the last minute. {salon} books up fast. Reserve your {service} now at {link}.",
+    visual:
+      "Single photo: hand holding an iced coffee with a fresh set in natural light.",
+    cta: "Reserve your spot",
+  },
+  {
+    goals: ["more_bookings"],
+    hook: "The 3-week refresh is a real thing",
+    caption:
+      "Watching your cuticles grow out? Same. Keep your set looking brand new with a quick fill at {salon}. Message us or book at {link}.",
+    visual:
+      "Side-by-side: week 1 vs. week 3 nails, text overlay 'time for a fill?'.",
+    cta: "Book a fill",
+  },
+  {
+    goals: ["more_bookings"],
+    hook: "Your first visit to {salon}, explained",
+    caption:
+      "Step 1: pick your design. Step 2: get comfy. Step 3: leave obsessed. New clients — mention this post when you book. See you at {link}.",
+    visual:
+      "Reel: 10-second tour from the front door to a finished set.",
+    cta: "Book your first visit",
+  },
+  {
+    goals: ["more_bookings"],
+    hook: "POV: you finally found your nail salon",
+    caption:
+      "Clean tools, cozy chairs, and techs who actually listen. That's {salon} in {city}. Come see what the hype is about — book at {link}.",
+    visual:
+      "Reel: cozy salon b-roll plus a smiling client showing her nails (with permission).",
+    cta: "Come see us",
+  },
+  {
+    goals: ["more_bookings"],
+    hook: "Gel or dip — which one are you?",
+    caption:
+      "Gel for that glassy shine. Dip for extra durability. Not sure? Ask us at your next visit and we'll match you with the right one. Book at {link}.",
+    visual: "Carousel comparing a gel set and a dip set side by side.",
+    cta: "Book your set",
+  },
+
+  // ---- fill_slow_days ----
+  {
+    goals: ["fill_slow_days"],
+    hook: "Tuesday just got a lot cuter ✨",
+    caption:
+      "Slow-day perk at {salon}: {offer}. The chairs are cozy, the playlist is on, and your schedule is wide open. Claim it at {link}.",
+    visual:
+      "Story/Reel: empty-chair shot with text 'Walk-ins welcome today'.",
+    cta: "Claim Tuesday",
+  },
+  {
+    goals: ["fill_slow_days"],
+    hook: "Midweek = the best time to get your nails done",
+    caption:
+      "No wait, no rush. Book a {service} on a Tuesday or Wednesday at {salon} and glide through your week with fresh nails. Book at {link}.",
+    visual:
+      "Single graphic: calendar highlighting Tue/Wed with open time slots.",
+    cta: "Book midweek",
+  },
+  {
+    goals: ["fill_slow_days"],
+    hook: "Lunch break? We've got time for a mini reset.",
+    caption:
+      "Need a quick refresh before your afternoon meeting? Pop in on a slower weekday — we'll have you in and out. Message us or book at {link}.",
+    visual: "Reel: 15-second 'lunch break manicure' time-lapse.",
+    cta: "Message us",
+  },
+  {
+    goals: ["fill_slow_days"],
+    hook: "Walk-ins welcome on Wednesdays",
+    caption:
+      "Forgot to book? No problem. {salon} has open chairs on Wednesdays — come through for a {service} or a quick shape and polish. See you soon — details at {link}.",
+    visual:
+      "Story with location tag and text overlay showing Wednesday walk-in hours.",
+    cta: "Drop by Wednesday",
+  },
+  {
+    goals: ["fill_slow_days"],
+    hook: "Slow day special at {salon}",
+    caption:
+      "Because Tuesdays deserve a little treat too: {offer}. Tag your nail bestie who needs a midweek reset. Book at {link}.",
+    visual:
+      "Carousel: 3 sets from a previous weekday plus one text slide with the offer.",
+    cta: "Tag a friend",
+  },
+  {
+    goals: ["fill_slow_days"],
+    hook: "Treat your Wednesday self",
+    caption:
+      "Halfway through the week = permission to pamper yourself. Book a weekday appointment at {salon} and make the rest of the week feel easier. Book at {link}.",
+    visual: "Photo: fresh manicure holding a coffee, warm filter.",
+    cta: "Book Wednesday",
+  },
+  {
+    goals: ["fill_slow_days"],
+    hook: "Open chairs don't stay open long",
+    caption:
+      "This week's open spots at {salon}: Tuesday and Wednesday afternoon. Beat the weekend rush and grab one now at {link}.",
+    visual:
+      "Story: screenshot-style graphic listing this week's open days and times.",
+    cta: "Grab a spot",
+  },
+
+  // ---- grow_instagram ----
+  {
+    goals: ["grow_instagram"],
+    hook: "Save this for your next nail appointment",
+    caption:
+      "6 design ideas we're obsessed with at {salon} right now — from milky chrome to cherry red French. Which one is going on your Pinterest board? Drop a number below and book at {link}.",
+    visual: "Carousel: 6 designs with big numbers on each slide.",
+    cta: "Comment your favorite",
+  },
+  {
+    goals: ["grow_instagram"],
+    hook: "Trend check: is this the color of the season?",
+    caption:
+      "Everyone at {salon} is asking for this shade. Wear it alone for a clean look or pair it with chrome for a little extra. Book at {link}.",
+    visual: "Reel: color swatches followed by a glossy set reveal.",
+    cta: "Book this trend",
+  },
+  {
+    goals: ["grow_instagram"],
+    hook: "Things we wish clients knew before their appointment",
+    caption:
+      "1) Save the design inspo. 2) Come with clean hands. 3) Tell us if you're sensitive to strong scents. 4) Have fun. Book at {link}.",
+    visual: "Reel: nail tech talking to camera with text overlays.",
+    cta: "Save these tips",
+  },
+  {
+    goals: ["grow_instagram"],
+    hook: "This or that: nail edition",
+    caption:
+      "Chrome or matte? Almond or square? Choose your combo in the comments and let's see which wins. Book your winner at {link}.",
+    visual: "Carousel of 'this or that' pairs.",
+    cta: "Vote in the comments",
+  },
+  {
+    goals: ["grow_instagram"],
+    hook: "Meet the hands behind {salon}",
+    caption:
+      "Every set you see here is done with love, patience, and a little perfectionism. Follow along for weekly nail inspo and book at {link}.",
+    visual: "Reel: team intro, about 2 seconds per tech.",
+    cta: "Follow & book",
+  },
+  {
+    goals: ["grow_instagram"],
+    hook: "A day at {salon} 😌",
+    caption:
+      "From the first coffee to the last top coat — this is what a day here looks like. Come see us in {city}. Book at {link}.",
+    visual: "Reel: behind-the-scenes montage of a full salon day.",
+    cta: "Book a visit",
+  },
+  {
+    goals: ["grow_instagram"],
+    hook: "Rate this set from 1–10",
+    caption:
+      "Our client trusted us with 'something fun and a little sparkly' — here's what we came up with. Think you can top it? Book at {link}.",
+    visual: "Single close-up photo of the sparkly design in good lighting.",
+    cta: "Rate in the comments",
+  },
+
+  // ---- win_back ----
+  {
+    goals: ["win_back"],
+    hook: "We miss you at {salon}! 💌",
+    caption:
+      "It's been a minute since we've seen you. Our chairs are ready whenever you are — come back for a {service} and let's catch up. Book at {link}.",
+    visual:
+      "Story/Post: cream background with text 'We saved your seat'.",
+    cta: "Book a comeback",
+  },
+  {
+    goals: ["win_back"],
+    hook: "Your nails called — they're ready for a refresh",
+    caption:
+      "Life gets busy, we get it. If your last set is grown out and your cuticles are begging for help, we've got you. Book your reset at {salon} via {link}.",
+    visual: "Photo: 'grown-out to glow' before/after.",
+    cta: "Book your reset",
+  },
+  {
+    goals: ["win_back"],
+    hook: "A little welcome-back surprise",
+    caption:
+      "We love seeing familiar faces at {salon}. Come back this month and mention this post for {offer}. Book at {link}.",
+    visual: "Reel: nail reveal with text overlay 'welcome back offer'.",
+    cta: "Claim your welcome back",
+  },
+  {
+    goals: ["win_back"],
+    hook: "New designs, same cozy chair",
+    caption:
+      "Since your last visit we've been practicing new designs — chrome, sweetheart French, and the cleanest cat-eye. Come see what's new at {salon}. Book at {link}.",
+    visual: "Carousel: 4 new designs on clients (with permission).",
+    cta: "See what's new",
+  },
+  {
+    goals: ["win_back"],
+    hook: "It's been too long, friend",
+    caption:
+      "Consider this your gentle sign to book that appointment. {salon} is ready for you — same chair, fresh nails. Book at {link}.",
+    visual:
+      "Single photo: empty chair with fresh flowers, text 'your seat is saved'.",
+    cta: "Book now",
+  },
+  {
+    goals: ["win_back"],
+    hook: "Come back and bring your bestie",
+    caption:
+      "Book a visit at {salon} this week and bring a friend who's never been — {offer}. Twice the self-care, twice the fun. Book at {link}.",
+    visual: "Photo: two friends showing matching sets.",
+    cta: "Book for two",
+  },
+
+  // ---- holiday ----
+  {
+    goals: ["holiday"],
+    hook: "Holiday nails: booked, done, glowing ✨",
+    caption:
+      "The calendar fills up fast this time of year. Get your holiday set at {salon} before the rush — think velvet reds, gold accents, and a little sparkle. Book at {link}.",
+    visual: "Reel: holiday nail reveal with festive audio.",
+    cta: "Book your holiday set",
+  },
+  {
+    goals: ["holiday"],
+    hook: "Your holiday party outfit starts at your fingertips",
+    caption:
+      "The outfit is picked, the plans are made. Now for the nails. {salon} has holiday-ready designs for every vibe. Book at {link}.",
+    visual:
+      "Carousel: 5 holiday nail designs (classic, sparkly, short, long).",
+    cta: "Book holiday nails",
+  },
+  {
+    goals: ["holiday"],
+    hook: "Last-minute gift idea: self-care",
+    caption:
+      "Gift card? Check. Pretty nails? Double check. Treat yourself (or someone you love) at {salon} and book at {link}.",
+    visual:
+      "Single photo: gift-card-style graphic next to a fresh set.",
+    cta: "Book or gift",
+  },
+  {
+    goals: ["holiday"],
+    hook: "Holiday hours are filling up",
+    caption:
+      "A friendly reminder to book your holiday appointment at {salon} early. Snag a spot before your week gets busy at {link}.",
+    visual: "Story: list of available holiday appointment slots.",
+    cta: "Book early",
+  },
+  {
+    goals: ["holiday"],
+    hook: "Velvet nails for the season",
+    caption:
+      "Deep reds, warm browns, and a touch of gold — this season's shades look even better in person. Try one at {salon} and book at {link}.",
+    visual: "Reel: colors swatched on nails in daylight.",
+    cta: "Book seasonal color",
+  },
+  {
+    goals: ["holiday"],
+    hook: "Take a little break from the holiday rush",
+    caption:
+      "Between the shopping and the wrapping, don't forget to relax. Book a {service} at {salon} and let us take care of the rest. Book at {link}.",
+    visual: "Photo: warm, cozy salon setup with soft lights.",
+    cta: "Book your break",
+  },
+];
+
+export function buildTemplateCalendar(
+  profile: Profile,
+  input: CalendarInput,
+): GeneratedPost[] {
+  const vars = buildVars(profile, input.goal);
+  const pool = POST_TEMPLATES.filter((t) => t.goals.includes(input.goal));
+  const list = pool.length ? pool : POST_TEMPLATES;
+  const platforms: Platform[] = input.platforms.length
+    ? input.platforms
+    : ["Instagram"];
+  const posts: GeneratedPost[] = [];
+
+  for (let i = 0; i < input.days; i += 1) {
+    const tpl = list[i % list.length];
+    const platform = platforms[i % platforms.length];
+    posts.push({
+      day: dayLabelFor(i, input.startDate),
+      platform,
+      format: formatFor(platform, i),
+      hook: fill(tpl.hook, vars),
+      caption: fill(tpl.caption, vars),
+      hashtags: hashtagsFor(platform, i, vars),
+      visualIdea: tpl.visual,
+      cta: tpl.cta,
+      bestTime: BEST_TIME[platform] ?? "7:00 PM",
+    });
+  }
+  return posts;
+}
+
+interface CampaignTemplate {
+  title: string;
+  subject: string;
+  smsHeadline: string;
+  sms: string;
+  email: string;
+  dmHeadline: string;
+  dm: string;
+  cta: string;
+  tips: string[];
+}
+
+const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
+  slow_day: {
+    title: "Slow-day filler",
+    subject: "A little midweek treat from {salon} 💅",
+    smsHeadline: "Midweek openings",
+    sms: "{salon}: we have open chairs this Tuesday & Wednesday — {offer}. Book: {link}",
+    email:
+      "Hi there,\n\nTuesdays have a bad reputation — we think they deserve better.\n\nThis week, {salon} has open chairs on Tuesday and Wednesday, and we're making it worth your while: {offer}.\n\nBring a friend, bring a book, or just bring yourself. We'll take care of the rest.\n\nBook your midweek appointment here: {link}\n\nSee you soon,\n{salon}",
+    dmHeadline: "Midweek openings 💅",
+    dm: "Hey! We have a few open spots this Tuesday & Wednesday at {salon} — {offer}. Want me to send over the times?",
+    cta: "Book a midweek appointment",
+    tips: [
+      "Send it Monday morning so clients can plan their week around it.",
+      "Only text clients who opted in, and keep the opt-out line on every SMS.",
+      "Offer a real, limited perk (for example a weekday add-on) instead of a vague discount.",
+    ],
+  },
+  win_back: {
+    title: "Win-back",
+    subject: "We saved your seat, {city} 💌",
+    smsHeadline: "We miss you!",
+    sms: "We miss you at {salon}! Come back for a {service} — {offer}. Book: {link}",
+    email:
+      "Hi there,\n\nIt's been a little while since your last visit to {salon}, and your chair has been looking a bit lonely.\n\nA lot has happened since then: new designs, fresh color options, and the same team you know. We'd love to welcome you back with {offer}.\n\nReady when you are — book here: {link}\n\nWarmly,\n{salon}",
+    dmHeadline: "We miss you at {salon} 💌",
+    dm: "Hi! It's been a minute since your last visit to {salon} — we'd love to have you back. {offer}. Want to grab a spot this week?",
+    cta: "Book a comeback appointment",
+    tips: [
+      "Target clients who haven't visited in 6–10 weeks.",
+      "A warm, personal tone works better than a hard discount.",
+      "Cap the offer to a set window so it feels like a real invitation.",
+    ],
+  },
+  review_request: {
+    title: "Review request",
+    subject: "How did we do, {city}? ⭐",
+    smsHeadline: "Quick favor?",
+    sms: "Thanks for visiting {salon}! If you loved your nails, would you leave us a quick Google review? It means a lot: {link}",
+    email:
+      "Hi there,\n\nThank you for choosing {salon} — we loved having you in the chair.\n\nIf you're happy with your nails, would you take 30 seconds to leave us a Google review? It helps other people in {city} find us.\n\nLeave a review here: {link}\n\nThank you,\n{salon}",
+    dmHeadline: "Quick favor ⭐",
+    dm: "Hi! Thanks so much for visiting {salon}. If you're loving your nails, would you mind leaving us a quick Google review? It really helps us out!",
+    cta: "Leave a Google review",
+    tips: [
+      "Send it within 24 hours of the appointment while the visit is fresh.",
+      "Paste your actual Google review link in place of the booking link.",
+      "Never offer a discount in exchange for a review — it violates Google's policy.",
+    ],
+  },
+  holiday: {
+    title: "Holiday promo",
+    subject: "Holiday nails are booking fast ✨",
+    smsHeadline: "Holiday bookings open",
+    sms: "{salon}: holiday appointment slots are open! {offer}. Book early: {link}",
+    email:
+      "Hi there,\n\nThe busiest nail season of the year is here — and {salon} is ready for it.\n\nThink velvet reds, gold accents, and a little sparkle for every party on your calendar. Holiday slots fill up fast, so we recommend booking early: {offer}.\n\nReserve your holiday appointment here: {link}\n\nHappy holidays,\n{salon}",
+    dmHeadline: "Holiday nails ✨",
+    dm: "Hi! Holiday appointment slots at {salon} are open — {offer}. Want me to send you the available times before they fill up?",
+    cta: "Book your holiday appointment",
+    tips: [
+      "Send it 3–4 weeks before the holiday you're promoting.",
+      "Add your holiday hours and last booking date so clients plan ahead.",
+      "Post the same message as a Story with a countdown sticker.",
+    ],
+  },
+  new_service: {
+    title: "New service announcement",
+    subject: "New at {salon}: {service} ✨",
+    smsHeadline: "Something new at {salon}",
+    sms: "{salon}: we just added {service} to the menu! {offer}. Book: {link}",
+    email:
+      "Hi there,\n\nWe're excited to share something new at {salon}: {service}.\n\n[Add 2–3 sentences about what makes it special, who it's for, and how long it takes.]\n\nAs one of the first to try it, {offer}.\n\nBook your appointment here: {link}\n\nSee you soon,\n{salon}",
+    dmHeadline: "Something new at {salon}",
+    dm: "Hi! We just added {service} to our menu at {salon} — {offer}. Want to be one of the first to try it?",
+    cta: "Try the new service",
+    tips: [
+      "Fill in the short bracket with the details of your new service before sending.",
+      "Pair the announcement with a photo or Reel of the finished result.",
+      "Feature a client reaction or before/after to make it tangible.",
+    ],
+  },
+  referral: {
+    title: "Refer-a-friend",
+    subject: "Share the good nails 💅",
+    smsHeadline: "Give $10, get $10 (edit to fit)",
+    sms: "{salon}: love your nails? Share us with a friend! {offer}. Book: {link}",
+    email:
+      "Hi there,\n\nA fresh set is even better when you get to share it.\n\nKnow a friend, coworker, or sister who's been looking for a nail home? Send them our way — {offer}.\n\nJust have them mention your name when they book at {link}\n\nThank you for spreading the word,\n{salon}",
+    dmHeadline: "Share the good nails 💅",
+    dm: "Hi! Love having you at {salon}. Know a friend who needs a nail day? Send them our way — {offer}.",
+    cta: "Refer a friend",
+    tips: [
+      "Replace the placeholder offer with your real referral perk.",
+      "Ask happy clients right after they compliment their set.",
+      "Track referrals with a simple 'How did you hear about us?' field at booking.",
+    ],
+  },
+};
+
+export function buildTemplateCampaign(
+  profile: Profile,
+  input: CampaignInput,
+): GeneratedCampaign {
+  const vars = buildVars(profile, input.campaignType, input.offer);
+  const tpl = CAMPAIGN_TEMPLATES[input.campaignType];
+
+  let headline: string;
+  let body: string;
+
+  if (input.channel === "SMS") {
+    headline = fill(tpl.smsHeadline, vars);
+    body = `${fill(tpl.sms, vars)} Reply STOP to opt out.`;
+  } else if (input.channel === "Email") {
+    headline = fill(tpl.subject, vars);
+    body = fill(tpl.email, vars);
+  } else {
+    headline = fill(tpl.dmHeadline, vars);
+    body = fill(tpl.dm, vars);
+  }
+
+  return {
+    title: fill(tpl.title, vars),
+    channel: input.channel,
+    headline,
+    body,
+    cta: fill(tpl.cta, vars),
+    tips: tpl.tips,
+  };
+}

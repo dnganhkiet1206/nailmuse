@@ -1,0 +1,171 @@
+import type { Metadata } from "next";
+import LegalShell from "@/components/LegalShell";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "How NailMuse handles your account, salon profile and saved content.",
+};
+
+export default function PrivacyPage() {
+  return (
+    <LegalShell title="Privacy Policy">
+      <section>
+        <h2>1. The short version</h2>
+        <p>
+          NailMuse helps nail salons write marketing content. To do that we store
+          the account details, salon profile and saved content you give us — and
+          not much else. You can download or delete everything from your Salon
+          settings at any time.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. What we collect</h2>
+        <ul>
+          <li>
+            <strong>Account details:</strong> your email address, a securely
+            hashed password (we never store the plain password) and your plan.
+          </li>
+          <li>
+            <strong>Salon profile:</strong> salon name, city, services and
+            prices, specialties, tone, booking link, target clients and current
+            offer that you choose to enter.
+          </li>
+          <li>
+            <strong>Content you generate or edit:</strong> captions, campaigns,
+            hashtags, visual ideas, notes and statuses saved in your library.
+          </li>
+          <li>
+            <strong>Usage counters:</strong> how many generations you have used
+            in the current month, so plan limits work.
+          </li>
+          <li>
+            <strong>Technical basics:</strong> a session cookie so you stay
+            logged in, plus standard server logs (such as IP address and
+            request time) kept for security and troubleshooting.
+          </li>
+        </ul>
+        <p>
+          NailMuse does not ask for and does not intend to store your clients’
+          personal information, payment card details or government IDs. Please
+          don’t enter client data into captions, notes or your salon profile.
+        </p>
+      </section>
+
+      <section>
+        <h2>3. How we use it</h2>
+        <ul>
+          <li>To create, save and show your content when you ask for it.</li>
+          <li>To apply monthly plan limits and prevent abuse.</li>
+          <li>To keep your account secure and debug problems.</li>
+          <li>
+            To process payments if and when paid plans are switched on (a
+            payment provider such as Stripe would handle card data — we would
+            not see your full card number).
+          </li>
+        </ul>
+        <p>
+          We do not sell your personal information and we do not use your salon
+          content to advertise to your clients.
+        </p>
+      </section>
+
+      <section>
+        <h2>4. Who we share it with</h2>
+        <ul>
+          <li>
+            <strong>AI provider (if enabled):</strong> when live AI writing is
+            switched on, your salon profile, brief and notes are sent to the
+            configured AI provider to generate the requested content.
+          </li>
+          <li>
+            <strong>Hosting and infrastructure providers:</strong> the servers
+            and database that run NailMuse.
+          </li>
+          <li>
+            <strong>Payment provider:</strong> once paid plans launch, to
+            process subscriptions and invoices.
+          </li>
+          <li>
+            <strong>Legal reasons:</strong> if required by law or to protect the
+            rights and safety of users.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>5. Demo workspaces</h2>
+        <p>
+          When you click “Try the demo”, a temporary guest workspace is created
+          with a fictional sample salon. Guest workspaces are deleted
+          automatically once they are more than 24 hours old (cleanup runs
+          whenever a new demo workspace is opened).
+        </p>
+      </section>
+
+      <section>
+        <h2>6. How long we keep data</h2>
+        <p>
+          Active accounts keep their data until you delete the account. Guest
+          demo workspaces are removed automatically after 24 hours. When you
+          delete your account, your login, salon profile, saved content and
+          usage history are deleted immediately from the active database;
+          routine backups, if any, expire on their normal short cycle.
+        </p>
+      </section>
+
+      <section>
+        <h2>7. Your choices and rights</h2>
+        <ul>
+          <li>
+            <strong>Download:</strong> in Salon settings → “Export my data” get
+            a JSON file with your profile and saved content.
+          </li>
+          <li>
+            <strong>Delete:</strong> in Salon settings → “Delete my account”
+            removes your account and all of its data.
+          </li>
+          <li>
+            <strong>Correct:</strong> edit your salon profile, or ask us using
+            the contact below.
+          </li>
+        </ul>
+        <p>
+          Depending on where you live (for example California or the EU), you
+          may have additional privacy rights such as access, correction or
+          deletion. Contact us using the details below and we will respond as
+          required by applicable law.
+        </p>
+      </section>
+
+      <section>
+        <h2>8. Cookies</h2>
+        <p>
+          We use one essential cookie to keep you logged in. We do not use
+          advertising cookies or third-party tracking pixels on this site.
+        </p>
+      </section>
+
+      <section>
+        <h2>9. Security &amp; children</h2>
+        <p>
+          Passwords are hashed with scrypt, sessions use HTTP-only cookies, and
+          every account can only see its own content. No system is perfectly
+          secure, so use a unique password. NailMuse is a business tool for
+          adults and is not directed to children under 16.
+        </p>
+      </section>
+
+      <section>
+        <h2>10. Changes and contact</h2>
+        <p>
+          If we make important changes we will update this page and the “Last
+          updated” date; material changes will be communicated to account
+          holders before they take effect. Questions or requests:{" "}
+          <strong>[your contact email]</strong> · [your business name and
+          mailing address].
+        </p>
+      </section>
+    </LegalShell>
+  );
+}

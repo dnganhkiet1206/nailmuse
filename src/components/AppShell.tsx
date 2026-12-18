@@ -1,0 +1,245 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import type { ComponentType, ReactNode, SVGProps } from "react";
+import {
+  CalendarIcon,
+  CloseIcon,
+  FolderIcon,
+  LogOutIcon,
+  MegaphoneIcon,
+  MenuIcon,
+  SettingsIcon,
+  SparklesIcon,
+} from "./icons";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+}
+
+const NAV: NavItem[] = [
+  { href: "/app", label: "Overview", icon: SparklesIcon },
+  { href: "/app/create", label: "Content calendar", icon: CalendarIcon },
+  { href: "/app/campaigns", label: "Campaigns", icon: MegaphoneIcon },
+  { href: "/app/library", label: "Library", icon: FolderIcon },
+  { href: "/app/settings", label: "Salon settings", icon: SettingsIcon },
+];
+
+export function BrandMark({ light = false }: { light?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-2.5">
+      <span
+        className={`flex h-9 w-9 items-center justify-center rounded-full ${
+          light ? "bg-white/15 text-white" : "bg-plum text-white"
+        }`}
+      >
+        <SparklesIcon className="h-4 w-4" />
+      </span>
+      <span
+        className={`font-display text-xl font-semibold tracking-tight ${
+          light ? "text-white" : "text-ink"
+        }`}
+      >
+        NailMuse
+      </span>
+    </span>
+  );
+}
+
+function SidebarContent({
+  pathname,
+  salonName,
+  email,
+  planLabel,
+  isDemo,
+  loggingOut,
+  onNavigate,
+  onLogout,
+}: {
+  pathname: string;
+  salonName: string;
+  email: string;
+  planLabel: string;
+  isDemo: boolean;
+  loggingOut: boolean;
+  onNavigate?: () => void;
+  onLogout: () => void;
+}) {
+  return (
+    <div className="flex h-full flex-col">
+      <div className="px-5 pb-6 pt-6">
+        <Link href="/app" onClick={onNavigate} className="inline-flex">
+          <BrandMark />
+        </Link>
+        <p className="mt-4 truncate text-sm font-semibold text-ink">
+          {salonName || "Your salon"}
+        </p>
+        <div className="mt-1 flex items-center gap-2">
+          <span className="pill-plum">{planLabel} plan</span>
+          {isDemo && <span className="pill-rose">Demo workspace</span>}
+        </div>
+      </div>
+
+      <nav className="flex-1 space-y-1 px-3">
+        {NAV.map((item) => {
+          const active =
+            item.href === "/app"
+              ? pathname === "/app"
+              : pathname.startsWith(item.href);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onNavigate}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                active
+                  ? "bg-plum text-white shadow-sm"
+                  : "text-muted hover:bg-sand hover:text-ink"
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="border-t border-line px-5 py-4">
+        <p className="truncate text-xs text-muted" title={email}>
+          {email}
+        </p>
+        <button
+          type="button"
+          onClick={onLogout}
+          disabled={loggingOut}
+          className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-muted transition hover:text-rose-dark disabled:opacity-50"
+        >
+          <LogOutIcon className="h-4 w-4" />
+          {loggingOut ? "Logging out…" : "Log out"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function AppShell({
+  children,
+  email,
+  planLabel,
+  salonName,
+  isDemo,
+}: {
+  children: ReactNode;
+  email: string;
+  planLabel: string;
+  salonName: string;
+  isDemo: boolean;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // Even if the request fails, send the user back to the landing page.
+    }
+    router.push("/");
+    router.refresh();
+  }
+
+  return (
+    <div className="min-h-screen bg-cream lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-white/80 backdrop-blur lg:block">
+        <SidebarContent
+          pathname={pathname}
+          salonName={salonName}
+          email={email}
+          planLabel={planLabel}
+          isDemo={isDemo}
+          loggingOut={loggingOut}
+          onLogout={handleLogout}
+        />
+      </aside>
+
+      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-cream/90 px-4 py-3 backdrop-blur lg:hidden">
+        <Link href="/app" className="inline-flex">
+          <BrandMark />
+        </Link>
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink"
+          aria-label="Open menu"
+        >
+          <MenuIcon className="h-5 w-5" />
+        </button>
+      </div>
+
+      {menuOpen && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <button
+            type="button"
+            aria-label="Close menu"
+            className="absolute inset-0 bg-ink/40"
+            onClick={() => setMenuOpen(false)}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+            className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              autoFocus
+              className="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-sand"
+              aria-label="Close menu"
+            >
+              <CloseIcon className="h-5 w-5" />
+            </button>
+            <SidebarContent
+              pathname={pathname}
+              salonName={salonName}
+              email={email}
+              planLabel={planLabel}
+              isDemo={isDemo}
+              loggingOut={loggingOut}
+              onNavigate={() => setMenuOpen(false)}
+              onLogout={handleLogout}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="flex-1 lg:pl-64">
+        <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
