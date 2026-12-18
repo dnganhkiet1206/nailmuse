@@ -21,9 +21,35 @@ export default function AccountPanel({
   isDemo: boolean;
 }) {
   const [deleting, setDeleting] = useState(false);
+  const [billingPending, setBillingPending] = useState("");
   const [error, setError] = useState("");
   const router = useRouter();
   const pct = Math.min(100, Math.round((used / limit) * 100));
+
+  async function goToBilling(path: string, body?: Record<string, string>) {
+    setError("");
+    setBillingPending(path + (body?.plan || ""));
+    try {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = (await res.json().catch(() => null)) as {
+        url?: string;
+        message?: string;
+      } | null;
+      if (!res.ok || !data?.url) {
+        setError(data?.message || "Billing is unavailable right now.");
+        setBillingPending("");
+        return;
+      }
+      window.location.assign(data.url);
+    } catch {
+      setError("Network error. Please try again.");
+      setBillingPending("");
+    }
+  }
 
   async function handleDelete() {
     if (isDemo) return;
@@ -111,20 +137,42 @@ export default function AccountPanel({
                 </p>
                 <button
                   type="button"
-                  disabled
+                  disabled={current || isDemo || billingPending !== ""}
+                  onClick={() =>
+                    p.id === "free"
+                      ? goToBilling("/api/billing/portal")
+                      : goToBilling("/api/billing/checkout", { plan: p.id })
+                  }
                   className="btn-secondary btn-sm mt-4 w-full"
-                  title="Billing is not connected yet"
                 >
-                  {current ? "Your current plan" : "Billing coming soon"}
+                  {current
+                    ? "Your current plan"
+                    : billingPending.endsWith(p.id)
+                      ? "Opening checkout…"
+                      : p.id === "free"
+                        ? "Downgrade in billing"
+                        : `Upgrade to ${p.name}`}
                 </button>
               </div>
             );
           })}
         </div>
-        <p className="mt-4 text-xs text-muted">
-          Payments are not connected yet, so nothing here charges a card. When
-          billing opens you’ll be able to switch plans from this page.
-        </p>
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-muted">
+            Paid plans are billed through Stripe. You can change or cancel
+            anytime; access continues until the end of the paid period.
+          </p>
+          {!isDemo && plan !== "free" && (
+            <button
+              type="button"
+              disabled={billingPending !== ""}
+              onClick={() => goToBilling("/api/billing/portal")}
+              className="btn-ghost btn-sm shrink-0"
+            >
+              Manage billing
+            </button>
+          )}
+        </div>
       </section>
 
       {/* Data & account */}

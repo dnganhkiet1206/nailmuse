@@ -2,7 +2,7 @@
 
 NailMuse là một web app SaaS (prototype) giúp chủ tiệm nail ở Mỹ có nội dung marketing hằng tuần mà không cần biết marketing: lịch đăng bài 1–14 ngày cho Instagram / TikTok / Facebook / Google, và các chiến dịch SMS / Email / Instagram DM (lấp ngày vắng khách, kéo khách quay lại, xin review Google, khuyến mãi lễ, giới thiệu dịch vụ mới, giới thiệu bạn bè).
 
-> Đây là **prototype để thử nghiệm**, chưa có thanh toán, chưa có khách trả tiền thật, chưa được kiểm chứng nhu cầu thị trường. Toàn bộ dữ liệu mẫu (Luxe Nails & Spa, `luxenails.example.com`...) là hư cấu. Nghiên cứu đối thủ & thị trường: `docs/MARKET_NOTES.md`.
+> Đây là **MVP sẵn sàng cho dùng thử thật**: thanh toán Stripe và email quên mật khẩu đã nối code (chỉ cần điền khóa trong `.env.local`), nhưng chưa có khách trả tiền thật và chưa được kiểm chứng nhu cầu thị trường. Toàn bộ dữ liệu mẫu (Luxe Nails & Spa, `luxenails.example.com`...) là hư cấu. Nghiên cứu đối thủ & thị trường: `docs/MARKET_NOTES.md`.
 
 ## Đang có gì
 
@@ -20,6 +20,9 @@ NailMuse là một web app SaaS (prototype) giúp chủ tiệm nail ở Mỹ có
   - Chưa cấu hình gì (`AI_API_KEY` và `AI_BASE_URL` trống) → dùng **template dựng sẵn** cho tiệm nail, có ghi chú rõ là template (không giả vờ là AI).
   - Có `AI_API_KEY` (hoặc `OPENAI_API_KEY`) → gọi API tương thích OpenAI để viết nội dung theo hồ sơ tiệm; nếu lỗi hoặc trả về sai định dạng thì tự quay về template và báo cho người dùng.
   - Chỉ đặt `AI_BASE_URL` → dùng endpoint **không cần API key** (vd free tier ẩn danh của OVHcloud/Kilo); code không gửi `Authorization` khi không có key.
+- **Quên mật khẩu** (`/forgot-password` → email Resend → `/reset-password`): token một lần, hết hạn 60 phút, đổi xong đăng xuất mọi phiên. Chưa cấu hình email thì báo rõ, không im lặng nuốt yêu cầu.
+- **Thanh toán Stripe**: Checkout cho Starter/Pro, Billing Portal để đổi/hủy gói, webhook có kiểm chữ ký là nguồn sự thật cập nhật `users.plan` (kể cả hạ gói khi hủy). Chưa cấu hình khóa thì nút nâng cấp báo "billing chưa kết nối", không trừ tiền ai.
+- **Sẵn sàng deploy**: `Dockerfile` + `docker-compose.yml` (SQLite trên volume bền), `/api/health`, security headers, CI GitHub Actions (lint/typecheck/build/smoke), `npm run smoke` kiểm thử API đầu-cuối trên DB tạm.
 - **Trang pháp lý & SEO**: `/privacy`, `/terms` (bản mẫu tiếng Anh, **cần luật sư rà soát** và điền tên/email/địa chỉ thật trước khi mở công khai), `robots.txt`, `sitemap.xml`, metadata/OpenGraph, favicon, trang lỗi thân thiện (`error.tsx`, `global-error.tsx`).
 
 ## Chạy thử trên máy (ổ ngoài)
@@ -116,11 +119,11 @@ data/nailmuse.db              File SQLite (tự tạo khi chạy lần đầu, �
 
 ## Giới hạn đã biết (đọc trước khi tính chuyện bán)
 
-1. **Chưa có thanh toán.** Nút nâng cấp ghi "Billing coming soon"; mọi tài khoản mới là Free. Muốn bán gói $19/$39 cần tích hợp Stripe (hoặc tương đương) + webhook cập nhật `users.plan`.
-2. **SQLite không phù hợp với Vercel/serverless.** Vercel không giữ ổ đĩa bền nên file `data/nailmuse.db` sẽ mất/không dùng chung được giữa các instance. Trước khi deploy thật: chuyển sang Postgres (Supabase/Neon) hoặc Turso, hoặc chạy trên VPS có ổ đĩa bền.
+1. **Thanh toán đã nối code nhưng chưa bật.** Cần tài khoản Stripe, 2 Price ($19/$39), webhook secret và một lần test bằng thẻ test của Stripe trước khi thu tiền thật (xem `docs/LAUNCH_CHECKLIST.md`).
+2. **SQLite = một instance.** Deploy bằng Docker trên VPS với volume bền là đủ cho giai đoạn đầu; Vercel/serverless hoặc chạy nhiều instance thì phải chuyển Postgres/Turso + rate limit dùng chung.
 3. **Rate limit chỉ trong bộ nhớ của 1 tiến trình.** Reset khi khởi động lại server và không dùng chung giữa nhiều instance — đủ cho prototype 1 máy; khi deploy nhiều instance cần Redis/Upstash hoặc tương đương.
 4. **Demo riêng theo phiên nhưng dọn theo lô.** Workspace demo cũ hơn 24 giờ bị xoá khi có người mới mở demo (không có cron chạy nền); dữ liệu demo không hiện với người khác.
-5. **Chưa có quên mật khẩu / xác thực email / xác nhận đăng ký.** Chưa có chính sách hoàn tiền. `privacy` và `terms` là bản mẫu tiếng Anh, còn chỗ trống `[your contact email]`, `[your business name...]` và **chưa được luật sư rà soát** — không tự coi là tư vấn pháp lý.
+5. **Chưa có xác thực email / xác nhận đăng ký** (quên mật khẩu đã có, cần cấu hình Resend). Chưa có chính sách hoàn tiền. `privacy` và `terms` là bản mẫu tiếng Anh, còn chỗ trống `[your contact email]`, `[your business name...]` và **chưa được luật sư rà soát** — không tự coi là tư vấn pháp lý.
 6. **Chưa tự đăng bài** lên Instagram/TikTok/Google và chưa tự gửi SMS/Email — app viết nội dung để chủ tiệm tự copy và gửi bằng công cụ của họ. Vì vậy cũng chưa cần lưu thông tin khách hàng của tiệm.
 7. **Chưa kiểm chứng thị trường.** Chưa có phỏng vấn khách hàng thật, chưa có ai trả tiền. Trước khi làm thêm tính năng, nên thử bán/cho dùng thử với 5–10 tiệm thật và đo xem họ có dùng lại và trả tiền không.
 8. **AI viết có thể sai/chung chung.** Người dùng cần đọc lại trước khi đăng; các chiến dịch có nhắc không bịa giá/khuyến mãi, nhưng không có gì đảm bảo 100%. Đã test nhánh AI với endpoint miễn phí không cần key (Kilo Code gateway, model `kilo-auto/free`) — tạo calendar và campaign đều trả về `source: "ai"`. Chưa test với API key thật của provider có thu phí (OpenRouter/Groq/Gemini/Cohere).
@@ -128,7 +131,7 @@ data/nailmuse.db              File SQLite (tự tạo khi chạy lần đầu, �
 
 ## Bước tiếp theo gợi ý (theo thứ tự)
 
-1. Xin phản hồi từ 5–10 chủ tiệm nail thật (cho họ dùng thử bản local/URL tạm) — ghi lại họ có dùng lại không, thích gì, thiếu gì. Xem `docs/MARKET_NOTES.md` mục 4 để biết câu hỏi cần hỏi.
-2. Nếu có tín hiệu: đưa lên hosting (chuyển DB sang Postgres + rate limit dùng chung), điền thông tin pháp lý thật + luật sư rà soát Terms/Privacy, rồi tích hợp Stripe để bắt đầu thu phí.
-3. Bổ sung quên mật khẩu + xác thực email.
-4. Chỉ khi có khách trả tiền mới cân nhắc tự động đăng bài / gửi SMS (cần duyệt trước khi gửi, tuân thủ quy định SMS/TCPA) hoặc giao diện tiếng Việt.
+1. Deploy bản Docker lên VPS + domain + HTTPS, điền khóa AI/Resend/Stripe (test mode), chạy hết `docs/LAUNCH_CHECKLIST.md`.
+2. Xin phản hồi từ 5–10 chủ tiệm nail thật — ghi lại họ có dùng lại tuần thứ hai không, thích gì, thiếu gì. Xem `docs/MARKET_NOTES.md` mục 4.
+3. Nếu có tín hiệu trả tiền: bật Stripe live, điền thông tin pháp lý thật + luật sư rà soát Terms/Privacy.
+4. Chỉ khi có khách trả tiền mới cân nhắc tự động đăng bài / gửi SMS (cần duyệt trước khi gửi, tuân thủ SMS/TCPA) hoặc giao diện tiếng Việt.
