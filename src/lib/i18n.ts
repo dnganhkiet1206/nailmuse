@@ -32,6 +32,7 @@ export function negotiateLocale(
 
 const en = {
   nav: {
+    skipToContent: "Skip to content",
     features: "Features",
     how: "How it works",
     pricing: "Pricing",
@@ -201,6 +202,7 @@ export type LandingDictionary = typeof en;
 
 const vi: LandingDictionary = {
   nav: {
+    skipToContent: "Bỏ qua tới nội dung",
     features: "Tính năng",
     how: "Cách dùng",
     pricing: "Bảng giá",

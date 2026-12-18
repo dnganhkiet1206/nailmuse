@@ -75,6 +75,12 @@ export default async function LandingPage({
           __html: jsonLdScript(buildLandingJsonLd(locale, t.faq.items)),
         }}
       />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-plum focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        {t.nav.skipToContent}
+      </a>
       <header className="sticky top-0 z-40 border-b border-line/70 bg-cream/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Logo />
@@ -128,6 +134,7 @@ export default async function LandingPage({
         </div>
       </header>
 
+      <main id="main-content" tabIndex={-1} className="focus:outline-none">
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10 lg:pb-28 lg:pt-24">
@@ -465,6 +472,7 @@ export default async function LandingPage({
           </div>
         </div>
       </section>
+      </main>
 
       <footer className="border-t border-line bg-white/60">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:px-6">
