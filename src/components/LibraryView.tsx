@@ -8,6 +8,7 @@ import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
 import { FolderIcon, SparklesIcon } from "./icons";
 import { captionWithTags, contentToText } from "@/lib/format";
+import { matchesSearchQuery } from "@/lib/search";
 import type { ContentItem } from "@/lib/types";
 
 type Filter = "ready" | "all" | "post" | "campaign" | "used";
@@ -165,21 +166,22 @@ export default function LibraryView({
     [items],
   );
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return items.filter((item) => {
-      if (!matchesFilter(item, filter)) return false;
-      if (!q) return true;
-      return (
-        item.hook.toLowerCase().includes(q) ||
-        item.body.toLowerCase().includes(q) ||
-        item.title.toLowerCase().includes(q) ||
-        item.platform.toLowerCase().includes(q) ||
-        item.channel.toLowerCase().includes(q) ||
-        item.hashtags.some((tag) => tag.toLowerCase().includes(q))
-      );
-    });
-  }, [items, filter, query]);
+  const filtered = useMemo(
+    () =>
+      items.filter(
+        (item) =>
+          matchesFilter(item, filter) &&
+          matchesSearchQuery(query, [
+            item.hook,
+            item.body,
+            item.title,
+            item.platform,
+            item.channel,
+            ...item.hashtags,
+          ]),
+      ),
+    [items, filter, query],
+  );
 
   const allText = filtered.map((item) => contentToText(item)).join("\n\n———\n\n");
 
@@ -283,7 +285,18 @@ export default function LibraryView({
                 placeholder="Search captions, tags…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && query) {
+                    e.preventDefault();
+                    setQuery("");
+                  }
+                }}
               />
+              <p className="sr-only" role="status" aria-live="polite">
+                {query.trim()
+                  ? `${filtered.length} result${filtered.length === 1 ? "" : "s"} for “${query.trim()}”`
+                  : ""}
+              </p>
               {filtered.length > 0 && (
                 <CopyButton
                   text={allText}

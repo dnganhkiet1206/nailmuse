@@ -90,3 +90,25 @@ body {
     @apply text-xs font-medium text-muted;
   }
 }
+
+/* Print: owners pin the content calendar in the salon — paper gets the
+   content only, no chrome, no controls, cards never split across pages. */
+@media print {
+  body {
+    background: #fff;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    display: none !important;
+  }
+  .card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

@@ -176,7 +176,7 @@ export default function AppShell({
 
   return (
     <div className="min-h-screen bg-cream lg:flex">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-white/80 backdrop-blur lg:block">
+      <aside className="print:hidden fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-white/80 backdrop-blur lg:block">
         <SidebarContent
           pathname={pathname}
           salonName={salonName}
@@ -188,7 +188,7 @@ export default function AppShell({
         />
       </aside>
 
-      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-cream/90 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="print:hidden sticky top-0 z-20 flex items-center justify-between border-b border-line bg-cream/90 px-4 py-3 backdrop-blur lg:hidden">
         <Link href="/app" className="inline-flex">
           <BrandMark />
         </Link>
@@ -243,7 +243,7 @@ export default function AppShell({
         </div>
       )}
 
-      <div className="flex-1 lg:pl-64">
+      <div className="flex-1 lg:pl-64 print:pl-0">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-plum focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
@@ -252,7 +252,7 @@ export default function AppShell({
         </a>
         <main
           id="main-content"
-          className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:py-10"
+          className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:py-10 print:max-w-none print:p-0"
         >
           {isDemo && (
             <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -273,7 +273,7 @@ export default function AppShell({
       {/* Bottom nav: thumb-reachable between clients on a phone. */}
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="print:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         <ul className="grid grid-cols-5">
           {NAV.map((item) => {
