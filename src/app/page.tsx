@@ -291,10 +291,11 @@ export default async function LandingPage() {
               key={step.n}
               className="relative rounded-2xl border border-line bg-white p-6"
             >
-              <span aria-hidden="true" className="font-display text-4xl font-semibold text-rose/50">
+              <span aria-hidden="true" className="text-sm font-semibold tracking-widest text-rose-dark">
                 {step.n}
               </span>
-              <h3 className="mt-3 font-display text-xl font-semibold">
+              <span aria-hidden="true" className="mt-3 block h-px w-10 bg-gold" />
+              <h3 className="mt-4 text-lg font-semibold">
                 {step.title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -305,10 +306,10 @@ export default async function LandingPage() {
         </div>
 
         {/* Sample output */}
-        <div className="mt-16 rounded-[2rem] bg-plum p-6 text-white sm:p-10">
+        <div className="mt-16 rounded-3xl bg-plum p-6 text-white sm:p-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blush">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blush">
                 Sample output
               </p>
               <h3 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">
@@ -319,14 +320,20 @@ export default async function LandingPage() {
               From the demo workspace
             </span>
           </div>
-          <div className="mt-8 grid gap-4 lg:grid-cols-2">
+          <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+            <div className="relative min-h-64 overflow-hidden rounded-2xl">
+              <Image
+                src="/images/manicure.webp"
+                alt="A fresh rose manicure at an elegant nail salon"
+                fill
+                sizes="(max-width: 1024px) 100vw, 40vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="grid gap-4">
             <div className="rounded-2xl bg-white p-5 text-ink">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="pill-rose">Day 2 · Tuesday</span>
-                <span className="pill-plum">Instagram</span>
-                <span className="pill-plum">Carousel</span>
-              </div>
-              <p className="mt-3 font-display text-lg font-semibold">
+              <p className="meta-line">Day 2 · Tuesday · Instagram · Carousel</p>
+              <p className="mt-2 font-semibold">
                 Before vs. after: the reset your hands deserve
               </p>
               <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -341,12 +348,8 @@ export default async function LandingPage() {
               </p>
             </div>
             <div className="rounded-2xl bg-white p-5 text-ink">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="pill-rose">Campaign</span>
-                <span className="pill-plum">SMS</span>
-                <span className="pill-plum">Slow-day filler</span>
-              </div>
-              <p className="mt-3 font-display text-lg font-semibold">
+              <p className="meta-line">Campaign · SMS · Slow-day filler</p>
+              <p className="mt-2 font-semibold">
                 Midweek openings
               </p>
               <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -358,6 +361,7 @@ export default async function LandingPage() {
                 Tip: send Monday morning so clients can plan their week around
                 it.
               </p>
+            </div>
             </div>
           </div>
         </div>
@@ -379,31 +383,31 @@ export default async function LandingPage() {
             {PLANS.map((plan) => (
               <div
                 key={plan.id}
-                className={`relative rounded-2xl border bg-white p-6 ${
+                className={`relative rounded-2xl border p-6 ${
                   plan.popular
-                    ? "border-plum shadow-[0_18px_40px_-24px_rgba(71,35,58,0.5)]"
-                    : "border-line"
+                    ? "border-plum bg-plum text-white shadow-[0_24px_48px_-24px_rgba(71,35,58,0.6)]"
+                    : "border-line bg-white"
                 }`}
               >
                 {plan.popular && (
-                  <span className="absolute -top-3 left-6 rounded-full bg-plum px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+                  <span className="absolute -top-3 left-6 rounded-full bg-gold px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-plum">
                     Best for weekly posting
                   </span>
                 )}
                 <h3 className="font-display text-2xl font-semibold">
                   {plan.name}
                 </h3>
-                <p className="mt-1 text-sm text-muted">{plan.blurb}</p>
+                <p className={`mt-1 text-sm ${plan.popular ? "text-blush" : "text-muted"}`}>{plan.blurb}</p>
                 <p className="mt-5 font-display text-4xl font-semibold">
                   ${plan.price}
-                  <span className="ml-1 text-sm font-normal text-muted">
+                  <span className={`ml-1 text-sm font-normal ${plan.popular ? "text-blush" : "text-muted"}`}>
                     / month
                   </span>
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm">
                   {plan.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2">
-                      <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-rose-dark" />
+                      <CheckIcon className={`mt-0.5 h-4 w-4 shrink-0 ${plan.popular ? "text-gold" : "text-rose-dark"}`} />
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -411,7 +415,9 @@ export default async function LandingPage() {
                 <Link
                   href="/signup"
                   className={`mt-7 w-full ${
-                    plan.popular ? "btn-primary" : "btn-secondary"
+                    plan.popular
+                      ? "btn bg-white text-plum hover:bg-blush"
+                      : "btn-secondary"
                   }`}
                 >
                   {plan.id === "free"
@@ -424,7 +430,7 @@ export default async function LandingPage() {
           <p className="mt-6 text-center text-xs text-muted">
             Every account starts free — no card required. Paid plans bill
             monthly through Stripe and can be cancelled anytime from Settings;
-            access continues until the end of the paid period. One generation
+            access continues until the end of the paid period. One use
             is one content calendar (1–14 posts) or one campaign message.
           </p>
         </div>
@@ -460,7 +466,7 @@ export default async function LandingPage() {
 
       {/* Final CTA */}
       <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-        <div className="rounded-[2rem] bg-plum px-6 py-14 text-center text-white sm:px-10">
+        <div className="rounded-3xl bg-plum px-6 py-14 text-center text-white sm:px-10">
           <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
             Your next week of content is one click away
           </h2>
