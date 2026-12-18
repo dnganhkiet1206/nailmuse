@@ -1,3 +1,5 @@
+import { log } from "./logger.ts";
+
 /**
  * Transactional email via the Resend HTTP API (no SDK dependency).
  * Configure RESEND_API_KEY and EMAIL_FROM (a verified sender, e.g.
@@ -32,12 +34,12 @@ export async function sendEmail(input: {
       signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) {
-      console.error("[email] provider error", res.status);
+      log.error("email_provider_error", { status: res.status });
       return false;
     }
     return true;
   } catch (error) {
-    console.error("[email] send failed:", error);
+    log.error("email_send_failed", { message: String(error).slice(0, 300) });
     return false;
   }
 }
