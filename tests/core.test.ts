@@ -86,3 +86,40 @@ test("clientIp ignores spoofed forwarding headers unless proxy is trusted", () =
     process.env = saved;
   }
 });
+
+import { getLandingDictionary, negotiateLocale } from "../src/lib/i18n.ts";
+import { isSessionIdle, shouldTouchSession, SESSION_IDLE_MS } from "../src/lib/session.ts";
+
+test("locale negotiation prefers explicit choice, then Accept-Language", () => {
+  assert.equal(negotiateLocale("vi", "en-US"), "vi");
+  assert.equal(negotiateLocale("fr", "vi-VN,vi;q=0.9"), "vi");
+  assert.equal(negotiateLocale(null, "en-US,en;q=0.9,vi;q=0.8"), "en");
+  assert.equal(negotiateLocale(null, "fr-FR"), "en");
+  assert.equal(negotiateLocale(null, null), "en");
+});
+
+test("landing dictionaries have matching structure in EN and VI", () => {
+  const en = getLandingDictionary("en");
+  const vi = getLandingDictionary("vi");
+  assert.equal(vi.features.items.length, en.features.items.length);
+  assert.equal(vi.how.steps.length, en.how.steps.length);
+  assert.equal(vi.faq.items.length, en.faq.items.length);
+  assert.equal(vi.hero.bullets.length, en.hero.bullets.length);
+  for (const id of ["free", "starter", "pro"]) {
+    assert.equal(vi.pricing.plans[id].features.length, en.pricing.plans[id].features.length);
+  }
+  assert.notEqual(vi.hero.titleLead, en.hero.titleLead);
+});
+
+test("session idle timeout revokes stale sessions, spares legacy rows", () => {
+  const now = Date.parse("2026-12-18T09:40:00Z");
+  const fresh = new Date(now - 60_000).toISOString();
+  const stale = new Date(now - SESSION_IDLE_MS - 1000).toISOString();
+  assert.equal(isSessionIdle(fresh, now), false);
+  assert.equal(isSessionIdle(stale, now), true);
+  assert.equal(isSessionIdle("", now), false);
+  assert.equal(isSessionIdle("not-a-date", now), false);
+  assert.equal(shouldTouchSession("", now), true);
+  assert.equal(shouldTouchSession(fresh, now), false);
+  assert.equal(shouldTouchSession(new Date(now - 2 * 3600_000).toISOString(), now), true);
+});

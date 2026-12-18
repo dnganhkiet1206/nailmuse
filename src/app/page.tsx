@@ -13,84 +13,16 @@ import {
   StarIcon,
 } from "@/components/icons";
 import { getCurrentUser } from "@/lib/auth";
+import { getLandingDictionary, negotiateLocale } from "@/lib/i18n";
 import { PLANS } from "@/lib/plans";
 
-const FEATURES = [
-  {
-    icon: CalendarIcon,
-    title: "A week of posts in one sitting",
-    body: "Captions, hashtags, photo ideas and posting times — written around your services, prices and style.",
-  },
-  {
-    icon: MegaphoneIcon,
-    title: "Promos for slow days",
-    body: "A friendly SMS, email, or Instagram DM for quiet Tuesdays — written in your voice, ready to send to clients who opted in.",
-  },
-  {
-    icon: StarIcon,
-    title: "Ask for Google reviews, nicely",
-    body: "Short, warm review-request messages you can send happy clients after their appointment.",
-  },
-  {
-    icon: HeartIcon,
-    title: "Win back lapsed clients",
-    body: "Send a gentle “we miss you” nudge to clients who haven’t been in for a while — no awkward hard sell.",
-  },
-  {
-    icon: SparklesIcon,
-    title: "A tone that sounds like you",
-    body: "Warm and friendly, luxury and polished, fun and playful, or clean and minimal. Just pick your vibe.",
-  },
-  {
-    icon: FolderIcon,
-    title: "Everything saved in one library",
-    body: "Copy to Instagram or TikTok in one tap, mark posts as used, and come back to your best ideas anytime.",
-  },
-];
-
-const STEPS = [
-  {
-    n: "01",
-    title: "Tell us about your salon",
-    body: "Your services, specialties, city, booking link and the offer you want to promote. Takes two minutes.",
-  },
-  {
-    n: "02",
-    title: "Pick a goal",
-    body: "More bookings, filling slow days, growing on social, winning clients back, or a holiday push.",
-  },
-  {
-    n: "03",
-    title: "Copy, post, book more clients",
-    body: "Review your calendar, tweak anything, and paste straight into Instagram, TikTok, Google, or your booking app.",
-  },
-];
-
-const FAQS = [
-  {
-    q: "Do I need to know anything about marketing?",
-    a: "No. If you can tell us your salon name and what services you offer, NailMuse does the rest. Every caption is written to sound like a real salon owner — not an agency.",
-  },
-  {
-    q: "Do I need to switch my booking software?",
-    a: "No. Keep GlossGenius, Fresha, Vagaro, Booksy, StyleSeat, Square or whatever you already use. NailMuse doesn’t replace your booking system — it just writes the captions, promos and client messages you copy into it.",
-  },
-  {
-    q: "Is this generic AI content or made for nail salons?",
-    a: "Made for nail salons. Prompts, examples, hashtags and campaigns are built around manicures, pedicures, gel, Gel-X, nail art, slow weekdays, and the way US nail salons actually get booked.",
-  },
-  {
-    q: "Can I edit the captions?",
-    a: "Yes — everything is a draft for you to tweak. Copy what you love, ignore what you don’t, and mark posts as used once they’re live.",
-  },
-  {
-    q: "Does it post to Instagram or TikTok automatically?",
-    a: "Not yet. NailMuse focuses on writing great content fast, so you stay in control of what goes out. Auto-posting and scheduling are on the roadmap.",
-  },
-  {
-    q: "What happens to my data?",
-    a: "Your salon profile and saved content stay in your account. You can export everything as a JSON file or delete your account and data at any time from Settings.",
-  },
+const FEATURE_ICONS = [
+  CalendarIcon,
+  MegaphoneIcon,
+  StarIcon,
+  HeartIcon,
+  SparklesIcon,
+  FolderIcon,
 ];
 
 function Logo() {
@@ -101,8 +33,17 @@ function Logo() {
   );
 }
 
-export default async function LandingPage() {
+export default async function LandingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const user = await getCurrentUser();
+  const params = await searchParams;
+  const locale = negotiateLocale(
+    typeof params.lang === "string" ? params.lang : null,
+  );
+  const t = getLandingDictionary(locale);
 
   return (
     <div className="min-h-screen bg-cream text-ink">
@@ -111,27 +52,47 @@ export default async function LandingPage() {
           <Logo />
           <nav className="hidden items-center gap-8 text-sm font-medium text-muted md:flex">
             <a href="#features" className="transition hover:text-ink">
-              Features
+              {t.nav.features}
             </a>
             <a href="#how" className="transition hover:text-ink">
-              How it works
+              {t.nav.how}
             </a>
             <a href="#pricing" className="transition hover:text-ink">
-              Pricing
+              {t.nav.pricing}
             </a>
           </nav>
           <div className="flex items-center gap-2">
+            <nav
+              aria-label="Language / Ngôn ngữ"
+              className="mr-1 flex items-center gap-1 text-sm font-medium"
+            >
+              <Link
+                href="/?lang=en"
+                aria-current={locale === "en" ? "true" : undefined}
+                className={locale === "en" ? "text-ink" : "text-muted transition hover:text-ink"}
+              >
+                EN
+              </Link>
+              <span aria-hidden="true" className="text-muted">|</span>
+              <Link
+                href="/?lang=vi"
+                aria-current={locale === "vi" ? "true" : undefined}
+                className={locale === "vi" ? "text-ink" : "text-muted transition hover:text-ink"}
+              >
+                VI
+              </Link>
+            </nav>
             {user ? (
               <Link href="/app" className="btn-primary btn-sm">
-                Open app
+                {t.nav.openApp}
               </Link>
             ) : (
               <>
                 <Link href="/login" className="btn-ghost btn-sm">
-                  Log in
+                  {t.nav.logIn}
                 </Link>
                 <Link href="/signup" className="btn-primary btn-sm">
-                  Start free
+                  {t.nav.startFree}
                 </Link>
               </>
             )}
@@ -143,35 +104,27 @@ export default async function LandingPage() {
       <section className="relative overflow-hidden">
         <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10 lg:pb-28 lg:pt-24">
           <div>
-            <p className="eyebrow">For US nail salons</p>
+            <p className="eyebrow">{t.hero.eyebrow}</p>
             <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-              A week of nail salon posts,{" "}
-              <span className="italic text-rose-dark">written for you</span>.
+              {t.hero.titleLead}{" "}
+              <span className="italic text-rose-dark">{t.hero.titleAccent}</span>.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              NailMuse turns your salon details into a week of ready-to-post
-              captions, promos, and client win-backs. You review, copy, and post — that’s it.
+              {t.hero.body}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/signup" className="btn-primary px-6 py-3 text-base">
-                Start free — no card needed
+                {t.hero.cta}
                 <ArrowRightIcon className="h-4 w-4" />
               </Link>
-              <DemoButton label="Try the live demo" />
+              <DemoButton label={t.hero.demo} />
             </div>
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-              <li className="inline-flex items-center gap-1.5">
-                <CheckIcon className="h-4 w-4 text-rose-dark" /> 7 free calendars or
-                campaigns every month
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <CheckIcon className="h-4 w-4 text-rose-dark" /> Made for US nail
-                salons
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <CheckIcon className="h-4 w-4 text-rose-dark" /> Setup in 2
-                minutes
-              </li>
+              {t.hero.bullets.map((bullet) => (
+                <li key={bullet} className="inline-flex items-center gap-1.5">
+                  <CheckIcon className="h-4 w-4 text-rose-dark" /> {bullet}
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -180,7 +133,7 @@ export default async function LandingPage() {
             <div className="overflow-hidden rounded-2xl border border-line shadow-[0_32px_64px_-32px_rgba(71,35,58,0.5)]">
               <Image
                 src="/images/salon-hero.webp"
-                alt="An elegant nail salon with plum and gold accents"
+                alt={t.hero.heroAlt}
                 width={1792}
                 height={1344}
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -191,12 +144,12 @@ export default async function LandingPage() {
             <div className="relative mx-4 -mt-16 rounded-2xl border border-line bg-white p-5 shadow-[0_24px_48px_-24px_rgba(71,35,58,0.45)] sm:mx-8">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="meta-line">This week at</p>
+                  <p className="meta-line">{t.hero.cardMeta}</p>
                   <p className="font-display text-xl font-semibold">
                     Luxe Nails &amp; Spa
                   </p>
                 </div>
-                <span className="pill-plum shrink-0">7 posts ready</span>
+                <span className="pill-plum shrink-0">{t.hero.cardPill}</span>
               </div>
               <article className="mt-4 border-t border-line pt-4">
                 <p className="meta-line">Day 1 · Monday · Instagram · Reel</p>
@@ -235,11 +188,9 @@ export default async function LandingPage() {
       {/* Positioning strip */}
       <section className="border-t border-line bg-white/70">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-2.5 px-4 py-5 text-center sm:flex-row sm:justify-center sm:gap-3 sm:px-6 sm:text-left">
-          <span className="pill-rose shrink-0">No software switch needed</span>
+          <span className="pill-rose shrink-0">{t.strip.pill}</span>
           <p className="text-sm text-muted">
-            Keep your booking software — GlossGenius, Fresha, Vagaro, Booksy,
-            StyleSeat or Square. NailMuse just writes the posts, texts and
-            emails you send.
+            {t.strip.body}
           </p>
         </div>
       </section>
@@ -248,18 +199,17 @@ export default async function LandingPage() {
       <section id="features" className="border-b border-line bg-white/60">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <div className="max-w-2xl">
-            <p className="eyebrow">Everything you need to post consistently</p>
+            <p className="eyebrow">{t.features.eyebrow}</p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-              Marketing that fits between clients
+              {t.features.title}
             </h2>
             <p className="mt-4 text-muted">
-              You didn’t open a nail salon to write captions at midnight.
-              NailMuse writes the posts so you can get back to your clients.
+              {t.features.body}
             </p>
           </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((feature) => {
-              const Icon = feature.icon;
+            {t.features.items.map((feature, i) => {
+              const Icon = FEATURE_ICONS[i];
               return (
                 <div key={feature.title} className="card">
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blush text-rose-dark">
@@ -281,19 +231,19 @@ export default async function LandingPage() {
       {/* How it works */}
       <section id="how" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <div className="max-w-2xl">
-          <p className="eyebrow">How it works</p>
+          <p className="eyebrow">{t.how.eyebrow}</p>
           <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            A week of posts in three steps
+            {t.how.title}
           </h2>
         </div>
         <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {STEPS.map((step) => (
+          {t.how.steps.map((step, i) => (
             <div
-              key={step.n}
+              key={step.title}
               className="relative rounded-2xl border border-line bg-white p-6"
             >
               <span aria-hidden="true" className="text-sm font-semibold tracking-widest text-rose-dark">
-                {step.n}
+                {String(i + 1).padStart(2, "0")}
               </span>
               <span aria-hidden="true" className="mt-3 block h-px w-10 bg-gold" />
               <h3 className="mt-4 text-lg font-semibold">
@@ -306,7 +256,7 @@ export default async function LandingPage() {
           ))}
         </div>
 
-        {/* Sample output */}
+        {/* {t.sample.eyebrow} */}
         <div className="mt-16 rounded-3xl bg-plum p-6 text-white sm:p-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -314,18 +264,18 @@ export default async function LandingPage() {
                 Sample output
               </p>
               <h3 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">
-                What lands in your library
+                {t.sample.title}
               </h3>
             </div>
             <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-blush">
-              From the demo workspace
+              {t.sample.pill}
             </span>
           </div>
           <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
             <div className="relative min-h-64 overflow-hidden rounded-2xl">
               <Image
                 src="/images/manicure.webp"
-                alt="A fresh rose manicure at an elegant nail salon"
+                alt={t.sample.imageAlt}
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="object-cover"
@@ -372,12 +322,12 @@ export default async function LandingPage() {
       <section id="pricing" className="border-y border-line bg-white/60">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow">Simple pricing</p>
+            <p className="eyebrow">{t.pricing.eyebrow}</p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-              Cheaper than one missed appointment
+              {t.pricing.title}
             </h2>
             <p className="mt-4 text-muted">
-              Start free. Upgrade when your calendar is full. Prices in USD.
+              {t.pricing.body}
             </p>
           </div>
           <div className="mt-12 grid gap-5 md:grid-cols-3">
@@ -392,21 +342,21 @@ export default async function LandingPage() {
               >
                 {plan.popular && (
                   <span className="absolute -top-3 left-6 rounded-full bg-gold px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-plum">
-                    Best for weekly posting
+                    {t.pricing.popular}
                   </span>
                 )}
                 <h3 className="font-display text-2xl font-semibold">
                   {plan.name}
                 </h3>
-                <p className={`mt-1 text-sm ${plan.popular ? "text-blush" : "text-muted"}`}>{plan.blurb}</p>
+                <p className={`mt-1 text-sm ${plan.popular ? "text-blush" : "text-muted"}`}>{t.pricing.plans[plan.id]?.blurb ?? plan.blurb}</p>
                 <p className="mt-5 font-display text-4xl font-semibold">
                   ${plan.price}
                   <span className={`ml-1 text-sm font-normal ${plan.popular ? "text-blush" : "text-muted"}`}>
-                    / month
+                    {t.pricing.perMonth}
                   </span>
                 </p>
                 <ul className="mt-6 space-y-2.5 text-sm">
-                  {plan.features.map((feature) => (
+                  {(t.pricing.plans[plan.id]?.features ?? plan.features).map((feature) => (
                     <li key={feature} className="flex items-start gap-2">
                       <CheckIcon className={`mt-0.5 h-4 w-4 shrink-0 ${plan.popular ? "text-gold" : "text-rose-dark"}`} />
                       <span>{feature}</span>
@@ -422,17 +372,14 @@ export default async function LandingPage() {
                   }`}
                 >
                   {plan.id === "free"
-                    ? "Start free"
-                    : `Start free, upgrade to ${plan.name} anytime`}
+                    ? t.pricing.startFree
+                    : t.pricing.upgradeAnytime(plan.name)}
                 </Link>
               </div>
             ))}
           </div>
           <p className="mt-6 text-center text-xs text-muted">
-            Every account starts free — no card required. Paid plans bill
-            monthly through Stripe and can be cancelled anytime from Settings;
-            access continues until the end of the paid period. One use
-            is one content calendar (1–14 posts) or one campaign message.
+            {t.pricing.footnote}
           </p>
         </div>
       </section>
@@ -440,13 +387,13 @@ export default async function LandingPage() {
       {/* FAQ */}
       <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
         <div className="text-center">
-          <p className="eyebrow">Questions</p>
+          <p className="eyebrow">{t.faq.eyebrow}</p>
           <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            Good to know
+            {t.faq.title}
           </h2>
         </div>
         <div className="mt-10 space-y-3">
-          {FAQS.map((faq) => (
+          {t.faq.items.map((faq) => (
             <details
               key={faq.q}
               className="group rounded-2xl border border-line bg-white p-5"
@@ -469,21 +416,21 @@ export default async function LandingPage() {
       <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
         <div className="rounded-3xl bg-plum px-6 py-14 text-center text-white sm:px-10">
           <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            Your next week of content is one click away
+            {t.finalCta.title}
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-blush">
-            Tell NailMuse about your salon, pick a goal, and have this week’s posts ready in minutes.
+            {t.finalCta.body}
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               href="/signup"
               className="btn-rose px-6 py-3 text-base"
             >
-              Create your free account
+              {t.finalCta.cta}
               <ArrowRightIcon className="h-4 w-4" />
             </Link>
             <DemoButton
-              label="Explore the demo"
+              label={t.finalCta.demo}
               className="inline-flex items-center justify-center rounded-full border border-white/30 px-6 py-3 text-base font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
               errorClassName="text-xs text-blush"
             />
@@ -497,18 +444,17 @@ export default async function LandingPage() {
           <div className="flex flex-col gap-3 sm:items-end">
             <nav className="flex items-center gap-5 text-sm">
               <Link href="/privacy" className="transition hover:text-ink">
-                Privacy
+                {t.footer.privacy}
               </Link>
               <Link href="/terms" className="transition hover:text-ink">
-                Terms
+                {t.footer.terms}
               </Link>
               <Link href="/login" className="transition hover:text-ink">
-                Log in
+                {t.nav.logIn}
               </Link>
             </nav>
             <p>
-              © {new Date().getFullYear()} NailMuse. Made for nail salons in the
-              US. Demo salons and examples are fictional.
+              © {new Date().getFullYear()} NailMuse. {t.footer.note}
             </p>
           </div>
         </div>
