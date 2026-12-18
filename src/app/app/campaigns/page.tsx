@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import CampaignStudio from "@/components/CampaignStudio";
+import RescueStudio from "@/components/RescueStudio";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage } from "@/lib/db";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
@@ -17,12 +18,15 @@ export default async function CampaignsPage() {
   const locale = await getLocale();
 
   return (
-    <CampaignStudio
+    <>
+      <RescueStudio />
+      <CampaignStudio
       salonName={profile.salonName}
       defaultOffer={profile.offer}
       initialUsage={{ used, limit }}
       planLabel={planName(user.plan)}
-      locale={locale}
-    />
+        locale={locale}
+      />
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import CalendarStudio from "@/components/CalendarStudio";
 import PhotoCaptionStudio from "@/components/PhotoCaptionStudio";
+import SeasonalStrip from "@/components/SeasonalStrip";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage } from "@/lib/db";
 import { todayIso } from "@/lib/dates";
@@ -22,6 +23,7 @@ export default async function CreatePage() {
   return (
     <>
       <PhotoCaptionStudio locale={locale} />
+      <SeasonalStrip />
       <CalendarStudio
       salonName={profile.salonName}
       defaultTone={isTone(profile.tone) ? profile.tone : "friendly"}

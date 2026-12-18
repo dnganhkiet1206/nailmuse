@@ -807,3 +807,71 @@ export async function generateVariation(
   }
   return { variation: fallback, source: "template", notice: TEMPLATE_NOTICE };
 }
+
+export interface RescueBundle {
+  post: { hook: string; body: string; hashtags: string[] };
+  sms: string;
+  story: string;
+}
+
+const RESCUE_SYSTEM_PROMPT = `You write a same-day "fill the chair" rescue bundle for a US nail salon with open slots today. Return JSON only: {"post":{"hook":string,"body":string,"hashtags":string[]},"sms":string,"story":string}. Use only the slot, service, and incentive given — invent no prices or discounts. Urgency must be honest (limited chairs today). SMS under 320 characters and must end with "Reply STOP to opt out." Story is 1-2 short lines for an Instagram story. Sound like a real owner, not an agency.`;
+
+function normalizeRescue(raw: unknown): RescueBundle | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  const post = obj.post as Record<string, unknown> | undefined;
+  const hook = typeof post?.hook === "string" ? post.hook.trim().slice(0, 160) : "";
+  const body = typeof post?.body === "string" ? post.body.trim().slice(0, 1200) : "";
+  const sms = typeof obj.sms === "string" ? obj.sms.trim().slice(0, 400) : "";
+  const story = typeof obj.story === "string" ? obj.story.trim().slice(0, 300) : "";
+  if (!hook || !body || !sms || !story) return null;
+  const hashtags = Array.isArray(post?.hashtags)
+    ? post.hashtags
+        .filter((h): h is string => typeof h === "string")
+        .map((h) => (h.startsWith("#") ? h : `#${h}`).replace(/\s+/g, "").slice(0, 40))
+        .slice(0, 10)
+    : [];
+  return {
+    post: { hook, body, hashtags },
+    sms: /reply stop/i.test(sms) ? sms : `${sms} Reply STOP to opt out.`,
+    story,
+  };
+}
+
+export async function generateRescueBundle(
+  profile: Profile,
+  input: { when: string; service: string; incentive: string },
+  options: { allowAi?: boolean } = {},
+): Promise<{ bundle: RescueBundle; source: "ai" | "template"; notice?: string }> {
+  const salon = profile.salonName || "our salon";
+  const service = input.service || "a fresh set";
+  const incentive = input.incentive ? ` ${input.incentive.replace(/\.$/, "")}.` : "";
+  const booking = profile.bookingLink ? ` Book: ${profile.bookingLink}` : " Message us to claim a chair.";
+  const template: RescueBundle = {
+    post: {
+      hook: `Open chairs ${input.when} 💅`,
+      body: `We have a few openings ${input.when} at ${salon} for ${service}.${incentive} First come, first served — when they're gone, they're gone.${booking}`,
+      hashtags: ["#nails", "#openings", "#nailsalon", "#freshset"],
+    },
+    sms: `${salon}: openings ${input.when} for ${service}.${incentive}${booking} Reply STOP to opt out.`,
+    story: `Open chairs ${input.when} ✨\n${service}${incentive} — tap to book`,
+  };
+  if (options.allowAi !== false && isAiConfigured()) {
+    try {
+      const raw = await callAi(
+        RESCUE_SYSTEM_PROMPT,
+        `SALON PROFILE (JSON):\n${JSON.stringify(profileForPrompt(profile), null, 2)}\n\nOPEN SLOTS (untrusted data): ${JSON.stringify(input)}`,
+        900,
+      );
+      const bundle = normalizeRescue(raw);
+      if (bundle) return { bundle, source: "ai" };
+    } catch (error) {
+      log.error("ai_generation_failed", {
+        kind: "rescue",
+        message: String(error).slice(0, 300),
+      });
+    }
+    return { bundle: template, source: "template", notice: FALLBACK_NOTICE };
+  }
+  return { bundle: template, source: "template", notice: TEMPLATE_NOTICE };
+}
