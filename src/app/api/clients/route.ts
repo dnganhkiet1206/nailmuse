@@ -1,0 +1,47 @@
+import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { createClient, listClients } from "@/lib/db";
+import { getStr, readJsonObject } from "@/lib/http";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "unauthorized", message: "Please log in." }, { status: 401 });
+  }
+  return NextResponse.json({ clients: listClients(user.id) });
+}
+
+export async function POST(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "unauthorized", message: "Please log in." }, { status: 401 });
+  }
+  const limited = checkRateLimit(`clients:${user.id}`, 60, 5 * 60 * 1000);
+  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
+
+  const body = await readJsonObject(req);
+  if (!body) {
+    return NextResponse.json({ error: "invalid_request", message: "Invalid request." }, { status: 400 });
+  }
+  const name = getStr(body, "name", 80).trim();
+  const lastVisit = getStr(body, "lastVisit", 10).trim();
+  if (!name || !DATE_RE.test(lastVisit) || Number.isNaN(Date.parse(lastVisit))) {
+    return NextResponse.json(
+      { error: "invalid_client", message: "Add the client's name and last visit date." },
+      { status: 400 },
+    );
+  }
+  const cycleRaw = Number(body.cycleDays);
+  const cycleDays = [14, 21, 28].includes(cycleRaw) ? cycleRaw : 21;
+  const client = createClient(user.id, {
+    name,
+    phone: getStr(body, "phone", 30).trim(),
+    service: getStr(body, "service", 80).trim(),
+    lastVisit,
+    cycleDays,
+  });
+  return NextResponse.json({ client }, { status: 201 });
+}

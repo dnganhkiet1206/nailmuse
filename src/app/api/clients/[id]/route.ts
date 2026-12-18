@@ -1,0 +1,54 @@
+import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { deleteClient, updateClient } from "@/lib/db";
+import { getStr, readJsonObject } from "@/lib/http";
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "unauthorized", message: "Please log in." }, { status: 401 });
+  }
+  const { id } = await params;
+  const clientId = Number(id);
+  if (!Number.isInteger(clientId) || clientId <= 0) {
+    return NextResponse.json({ error: "not_found", message: "Client not found." }, { status: 404 });
+  }
+  const body = await readJsonObject(req);
+  if (!body) {
+    return NextResponse.json({ error: "invalid_request", message: "Invalid request." }, { status: 400 });
+  }
+  const fields: Parameters<typeof updateClient>[2] = {};
+  if (body.action === "contacted") fields.lastContactedAt = new Date().toISOString();
+  if (body.action === "booked") {
+    fields.lastVisit = new Date().toISOString().slice(0, 10);
+    fields.lastContactedAt = "";
+  }
+  const lastVisit = getStr(body, "lastVisit", 10).trim();
+  if (lastVisit && DATE_RE.test(lastVisit)) fields.lastVisit = lastVisit;
+  const client = updateClient(user.id, clientId, fields);
+  if (!client) {
+    return NextResponse.json({ error: "not_found", message: "Client not found." }, { status: 404 });
+  }
+  return NextResponse.json({ client });
+}
+
+export async function DELETE(
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "unauthorized", message: "Please log in." }, { status: 401 });
+  }
+  const { id } = await params;
+  const clientId = Number(id);
+  if (!Number.isInteger(clientId) || clientId <= 0 || !deleteClient(user.id, clientId)) {
+    return NextResponse.json({ error: "not_found", message: "Client not found." }, { status: 404 });
+  }
+  return NextResponse.json({ ok: true });
+}

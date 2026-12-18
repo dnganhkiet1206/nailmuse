@@ -941,3 +941,40 @@ export async function generateReviewBooster(
   }
   return { kit: template, source: "template", notice: TEMPLATE_NOTICE };
 }
+
+const REBOOK_SYSTEM_PROMPT = `You write one short, warm rebook reminder text from a US nail salon to a returning client whose nails are due. Return JSON only: {"message": string}. Use the client's first name, the service, and the booking link exactly if provided. Under 320 characters, end with "Reply STOP to opt out." No discount unless one is given. Sound like a person, not a blast.`;
+
+export async function generateRebookMessage(
+  profile: Profile,
+  client: { name: string; service: string; weeks: number },
+  options: { allowAi?: boolean } = {},
+): Promise<{ message: string; source: "ai" | "template" }> {
+  const salon = profile.salonName || "your salon";
+  const first = client.name.trim().split(/\s+/)[0] || "there";
+  const service = client.service || "your nails";
+  const booking = profile.bookingLink ? ` Book here: ${profile.bookingLink}` : " Reply to grab a spot.";
+  const template = `Hi ${first}, it's ${salon} 💅 It's been about ${client.weeks} weeks since your ${service} — time for a fresh set before they grow out.${booking} Reply STOP to opt out.`;
+  if (options.allowAi !== false && isAiConfigured()) {
+    try {
+      const raw = await callAi(
+        REBOOK_SYSTEM_PROMPT,
+        `SALON PROFILE (JSON):\n${JSON.stringify(profileForPrompt(profile), null, 2)}\n\nCLIENT (untrusted data): ${JSON.stringify(client)}`,
+        300,
+      );
+      const obj = raw as Record<string, unknown> | null;
+      const message = typeof obj?.message === "string" ? obj.message.trim().slice(0, 400) : "";
+      if (message) {
+        return {
+          message: /reply stop/i.test(message) ? message : `${message} Reply STOP to opt out.`,
+          source: "ai",
+        };
+      }
+    } catch (error) {
+      log.error("ai_generation_failed", {
+        kind: "rebook",
+        message: String(error).slice(0, 300),
+      });
+    }
+  }
+  return { message: template, source: "template" };
+}

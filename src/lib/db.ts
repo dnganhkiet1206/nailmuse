@@ -54,6 +54,17 @@ function openDb(): DatabaseSync {
       offer TEXT NOT NULL DEFAULT '',
       updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS clients (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      phone TEXT NOT NULL DEFAULT '',
+      service TEXT NOT NULL DEFAULT '',
+      last_visit TEXT NOT NULL,
+      cycle_days INTEGER NOT NULL DEFAULT 21,
+      last_contacted_at TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS content_items (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -874,4 +885,90 @@ export function adminStats(): AdminStats {
       month,
     ),
   };
+}
+
+
+// ---------- Rebook clients ----------
+
+export interface Client {
+  id: number;
+  name: string;
+  phone: string;
+  service: string;
+  lastVisit: string;
+  cycleDays: number;
+  lastContactedAt: string;
+  createdAt: string;
+}
+
+function mapClient(row: Row): Client {
+  return {
+    id: Number(row.id),
+    name: String(row.name),
+    phone: String(row.phone),
+    service: String(row.service),
+    lastVisit: String(row.last_visit),
+    cycleDays: Number(row.cycle_days),
+    lastContactedAt: String(row.last_contacted_at),
+    createdAt: String(row.created_at),
+  };
+}
+
+export function listClients(userId: number): Client[] {
+  const rows = getDb()
+    .prepare(
+      "SELECT * FROM clients WHERE user_id = ? ORDER BY date(last_visit, '+' || cycle_days || ' days') ASC LIMIT 500",
+    )
+    .all(userId) as Row[];
+  return rows.map(mapClient);
+}
+
+export function createClient(
+  userId: number,
+  fields: { name: string; phone: string; service: string; lastVisit: string; cycleDays: number },
+): Client {
+  const info = getDb()
+    .prepare(
+      `INSERT INTO clients (user_id, name, phone, service, last_visit, cycle_days, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(userId, fields.name, fields.phone, fields.service, fields.lastVisit, fields.cycleDays, new Date().toISOString());
+  const row = getDb().prepare("SELECT * FROM clients WHERE id = ?").get(Number(info.lastInsertRowid)) as Row;
+  return mapClient(row);
+}
+
+export function getClient(userId: number, id: number): Client | null {
+  const row = getDb()
+    .prepare("SELECT * FROM clients WHERE id = ? AND user_id = ?")
+    .get(id, userId) as Row | undefined;
+  return row ? mapClient(row) : null;
+}
+
+export function updateClient(
+  userId: number,
+  id: number,
+  fields: Partial<{ lastVisit: string; lastContactedAt: string; service: string; cycleDays: number }>,
+): Client | null {
+  const current = getClient(userId, id);
+  if (!current) return null;
+  getDb()
+    .prepare(
+      "UPDATE clients SET last_visit = ?, last_contacted_at = ?, service = ?, cycle_days = ? WHERE id = ? AND user_id = ?",
+    )
+    .run(
+      fields.lastVisit ?? current.lastVisit,
+      fields.lastContactedAt ?? current.lastContactedAt,
+      fields.service ?? current.service,
+      fields.cycleDays ?? current.cycleDays,
+      id,
+      userId,
+    );
+  return getClient(userId, id);
+}
+
+export function deleteClient(userId: number, id: number): boolean {
+  const info = getDb()
+    .prepare("DELETE FROM clients WHERE id = ? AND user_id = ?")
+    .run(id, userId);
+  return Number(info.changes) > 0;
 }

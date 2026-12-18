@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { CONTENT_PAGE_MAX, countContent, getProfile, listContent } from "@/lib/db";
+import { CONTENT_PAGE_MAX, countContent, getProfile, listClients, listContent } from "@/lib/db";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function GET() {
@@ -22,6 +22,7 @@ export async function GET() {
     account: { email: user.email, plan: user.plan },
     profile: getProfile(user.id),
     content,
+    clients: listClients(user.id),
     contentTotal,
     // Honest truncation: never silently drop rows from a data export.
     truncated: contentTotal > content.length,
