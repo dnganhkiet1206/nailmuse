@@ -64,10 +64,24 @@ export default async function SettingsPage({
         </p>
       )}
 
-      <SettingsForm initialProfile={profile} />
+      <nav
+        aria-label="Settings sections"
+        className="flex flex-wrap gap-2"
+      >
+        <a href="#profile" className="chip">Salon profile</a>
+        <a href="#password" className="chip">Password</a>
+        <a href="#plan" className="chip">Plan &amp; billing</a>
+      </nav>
 
-      <PasswordForm isDemo={isDemo} />
+      <section id="profile" className="scroll-mt-24">
+        <SettingsForm initialProfile={profile} />
+      </section>
 
+      <section id="password" className="scroll-mt-24">
+        <PasswordForm isDemo={isDemo} />
+      </section>
+
+      <section id="plan" className="scroll-mt-24">
       <AccountPanel
         email={user.email}
         plan={user.plan}
@@ -76,6 +90,7 @@ export default async function SettingsPage({
         used={used}
         isDemo={isDemo}
       />
+      </section>
     </div>
   );
 }

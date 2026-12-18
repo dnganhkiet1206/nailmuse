@@ -15,6 +15,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
   const [bookingLink, setBookingLink] = useState(initialProfile.bookingLink);
   const [audience, setAudience] = useState(initialProfile.audience);
   const [offer, setOffer] = useState(initialProfile.offer);
+  const [baseline, setBaseline] = useState(initialProfile);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -57,6 +58,17 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
         setError(data?.message || "Could not save your settings. Please try again.");
         return;
       }
+      setBaseline({
+        ...baseline,
+        salonName,
+        city,
+        services,
+        specialties,
+        tone: tone as ToneValue,
+        bookingLink: link,
+        audience,
+        offer,
+      });
       setSaved(true);
     } catch {
       setError("Network error. Please try again.");
@@ -64,6 +76,16 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
       setSaving(false);
     }
   }
+
+  const dirty =
+    salonName !== baseline.salonName ||
+    city !== baseline.city ||
+    services !== baseline.services ||
+    specialties !== baseline.specialties ||
+    tone !== baseline.tone ||
+    bookingLink !== baseline.bookingLink ||
+    audience !== baseline.audience ||
+    offer !== baseline.offer;
 
   return (
     <form onSubmit={handleSubmit} className="card space-y-6 p-6 sm:p-7">
@@ -230,16 +252,24 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div
+        className={`sticky bottom-20 z-10 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 backdrop-blur transition lg:bottom-4 ${
+          dirty
+            ? "border-plum/25 bg-white/95 shadow-[0_16px_40px_-20px_rgba(71,35,58,0.5)]"
+            : "border-transparent bg-transparent"
+        }`}
+      >
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || !dirty}
           className="btn-primary px-6 py-3 text-base"
         >
-          {saving ? "Saving…" : "Save salon profile"}
+          {saving ? "Saving…" : dirty ? "Save changes" : "Saved"}
         </button>
-        <span className="text-xs text-muted">
-          Changes apply to everything you generate next.
+        <span className="text-xs text-muted" role="status">
+          {dirty
+            ? "You have unsaved changes."
+            : "Changes apply to everything you generate next."}
         </span>
       </div>
     </form>
