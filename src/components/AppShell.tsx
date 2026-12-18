@@ -15,6 +15,7 @@ import {
   HomeIcon,
   LogoMark,
 } from "./icons";
+import { useFocusTrap } from "./useFocusTrap";
 
 interface NavItem {
   href: string;
@@ -146,6 +147,7 @@ export default function AppShell({
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const menuRef = useFocusTrap<HTMLDivElement>(menuOpen);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -195,6 +197,8 @@ export default function AppShell({
           onClick={() => setMenuOpen(true)}
           className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink"
           aria-label="Open menu"
+          aria-expanded={menuOpen}
+          aria-haspopup="dialog"
         >
           <MenuIcon className="h-5 w-5" />
         </button>
@@ -209,6 +213,8 @@ export default function AppShell({
             onClick={() => setMenuOpen(false)}
           />
           <div
+            ref={menuRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"

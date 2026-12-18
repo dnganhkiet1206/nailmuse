@@ -141,8 +141,10 @@ function LibraryCard({
 
 export default function LibraryView({
   initialItems,
+  total,
 }: {
   initialItems: ContentItem[];
+  total?: number;
 }) {
   const [items, setItems] = useState(initialItems);
   const [filter, setFilter] = useState<Filter>("ready");
@@ -251,6 +253,12 @@ export default function LibraryView({
           need, mark things as used once they’re live, and keep your best ideas
           handy.
         </p>
+        {total !== undefined && total > items.length && (
+          <p className="mt-2 text-sm text-muted" role="status">
+            Showing your {items.length} most recent of {total} saved items.
+            Use Export in Settings to download everything.
+          </p>
+        )}
       </header>
 
       {items.length === 0 ? (

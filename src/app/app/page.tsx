@@ -8,7 +8,7 @@ import {
 } from "@/components/icons";
 import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
-import { countByKind, getProfile, getUsage, listContent } from "@/lib/db";
+import { countContentByKind, getProfile, getUsage, listContent } from "@/lib/db";
 import { captionWithTags, contentToText } from "@/lib/format";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
 
@@ -29,8 +29,8 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
 
   const profile = getProfile(user.id);
-  const items = listContent(user.id);
-  const counts = countByKind(items);
+  const items = listContent(user.id, { limit: 60 });
+  const counts = countContentByKind(user.id);
   const used = getUsage(user.id, monthKey());
   const limit = monthlyLimit(user.plan);
   const aiOn = isAiConfigured();

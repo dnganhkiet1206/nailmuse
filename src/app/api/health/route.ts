@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { isAiConfigured } from "@/lib/ai";
@@ -11,16 +12,33 @@ export const dynamic = "force-dynamic";
  * minimal; configuration detail requires the HEALTH_TOKEN header so the
  * endpoint does not advertise which integrations are switched on.
  */
-export function GET(req: Request) {
-  let dbOk = true;
+// Uptime monitors poll every few seconds; cache the DB probe briefly so a
+// monitor (or a flood) cannot turn /api/health into a DB hammer. Failures
+// are never cached, so recovery shows up immediately.
+let cachedDbOkAt = 0;
+
+function dbHealthy(): boolean {
+  if (Date.now() - cachedDbOkAt < 5000) return true;
   try {
     getDb().prepare("SELECT 1").get();
+    cachedDbOkAt = Date.now();
+    return true;
   } catch {
-    dbOk = false;
+    return false;
   }
-  const detailed =
-    Boolean(process.env.HEALTH_TOKEN) &&
-    req.headers.get("x-health-token") === process.env.HEALTH_TOKEN;
+}
+
+function tokenMatches(given: string | null): boolean {
+  const expected = process.env.HEALTH_TOKEN;
+  if (!expected || !given) return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export function GET(req: Request) {
+  const dbOk = dbHealthy();
+  const detailed = tokenMatches(req.headers.get("x-health-token"));
   return NextResponse.json(
     {
       ok: dbOk,
@@ -34,6 +52,6 @@ export function GET(req: Request) {
           }
         : {}),
     },
-    { status: dbOk ? 200 : 503 },
+    { status: dbOk ? 200 : 503, headers: { "Cache-Control": "no-store" } },
   );
 }

@@ -414,11 +414,58 @@ export function insertContentBatchWithUsage(
   }
 }
 
-export function listContent(userId: number): ContentItem[] {
+export const CONTENT_PAGE_MAX = 5000;
+
+/**
+ * Newest-first content, always bounded: an unbounded SELECT lets a heavy
+ * account (or a script abusing generate) turn every page load and export
+ * into a full-table scan + giant payload. Callers that need completeness
+ * (export) pass an explicit high limit and check countContent for truncation.
+ */
+export function listContent(
+  userId: number,
+  options: { limit?: number; offset?: number } = {},
+): ContentItem[] {
+  const limit = Math.min(
+    Math.max(Math.trunc(options.limit ?? 300), 1),
+    CONTENT_PAGE_MAX,
+  );
+  const offset = Math.max(Math.trunc(options.offset ?? 0), 0);
   const rows = getDb()
-    .prepare("SELECT * FROM content_items WHERE user_id = ? ORDER BY id DESC")
-    .all(userId) as Row[];
+    .prepare(
+      "SELECT * FROM content_items WHERE user_id = ? ORDER BY id DESC LIMIT ? OFFSET ?",
+    )
+    .all(userId, limit, offset) as Row[];
   return rows.map(mapContent);
+}
+
+export function countContent(userId: number): number {
+  const row = getDb()
+    .prepare("SELECT COUNT(*) AS n FROM content_items WHERE user_id = ?")
+    .get(userId) as { n: number };
+  return Number(row.n);
+}
+
+/** SQL aggregate so the dashboard never loads every row just to count. */
+export function countContentByKind(userId: number): {
+  posts: number;
+  campaigns: number;
+  used: number;
+} {
+  const row = getDb()
+    .prepare(
+      `SELECT
+         SUM(CASE WHEN kind = 'post' THEN 1 ELSE 0 END) AS posts,
+         SUM(CASE WHEN kind != 'post' THEN 1 ELSE 0 END) AS campaigns,
+         SUM(CASE WHEN status = 'used' THEN 1 ELSE 0 END) AS used
+       FROM content_items WHERE user_id = ?`,
+    )
+    .get(userId) as { posts: number | null; campaigns: number | null; used: number | null };
+  return {
+    posts: Number(row.posts ?? 0),
+    campaigns: Number(row.campaigns ?? 0),
+    used: Number(row.used ?? 0),
+  };
 }
 
 export function updateContentStatus(
