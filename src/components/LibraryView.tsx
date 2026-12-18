@@ -9,6 +9,7 @@ const EditContentDialog = lazy(() => import("./EditContentDialog"));
 import { FolderIcon, SparklesIcon } from "./icons";
 import { captionWithTags, contentToText } from "@/lib/format";
 import { matchesSearchQuery } from "@/lib/search";
+import { groupByTime } from "@/lib/timeGroups";
 import type { ContentItem } from "@/lib/types";
 
 type Filter = "ready" | "all" | "post" | "campaign" | "used";
@@ -333,15 +334,27 @@ export default function LibraryView({
               </div>
             </div>
           ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {filtered.map((item) => (
-                <LibraryCard
-                  key={item.id}
-                  item={item}
-                  onEdit={(i) => setEditing(i)}
-                  onToggle={handleToggle}
-                  onDelete={requestDelete}
-                />
+            <div className="space-y-8">
+              {groupByTime(filtered).map((group) => (
+                <section key={group.label} aria-label={group.label}>
+                  <h2 className="eyebrow mb-3">
+                    {group.label}
+                    <span className="ml-2 font-medium normal-case tracking-normal text-muted">
+                      {group.items.length}
+                    </span>
+                  </h2>
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    {group.items.map((item) => (
+                      <LibraryCard
+                        key={item.id}
+                        item={item}
+                        onEdit={(i) => setEditing(i)}
+                        onToggle={handleToggle}
+                        onDelete={requestDelete}
+                      />
+                    ))}
+                  </div>
+                </section>
               ))}
             </div>
           )}
