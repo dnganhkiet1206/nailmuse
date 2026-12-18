@@ -16,20 +16,20 @@ const playfair = Playfair_Display({
 });
 
 const siteDescription =
-  "NailMuse writes your social posts, promos, review requests and client win-backs in seconds — built for US nail salons. Works alongside your booking software.";
+  "Polisha AI writes your social posts, promos, review requests and client win-backs in seconds — built for US nail salons. Works alongside your booking software.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "NailMuse — AI Marketing Assistant for Nail Salons",
-    template: "%s · NailMuse",
+    default: "Polisha AI — AI Marketing Assistant for Nail Salons",
+    template: "%s · Polisha AI",
   },
   description: siteDescription,
   alternates: { canonical: "/" },
-  applicationName: "NailMuse",
+  applicationName: "Polisha AI",
   appleWebApp: {
     capable: true,
-    title: "NailMuse",
+    title: "Polisha AI",
     statusBarStyle: "default",
   },
   keywords: [
@@ -42,21 +42,21 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: "website",
-    siteName: "NailMuse",
-    title: "NailMuse — AI Marketing Assistant for Nail Salons",
+    siteName: "Polisha AI",
+    title: "Polisha AI — AI Marketing Assistant for Nail Salons",
     description: siteDescription,
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "NailMuse — AI Marketing Assistant for Nail Salons",
+    title: "Polisha AI — AI Marketing Assistant for Nail Salons",
     description: siteDescription,
   },
 };
 
 /** Plum browser chrome on mobile; the app is light-only by design. */
 export const viewport: Viewport = {
-  themeColor: "#47233a",
+  themeColor: "#171310",
   colorScheme: "light",
 };
 

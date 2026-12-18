@@ -273,9 +273,6 @@ export default function CampaignStudio({
             DM.
           </p>
         </div>
-        <span className="pill-plum self-start whitespace-nowrap sm:self-auto">
-          {usage.used}/{usage.limit} used this month · {planLabel}
-        </span>
       </header>
 
       {!salonName && (
@@ -292,7 +289,7 @@ export default function CampaignStudio({
 
       <form onSubmit={handleSubmit} className="card space-y-6 p-6 sm:p-7">
         <fieldset>
-          <legend className="label">What do you want this campaign to do?</legend>
+          <legend className="label">1 · What do you want this campaign to do?</legend>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {CAMPAIGN_TYPES.map((type) => (
               <button
@@ -313,7 +310,7 @@ export default function CampaignStudio({
         </fieldset>
 
         <fieldset>
-          <legend className="label">Where will you send it?</legend>
+          <legend className="label">2 · Where will you send it?</legend>
           <div className="flex flex-wrap gap-2">
             {CAMPAIGN_CHANNELS.map((option) => (
               <button
@@ -339,7 +336,7 @@ export default function CampaignStudio({
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="offer" className="label">
-              Offer to feature (optional)
+              3 · Offer to feature (optional)
             </label>
             <input
               id="offer"
@@ -482,7 +479,7 @@ export default function CampaignStudio({
             No campaign yet
           </h2>
           <p className="mt-1 max-w-md text-sm text-muted">
-            Pick a goal above and NailMuse will write a message you can copy and
+            Pick a goal above and Polisha AI will write a message you can copy and
             send to your clients. Everything you generate is also saved to your
             library.
           </p>

@@ -1,6 +1,6 @@
-# NailMuse — AI Marketing Assistant cho tiệm nail (Mỹ)
+# Polisha AI — AI Marketing Assistant cho tiệm nail (Mỹ)
 
-NailMuse là một web app SaaS (prototype) giúp chủ tiệm nail ở Mỹ có nội dung marketing hằng tuần mà không cần biết marketing: lịch đăng bài 1–14 ngày cho Instagram / TikTok / Facebook / Google, các chiến dịch SMS / Email / Instagram DM (lấp ngày vắng khách, kéo khách quay lại, nhắc khách quen đặt lại, xin review Google, khuyến mãi lễ, giới thiệu dịch vụ mới, giới thiệu bạn bè) và **trả lời Google review an toàn** (không hứa hoàn tiền/giảm giá, không xin sửa/xoá review).
+Polisha AI là một web app SaaS (prototype) giúp chủ tiệm nail ở Mỹ có nội dung marketing hằng tuần mà không cần biết marketing: lịch đăng bài 1–14 ngày cho Instagram / TikTok / Facebook / Google, các chiến dịch SMS / Email / Instagram DM (lấp ngày vắng khách, kéo khách quay lại, nhắc khách quen đặt lại, xin review Google, khuyến mãi lễ, giới thiệu dịch vụ mới, giới thiệu bạn bè) và **trả lời Google review an toàn** (không hứa hoàn tiền/giảm giá, không xin sửa/xoá review).
 
 > Đây là **MVP sẵn sàng cho dùng thử thật**: thanh toán Stripe và email quên mật khẩu đã nối code (chỉ cần điền khóa trong `.env.local`), nhưng chưa có khách trả tiền thật và chưa được kiểm chứng nhu cầu thị trường. Toàn bộ dữ liệu mẫu (Luxe Nails & Spa, `luxenails.example.com`...) là hư cấu. Nghiên cứu đối thủ & thị trường: `docs/MARKET_NOTES.md`.
 
@@ -32,7 +32,7 @@ NailMuse là một web app SaaS (prototype) giúp chủ tiệm nail ở Mỹ có
 Yêu cầu: Node.js **>= 22.5** (đang test với Node 26.5.0). App dùng module SQLite có sẵn của Node (`node:sqlite`) nên không cần cài cơ sở dữ liệu riêng.
 
 ```bash
-cd "/Users/danganhkiet/Documents/nailmuse"
+cd "/Users/danganhkiet/Documents/polisha"
 npm ci               # cài đúng phiên bản khóa trong package-lock
 npm run dev          # mở http://localhost:3000
 ```
@@ -55,14 +55,14 @@ npm run backup       # sao lưu DB SQLite (VACUUM INTO) ra thư mục backups/
 
 ### Ghi chú về ổ lưu trữ
 
-- Repo hiện nằm trong `Documents/nailmuse` (bản clone từ GitHub sau khi ổ ngoài `/Volumes/Extreme SSD` ngắt kết nối).
+- Repo hiện nằm trong `Documents/polisha` (bản clone từ GitHub sau khi ổ ngoài `/Volumes/Extreme SSD` ngắt kết nối).
 - Nếu chạy lại trên ổ exFAT, macOS tạo file ẩn `._*` — project đã bỏ qua trong `tsconfig.json`/`eslint.config.mjs`; không xoá thủ công.
 - DB cũ được tự nâng cấp nhẹ khi khởi động (thêm cột thiếu như `content_items.feedback`, `users.is_guest`, ...); không cần xoá DB cũ.
 - Muốn sao lưu dữ liệu: `npm run backup` hoặc copy thư mục `data/`.
 
 ## Cấu hình (`.env.local`)
 
-Tạo file `.env.local` trong `/Users/danganhkiet/Documents/nailmuse` (xem mẫu đầy đủ ở `.env.example`):
+Tạo file `.env.local` trong `/Users/danganhkiet/Documents/polisha` (xem mẫu đầy đủ ở `.env.example`):
 
 | Biến | Ý nghĩa | Mặc định |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ Tạo file `.env.local` trong `/Users/danganhkiet/Documents/nailmuse` (xem mẫu
 | `AI_BASE_URL` | Địa chỉ API chat completions. Chỉ đặt `AI_BASE_URL` (không cần `AI_API_KEY`) để dùng endpoint không cần key. | `https://api.openai.com/v1` |
 | `AI_MODEL` | Tên model | `gpt-6-luna` |
 | `AI_DAILY_CALL_LIMIT` | Trần cuộc gọi AI/ngày (vượt thì tự dùng template) | `2000` |
-| `NM_DB_PATH` | Đường dẫn file SQLite | `data/nailmuse.db` |
+| `NM_DB_PATH` | Đường dẫn file SQLite | `data/polisha.db` |
 | `NEXT_PUBLIC_APP_URL` | URL công khai của site (dùng cho metadata, sitemap, robots) | `http://localhost:3000` (hoặc `VERCEL_URL`) |
 | `TRUST_PROXY` | Đặt `1` khi chạy sau reverse proxy có ghi đè `X-Forwarded-For` (Vercel tự bật qua `VERCEL=1`). Không đặt = mọi request dùng chung bucket `local` cho rate limit theo IP. | trống |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Gửi email quên mật khẩu qua Resend (bỏ trống thì API báo 503 rõ ràng) | trống |
@@ -119,7 +119,7 @@ src/
     site.ts                   URL công khai cho SEO
     options.ts, plans.ts, format.ts, types.ts, http.ts
 docs/MARKET_NOTES.md          Ghi chú nghiên cứu đối thủ/thị trường (16–17/12/2026)
-data/nailmuse.db              File SQLite (tự tạo khi chạy lần đầu, đã gitignore)
+data/polisha.db              File SQLite (tự tạo khi chạy lần đầu, đã gitignore)
 ```
 
 - Stack: Next.js 16.5.2 (App Router) + React 19 + TypeScript strict + Tailwind CSS 4; build bằng Turbopack.

@@ -30,10 +30,10 @@ export default async function SettingsPage({
       <header>
         <p className="eyebrow">Salon settings</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Tell NailMuse about your salon
+          Tell Polisha AI about your salon
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">
-          The more NailMuse knows, the more every caption and campaign sounds
+          The more Polisha AI knows, the more every caption and campaign sounds
           like your salon — not a generic template.
         </p>
       </header>

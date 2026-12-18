@@ -81,7 +81,7 @@ export default async function DashboardPage() {
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">
-            {profile.salonName ? `Hi, ${profile.salonName}` : "Welcome to NailMuse"}
+            {profile.salonName ? `Hi, ${profile.salonName}` : "Welcome to Polisha AI"}
           </h1>
           <p className="mt-1.5 text-sm text-muted">
             It’s {todayName}.{" "}
@@ -130,7 +130,7 @@ export default async function DashboardPage() {
             <p className="font-semibold">Your week is a blank slate</p>
             <p className="max-w-md text-sm text-muted">
               Pick a goal — fill slow days, grow on Instagram, win clients
-              back — and NailMuse writes the posts around your services and
+              back — and Polisha AI writes the posts around your services and
               prices.
             </p>
             <Link href="/app/create" className="btn-primary">

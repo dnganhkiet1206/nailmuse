@@ -20,13 +20,30 @@ function Base({ children, ...props }: IconProps) {
 }
 
 export function LogoMark(props: IconProps) {
-  // Nail polish bottle: cap, neck and a rounded bottle with a shine line.
+  // Polisha AI: the letter P is a nail polish bottle — slim cap with a
+  // gold band, almond bowl, caption lines and a gold AI sparkle.
   return (
-    <Base {...props}>
-      <path d="M10 2.5h4v5h-4z" />
-      <path d="M9 7.5h6l.6 2.2c1.7.7 2.9 2.4 2.9 4.3v4.5a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3V14c0-1.9 1.2-3.6 2.9-4.3L9 7.5z" />
-      <path d="M9 14.5c0 1.8.7 3.2 2 4" />
-    </Base>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.35}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M9.2 2.6h4.4v6.2H9.2z" />
+      <path d="M9.2 7.4h4.4" stroke="#d9b878" strokeWidth={1.1} />
+      <path d="M10.6 8.8h1.6" />
+      <path d="M7.6 21.4V13a3.4 3.4 0 0 1 3.4-3.4h1.2a4.6 4.6 0 0 1 0 9.2H9.4c-.9 0-1.8.7-1.8 2.6Z" />
+      <path d="M11 20h3.2M11 21.6h2.2" strokeWidth={1.1} />
+      <path
+        d="M17.8 17.2l.55 1.45 1.45.55-1.45.55-.55 1.45-.55-1.45-1.45-.55 1.45-.55.55-1.45Z"
+        fill="#d9b878"
+        stroke="none"
+      />
+    </svg>
   );
 }
 

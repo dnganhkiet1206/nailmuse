@@ -1,4 +1,4 @@
-# CURRENT_STATUS — Trạng thái NailMuse
+# CURRENT_STATUS — Trạng thái Polisha AI
 
 Cập nhật lần cuối: 18/12/2026.
 

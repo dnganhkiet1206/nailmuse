@@ -3,24 +3,24 @@ import LegalShell from "@/components/LegalShell";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "The basic rules for using NailMuse to write your salon marketing.",
+  description: "The basic rules for using Polisha AI to write your salon marketing.",
 };
 
 export default function TermsPage() {
   return (
     <LegalShell title="Terms of Service">
       <section>
-        <h2>1. What NailMuse is</h2>
+        <h2>1. What Polisha AI is</h2>
         <p>
-          NailMuse is a web app that helps nail salons draft social media posts
+          Polisha AI is a web app that helps nail salons draft social media posts
           and marketing messages (SMS, email, Instagram DM) based on information
-          you provide. NailMuse is a writing assistant — it does not publish
+          you provide. Polisha AI is a writing assistant — it does not publish
           posts, send messages, take bookings or process client payments on
           your behalf.
         </p>
         <p>
           By creating an account or using the demo workspace you agree to these
-          Terms. If you use NailMuse for a salon or business, you confirm you
+          Terms. If you use Polisha AI for a salon or business, you confirm you
           are allowed to act for that business.
         </p>
       </section>
@@ -47,7 +47,7 @@ export default function TermsPage() {
           health claims and anything a client might rely on.
         </p>
         <p>
-          NailMuse does not provide legal, tax, accounting or marketing
+          Polisha AI does not provide legal, tax, accounting or marketing
           performance advice or guarantees of bookings or revenue.
         </p>
       </section>
@@ -63,7 +63,7 @@ export default function TermsPage() {
             rules.
           </li>
           <li>
-            Don’t use NailMuse to write spam, misleading or illegal messages,
+            Don’t use Polisha AI to write spam, misleading or illegal messages,
             or content that harasses or discriminates against anyone.
           </li>
           <li>
@@ -100,7 +100,7 @@ export default function TermsPage() {
         <p>
           You keep ownership of the salon information, notes and other content
           you submit, and of the captions and messages you save. You give
-          NailMuse permission to store and process that content only to operate
+          Polisha AI permission to store and process that content only to operate
           the service for you (for example to generate and display your drafts
           and export your data).
         </p>
@@ -114,7 +114,7 @@ export default function TermsPage() {
       <section>
         <h2>7. Availability and ending use</h2>
         <p>
-          NailMuse is an early-stage product. We work to keep it available and
+          Polisha AI is an early-stage product. We work to keep it available and
           accurate, but it is provided “as is” without warranties, and it may
           change or have downtime. You can stop using it at any time and delete
           your account from Salon settings. We may suspend or end access if
@@ -125,7 +125,7 @@ export default function TermsPage() {
       <section>
         <h2>8. Limits of liability</h2>
         <p>
-          To the fullest extent permitted by law, NailMuse and its operator are
+          To the fullest extent permitted by law, Polisha AI and its operator are
           not liable for indirect or consequential losses, lost profits, lost
           bookings or lost data, and our total liability for any claim about
           the service is limited to the amount you paid us in the 3 months

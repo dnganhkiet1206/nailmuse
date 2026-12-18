@@ -233,9 +233,6 @@ export default function ReviewReplyStudio({
             never ask anyone to change a review.
           </p>
         </div>
-        <span className="pill-plum self-start whitespace-nowrap sm:self-auto">
-          {usage.used}/{usage.limit} used this month · {planLabel}
-        </span>
       </header>
 
       {!salonName && (
@@ -455,7 +452,7 @@ export default function ReviewReplyStudio({
           </span>
           <h2 className="mt-4 text-xl font-semibold">No replies yet</h2>
           <p className="mt-1 max-w-md text-sm text-muted">
-            Pick the star rating above, paste the Google review, and NailMuse
+            Pick the star rating above, paste the Google review, and Polisha AI
             will write a polite public reply you can edit, copy, and post
             yourself.
           </p>

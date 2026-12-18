@@ -301,14 +301,11 @@ export default function CalendarStudio({
             Plan your next week of posts
           </h1>
           <p className="mt-2 max-w-xl text-sm text-muted">
-            Pick a goal and the platforms you post on. NailMuse writes hooks,
+            Pick a goal and the platforms you post on. Polisha AI writes hooks,
             captions, hashtags, visual ideas and posting times you can copy
             straight into your apps.
           </p>
         </div>
-        <span className="pill-plum self-start whitespace-nowrap sm:self-auto">
-          {usage.used}/{usage.limit} used this month · {planLabel}
-        </span>
       </header>
 
       {!salonName && (
@@ -326,7 +323,7 @@ export default function CalendarStudio({
 
       <form onSubmit={handleSubmit} className="card space-y-6 p-6 sm:p-7">
         <fieldset>
-          <legend className="label">What’s the goal?</legend>
+          <legend className="label">1 · What’s the goal?</legend>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {GOALS.map((g) => (
               <button
@@ -347,7 +344,7 @@ export default function CalendarStudio({
         </fieldset>
 
         <fieldset>
-          <legend className="label">Where will you post?</legend>
+          <legend className="label">2 · Where will you post?</legend>
           <div className="flex flex-wrap gap-2">
             {PLATFORMS.map((platform) => (
               <button
@@ -366,7 +363,7 @@ export default function CalendarStudio({
         </fieldset>
 
         <fieldset>
-          <legend className="label">Voice for this batch</legend>
+          <legend className="label">3 · Voice for this batch</legend>
           <div className="flex flex-wrap gap-2">
             {TONES.map((t) => (
               <button
@@ -385,7 +382,7 @@ export default function CalendarStudio({
         <div className="grid gap-5 sm:grid-cols-[150px_170px_1fr]">
           <div>
             <label htmlFor="days" className="label">
-              How many posts?
+              4 · How many posts?
             </label>
             <select
               id="days"

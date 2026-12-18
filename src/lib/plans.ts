@@ -14,7 +14,7 @@ export const PLANS: PlanInfo[] = [
     name: "Free",
     price: 0,
     limit: 7,
-    blurb: "Try NailMuse with a few weeks of content on us.",
+    blurb: "Try Polisha AI with a few weeks of content on us.",
     features: [
       "7 calendars or campaigns a month",
       "1- to 14-day content calendars",

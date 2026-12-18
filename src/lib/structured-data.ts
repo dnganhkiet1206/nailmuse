@@ -19,7 +19,7 @@ export function buildLandingJsonLd(
   const app = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "NailMuse",
+    name: "Polisha AI",
     url,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",

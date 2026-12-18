@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRightIcon, CheckIcon, LogoMark } from "./icons";
+import { BrandMark } from "./AppShell";
+import { ArrowRightIcon, CheckIcon } from "./icons";
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/password";
 
 const PERKS = [
@@ -94,13 +95,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           aria-hidden="true"
         />
         <div className="relative">
-          <Link href="/" className="inline-flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15">
-              <LogoMark className="h-5 w-5" />
-            </span>
-            <span className="font-display text-xl font-semibold tracking-tight">
-              NailMuse
-            </span>
+          <Link href="/" className="inline-flex" aria-label="Polisha AI home">
+            <BrandMark light />
           </Link>
           <p className="mt-16 max-w-md font-display text-4xl font-semibold leading-tight">
             A week of nail salon marketing, written while your coffee cools.
@@ -125,14 +121,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
       {/* Form panel */}
       <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-8">
         <div className="w-full max-w-md">
-          <Link
-            href="/"
-            className="mb-8 inline-flex items-center gap-2 font-display text-xl font-semibold text-ink lg:hidden"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-plum text-white">
-              <LogoMark className="h-5 w-5" />
-            </span>
-            NailMuse
+          <Link href="/" className="mb-8 inline-flex lg:hidden" aria-label="Polisha AI home">
+            <BrandMark />
           </Link>
 
           <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -288,7 +278,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
               </>
             ) : (
               <>
-                New to NailMuse?{" "}
+                New to Polisha AI?{" "}
                 <Link
                   href="/signup"
                   className="font-semibold text-rose-dark hover:underline"

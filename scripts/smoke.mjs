@@ -11,7 +11,7 @@ import path from "node:path";
 
 const PORT = 3210;
 const BASE = `http://127.0.0.1:${PORT}`;
-const tmp = mkdtempSync(path.join(tmpdir(), "nailmuse-smoke-"));
+const tmp = mkdtempSync(path.join(tmpdir(), "polisha-smoke-"));
 
 let passed = 0;
 let failed = 0;

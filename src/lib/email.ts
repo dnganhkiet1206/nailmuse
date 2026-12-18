@@ -3,7 +3,7 @@ import { log } from "./logger.ts";
 /**
  * Transactional email via the Resend HTTP API (no SDK dependency).
  * Configure RESEND_API_KEY and EMAIL_FROM (a verified sender, e.g.
- * "NailMuse <hello@yourdomain.com>"). Without them, email features report
+ * "Polisha AI <hello@yourdomain.com>"). Without them, email features report
  * themselves as not configured instead of silently dropping messages.
  */
 export function isEmailConfigured(): boolean {

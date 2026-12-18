@@ -22,18 +22,18 @@ export async function sendVerificationEmail(
   const link = `${siteUrl()}/verify-email?token=${token}`;
   return sendEmail({
     to: email,
-    subject: "Verify your NailMuse email",
+    subject: "Verify your Polisha AI email",
     text: [
       "Hi,",
       "",
-      `Confirm this email for your NailMuse account. The link works once and expires in ${VERIFY_HOURS} hours:`,
+      `Confirm this email for your Polisha AI account. The link works once and expires in ${VERIFY_HOURS} hours:`,
       "",
       link,
       "",
       "Verifying unlocks live AI writing and keeps password recovery working.",
-      "If you did not create a NailMuse account, ignore this email.",
+      "If you did not create a Polisha AI account, ignore this email.",
       "",
-      "— NailMuse",
+      "— Polisha AI",
     ].join("\n"),
   });
 }

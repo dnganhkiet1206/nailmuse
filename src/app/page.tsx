@@ -165,7 +165,7 @@ export default async function LandingPage({
 
           {/* Hero visual: salon photo with this week's posts card */}
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="overflow-hidden rounded-2xl border border-line shadow-[0_32px_64px_-32px_rgba(71,35,58,0.5)]">
+            <div className="overflow-hidden rounded-t-[10rem] rounded-b-2xl border border-gold/40 shadow-[0_32px_64px_-32px_rgba(23,19,16,0.55)]">
               <Image
                 src="/images/salon-hero.webp"
                 alt={t.hero.heroAlt}
@@ -173,7 +173,7 @@ export default async function LandingPage({
                 height={1344}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 priority
-                className="aspect-[4/3] w-full object-cover"
+                className="aspect-[4/5] w-full object-cover sm:aspect-[4/3]"
               />
             </div>
             <div className="relative mx-4 -mt-16 rounded-2xl border border-line bg-white p-5 shadow-[0_24px_48px_-24px_rgba(71,35,58,0.45)] sm:mx-8">
@@ -490,7 +490,7 @@ export default async function LandingPage({
               </Link>
             </nav>
             <p>
-              © {new Date().getFullYear()} NailMuse. {t.footer.note}
+              © {new Date().getFullYear()} Polisha AI. {t.footer.note}
             </p>
           </div>
         </div>

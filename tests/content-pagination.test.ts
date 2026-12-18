@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 // Point the DB at a throwaway file before importing the module under test.
 process.env.NM_DB_PATH = path.join(
-  mkdtempSync(path.join(tmpdir(), "nailmuse-test-")),
+  mkdtempSync(path.join(tmpdir(), "polisha-test-")),
   "test.db",
 );
 

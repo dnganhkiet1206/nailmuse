@@ -48,7 +48,7 @@ test("AI verification gate only applies when email is configured", () => {
     delete process.env.EMAIL_FROM;
     assert.equal(aiRequiresVerification(false), false);
     process.env.RESEND_API_KEY = "re_test";
-    process.env.EMAIL_FROM = "NailMuse <hello@example.com>";
+    process.env.EMAIL_FROM = "Polisha AI <hello@example.com>";
     assert.equal(aiRequiresVerification(false), true);
     assert.equal(aiRequiresVerification(true), false);
   } finally {

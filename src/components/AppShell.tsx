@@ -38,18 +38,23 @@ export function BrandMark({ light = false }: { light?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <span
-        className={`flex h-9 w-9 items-center justify-center rounded-lg ${
-          light ? "bg-white/15 text-white" : "bg-plum text-white"
+        className={`flex h-10 w-10 items-center justify-center rounded-xl shadow-sm ${
+          light
+            ? "bg-white/15 text-white ring-1 ring-white/25"
+            : "bg-plum text-white ring-1 ring-gold/40"
         }`}
       >
-        <LogoMark className="h-5 w-5" />
+        <LogoMark className="h-7 w-7" />
       </span>
       <span
-        className={`font-display text-xl font-semibold tracking-tight ${
+        className={`text-[21px] font-semibold leading-none tracking-tight ${
           light ? "text-white" : "text-ink"
         }`}
       >
-        NailMuse
+        Polisha
+        <span className="ml-1.5 align-middle text-[13px] font-bold tracking-[0.18em] text-gold">
+          AI
+        </span>
       </span>
     </span>
   );
@@ -115,8 +120,8 @@ function SidebarContent({
       </nav>
 
       <div className="border-t border-line px-5 py-4">
-        <p className="truncate text-xs text-muted" title={email}>
-          {email}
+        <p className="truncate text-xs text-muted" title={isDemo ? undefined : email}>
+          {isDemo ? "Demo workspace" : email}
         </p>
         <button
           type="button"

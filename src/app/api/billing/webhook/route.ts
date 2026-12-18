@@ -111,9 +111,9 @@ export async function POST(req: Request) {
       const items = obj(object.items).data;
       const firstItem = Array.isArray(items) ? obj(items[0]) : {};
       const priceId = str(obj(firstItem.price).id);
-      // Only a configured NailMuse price can grant a paid plan; metadata
+      // Only a configured Polisha AI price can grant a paid plan; metadata
       // alone must not (another product on the same Stripe account could
-      // otherwise upgrade a NailMuse account).
+      // otherwise upgrade a Polisha AI account).
       const paidPlan = planForPriceId(priceId) || "free";
       const active =
         type !== "customer.subscription.deleted" &&
