@@ -58,6 +58,19 @@ export async function POST(req: Request) {
   }
 
   const billing = getBillingInfo(user.id);
+  if (billing?.stripeSubscriptionId) {
+    // Already subscribed: plan changes go through the Billing Portal so
+    // Stripe prorates the existing subscription instead of creating a
+    // second one and charging twice.
+    return NextResponse.json(
+      {
+        error: "already_subscribed",
+        message:
+          "You already have an active subscription. Use Manage billing to change plans — Stripe will prorate the difference.",
+      },
+      { status: 409 },
+    );
+  }
   let customerId = billing?.stripeCustomerId || "";
   if (!customerId) {
     const created = await createStripeCustomer(user.email, user.id);

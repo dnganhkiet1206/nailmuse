@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, listContent } from "@/lib/db";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -10,6 +11,9 @@ export async function GET() {
       { status: 401 },
     );
   }
+
+  const limited = checkRateLimit(`export:${user.id}`, 10, 5 * 60 * 1000);
+  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
 
   const payload = {
     exportedAt: new Date().toISOString(),

@@ -37,3 +37,12 @@ Cập nhật lần cuối: 18/12/2026.
 - Kiểm chứng trong repo: CI GitHub Actions + `scripts/smoke.mjs` (`npm run smoke`, `npm run verify`); ghim ESLint 9 hết cảnh báo peer dependency.
 - Tuân thủ: tips SMS/Email/IG DM nhắc opt-in/STOP/unsubscribe ở cả template và prompt AI.
 - Còn chờ chủ dự án: khóa AI/Resend/Stripe, VPS + domain, thông tin pháp lý thật, 5–10 tiệm dùng thử (xem `docs/LAUNCH_CHECKLIST.md`).
+
+## Đợt production hardening (18/12/2026)
+
+- Tiền khách: chặn Checkout khi đã có subscription (đổi gói qua Portal, tránh trừ tiền đôi); xóa tài khoản phải nhập mật khẩu + hủy subscription Stripe trước; webhook dedupe theo event id, chống out-of-order, kiểm payment_status.
+- Tiền AI: demo chỉ dùng template (không đốt AI), giới hạn demo 20 lượt, khóa 1 generation/user tại một thời điểm, max_tokens, ép HTTPS cho AI_BASE_URL có key, hậu kiểm tuân thủ SMS STOP/email unsubscribe ở server.
+- Chống lạm dụng: rate limit thêm cho profile/export/portal/xóa tài khoản/forgot theo email; login cap mật khẩu + dummy hash chống timing; body đọc theo stream có trần byte; XFF lấy theo trusted hops; compose chỉ bind 127.0.0.1.
+- Vận hành: CSP + no-store API + tắt X-Powered-By, health tối thiểu (chi tiết cần HEALTH_TOKEN), busy_timeout/index/dọn session hết hạn, script backup VACUUM INTO, Dependabot, CI thêm npm audit.
+- UX/trust: bỏ copy dev (.env.local) khỏi UI, bỏ hứa kết quả/số liệu bịa, pricing CTA đúng gói, banner quay lại từ Stripe, checklist onboarding, CTA nâng cấp khi hết lượt, banner demo + CTA tạo tài khoản, skip-link/aria-current/aria-pressed/aria-live, input mobile 16px chống zoom iOS, touch target lớn hơn, contrast đậm hơn, font subset tiếng Việt, OG image, sitemap bỏ /login, /app noindex.
+- Còn chờ chủ dự án: khóa AI/Resend/Stripe + test thật, VPS/domain/HTTPS, pháp lý thật, backup offsite theo lịch, tiệm dùng thử.

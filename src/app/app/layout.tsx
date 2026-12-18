@@ -5,6 +5,8 @@ import { getProfile } from "@/lib/db";
 import { isDemoEmail } from "@/lib/demo";
 import { planName } from "@/lib/plans";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 export default async function AppLayout({
   children,
 }: {

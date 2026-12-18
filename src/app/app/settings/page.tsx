@@ -10,7 +10,12 @@ import { monthKey, monthlyLimit, planName } from "@/lib/plans";
 
 export const metadata = { title: "Salon settings" };
 
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ billing?: string }>;
+}) {
+  const { billing } = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
@@ -36,9 +41,28 @@ export default async function SettingsPage() {
       <p className="rounded-2xl border border-line bg-white px-4 py-3 text-xs text-muted">
         <span className="font-semibold text-ink">Writing mode:</span>{" "}
         {aiOn
-          ? "Live AI is switched on for this app."
-          : "Built-in templates are being used because no AI_API_KEY is configured. Add one to .env.local to switch on live AI writing."}
+          ? "Live AI writing is on — drafts are written fresh from your salon profile."
+          : "Drafts are written from built-in nail salon templates tuned to your profile."}
       </p>
+
+      {billing === "success" && (
+        <p
+          role="status"
+          className="rounded-2xl border border-plum/20 bg-blush/60 px-4 py-3 text-sm text-plum"
+        >
+          <span className="font-semibold">Payment received.</span> Your new
+          plan activates within a few seconds — if the plan below still shows
+          the old one, refresh this page.
+        </p>
+      )}
+      {billing === "cancelled" && (
+        <p
+          role="status"
+          className="rounded-2xl border border-line bg-white px-4 py-3 text-sm text-muted"
+        >
+          Checkout cancelled — no charge was made and your plan is unchanged.
+        </p>
+      )}
 
       <SettingsForm initialProfile={profile} />
 

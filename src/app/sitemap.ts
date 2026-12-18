@@ -3,7 +3,7 @@ import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
-  const lastModified = new Date();
+  const lastModified = new Date("2026-12-18");
   return [
     {
       url: `${base}/`,
@@ -16,12 +16,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "monthly",
       priority: 0.8,
-    },
-    {
-      url: `${base}/login`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.4,
     },
     {
       url: `${base}/privacy`,

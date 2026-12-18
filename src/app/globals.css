@@ -7,11 +7,11 @@
   --color-cream: #fbf7f3;
   --color-sand: #f4eae1;
   --color-blush: #f7e1e4;
-  --color-rose: #c76b7e;
-  --color-rose-dark: #a9506a;
+  --color-rose: #b5566d;
+  --color-rose-dark: #96425c;
   --color-plum: #47233a;
   --color-ink: #2b1e1a;
-  --color-muted: #7b6a65;
+  --color-muted: #6e5d58;
   --color-line: #eadfd6;
   --color-gold: #c39a5f;
 }
@@ -42,10 +42,10 @@ body {
     @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-muted transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-sm {
-    @apply px-3.5 py-1.5 text-xs;
+    @apply min-h-10 px-3.5 py-2 text-xs;
   }
   .input {
-    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 outline-none transition focus:border-rose focus:ring-2 focus:ring-rose/20;
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-muted outline-none transition focus:border-rose focus:ring-2 focus:ring-rose/20 sm:text-sm;
   }
   .label {
     @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted;
@@ -54,7 +54,7 @@ body {
     @apply rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(43,30,26,0.04)];
   }
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink transition hover:border-rose hover:text-rose-dark;
+    @apply inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 text-xs font-medium text-ink transition hover:border-rose hover:text-rose-dark;
   }
   .chip-active {
     @apply border-plum bg-plum text-white hover:border-plum hover:text-white;

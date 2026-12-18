@@ -1,10 +1,21 @@
 import { NextResponse } from "next/server";
-import { clearSessionCookie, getCurrentUser } from "@/lib/auth";
-import { deleteUser } from "@/lib/db";
+import {
+  clearSessionCookie,
+  getCurrentUser,
+  verifyPassword,
+} from "@/lib/auth";
+import { deleteUser, getBillingInfo, getUserWithHash } from "@/lib/db";
 import { isDemoEmail } from "@/lib/demo";
+import { getStr, readJsonObject } from "@/lib/http";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { cancelStripeSubscription, isBillingConfigured } from "@/lib/stripe";
 
-export async function DELETE(request: Request) {
-  void request;
+/**
+ * Deletes the account after password confirmation. Any live Stripe
+ * subscription is cancelled first — deleting the row alone would keep
+ * charging the card every month with no account left to manage it.
+ */
+export async function DELETE(req: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
@@ -12,7 +23,6 @@ export async function DELETE(request: Request) {
       { status: 401 },
     );
   }
-
   if (user.isGuest || isDemoEmail(user.email)) {
     return NextResponse.json(
       {
@@ -22,6 +32,48 @@ export async function DELETE(request: Request) {
       },
       { status: 403 },
     );
+  }
+  const limited = checkRateLimit(`delete-account:${user.id}`, 5, 15 * 60 * 1000);
+  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
+
+  const body = await readJsonObject(req);
+  const password = body ? getStr(body, "password", 200) : "";
+  const found = getUserWithHash(user.email);
+  if (!found || !password || !verifyPassword(password, found.passwordHash)) {
+    return NextResponse.json(
+      {
+        error: "invalid_password",
+        message: "Enter your current password to delete your account.",
+      },
+      { status: 403 },
+    );
+  }
+
+  const billing = getBillingInfo(user.id);
+  if (billing?.stripeSubscriptionId) {
+    if (!isBillingConfigured()) {
+      return NextResponse.json(
+        {
+          error: "billing_unavailable",
+          message:
+            "You have an active paid plan but billing is unreachable. Cancel it from Manage billing first, then delete.",
+        },
+        { status: 503 },
+      );
+    }
+    const cancelled = await cancelStripeSubscription(
+      billing.stripeSubscriptionId,
+    );
+    if (!cancelled) {
+      return NextResponse.json(
+        {
+          error: "billing_error",
+          message:
+            "We could not cancel your subscription, so the account was not deleted. Cancel from Manage billing and try again.",
+        },
+        { status: 502 },
+      );
+    }
   }
 
   deleteUser(user.id);

@@ -13,10 +13,13 @@ export default function CopyButton({
   className?: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   async function handleCopy() {
+    let ok = false;
     try {
       await navigator.clipboard.writeText(text);
+      ok = true;
     } catch {
       const area = document.createElement("textarea");
       area.value = text;
@@ -25,14 +28,20 @@ export default function CopyButton({
       document.body.appendChild(area);
       area.select();
       try {
-        document.execCommand("copy");
+        ok = document.execCommand("copy");
       } catch {
-        // Ignore clipboard errors on unsupported browsers.
+        ok = false;
       }
       document.body.removeChild(area);
     }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    if (ok) {
+      setCopied(true);
+      setFailed(false);
+      window.setTimeout(() => setCopied(false), 1800);
+    } else {
+      setFailed(true);
+      window.setTimeout(() => setFailed(false), 3000);
+    }
   }
 
   return (
@@ -42,7 +51,7 @@ export default function CopyButton({
       ) : (
         <CopyIcon className="h-3.5 w-3.5" />
       )}
-      {copied ? "Copied" : label}
+      {copied ? "Copied" : failed ? "Copy failed — select text manually" : label}
     </button>
   );
 }

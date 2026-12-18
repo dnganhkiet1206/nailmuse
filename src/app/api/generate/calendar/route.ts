@@ -9,7 +9,11 @@ import {
 import { getStr, readJsonObject } from "@/lib/http";
 import { isGoal, isPlatform, type Platform } from "@/lib/options";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
-import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import {
+  acquireGenerationLock,
+  checkRateLimit,
+  rateLimitResponse,
+} from "@/lib/ratelimit";
 import { isIsoDate } from "@/lib/dates";
 import type { NewContent } from "@/lib/types";
 
@@ -88,14 +92,28 @@ export async function POST(req: Request) {
     );
   }
 
-  const profile = getProfile(user.id);
-  const result = await generateCalendar(profile, {
-    goal: goalRaw,
-    platforms,
-    days,
-    notes,
-    startDate,
-  });
+  const releaseLock = acquireGenerationLock(user.id);
+  if (!releaseLock) {
+    return NextResponse.json(
+      {
+        error: "generation_in_progress",
+        message: "A generation is already running. Wait for it to finish.",
+      },
+      { status: 409 },
+    );
+  }
+  let result;
+  try {
+    const profile = getProfile(user.id);
+    // Demo workspaces always use templates: no AI cost for anonymous use.
+    result = await generateCalendar(
+      profile,
+      { goal: goalRaw, platforms, days, notes, startDate },
+      { allowAi: !user.isGuest },
+    );
+  } finally {
+    releaseLock();
+  }
 
   const items: NewContent[] = result.posts.map((post) => ({
     kind: "post",

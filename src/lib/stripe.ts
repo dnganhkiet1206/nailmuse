@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 
 /**
  * Minimal Stripe integration over the HTTP API (no SDK dependency):
@@ -41,6 +41,7 @@ async function stripePost(
       headers: {
         Authorization: `Bearer ${secret}`,
         "Content-Type": "application/x-www-form-urlencoded",
+        "Idempotency-Key": randomUUID(),
       },
       body: new URLSearchParams(params).toString(),
       signal: AbortSignal.timeout(20_000),
@@ -131,4 +132,27 @@ export function verifyStripeSignature(
   const a = Buffer.from(expected);
   const b = Buffer.from(signature);
   return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Cancels a subscription immediately. True if cancelled or already gone. */
+export async function cancelStripeSubscription(
+  subscriptionId: string,
+): Promise<boolean> {
+  const secret = process.env.STRIPE_SECRET_KEY;
+  if (!secret || !subscriptionId) return false;
+  try {
+    const res = await fetch(
+      `https://api.stripe.com/v1/subscriptions/${encodeURIComponent(subscriptionId)}`,
+      {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${secret}` },
+        signal: AbortSignal.timeout(20_000),
+      },
+    );
+    // 404 = already deleted at Stripe; account deletion can proceed.
+    return res.ok || res.status === 404;
+  } catch (error) {
+    console.error("[stripe] cancel failed:", error);
+    return false;
+  }
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getBillingInfo } from "@/lib/db";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import { siteUrl } from "@/lib/site";
 import { createPortalSession, isBillingConfigured } from "@/lib/stripe";
 
@@ -13,6 +14,8 @@ export async function POST() {
       { status: 401 },
     );
   }
+  const limited = checkRateLimit(`billing-portal:${user.id}`, 10, 10 * 60 * 1000);
+  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
   if (!isBillingConfigured()) {
     return NextResponse.json(
       {
