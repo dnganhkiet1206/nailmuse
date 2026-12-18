@@ -42,3 +42,11 @@ Lưu ý: sau khi sửa `src/components/AppShell.tsx` (menu mobile: đóng bằng
 - Mọi dữ liệu mẫu là hư cấu; chưa có khách trả tiền.
 - `privacy`/`terms` là bản mẫu tiếng Anh.
 - Rate limit chỉ đúng trong 1 tiến trình.
+
+## Đợt qua đêm 18/12/2026 (branch `feat/ui-security-polish`, PR #9 — CHƯA merge vào main)
+
+- UI/UX: Settings anchor nav + sticky save khi dirty; landing pricing gói nổi bật nền mận/viền vàng + ảnh sample output; Create tone chips (validate server); Library xóa optimistic + Undo 6s thay `window.confirm`.
+- Backend: `listContent` phân trang có trần (dashboard 60, library 300 + ghi chú), export cap 5000 kèm `contentTotal`/`truncated`, health cache probe DB 5s + so token `timingSafeEqual` + `no-store`.
+- Bảo mật: honeypot signup + chặn disposable email; proxy `clientKey` khớp ratelimit (`TRUST_PROXY=0` không tin XFF, Vercel tin như proxy, chống NaN hops); prompt injection — notes/offer JSON-encode dạng untrusted data, system prompt cấm làm theo lệnh trong profile/notes. Pentest vòng 2: 35/35 PASS (CSRF, GET logout 405, XFF spoof vẫn 429, injection không lộ prompt).
+- A11y/perf: focus trap dialog + menu mobile (Tab wrap, trả focus), `aria-expanded`; hero Image `sizes`; EditContentDialog lazy-load (chunk riêng, chỉ tải khi mở sửa); audit contrast WCAG — muted ≥5.0, rose-dark ≥5.21, trắng trên rose 4.65, gold trên plum 5.17 (đều đạt AA), placeholder nâng từ muted/80 (~4.0) lên muted đầy (6.23 trên trắng).
+- Kiểm chứng: `npm run verify` (lint + typecheck + 9 unit test + build + smoke 17/17) xanh ở mỗi commit của đợt này. Chưa merge, chưa deploy — chờ chủ dự án duyệt PR #9.

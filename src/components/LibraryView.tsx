@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, Suspense, lazy } from "react";
 import CopyButton from "./CopyButton";
-import EditContentDialog from "./EditContentDialog";
+// Lazy: dialog only loads when the user actually opens the editor.
+const EditContentDialog = lazy(() => import("./EditContentDialog"));
 import { FolderIcon, SparklesIcon } from "./icons";
 import { captionWithTags, contentToText } from "@/lib/format";
 import type { ContentItem } from "@/lib/types";
@@ -386,11 +387,13 @@ export default function LibraryView({
       )}
 
       {editing && (
+        <Suspense fallback={null}>
         <EditContentDialog
           item={editing}
           onSaved={handleSaved}
           onClose={() => setEditing(null)}
         />
+        </Suspense>
       )}
     </div>
   );

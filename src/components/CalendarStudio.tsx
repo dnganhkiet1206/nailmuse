@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import type { FormEvent } from "react";
 import CopyButton from "./CopyButton";
-import EditContentDialog from "./EditContentDialog";
+// Lazy: dialog only loads when the user actually opens the editor.
+const EditContentDialog = lazy(() => import("./EditContentDialog"));
 import { ArrowRightIcon, SparklesIcon } from "./icons";
 import { captionWithTags, contentToText } from "@/lib/format";
 import {
@@ -526,11 +527,13 @@ export default function CalendarStudio({
           </div>
 
           {editing && (
+            <Suspense fallback={null}>
             <EditContentDialog
               item={editing}
               onSaved={handleSaved}
               onClose={() => setEditing(null)}
             />
+            </Suspense>
           )}
         </section>
       )}

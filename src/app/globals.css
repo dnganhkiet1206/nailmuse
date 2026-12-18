@@ -63,7 +63,7 @@ body {
     @apply min-h-10 px-3.5 py-2 text-xs;
   }
   .input {
-    @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-muted/80 outline-none transition duration-150 focus:border-rose focus:ring-2 focus:ring-rose/20 sm:text-sm;
+    @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-muted outline-none transition duration-150 focus:border-rose focus:ring-2 focus:ring-rose/20 sm:text-sm;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink;
