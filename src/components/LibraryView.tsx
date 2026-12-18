@@ -39,13 +39,40 @@ function LibraryCard({
   onEdit,
   onToggle,
   onDelete,
+  onRegenerated,
 }: {
   item: ContentItem;
   onEdit: (item: ContentItem) => void;
   onToggle: (item: ContentItem) => void;
   onDelete: (item: ContentItem) => void;
+  onRegenerated: (item: ContentItem) => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const [regenBusy, setRegenBusy] = useState(false);
+  const [regenError, setRegenError] = useState("");
+
+  async function regenerate() {
+    if (regenBusy) return;
+    setRegenBusy(true);
+    setRegenError("");
+    try {
+      const res = await fetch(`/api/content/${item.id}/regenerate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.item) {
+        setRegenError(data?.message || "Could not write a new version.");
+        return;
+      }
+      onRegenerated(data.item as ContentItem);
+    } catch {
+      setRegenError("Network error. Try again.");
+    } finally {
+      setRegenBusy(false);
+    }
+  }
   const isPost = item.kind === "post";
   const isReply = item.kind === "reply";
   const isEmail = item.kind === "campaign" && item.channel === "Email";
@@ -135,6 +162,14 @@ function LibraryCard({
         </button>
         <button
           type="button"
+          onClick={() => void regenerate()}
+          disabled={regenBusy}
+          className="btn-ghost btn-sm"
+        >
+          {regenBusy ? "Writing…" : "New version"}
+        </button>
+        <button
+          type="button"
           onClick={toggle}
           disabled={busy}
           className="btn-ghost btn-sm"
@@ -149,6 +184,11 @@ function LibraryCard({
           Delete
         </button>
       </div>
+      {regenError && (
+        <p className="mt-2 text-xs text-rose-dark" role="alert">
+          {regenError}
+        </p>
+      )}
     </article>
   );
 }
@@ -363,6 +403,9 @@ export default function LibraryView({
                         onEdit={(i) => setEditing(i)}
                         onToggle={handleToggle}
                         onDelete={requestDelete}
+                        onRegenerated={(newItem) =>
+                          setItems((prev) => [newItem, ...prev])
+                        }
                       />
                     ))}
                   </div>
