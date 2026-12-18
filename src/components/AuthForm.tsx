@@ -23,6 +23,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [email, setEmail] = useState("");
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [demoPending, setDemoPending] = useState(false);
@@ -193,10 +194,11 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
               <label htmlFor="password" className="label">
                 Password
               </label>
+              <div className="relative">
               <input
                 id="password"
-                type="password"
-                className="input"
+                type={showPassword ? "text" : "password"}
+                className="input pr-16"
                 placeholder={
                   isSignup ? `At least ${MIN_PASSWORD_LENGTH} characters` : "Your password"
                 }
@@ -207,6 +209,16 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
                 maxLength={isSignup ? MAX_PASSWORD_LENGTH : undefined}
                 autoComplete={isSignup ? "new-password" : "current-password"}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-pressed={showPassword}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 text-xs font-semibold text-rose-dark transition hover:bg-blush"
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+              </div>
             </div>
 
             {!isSignup && (
