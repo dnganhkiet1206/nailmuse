@@ -26,9 +26,10 @@ export async function readTextCapped(
 
 export async function readJsonObject(
   req: Request,
+  maxBytes = MAX_BODY_BYTES,
 ): Promise<Record<string, unknown> | null> {
   try {
-    const text = await readTextCapped(req);
+    const text = await readTextCapped(req, maxBytes);
     if (text === null) return null;
     const data: unknown = JSON.parse(text);
     if (!data || typeof data !== "object" || Array.isArray(data)) return null;

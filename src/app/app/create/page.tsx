@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import CalendarStudio from "@/components/CalendarStudio";
+import PhotoCaptionStudio from "@/components/PhotoCaptionStudio";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage } from "@/lib/db";
 import { todayIso } from "@/lib/dates";
@@ -17,12 +18,15 @@ export default async function CreatePage() {
   const limit = monthlyLimit(user.plan);
 
   return (
-    <CalendarStudio
+    <>
+      <PhotoCaptionStudio />
+      <CalendarStudio
       salonName={profile.salonName}
       defaultTone={isTone(profile.tone) ? profile.tone : "friendly"}
       defaultStartDate={todayIso()}
       initialUsage={{ used, limit }}
-      planLabel={planName(user.plan)}
-    />
+        planLabel={planName(user.plan)}
+      />
+    </>
   );
 }
