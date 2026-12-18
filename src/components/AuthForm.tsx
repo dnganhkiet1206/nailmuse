@@ -21,6 +21,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const [salonName, setSalonName] = useState("");
   const [email, setEmail] = useState("");
+  const [companyWebsite, setCompanyWebsite] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -37,7 +38,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(
-            isSignup ? { salonName, email, password } : { email, password },
+            isSignup ? { salonName, email, password, companyWebsite } : { email, password },
           ),
         },
       );
@@ -143,6 +144,19 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+            {isSignup && (
+              <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+                <label htmlFor="companyWebsite">Company website</label>
+                <input
+                  id="companyWebsite"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={companyWebsite}
+                  onChange={(e) => setCompanyWebsite(e.target.value)}
+                />
+              </div>
+            )}
             {isSignup && (
               <div>
                 <label htmlFor="salonName" className="label">
