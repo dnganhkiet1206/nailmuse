@@ -28,3 +28,13 @@ test("skips header, uses fallback date for plain names", () => {
   assert.equal(clients[0].cycleDays, 14);
   assert.equal(clients[1].service, "gel");
 });
+
+test("handles POS-style rows with phone numbers", () => {
+  const { clients } = parseClientLines(
+    "Jessica M., (312) 555-0142, Gel-X fill, 2026-11-26\nAnna, 3125550199, acrylic, 2026-12-01",
+    "2026-12-18",
+  );
+  assert.equal(clients[0].name, "Jessica M.");
+  assert.equal(clients[0].service, "Gel-X fill");
+  assert.equal(clients[1].service, "acrylic");
+});

@@ -55,14 +55,19 @@ export function parseClientLines(
       if (found && !date) date = found;
       else rest.push(field);
     }
-    const name = (rest[0] ?? "").slice(0, 80);
+    // Drop phone numbers / ids so POS exports (Name, Phone, Service, Date)
+    // still map to name + service.
+    const cleaned = rest.filter(
+      (f) => !/^[+()\d][\d\s().-]{6,}$/.test(f) && !/@/.test(f),
+    );
+    const name = (cleaned[0] ?? "").slice(0, 80);
     if (!name || /^\d+$/.test(name)) {
       skipped += 1;
       continue;
     }
     clients.push({
       name,
-      service: (rest[1] ?? "").slice(0, 80),
+      service: (cleaned[1] ?? "").slice(0, 80),
       lastVisit: date ?? fallbackDate,
       cycleDays: [14, 21, 28].includes(defaultCycleDays) ? defaultCycleDays : 21,
     });
