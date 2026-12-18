@@ -28,13 +28,20 @@ function limited(key: string, limit: number, windowMs: number): boolean {
 }
 
 function clientKey(req: NextRequest): string {
-  if (process.env.TRUST_PROXY) {
-    const hops = Math.max(1, Number(process.env.TRUST_PROXY_HOPS || 1));
+  // Must match trustProxyHeaders() in src/lib/ratelimit.ts exactly:
+  // TRUST_PROXY=0/false must NOT enable header trust (any non-empty string
+  // is truthy), and Vercel (which overwrites X-Forwarded-For) counts as a
+  // trusted proxy — otherwise every visitor shares the "local" flood
+  // bucket and the whole site rate-limits itself at 600 req/min.
+  if (process.env.VERCEL === "1" || process.env.TRUST_PROXY === "1") {
+    const hops = Math.max(1, Number(process.env.TRUST_PROXY_HOPS || 1) || 1);
     const xff = (req.headers.get("x-forwarded-for") || "")
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
     if (xff.length) return xff[Math.max(0, xff.length - hops)];
+    const realIp = req.headers.get("x-real-ip")?.trim();
+    if (realIp) return realIp;
   }
   return "local";
 }

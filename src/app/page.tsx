@@ -183,6 +183,7 @@ export default async function LandingPage() {
                 alt="An elegant nail salon with plum and gold accents"
                 width={1792}
                 height={1344}
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 priority
                 className="aspect-[4/3] w-full object-cover"
               />

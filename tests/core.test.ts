@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { honeypotTripped, isDisposableEmail } from "../src/lib/abuse.ts";
 import { passwordPolicyError } from "../src/lib/password.ts";
 import { monthlyLimit, monthKey, planName } from "../src/lib/plans.ts";
-import { checkRateLimit } from "../src/lib/ratelimit.ts";
+import { checkRateLimit, clientIp } from "../src/lib/ratelimit.ts";
 import { verifyStripeSignature } from "../src/lib/stripe.ts";
 
 test("disposable emails are rejected, salon emails pass", () => {
@@ -62,4 +62,27 @@ test("stripe signature accepts valid, rejects tampered and stale", () => {
     false,
   );
   assert.equal(verifyStripeSignature(payload, null), false);
+});
+
+test("clientIp ignores spoofed forwarding headers unless proxy is trusted", () => {
+  const req = new Request("http://localhost/api/auth/login", {
+    headers: { "x-forwarded-for": "1.2.3.4, 5.6.7.8" },
+  });
+  const saved = { ...process.env };
+  try {
+    delete process.env.VERCEL;
+    delete process.env.TRUST_PROXY;
+    assert.equal(clientIp(req), "local");
+    // TRUST_PROXY=0 must not enable trust (non-empty string is truthy).
+    process.env.TRUST_PROXY = "0";
+    assert.equal(clientIp(req), "local");
+    process.env.TRUST_PROXY = "1";
+    delete process.env.TRUST_PROXY_HOPS;
+    // Rightmost entry is the one our proxy appended; leftmost is spoofable.
+    assert.equal(clientIp(req), "5.6.7.8");
+    process.env.TRUST_PROXY_HOPS = "not-a-number";
+    assert.equal(clientIp(req), "5.6.7.8");
+  } finally {
+    process.env = saved;
+  }
 });
