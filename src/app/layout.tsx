@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -27,6 +27,11 @@ export const metadata: Metadata = {
   description: siteDescription,
   alternates: { canonical: "/" },
   applicationName: "NailMuse",
+  appleWebApp: {
+    capable: true,
+    title: "NailMuse",
+    statusBarStyle: "default",
+  },
   keywords: [
     "nail salon marketing",
     "AI captions for nail salons",
@@ -47,6 +52,12 @@ export const metadata: Metadata = {
     title: "NailMuse — AI Marketing Assistant for Nail Salons",
     description: siteDescription,
   },
+};
+
+/** Plum browser chrome on mobile; the app is light-only by design. */
+export const viewport: Viewport = {
+  themeColor: "#47233a",
+  colorScheme: "light",
 };
 
 export default function RootLayout({

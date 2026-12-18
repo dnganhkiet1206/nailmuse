@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BrandMark } from "@/components/AppShell";
 import DemoButton from "@/components/DemoButton";
+import HtmlLang from "@/components/HtmlLang";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -15,6 +17,7 @@ import {
 import { getCurrentUser } from "@/lib/auth";
 import { getLandingDictionary, negotiateLocale } from "@/lib/i18n";
 import { PLANS } from "@/lib/plans";
+import { buildLandingJsonLd, jsonLdScript } from "@/lib/structured-data";
 
 const FEATURE_ICONS = [
   CalendarIcon,
@@ -33,6 +36,24 @@ function Logo() {
   );
 }
 
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const locale = negotiateLocale(
+    typeof params.lang === "string" ? params.lang : null,
+  );
+  return {
+    alternates: {
+      canonical: locale === "vi" ? "/?lang=vi" : "/",
+      languages: { en: "/", vi: "/?lang=vi", "x-default": "/" },
+    },
+    openGraph: { locale: locale === "vi" ? "vi_VN" : "en_US" },
+  };
+}
+
 export default async function LandingPage({
   searchParams,
 }: {
@@ -47,6 +68,13 @@ export default async function LandingPage({
 
   return (
     <div className="min-h-screen bg-cream text-ink">
+      <HtmlLang lang={locale} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript(buildLandingJsonLd(locale, t.faq.items)),
+        }}
+      />
       <header className="sticky top-0 z-40 border-b border-line/70 bg-cream/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Logo />

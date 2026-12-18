@@ -1,0 +1,53 @@
+import { PLANS } from "./plans.ts";
+import { siteUrl } from "./site.ts";
+
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+/**
+ * schema.org JSON-LD for the landing page: the app itself (with real plan
+ * prices from PLANS, so it can never drift from the pricing section) and
+ * the FAQ exactly as rendered. Pure and unit-tested.
+ */
+export function buildLandingJsonLd(
+  locale: "en" | "vi",
+  faqItems: FaqItem[],
+): Record<string, unknown>[] {
+  const url = siteUrl();
+  const app = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "NailMuse",
+    url,
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    inLanguage: locale === "vi" ? "vi" : "en",
+    description:
+      "AI marketing assistant for US nail salons: social posts, promos, review requests and client win-backs in seconds.",
+    offers: PLANS.map((plan) => ({
+      "@type": "Offer",
+      name: plan.name,
+      price: plan.price.toFixed(2),
+      priceCurrency: "USD",
+      description: plan.blurb,
+    })),
+  };
+  const faq = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    inLanguage: locale === "vi" ? "vi" : "en",
+    mainEntity: faqItems.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+  return [app, faq];
+}
+
+/** JSON safe to inline in a <script> tag (no </script> breakout). */
+export function jsonLdScript(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}

@@ -123,3 +123,23 @@ test("session idle timeout revokes stale sessions, spares legacy rows", () => {
   assert.equal(shouldTouchSession(fresh, now), false);
   assert.equal(shouldTouchSession(new Date(now - 2 * 3600_000).toISOString(), now), true);
 });
+
+import { PLANS } from "../src/lib/plans.ts";
+import { buildLandingJsonLd, jsonLdScript } from "../src/lib/structured-data.ts";
+
+test("landing JSON-LD mirrors plan prices and FAQ, escapes script breakout", () => {
+  const faq = [{ q: "Giá?</script>", a: "Rẻ <b>thật</b>" }];
+  const [app, faqPage] = buildLandingJsonLd("vi", faq) as [
+    { inLanguage: string; offers: { name: string; price: string }[] },
+    { mainEntity: { name: string; acceptedAnswer: { text: string } }[] },
+  ];
+  assert.equal(app.inLanguage, "vi");
+  assert.deepEqual(
+    app.offers.map((o) => [o.name, o.price]),
+    PLANS.map((p) => [p.name, p.price.toFixed(2)]),
+  );
+  assert.equal(faqPage.mainEntity[0].acceptedAnswer.text, "Rẻ <b>thật</b>");
+  const script = jsonLdScript(faqPage);
+  assert.ok(!script.includes("</script>"));
+  assert.equal(JSON.parse(script).mainEntity[0].name, "Giá?</script>");
+});
