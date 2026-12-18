@@ -86,6 +86,9 @@ try {
     health.ai === undefined && health.billing === undefined,
   );
 
+  const adminStats = await fetch(`${BASE}/api/admin/stats`);
+  check("admin stats hidden without token", adminStats.status === 404);
+
   const landing = await fetch(`${BASE}/`);
   check("landing renders", landing.status === 200);
   check(

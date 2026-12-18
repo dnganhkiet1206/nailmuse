@@ -754,3 +754,60 @@ export function setBillingEventAt(userId: number, eventCreated: number): void {
     )
     .run(eventCreated, userId);
 }
+
+// ---------- Admin stats (owner-only, token-gated at the route) ----------
+
+export interface AdminStats {
+  users: { total: number; guests: number; verified: number; byPlan: Record<string, number>; new7d: number; new30d: number };
+  content: { total: number; used: number; byKind: Record<string, number>; feedback: Record<string, number>; created7d: number };
+  usageThisMonth: number;
+}
+
+export function adminStats(): AdminStats {
+  const db = getDb();
+  const one = (sql: string, ...args: string[]) =>
+    Number((db.prepare(sql).get(...args) as Row).n);
+  const grouped = (sql: string) =>
+    Object.fromEntries(
+      (db.prepare(sql).all() as Row[]).map((r) => [String(r.k), Number(r.n)]),
+    );
+  const now = Date.now();
+  const iso = (days: number) => new Date(now - days * 86400_000).toISOString();
+  const month = new Date().toISOString().slice(0, 7);
+  return {
+    users: {
+      total: one("SELECT COUNT(*) n FROM users WHERE is_guest = 0"),
+      guests: one("SELECT COUNT(*) n FROM users WHERE is_guest = 1"),
+      verified: one(
+        "SELECT COUNT(*) n FROM users WHERE is_guest = 0 AND email_verified_at != ''",
+      ),
+      byPlan: grouped(
+        "SELECT plan k, COUNT(*) n FROM users WHERE is_guest = 0 GROUP BY plan",
+      ),
+      new7d: one(
+        "SELECT COUNT(*) n FROM users WHERE is_guest = 0 AND created_at >= ?",
+        iso(7),
+      ),
+      new30d: one(
+        "SELECT COUNT(*) n FROM users WHERE is_guest = 0 AND created_at >= ?",
+        iso(30),
+      ),
+    },
+    content: {
+      total: one("SELECT COUNT(*) n FROM content_items"),
+      used: one("SELECT COUNT(*) n FROM content_items WHERE status = 'used'"),
+      byKind: grouped("SELECT kind k, COUNT(*) n FROM content_items GROUP BY kind"),
+      feedback: grouped(
+        "SELECT feedback k, COUNT(*) n FROM content_items WHERE feedback != '' GROUP BY feedback",
+      ),
+      created7d: one(
+        "SELECT COUNT(*) n FROM content_items WHERE created_at >= ?",
+        iso(7),
+      ),
+    },
+    usageThisMonth: one(
+      "SELECT COALESCE(SUM(count),0) n FROM usage WHERE month = ?",
+      month,
+    ),
+  };
+}

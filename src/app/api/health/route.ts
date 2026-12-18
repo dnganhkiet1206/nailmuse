@@ -1,5 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { adminTokenMatches } from "@/lib/adminAuth";
 import { getDb } from "@/lib/db";
 import { isAiConfigured } from "@/lib/ai";
 import { isEmailConfigured } from "@/lib/email";
@@ -28,17 +28,9 @@ function dbHealthy(): boolean {
   }
 }
 
-function tokenMatches(given: string | null): boolean {
-  const expected = process.env.HEALTH_TOKEN;
-  if (!expected || !given) return false;
-  const a = Buffer.from(given);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
 export function GET(req: Request) {
   const dbOk = dbHealthy();
-  const detailed = tokenMatches(req.headers.get("x-health-token"));
+  const detailed = adminTokenMatches(req.headers.get("x-health-token"));
   return NextResponse.json(
     {
       ok: dbOk,
