@@ -12,13 +12,14 @@ import { matchesSearchQuery } from "@/lib/search";
 import { groupByTime } from "@/lib/timeGroups";
 import type { ContentItem } from "@/lib/types";
 
-type Filter = "ready" | "all" | "post" | "campaign" | "used";
+type Filter = "ready" | "all" | "post" | "campaign" | "reply" | "used";
 
 const FILTERS: { value: Filter; label: string }[] = [
   { value: "ready", label: "Ready to post" },
   { value: "all", label: "All" },
   { value: "post", label: "Social posts" },
   { value: "campaign", label: "Campaigns" },
+  { value: "reply", label: "Review replies" },
   { value: "used", label: "Used" },
 ];
 
@@ -27,6 +28,7 @@ function matchesFilter(item: ContentItem, filter: Filter): boolean {
   if (filter === "all") return true;
   if (filter === "post") return item.kind === "post";
   if (filter === "campaign") return item.kind === "campaign";
+  if (filter === "reply") return item.kind === "reply";
   return item.status === "used";
 }
 
@@ -43,6 +45,8 @@ function LibraryCard({
 }) {
   const [busy, setBusy] = useState(false);
   const isPost = item.kind === "post";
+  const isReply = item.kind === "reply";
+  const isEmail = item.kind === "campaign" && item.channel === "Email";
 
   async function toggle() {
     setBusy(true);
@@ -58,16 +62,18 @@ function LibraryCard({
             ? [item.dayLabel, item.platform, item.format]
                 .filter(Boolean)
                 .join(" · ")
-            : [item.channel, item.title || "Campaign"]
-                .filter(Boolean)
-                .join(" · ")}
+            : isReply
+              ? [item.title, item.platform].filter(Boolean).join(" · ")
+              : [item.channel, item.title || "Campaign"]
+                  .filter(Boolean)
+                  .join(" · ")}
         </p>
         {item.status === "used" && (
           <span className="pill-rose ml-auto">Used</span>
         )}
       </div>
 
-      {!isPost && item.channel === "Email" && (
+      {isEmail && (
         <p className="mt-3 text-xs text-muted">
           <span className="font-semibold uppercase tracking-wider">Subject:</span>{" "}
           <span className="font-semibold text-ink">{item.hook}</span>
@@ -75,10 +81,10 @@ function LibraryCard({
       )}
       <h3
         className={`text-base font-semibold leading-snug tracking-tight ${
-          !isPost && item.channel === "Email" ? "mt-1.5" : "mt-3"
+          isEmail ? "mt-1.5" : "mt-3"
         }`}
       >
-        {!isPost && item.channel === "Email" ? item.title : item.hook}
+        {isEmail ? item.title : item.hook}
       </h3>
       <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-muted">
         {item.body}
@@ -111,9 +117,11 @@ function LibraryCard({
           text={
             isPost
               ? captionWithTags(item.body, item.hashtags)
-              : contentToText(item)
+              : isReply
+                ? item.body
+                : contentToText(item)
           }
-          label={isPost ? "Copy caption" : "Copy message"}
+          label={isPost ? "Copy caption" : isReply ? "Copy reply" : "Copy message"}
           className="btn-primary btn-sm"
         />
         <button
@@ -162,6 +170,7 @@ export default function LibraryView({
       all: items.length,
       post: items.filter((i) => i.kind === "post").length,
       campaign: items.filter((i) => i.kind === "campaign").length,
+      reply: items.filter((i) => i.kind === "reply").length,
       used: items.filter((i) => i.status === "used").length,
     }),
     [items],

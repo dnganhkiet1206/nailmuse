@@ -5,6 +5,7 @@ import {
   getProfile,
   getUsage,
   insertContentBatchWithUsage,
+  listContent,
 } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { isGoal, isPlatform, isTone, type Platform } from "@/lib/options";
@@ -110,11 +111,12 @@ export async function POST(req: Request) {
     const profile = toneOverride
       ? { ...baseProfile, tone: toneOverride }
       : baseProfile;
+    const recent = listContent(user.id, { limit: 12 });
     // Demo workspaces always use templates: no AI cost for anonymous use.
     result = await generateCalendar(
       profile,
       { goal: goalRaw, platforms, days, notes, startDate },
-      { allowAi: !user.isGuest },
+      { allowAi: !user.isGuest, recent },
     );
   } finally {
     releaseLock();

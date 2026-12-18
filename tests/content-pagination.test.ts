@@ -55,11 +55,12 @@ test("listContent is bounded and pages newest-first", () => {
 test("countContentByKind aggregates without loading rows", () => {
   const user = seed(9); // 3 campaigns (i=0,3,6), 6 posts
   const counts = db.countContentByKind(user.id);
-  assert.deepEqual(counts, { posts: 6, campaigns: 3, used: 0 });
+  assert.deepEqual(counts, { posts: 6, campaigns: 3, replies: 0, used: 0 });
   const empty = db.createUser(`empty-${Date.now()}@luxenails.com`, "hash");
   assert.deepEqual(db.countContentByKind(empty.id), {
     posts: 0,
     campaigns: 0,
+    replies: 0,
     used: 0,
   });
 });

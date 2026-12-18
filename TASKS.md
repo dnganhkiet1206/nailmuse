@@ -47,8 +47,15 @@ Cập nhật lần cuối: 18/12/2026.
 - UX/trust: bỏ copy dev (.env.local) khỏi UI, bỏ hứa kết quả/số liệu bịa, pricing CTA đúng gói, banner quay lại từ Stripe, checklist onboarding, CTA nâng cấp khi hết lượt, banner demo + CTA tạo tài khoản, skip-link/aria-current/aria-pressed/aria-live, input mobile 16px chống zoom iOS, touch target lớn hơn, contrast đậm hơn, font subset tiếng Việt, OG image, sitemap bỏ /login, /app noindex.
 - Còn chờ chủ dự án: khóa AI/Resend/Stripe + test thật, VPS/domain/HTTPS, pháp lý thật, backup offsite theo lịch, tiệm dùng thử.
 
-## Đợt qua đêm 18/12/2026 (branch `feat/ui-security-polish`, PR #9 — chưa merge)
+## Đợt port 18/12/2026 — tính năng đợt 1+2 lên bản clone GitHub (PR #9 đã merge tại `5583416`)
+
+- Đã xong: prompt "giọng người thật" + trí nhớ 12 nội dung kèm feedback; feedback "Would you use this?" (`content_items.feedback`, PATCH, UI 3 loại thẻ, migration DB cũ); AI trả lời Google review an toàn (`kind:"reply"`, `POST /api/generate/reply`, guardrail + template fallback, `/app/reviews`, Library/Overview/Edit/AppShell); campaign `rebook` + luật `review_request`; test `tests/review-reply.test.ts` (guardrail, template, fallback, rebook, migration, counts) + cập nhật pagination test + smoke 22 check.
+- Kiểm chứng: `npm run verify` (lint + typecheck + 28 unit test + build + smoke 22/22) — xanh.
+- Chưa kiểm: AI thật cho review reply/rebook/trí nhớ (bản clone chưa có khóa); bấm thử UI `/app/reviews` + FeedbackPrompt trên trình duyệt thật (desktop/mobile).
+- Còn treo: bộ eval 10–15 case khi đổi prompt/model; phỏng vấn 5–10 chủ tiệm (so sánh Benadep/Zota); i18n tiếng Việt toàn app (chỉ nếu phỏng vấn xác nhận); **chưa commit/push** (chờ duyệt).
+
+## Đợt qua đêm 18/12/2026 (branch `feat/ui-security-polish`, PR #9 — đã merge vào main)
 
 - Đã xong trên branch: Settings anchor/sticky-save, landing pricing/sample, Create tone chips, Library undo-delete, honeypot + disposable email, phân trang content/export cap/health cache, focus trap, pentest 35/35, vá trust-proxy + prompt-injection delimiting, hero `sizes`, lazy EditContentDialog, audit contrast AA + vá placeholder, 9 unit test trong `npm run verify`.
-- Còn lại: i18n nền EN/VI cho landing (chưa bật switch), tổng kết + ảnh chụp mới trước khi merge PR #9.
-- Chờ chủ dự án: duyệt/merge PR #9, khóa AI/Resend/Stripe, VPS/domain, pháp lý thật, tiệm dùng thử.
+- Còn lại: i18n nền EN/VI cho landing (chưa bật switch).
+- Chờ chủ dự án: khóa AI/Resend/Stripe, VPS/domain, pháp lý thật, tiệm dùng thử.

@@ -3,10 +3,12 @@ import type {
   CalendarInput,
   GeneratedCampaign,
   GeneratedPost,
+  GeneratedReviewReply,
   Profile,
+  ReviewReplyInput,
 } from "./types";
 import type { CampaignTypeValue, GoalValue, Platform } from "./options";
-import { dayLabelFor } from "./dates";
+import { dayLabelFor } from "./dates.ts";
 
 const FORMATS_BY_PLATFORM: Record<string, string[]> = {
   Instagram: ["Reel", "Carousel", "Single image", "Carousel", "Reel"],
@@ -46,6 +48,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   win_back: "a little welcome-back thank-you from us",
   holiday: "a festive set for the season",
   slow_day: "ask about this week's weekday special",
+  rebook: "ask about a little thank-you when you rebook",
   new_service: "a new service we think you'll love",
   referral: "a thank-you perk for you and your friend",
   default: "a little something special",
@@ -493,6 +496,22 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Cap the offer to a set window so it feels like a real invitation.",
     ],
   },
+  rebook: {
+    title: "Rebook reminder",
+    subject: "Your next fresh set is waiting 💅",
+    smsHeadline: "Time for a fresh set?",
+    sms: "{salon}: your nails are probably ready for a refresh — your chair is waiting whenever you are. {offer}. Book: {link}",
+    email:
+      "Hi there,\n\nHope your week is going well! Your nails might be ready for a little refresh — and we'd love to have you back in the chair at {salon}.\n\nWhenever it suits your schedule, {offer}. We have plenty of times coming up.\n\nBook your next appointment here: {link}\n\nSee you soon,\n{salon}",
+    dmHeadline: "Fresh set reminder 💅",
+    dm: "Hi! Your nails might be ready for a little refresh — {offer}. Want me to send over a few times at {salon} this week?",
+    cta: "Rebook your appointment",
+    tips: [
+      "Send to regulars whose last set is growing out — no need to guess exact weeks.",
+      "Keep it light and low-pressure; a friendly reminder works better than guilt.",
+      "Only mention a perk if it is real and you are ready to honor it.",
+    ],
+  },
   review_request: {
     title: "Review request",
     subject: "How did we do, {city}? ⭐",
@@ -594,4 +613,41 @@ export function buildTemplateCampaign(
     cta: fill(tpl.cta, vars),
     tips: [...tpl.tips, complianceTip],
   };
+}
+
+function cleanReviewerName(name: string): string {
+  return name
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/[^\p{L}\p{N} .'-]/gu, "")
+    .trim()
+    .slice(0, 40);
+}
+
+/**
+ * Safe fallback for public Google review replies: thanks happy reviewers,
+ * apologizes to unhappy ones without offering anything of value in return,
+ * and never asks anyone to change or take down a review.
+ */
+export function buildTemplateReviewReply(
+  profile: Profile,
+  input: ReviewReplyInput,
+): GeneratedReviewReply {
+  const salon = profile.salonName.trim() || "our nail studio";
+  const name = cleanReviewerName(input.reviewerName);
+  const greeting = name ? `Hi ${name},` : "Hi there,";
+  const rating = Math.min(5, Math.max(1, Math.round(input.rating)));
+
+  if (rating >= 4) {
+    const body =
+      rating === 5
+        ? `Thank you so much for this kind note — it truly made our day at ${salon}! We're so glad you loved your nails, and we can't wait to welcome you back to the chair soon.`
+        : `Thank you so much for taking the time to share this — we're glad you enjoyed your visit to ${salon}! We'd love to make your next appointment feel even better, and we can't wait to see you again soon.`;
+    return { reply: `${greeting}\n\n${body}\n\n— ${salon}` };
+  }
+
+  const body =
+    rating === 3
+      ? `Thank you for taking the time to share this, and we're sorry your visit to ${salon} didn't feel like your best experience. That's not the standard we aim for. We'd love to hear more about what happened so we can do better — please reach out to us directly at the salon.`
+      : `Thank you for letting us know about your experience, and we're truly sorry your visit to ${salon} fell short of what you expected. We take this seriously and would appreciate the chance to hear more — please reach out to us directly at the salon so we can talk with you.`;
+  return { reply: `${greeting}\n\n${body}\n\n— ${salon}` };
 }

@@ -3,6 +3,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { isSessionIdle, shouldTouchSession } from "./session.ts";
 import type {
+  ContentFeedback,
   ContentItem,
   ContentKind,
   ContentStatus,
@@ -67,6 +68,7 @@ function openDb(): DatabaseSync {
       best_time TEXT NOT NULL DEFAULT '',
       tips TEXT NOT NULL DEFAULT '[]',
       status TEXT NOT NULL DEFAULT 'new',
+      feedback TEXT NOT NULL DEFAULT '',
       goal TEXT NOT NULL DEFAULT '',
       channel TEXT NOT NULL DEFAULT '',
       source TEXT NOT NULL DEFAULT 'template',
@@ -115,6 +117,14 @@ function openDb(): DatabaseSync {
   if (!sessionColumns.some((col) => col.name === "last_seen_at")) {
     db.exec(
       "ALTER TABLE sessions ADD COLUMN last_seen_at TEXT NOT NULL DEFAULT '';",
+    );
+  }
+  const contentColumns = db
+    .prepare("PRAGMA table_info(content_items)")
+    .all() as Row[];
+  if (!contentColumns.some((col) => col.name === "feedback")) {
+    db.exec(
+      "ALTER TABLE content_items ADD COLUMN feedback TEXT NOT NULL DEFAULT '';",
     );
   }
   db.exec(`
@@ -345,10 +355,16 @@ export function incrementUsage(userId: number, month: string): number {
 
 // ---------- Content ----------
 
+function parseFeedback(value: unknown): ContentFeedback {
+  const raw = String(value ?? "");
+  return raw === "yes" || raw === "edit" || raw === "no" ? raw : "";
+}
+
 function mapContent(row: Row): ContentItem {
+  const kind = String(row.kind);
   return {
     id: Number(row.id),
-    kind: String(row.kind) === "campaign" ? "campaign" : "post",
+    kind: kind === "campaign" || kind === "reply" ? kind : "post",
     title: String(row.title),
     platform: String(row.platform),
     format: String(row.format),
@@ -361,6 +377,7 @@ function mapContent(row: Row): ContentItem {
     bestTime: String(row.best_time),
     tips: parseStringArray(row.tips),
     status: String(row.status) === "used" ? "used" : "new",
+    feedback: parseFeedback(row.feedback),
     goal: String(row.goal),
     channel: String(row.channel),
     source: String(row.source),
@@ -474,20 +491,28 @@ export function countContent(userId: number): number {
 export function countContentByKind(userId: number): {
   posts: number;
   campaigns: number;
+  replies: number;
   used: number;
 } {
   const row = getDb()
     .prepare(
       `SELECT
          SUM(CASE WHEN kind = 'post' THEN 1 ELSE 0 END) AS posts,
-         SUM(CASE WHEN kind != 'post' THEN 1 ELSE 0 END) AS campaigns,
+         SUM(CASE WHEN kind = 'campaign' THEN 1 ELSE 0 END) AS campaigns,
+         SUM(CASE WHEN kind = 'reply' THEN 1 ELSE 0 END) AS replies,
          SUM(CASE WHEN status = 'used' THEN 1 ELSE 0 END) AS used
        FROM content_items WHERE user_id = ?`,
     )
-    .get(userId) as { posts: number | null; campaigns: number | null; used: number | null };
+    .get(userId) as {
+    posts: number | null;
+    campaigns: number | null;
+    replies: number | null;
+    used: number | null;
+  };
   return {
     posts: Number(row.posts ?? 0),
     campaigns: Number(row.campaigns ?? 0),
+    replies: Number(row.replies ?? 0),
     used: Number(row.used ?? 0),
   };
 }
@@ -503,6 +528,17 @@ export function updateContentStatus(
   return Number(info.changes) > 0;
 }
 
+export function updateContentFeedback(
+  userId: number,
+  id: number,
+  feedback: Exclude<ContentFeedback, "">,
+): boolean {
+  const info = getDb()
+    .prepare("UPDATE content_items SET feedback = ? WHERE id = ? AND user_id = ?")
+    .run(feedback, id, userId);
+  return Number(info.changes) > 0;
+}
+
 export function getContent(userId: number, id: number): ContentItem | null {
   const row = getDb()
     .prepare("SELECT * FROM content_items WHERE id = ? AND user_id = ?")
@@ -513,7 +549,14 @@ export function getContent(userId: number, id: number): ContentItem | null {
 export type ContentEdits = Partial<
   Pick<
     ContentItem,
-    "title" | "hook" | "body" | "hashtags" | "visualIdea" | "cta" | "bestTime"
+    | "title"
+    | "hook"
+    | "body"
+    | "hashtags"
+    | "visualIdea"
+    | "cta"
+    | "bestTime"
+    | "feedback"
   >
 >;
 
@@ -537,10 +580,11 @@ export function updateContent(
     visualIdea: edits.visualIdea ?? current.visualIdea,
     cta: edits.cta ?? current.cta,
     bestTime: edits.bestTime ?? current.bestTime,
+    feedback: edits.feedback ?? current.feedback,
   };
   db.prepare(
     `UPDATE content_items
-     SET title = ?, hook = ?, body = ?, hashtags = ?, visual_idea = ?, cta = ?, best_time = ?
+     SET title = ?, hook = ?, body = ?, hashtags = ?, visual_idea = ?, cta = ?, best_time = ?, feedback = ?
      WHERE id = ? AND user_id = ?`,
   ).run(
     next.title,
@@ -550,6 +594,7 @@ export function updateContent(
     next.visualIdea,
     next.cta,
     next.bestTime,
+    next.feedback,
     id,
     userId,
   );
@@ -565,15 +610,16 @@ export function deleteContent(userId: number, id: number): boolean {
 
 export function countByKind(
   items: { kind: ContentKind; status: ContentStatus }[],
-): { posts: number; campaigns: number; used: number } {
+): { posts: number; campaigns: number; replies: number; used: number } {
   return items.reduce(
     (acc, item) => {
       if (item.kind === "post") acc.posts += 1;
+      else if (item.kind === "reply") acc.replies += 1;
       else acc.campaigns += 1;
       if (item.status === "used") acc.used += 1;
       return acc;
     },
-    { posts: 0, campaigns: 0, used: 0 },
+    { posts: 0, campaigns: 0, replies: 0, used: 0 },
   );
 }
 

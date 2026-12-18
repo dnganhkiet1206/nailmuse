@@ -85,6 +85,7 @@ export function contentToText(item: ContentItem): string {
       bestTime: item.bestTime,
     });
   }
+  if (item.kind === "reply") return item.body;
   return formatCampaignText({
     channel: item.channel,
     headline: item.hook,

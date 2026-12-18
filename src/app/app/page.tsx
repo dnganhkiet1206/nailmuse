@@ -5,6 +5,7 @@ import {
   ArrowRightIcon,
   CalendarIcon,
   MegaphoneIcon,
+  StarIcon,
 } from "@/components/icons";
 import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
@@ -50,6 +51,9 @@ export default async function DashboardPage() {
     .slice(0, 7);
   const readyCampaigns = items
     .filter((i) => i.kind === "campaign" && i.status !== "used")
+    .slice(0, 2);
+  const readyReplies = items
+    .filter((i) => i.kind === "reply" && i.status !== "used")
     .slice(0, 2);
 
   const steps = [
@@ -119,7 +123,9 @@ export default async function DashboardPage() {
           </Link>
         </div>
 
-        {readyPosts.length === 0 && readyCampaigns.length === 0 ? (
+        {readyPosts.length === 0 &&
+        readyCampaigns.length === 0 &&
+        readyReplies.length === 0 ? (
           <div className="card mt-4 flex flex-col items-start gap-3 py-8">
             <p className="font-semibold">Your week is a blank slate</p>
             <p className="max-w-md text-sm text-muted">
@@ -180,11 +186,32 @@ export default async function DashboardPage() {
                 />
               </li>
             ))}
+            {readyReplies.map((item) => (
+              <li
+                key={item.id}
+                className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="meta-line">
+                    {[item.title, item.platform].filter(Boolean).join(" · ")}
+                  </p>
+                  <p className="mt-1 truncate font-semibold">{item.hook}</p>
+                  <p className="mt-0.5 line-clamp-1 text-sm text-muted">
+                    {item.body}
+                  </p>
+                </div>
+                <CopyButton
+                  text={item.body}
+                  label="Copy reply"
+                  className="btn-secondary btn-sm shrink-0 self-start sm:self-center"
+                />
+              </li>
+            ))}
           </ul>
         )}
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Link
           href="/app/create"
           className="group rounded-xl bg-plum p-5 text-white transition hover:bg-ink"
@@ -215,10 +242,27 @@ export default async function DashboardPage() {
             <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
           </span>
         </Link>
+        <Link
+          href="/app/reviews"
+          className="group rounded-xl border border-line bg-white p-5 transition hover:border-rose"
+        >
+          <StarIcon className="h-5 w-5 text-rose-dark" />
+          <h2 className="mt-3 text-lg font-semibold">
+            Reply to Google reviews
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            A calm, polite public reply to a happy or unhappy review — you
+            copy and post it yourself.
+          </p>
+          <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
+            Write a reply
+            <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
+          </span>
+        </Link>
       </section>
 
       <p className="text-xs text-muted">
-        {counts.posts + counts.campaigns} saved · {counts.used} marked used
+        {counts.posts + counts.campaigns + counts.replies} saved · {counts.used} marked used
         {!aiOn &&
           " · Drafts come from built-in nail salon templates tuned to your profile — edit any line before posting."}
       </p>

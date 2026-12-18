@@ -1,6 +1,7 @@
 import type {
   CampaignChannel,
   CampaignTypeValue,
+  FeedbackValue,
   GoalValue,
   Platform,
 } from "./options";
@@ -42,6 +43,17 @@ export interface CampaignInput {
   notes: string;
 }
 
+export interface ReviewReplyInput {
+  rating: number;
+  reviewerName: string;
+  reviewText: string;
+  notes: string;
+}
+
+export interface GeneratedReviewReply {
+  reply: string;
+}
+
 export interface User {
   id: number;
   email: string;
@@ -63,8 +75,9 @@ export interface Profile {
   updatedAt: string;
 }
 
-export type ContentKind = "post" | "campaign";
+export type ContentKind = "post" | "campaign" | "reply";
 export type ContentStatus = "new" | "used";
+export type ContentFeedback = "" | FeedbackValue;
 
 export interface ContentItem {
   id: number;
@@ -81,6 +94,7 @@ export interface ContentItem {
   bestTime: string;
   tips: string[];
   status: ContentStatus;
+  feedback: ContentFeedback;
   goal: string;
   channel: string;
   source: string;

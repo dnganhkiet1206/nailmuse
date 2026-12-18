@@ -29,6 +29,7 @@ export type ToneValue = (typeof TONES)[number]["value"];
 export const CAMPAIGN_TYPES = [
   { value: "slow_day", label: "Fill a slow day" },
   { value: "win_back", label: "Win back lapsed clients" },
+  { value: "rebook", label: "Remind regulars to rebook" },
   { value: "review_request", label: "Ask for Google reviews" },
   { value: "holiday", label: "Holiday / seasonal promo" },
   { value: "new_service", label: "Announce a new service" },
@@ -40,6 +41,14 @@ export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];
 export const CAMPAIGN_CHANNELS = ["SMS", "Email", "Instagram DM"] as const;
 
 export type CampaignChannel = (typeof CAMPAIGN_CHANNELS)[number];
+
+export const FEEDBACK_VALUES = ["yes", "edit", "no"] as const;
+
+export type FeedbackValue = (typeof FEEDBACK_VALUES)[number];
+
+export function isFeedback(value: string): value is FeedbackValue {
+  return (FEEDBACK_VALUES as readonly string[]).includes(value);
+}
 
 export function isGoal(value: string): value is GoalValue {
   return GOALS.some((g) => g.value === value);

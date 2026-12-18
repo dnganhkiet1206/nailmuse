@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import type { FormEvent } from "react";
 import CopyButton from "./CopyButton";
+import FeedbackPrompt from "./FeedbackPrompt";
 import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
@@ -13,6 +14,7 @@ import {
   GOALS,
   PLATFORMS,
   TONES,
+  type FeedbackValue,
   type GoalValue,
   type Platform,
   type ToneValue,
@@ -41,11 +43,13 @@ function PostCard({
   onEdit,
   onToggle,
   onDelete,
+  onFeedback,
 }: {
   post: ContentItem;
   onEdit: (post: ContentItem) => void;
   onToggle: (post: ContentItem) => void;
   onDelete: (post: ContentItem) => void;
+  onFeedback: (id: number, feedback: FeedbackValue) => void;
 }) {
   const [busy, setBusy] = useState(false);
 
@@ -110,6 +114,8 @@ function PostCard({
           )}
         </div>
       </dl>
+
+      <FeedbackPrompt item={post} onFeedback={onFeedback} />
 
       <div className="mt-auto flex flex-wrap items-center gap-1 pt-4">
         <CopyButton
@@ -274,6 +280,12 @@ export default function CalendarStudio({
   async function handleSaved(updated: ContentItem) {
     setPosts((current) =>
       current.map((p) => (p.id === updated.id ? updated : p)),
+    );
+  }
+
+  function handleFeedback(id: number, feedback: FeedbackValue) {
+    setPosts((current) =>
+      current.map((p) => (p.id === id ? { ...p, feedback } : p)),
     );
   }
 
@@ -512,6 +524,7 @@ export default function CalendarStudio({
                 onEdit={(p) => setEditing(p)}
                 onToggle={handleToggle}
                 onDelete={requestDelete}
+                onFeedback={handleFeedback}
               />
             ))}
           </div>

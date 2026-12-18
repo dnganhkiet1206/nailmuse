@@ -4,11 +4,14 @@ import {
   deleteContent,
   getContent,
   updateContent,
+  updateContentFeedback,
   updateContentStatus,
   type ContentEdits,
 } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
+import { isFeedback, type FeedbackValue } from "@/lib/options";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import type { ContentStatus } from "@/lib/types";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -55,15 +58,63 @@ export async function PATCH(req: Request, ctx: Params) {
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
 
   const body = await readJsonObject(req);
-  const status = body ? getStr(body, "status", 20) : "";
-  if (status !== "new" && status !== "used") {
+  if (!body) {
     return NextResponse.json(
-      { error: "invalid_status", message: "Status must be 'new' or 'used'." },
+      { error: "invalid_request", message: "Invalid request." },
+      { status: 400 },
+    );
+  }
+  const hasStatus = "status" in body;
+  const hasFeedback = "feedback" in body;
+  if (!hasStatus && !hasFeedback) {
+    return NextResponse.json(
+      { error: "invalid_request", message: "Send a status or feedback value." },
       { status: 400 },
     );
   }
 
-  const ok = updateContentStatus(user.id, id, status);
+  let nextStatus: ContentStatus | null = null;
+  if (hasStatus) {
+    const status = getStr(body, "status", 20);
+    if (status !== "new" && status !== "used") {
+      return NextResponse.json(
+        { error: "invalid_status", message: "Status must be 'new' or 'used'." },
+        { status: 400 },
+      );
+    }
+    nextStatus = status;
+  }
+
+  let nextFeedback: FeedbackValue | null = null;
+  if (hasFeedback) {
+    const feedback = getStr(body, "feedback", 20);
+    if (!isFeedback(feedback)) {
+      return NextResponse.json(
+        {
+          error: "invalid_feedback",
+          message: "Feedback must be 'yes', 'edit', or 'no'.",
+        },
+        { status: 400 },
+      );
+    }
+    nextFeedback = feedback;
+  }
+
+  const existing = getContent(user.id, id);
+  if (!existing) {
+    return NextResponse.json(
+      { error: "not_found", message: "Item not found." },
+      { status: 404 },
+    );
+  }
+
+  let ok = true;
+  if (nextStatus !== null) {
+    ok = updateContentStatus(user.id, id, nextStatus) && ok;
+  }
+  if (nextFeedback !== null) {
+    ok = updateContentFeedback(user.id, id, nextFeedback) && ok;
+  }
   if (!ok) {
     return NextResponse.json(
       { error: "not_found", message: "Item not found." },

@@ -141,12 +141,101 @@ try {
     smsBody.slice(0, 160),
   );
 
+  const rebook = await call("POST", "/api/generate/campaign", {
+    cookie,
+    body: { campaignType: "rebook", channel: "SMS", offer: "", notes: "" },
+  });
+  check(
+    "rebook campaign (template) includes opt-out",
+    rebook.res.status === 200 &&
+      (rebook.data?.campaign?.body || "").includes("Reply STOP to opt out."),
+    JSON.stringify(rebook.data).slice(0, 200),
+  );
+
+  const reply = await call("POST", "/api/generate/reply", {
+    cookie,
+    body: {
+      rating: 2,
+      reviewerName: "Smoke Client",
+      reviewText: "My gel manicure chipped after two days and I am frustrated.",
+      notes: "",
+    },
+  });
+  const replyBody = reply.data?.reply?.body || "";
+  check(
+    "review reply generation (template) is saved and safe",
+    reply.res.status === 200 &&
+      reply.data?.reply?.kind === "reply" &&
+      replyBody.length >= 30 &&
+      !/refund|discount|free|gift|remove your review/i.test(replyBody),
+    JSON.stringify(reply.data).slice(0, 200),
+  );
+
+  const badRating = await call("POST", "/api/generate/reply", {
+    cookie,
+    body: { rating: 6, reviewerName: "", reviewText: "Great nails!", notes: "" },
+  });
+  const shortReview = await call("POST", "/api/generate/reply", {
+    cookie,
+    body: { rating: 5, reviewerName: "", reviewText: "ok", notes: "" },
+  });
+  check(
+    "review reply validates rating and review length",
+    badRating.res.status === 400 && shortReview.res.status === 400,
+  );
+
+  const postId = calendar.data?.posts?.[0]?.id;
+  const feedbackOk = await call("PATCH", `/api/content/${postId}`, {
+    cookie,
+    body: { feedback: "yes" },
+  });
+  const feedbackBad = await call("PATCH", `/api/content/${postId}`, {
+    cookie,
+    body: { feedback: "maybe" },
+  });
+  const patchEmpty = await call("PATCH", `/api/content/${postId}`, {
+    cookie,
+    body: {},
+  });
+  const statusOk = await call("PATCH", `/api/content/${postId}`, {
+    cookie,
+    body: { status: "used" },
+  });
+  check(
+    "content PATCH accepts feedback and status, rejects bad values",
+    feedbackOk.res.status === 200 &&
+      feedbackBad.res.status === 400 &&
+      patchEmpty.res.status === 400 &&
+      statusOk.res.status === 200,
+    JSON.stringify([
+      feedbackOk.res.status,
+      feedbackBad.res.status,
+      patchEmpty.res.status,
+      statusOk.res.status,
+    ]),
+  );
+
+  const reviewsPage = await fetch(`${BASE}/app/reviews`, {
+    headers: { Cookie: cookie },
+  });
+  const reviewsHtml = await reviewsPage.text();
+  check(
+    "reviews page renders for signed-in user",
+    reviewsPage.status === 200 &&
+      reviewsHtml.includes("Reply to Google reviews"),
+    `status ${reviewsPage.status}`,
+  );
+
   const exported = await call("GET", "/api/export", { cookie });
   check(
-    "export contains generated content",
+    "export contains generated content including reply and feedback",
     exported.res.status === 200 &&
       Array.isArray(exported.data?.content) &&
-      exported.data.content.length >= 4,
+      exported.data.content.length >= 4 &&
+      exported.data.content.some((item) => item.kind === "reply") &&
+      exported.data.content.some(
+        (item) => item.id === postId && item.feedback === "yes",
+      ),
   );
 
   const other = await call("POST", "/api/auth/signup", {

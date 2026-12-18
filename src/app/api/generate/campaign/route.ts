@@ -5,6 +5,7 @@ import {
   getProfile,
   getUsage,
   insertContentBatchWithUsage,
+  listContent,
 } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { isCampaignChannel, isCampaignType } from "@/lib/options";
@@ -83,10 +84,11 @@ export async function POST(req: Request) {
   let result;
   try {
     const profile = getProfile(user.id);
+    const recent = listContent(user.id, { limit: 12 });
     result = await generateCampaign(
       profile,
       { campaignType, channel, offer, notes },
-      { allowAi: !user.isGuest },
+      { allowAi: !user.isGuest, recent },
     );
   } finally {
     releaseLock();

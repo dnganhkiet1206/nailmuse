@@ -4,6 +4,12 @@ Cập nhật: 18/12/2026. Mục tiêu: một URL thật để 5–10 tiệm nail
 đo xem họ có dùng lại + sẵn sàng trả $19 hay không. Không cần hoàn hảo;
 cần đo được.
 
+Trạng thái code: PR #9 (`feat/ui-security-polish`) đã merge vào `main`
+(`5583416`). Đợt 18/12/2026 đã port thêm review reply an toàn, campaign
+`rebook`, feedback "Would you use this?" và trí nhớ 12 nội dung — **chưa
+commit/push**, mới kiểm bằng template/unit test/build/smoke (chưa có khóa
+AI để test model thật trong bản clone này; xem `CURRENT_STATUS.md`).
+
 ## 1. Deploy (VPS + Docker, ~30–60 phút)
 
 - [ ] VPS nhỏ (1–2 GB RAM) + domain trỏ về VPS.
@@ -22,6 +28,13 @@ cần đo được.
       OpenAI). Kiểm tra `/api/health` báo `ai: "configured"`.
 - [ ] Tạo thử 1 lịch 7 ngày + 1 campaign SMS bằng tài khoản thật; đọc kỹ
       chất lượng tiếng Anh, giá/khuyến mãi có bịa không.
+- [ ] Test riêng tính năng mới với AI thật (chưa test được khi chưa có
+      khóa): 1 campaign `rebook` (SMS/Email/IG DM), 1 review reply 5★ và
+      1 review reply 1–2★ (thử cả review có câu đòi hoàn tiền/gift card —
+      reply phải không hứa hẹn gì, nếu AI vi phạm app tự về template an
+      toàn kèm notice); tạo 2 lượt liên tiếp xem có lặp hook cũ không;
+      bấm thử "Would you use this?" (Yes / Needs big edits / No) và mở
+      `/app/reviews` trên cả điện thoại.
 - [ ] Đặt hạn mức chi tiêu (spending limit) ở provider AI để tránh hóa đơn
       bất ngờ; Free 7 lượt/tháng là van an toàn phía app.
 
@@ -60,6 +73,10 @@ cần đo được.
       phân biệt), cho dùng Free, ngồi xem họ tạo lịch đầu tiên.
 - [ ] Ghi lại: họ có tự quay lại tuần 2 không? Copy nguyên văn hay sửa
       nhiều? Thiếu gì nhất? Hỏi thẳng: "$19/tháng thì sao?"
+- [ ] Xem dữ liệu "Would you use this?" trong DB (`content_items.feedback`:
+      `yes`/`edit`/`no`) để biết tỷ lệ chấp nhận; và thử cùng họ 1 review
+      reply thật (không dùng review chứa thông tin cá nhân) xem có dám đăng
+      không.
 - [ ] Chỉ xây thêm tính năng sau khi có tín hiệu dùng lại/trả tiền.
       Câu hỏi phỏng vấn: `docs/MARKET_NOTES.md` mục 4.
 

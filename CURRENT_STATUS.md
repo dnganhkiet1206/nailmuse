@@ -43,10 +43,24 @@ Lưu ý: sau khi sửa `src/components/AppShell.tsx` (menu mobile: đóng bằng
 - `privacy`/`terms` là bản mẫu tiếng Anh.
 - Rate limit chỉ đúng trong 1 tiến trình.
 
-## Đợt qua đêm 18/12/2026 (branch `feat/ui-security-polish`, PR #9 — CHƯA merge vào main)
+## Đợt qua đêm 18/12/2026 (branch `feat/ui-security-polish`, PR #9 — đã merge vào `main` tại commit `5583416`)
 
 - UI/UX: Settings anchor nav + sticky save khi dirty; landing pricing gói nổi bật nền mận/viền vàng + ảnh sample output; Create tone chips (validate server); Library xóa optimistic + Undo 6s thay `window.confirm`.
 - Backend: `listContent` phân trang có trần (dashboard 60, library 300 + ghi chú), export cap 5000 kèm `contentTotal`/`truncated`, health cache probe DB 5s + so token `timingSafeEqual` + `no-store`.
 - Bảo mật: honeypot signup + chặn disposable email; proxy `clientKey` khớp ratelimit (`TRUST_PROXY=0` không tin XFF, Vercel tin như proxy, chống NaN hops); prompt injection — notes/offer JSON-encode dạng untrusted data, system prompt cấm làm theo lệnh trong profile/notes. Pentest vòng 2: 35/35 PASS (CSRF, GET logout 405, XFF spoof vẫn 429, injection không lộ prompt).
 - A11y/perf: focus trap dialog + menu mobile (Tab wrap, trả focus), `aria-expanded`; hero Image `sizes`; EditContentDialog lazy-load (chunk riêng, chỉ tải khi mở sửa); audit contrast WCAG — muted ≥5.0, rose-dark ≥5.21, trắng trên rose 4.65, gold trên plum 5.17 (đều đạt AA), placeholder nâng từ muted/80 (~4.0) lên muted đầy (6.23 trên trắng).
-- Kiểm chứng: `npm run verify` (lint + typecheck + 9 unit test + build + smoke 17/17) xanh ở mỗi commit của đợt này. Chưa merge, chưa deploy — chờ chủ dự án duyệt PR #9.
+- Kiểm chứng: `npm run verify` (lint + typecheck + 9 unit test + build + smoke 17/17) xanh ở mỗi commit của đợt này.
+
+## Đợt 18/12/2026 — port lại tính năng đợt 1+2 lên bản clone GitHub (`main` từ `5583416`)
+
+Bối cảnh: ổ ngoài chứa bản cũ mất kết nối; repo mới clone từ GitHub (đã có PR #9). Đã port lại trên nền code mới (giữ i18n? không đổi, rate limit, bounded queries, unit test, smoke, migration cột).
+
+- **Prompt "giọng người thật" + trí nhớ**: `SYSTEM_PROMPT` thêm luật voice (1 ý, 1 CTA, 0–2 emoji, cấm hype/khan hiếm giả/guilt, không bịa giá, không chê ngoại hình); `recentBlock` đưa 12 nội dung gần nhất (kind, topic, hook, body rút gọn, feedback) vào prompt calendar / campaign / review reply; cấm lặp hook/angle; prompt injection vẫn đóng gói JSON untrusted.
+- **Feedback "Would you use this?"**: cột `content_items.feedback` (`''`/`yes`/`edit`/`no`), migration tự thêm cột cho DB cũ; `PATCH /api/content/[id]` nhận `status` và/hoặc `feedback` (giá trị lạ 400, `{}` 400, không có item 404, owner-scoped); `updateContentFeedback`; component `FeedbackPrompt` gắn trên thẻ lịch, campaign, review reply; `updateContent` giữ feedback khi sửa.
+- **AI trả lời Google review an toàn**: `ContentKind` thêm `"reply"`; `POST /api/generate/reply` (auth, rate limit `gen` 25/5 phút, hạn mức tháng, validate rating nguyên 1–5, review 5–1200 ký tự, tên ≤60, ghi chú ≤400, khóa 1 generation, lưu DB atomic, trả `{reply, source, notice, usage}`); prompt riêng 4–5★ cảm ơn + mời quay lại, 1–3★ xin lỗi + mời liên hệ riêng; guardrail `isSafeReviewReply` chặn hoàn tiền/giảm giá/quà/free/credit, xin sửa–xoá–đổi review, đe doạ/kiện tụng, quá ngắn/dài; fallback `buildTemplateReviewReply` cho 1–5★ (template không nhắc refund/giảm giá/review removal, lọc ký tự tên khách); UI `/app/reviews` (`ReviewReplyStudio`: chọn sao, tên khách, review có đếm ký tự, ghi chú; loading/error/limit/empty; sửa/copy/xoá undo/feedback/notice); `LibraryView` lọc "Review replies"; `EditContentDialog` nhãn riêng; Overview thống kê + thẻ link; `AppShell` thêm mục Reviews (bottom nav 6 mục).
+- **Campaign `rebook`**: thêm `{ value: "rebook", label: "Remind regulars to rebook" }`, template SMS/Email/IG DM + `FALLBACK_OFFERS.rebook`, prompt riêng (không đoán số tuần, không guilt, không bịa giảm giá); luật prompt `review_request` (không ưu đãi đổi review, không lọc chỉ khách vui); SMS template tự nối "Reply STOP to opt out." như các loại khác.
+- **Sửa lỗi nhỏ phát hiện khi làm**: import runtime trong `ai.ts`/`templates.ts` thêm đuôi `.ts` để chạy trực tiếp bằng `node --test`; `tests/review-reply.test.ts` kiểm guardrail, template 1–5★, fallback khi thiếu AI, rebook SMS/Email, migration DB cũ + owner-scoping feedback, counts; `tests/content-pagination.test.ts` thêm `replies: 0`; `scripts/smoke.mjs` thêm 5 check (rebook, review reply, validate rating/review, PATCH feedback/status, trang `/app/reviews`, export có reply + feedback) → 22 check.
+- **Kiểm chứng (18/12/2026)**: `npm test` 28/28 pass; `npm run build` sạch; `npm run smoke` 22/22 pass; chạy lại `npm run verify` sau khi sửa smoke để chốt log.
+- **Chưa kiểm với AI thật**: bản clone không có `.env.local`/khóa AI → nhánh gọi model thật cho review reply/rebook/trí nhớ 12 nội dung chỉ kiểm qua fallback template + unit test guardrail; cần test lại bằng Gemini/OpenAI thật khi có khóa.
+- **Chưa kiểm UI trên trình duyệt**: `/app/reviews` mới chỉ được smoke kiểm HTML trả 200 + tiêu đề; chưa bấm thử form/feedback trên trình duyệt thật (desktop/mobile) trong bản clone này.
+- **Chưa làm (treo)**: bộ eval 10–15 case; phỏng vấn chủ tiệm (so sánh Benadep/Zota); i18n tiếng Việt toàn app; **chưa commit/push** (chờ Kiệt duyệt).

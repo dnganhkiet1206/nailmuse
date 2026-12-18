@@ -10,6 +10,9 @@ function fieldLabels(item: ContentItem): { hook: string; body: string } {
   if (item.kind === "post") {
     return { hook: "Hook / first line", body: "Caption" };
   }
+  if (item.kind === "reply") {
+    return { hook: "Label (for your library)", body: "Reply text" };
+  }
   if (item.channel === "Email") {
     return { hook: "Subject line", body: "Email body" };
   }
@@ -40,6 +43,7 @@ export default function EditContentDialog({
 
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
   const isPost = item.kind === "post";
+  const isCampaign = item.kind === "campaign";
   const labels = fieldLabels(item);
 
   useEffect(() => {
@@ -65,7 +69,9 @@ export default function EditContentDialog({
     try {
       const payload = isPost
         ? { hook, body, cta, hashtags, visualIdea, bestTime }
-        : { hook, body, cta, title };
+        : isCampaign
+          ? { hook, body, cta, title }
+          : { hook, body, cta };
       const res = await fetch(`/api/content/${item.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -111,7 +117,11 @@ export default function EditContentDialog({
               id="edit-dialog-title"
               className="mt-1 text-2xl font-semibold"
             >
-              {isPost ? "Edit post" : "Edit campaign"}
+              {isPost
+                ? "Edit post"
+                : isCampaign
+                  ? "Edit campaign"
+                  : "Edit review reply"}
             </h2>
           </div>
           <button
@@ -125,7 +135,7 @@ export default function EditContentDialog({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {!isPost && (
+          {isCampaign && (
             <div>
               <label htmlFor="edit-title" className="label">
                 Campaign name (for your library)
@@ -161,7 +171,7 @@ export default function EditContentDialog({
               <label htmlFor="edit-body" className="label">
                 {labels.body}
               </label>
-              {!isPost && item.channel === "SMS" && (
+              {isCampaign && item.channel === "SMS" && (
                 <span
                   className={`text-xs ${
                     body.length > 300 ? "font-semibold text-rose-dark" : "text-muted"

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import type { FormEvent } from "react";
 import CopyButton from "./CopyButton";
+import FeedbackPrompt from "./FeedbackPrompt";
 import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
@@ -14,6 +15,7 @@ import {
   CAMPAIGN_TYPES,
   type CampaignChannel,
   type CampaignTypeValue,
+  type FeedbackValue,
 } from "@/lib/options";
 import type { ContentItem } from "@/lib/types";
 
@@ -37,11 +39,13 @@ function CampaignCard({
   onEdit,
   onToggle,
   onDelete,
+  onFeedback,
 }: {
   item: ContentItem;
   onEdit: (item: ContentItem) => void;
   onToggle: (item: ContentItem) => void;
   onDelete: (item: ContentItem) => void;
+  onFeedback: (id: number, feedback: FeedbackValue) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const isEmail = item.channel === "Email";
@@ -110,6 +114,8 @@ function CampaignCard({
           </ul>
         </div>
       )}
+
+      <FeedbackPrompt item={item} onFeedback={onFeedback} />
 
       <div className="mt-auto flex flex-wrap items-center gap-1 pt-4">
         <CopyButton
@@ -244,6 +250,12 @@ export default function CampaignStudio({
   function handleSaved(updated: ContentItem) {
     setCampaigns((current) =>
       current.map((c) => (c.id === updated.id ? updated : c)),
+    );
+  }
+
+  function handleFeedback(id: number, feedback: FeedbackValue) {
+    setCampaigns((current) =>
+      current.map((c) => (c.id === id ? { ...c, feedback } : c)),
     );
   }
 
@@ -444,6 +456,7 @@ export default function CampaignStudio({
                 onEdit={(c) => setEditing(c)}
                 onToggle={handleToggle}
                 onDelete={requestDelete}
+                onFeedback={handleFeedback}
               />
             ))}
           </div>
