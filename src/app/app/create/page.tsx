@@ -6,6 +6,7 @@ import { getProfile, getUsage } from "@/lib/db";
 import { todayIso } from "@/lib/dates";
 import { isTone } from "@/lib/options";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
+import { getLocale } from "@/lib/locale";
 
 export const metadata = { title: "Content calendar" };
 
@@ -16,16 +17,18 @@ export default async function CreatePage() {
   const profile = getProfile(user.id);
   const used = getUsage(user.id, monthKey());
   const limit = monthlyLimit(user.plan);
+  const locale = await getLocale();
 
   return (
     <>
-      <PhotoCaptionStudio />
+      <PhotoCaptionStudio locale={locale} />
       <CalendarStudio
       salonName={profile.salonName}
       defaultTone={isTone(profile.tone) ? profile.tone : "friendly"}
       defaultStartDate={todayIso()}
       initialUsage={{ used, limit }}
         planLabel={planName(user.plan)}
+        locale={locale}
       />
     </>
   );

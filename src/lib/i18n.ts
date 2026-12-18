@@ -408,3 +408,54 @@ export const APP_STRINGS = {
 } as const;
 
 export const LOCALE_COOKIE = "polisha_locale";
+
+export const STUDIO_STRINGS = {
+  en: {
+    calendarEyebrow: "Content calendar",
+    calendarTitle: "Plan your next week of posts",
+    calendarBody:
+      "Pick a goal and the platforms you post on. Polisha AI writes hooks, captions, hashtags, visual ideas and posting times you can copy straight into your apps.",
+    goalLegend: "1 · What's the goal?",
+    platformLegend: "2 · Where will you post?",
+    voiceLegend: "3 · Voice for this batch",
+    countLegend: "4 · How many posts?",
+    writePosts: "Write my posts",
+    writingPosts: "Writing your posts…",
+    campaignGoalLegend: "1 · What do you want this campaign to do?",
+    campaignChannelLegend: "2 · Where will you send it?",
+    campaignOfferLegend: "3 · Offer to feature (optional)",
+    writeCampaign: "Write campaign",
+    writingCampaign: "Writing your campaign…",
+    photoTitle: "Photo → caption",
+    photoBody:
+      "Finished a set? Add the photo and Polisha AI writes the caption for it. Your photo is not stored.",
+    addPhoto: "Add photo",
+    photoNoteLabel: "Anything to mention? (optional)",
+    writePhotoCaption: "Write caption from photo",
+    writingPhotoCaption: "Writing your caption…",
+  },
+  vi: {
+    calendarEyebrow: "Lịch bài đăng",
+    calendarTitle: "Lên lịch bài đăng tuần tới",
+    calendarBody:
+      "Chọn mục tiêu và nền tảng bạn đăng. Polisha AI viết hook, caption, hashtag, ý tưởng hình ảnh và giờ đăng để bạn copy thẳng vào ứng dụng.",
+    goalLegend: "1 · Mục tiêu là gì?",
+    platformLegend: "2 · Bạn đăng ở đâu?",
+    voiceLegend: "3 · Giọng văn cho đợt này",
+    countLegend: "4 · Bao nhiêu bài?",
+    writePosts: "Viết bài cho tôi",
+    writingPosts: "Đang viết bài…",
+    campaignGoalLegend: "1 · Chiến dịch này để làm gì?",
+    campaignChannelLegend: "2 · Bạn gửi qua đâu?",
+    campaignOfferLegend: "3 · Ưu đãi muốn nêu (không bắt buộc)",
+    writeCampaign: "Viết chiến dịch",
+    writingCampaign: "Đang viết chiến dịch…",
+    photoTitle: "Ảnh → caption",
+    photoBody:
+      "Làm xong một bộ móng? Thêm ảnh, Polisha AI viết caption cho ảnh đó. Ảnh của bạn không bị lưu lại.",
+    addPhoto: "Thêm ảnh",
+    photoNoteLabel: "Muốn nhắc thêm gì không? (không bắt buộc)",
+    writePhotoCaption: "Viết caption từ ảnh",
+    writingPhotoCaption: "Đang viết caption…",
+  },
+} as const;

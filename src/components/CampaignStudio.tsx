@@ -1,5 +1,7 @@
 "use client";
 
+import { STUDIO_STRINGS, type Locale } from "@/lib/i18n";
+
 import Link from "next/link";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import type { FormEvent } from "react";
@@ -155,12 +157,15 @@ export default function CampaignStudio({
   defaultOffer,
   initialUsage,
   planLabel,
+  locale = "en",
 }: {
   salonName: string;
   defaultOffer: string;
   initialUsage: { used: number; limit: number };
   planLabel: string;
+  locale?: Locale;
 }) {
+  const s = STUDIO_STRINGS[locale];
   const [campaignType, setCampaignType] =
     useState<CampaignTypeValue>("slow_day");
   const [channel, setChannel] = useState<CampaignChannel>("SMS");
@@ -289,7 +294,7 @@ export default function CampaignStudio({
 
       <form onSubmit={handleSubmit} className="card space-y-6 p-6 sm:p-7">
         <fieldset>
-          <legend className="label">1 · What do you want this campaign to do?</legend>
+          <legend className="label">{s.campaignGoalLegend}</legend>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {CAMPAIGN_TYPES.map((type) => (
               <button
@@ -310,7 +315,7 @@ export default function CampaignStudio({
         </fieldset>
 
         <fieldset>
-          <legend className="label">2 · Where will you send it?</legend>
+          <legend className="label">{s.campaignChannelLegend}</legend>
           <div className="flex flex-wrap gap-2">
             {CAMPAIGN_CHANNELS.map((option) => (
               <button
@@ -336,7 +341,7 @@ export default function CampaignStudio({
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="offer" className="label">
-              3 · Offer to feature (optional)
+              {s.campaignOfferLegend}
             </label>
             <input
               id="offer"
@@ -394,7 +399,7 @@ export default function CampaignStudio({
               className="btn-primary px-6 py-3 text-base"
             >
               <SparklesIcon className="h-4 w-4" />
-              {loading ? "Writing your campaign…" : "Write campaign"}
+              {loading ? s.writingCampaign : s.writeCampaign}
             </button>
           )}
           <p className="text-xs text-muted">
