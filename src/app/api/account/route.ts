@@ -8,7 +8,11 @@ import { deleteUser, getBillingInfo, getUserWithHash } from "@/lib/db";
 import { isDemoEmail } from "@/lib/demo";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
-import { cancelStripeSubscription, isBillingConfigured } from "@/lib/stripe";
+import {
+  cancelAllStripeSubscriptionsForCustomer,
+  cancelStripeSubscription,
+  isBillingConfigured,
+} from "@/lib/stripe";
 
 /**
  * Deletes the account after password confirmation. Any live Stripe
@@ -50,7 +54,7 @@ export async function DELETE(req: Request) {
   }
 
   const billing = getBillingInfo(user.id);
-  if (billing?.stripeSubscriptionId) {
+  if (billing?.stripeSubscriptionId || billing?.stripeCustomerId) {
     if (!isBillingConfigured()) {
       return NextResponse.json(
         {
@@ -61,9 +65,12 @@ export async function DELETE(req: Request) {
         { status: 503 },
       );
     }
-    const cancelled = await cancelStripeSubscription(
-      billing.stripeSubscriptionId,
-    );
+    // Cancel by customer when we have one: it also catches a checkout
+    // whose webhook has not landed yet, which the stored subscription
+    // id alone would miss and leave billing a deleted account.
+    const cancelled = billing.stripeCustomerId
+      ? await cancelAllStripeSubscriptionsForCustomer(billing.stripeCustomerId)
+      : await cancelStripeSubscription(billing.stripeSubscriptionId);
     if (!cancelled) {
       return NextResponse.json(
         {

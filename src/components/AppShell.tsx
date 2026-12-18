@@ -17,6 +17,7 @@ import {
   StarIcon,
 } from "./icons";
 import { useFocusTrap } from "./useFocusTrap";
+import { APP_STRINGS, LOCALE_COOKIE, type Locale } from "@/lib/i18n";
 
 interface NavItem {
   href: string;
@@ -67,6 +68,8 @@ function SidebarContent({
   planLabel,
   isDemo,
   loggingOut,
+  locale,
+  onLocale,
   onNavigate,
   onLogout,
 }: {
@@ -76,9 +79,12 @@ function SidebarContent({
   planLabel: string;
   isDemo: boolean;
   loggingOut: boolean;
+  locale: Locale;
+  onLocale: (locale: Locale) => void;
   onNavigate?: () => void;
   onLogout: () => void;
 }) {
+  const s = APP_STRINGS[locale];
   return (
     <div className="flex h-full flex-col">
       <div className="px-5 pb-6 pt-6">
@@ -89,12 +95,12 @@ function SidebarContent({
           {salonName || "Your salon"}
         </p>
         <p className="meta-line mt-1">
-          {planLabel} plan{isDemo ? " · Demo workspace" : ""}
+          {planLabel} plan{isDemo ? ` · ${s.demoWorkspace}` : ""}
         </p>
       </div>
 
       <nav className="flex-1 space-y-1 px-3">
-        {NAV.map((item) => {
+        {NAV.map((item, index) => {
           const active =
             item.href === "/app"
               ? pathname === "/app"
@@ -113,7 +119,7 @@ function SidebarContent({
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              {item.label}
+              {s.nav[index]}
             </Link>
           );
         })}
@@ -121,8 +127,25 @@ function SidebarContent({
 
       <div className="border-t border-line px-5 py-4">
         <p className="truncate text-xs text-muted" title={isDemo ? undefined : email}>
-          {isDemo ? "Demo workspace" : email}
+          {isDemo ? s.demoWorkspace : email}
         </p>
+        <div className="mt-3 flex items-center gap-2 text-sm" aria-label={s.language}>
+          {(["en", "vi"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => onLocale(option)}
+              aria-pressed={locale === option}
+              className={`rounded-full px-2.5 py-1 text-xs font-semibold transition ${
+                locale === option
+                  ? "bg-plum text-white"
+                  : "text-muted hover:bg-sand hover:text-ink"
+              }`}
+            >
+              {option === "en" ? "EN" : "VI"}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           onClick={onLogout}
@@ -130,7 +153,7 @@ function SidebarContent({
           className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-muted transition hover:text-rose-dark disabled:opacity-50"
         >
           <LogOutIcon className="h-4 w-4" />
-          {loggingOut ? "Logging out…" : "Log out"}
+          {loggingOut ? s.loggingOut : s.logOut}
         </button>
       </div>
     </div>
@@ -144,6 +167,7 @@ export default function AppShell({
   salonName,
   isDemo,
   needsVerification = false,
+  initialLocale = "en",
 }: {
   children: ReactNode;
   email: string;
@@ -151,6 +175,7 @@ export default function AppShell({
   salonName: string;
   isDemo: boolean;
   needsVerification?: boolean;
+  initialLocale?: Locale;
 }) {
   const [verifyState, setVerifyState] = useState<"idle" | "sending" | "sent">(
     "idle",
@@ -159,6 +184,14 @@ export default function AppShell({
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [locale, setLocale] = useState<Locale>(initialLocale);
+  const s = APP_STRINGS[locale];
+
+  function handleLocale(next: Locale) {
+    setLocale(next);
+    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    router.refresh();
+  }
   const menuRef = useFocusTrap<HTMLDivElement>(menuOpen);
 
   useEffect(() => {
@@ -196,6 +229,8 @@ export default function AppShell({
           planLabel={planLabel}
           isDemo={isDemo}
           loggingOut={loggingOut}
+          locale={locale}
+          onLocale={handleLocale}
           onLogout={handleLogout}
         />
       </aside>
@@ -248,6 +283,8 @@ export default function AppShell({
               planLabel={planLabel}
               isDemo={isDemo}
               loggingOut={loggingOut}
+              locale={locale}
+              onLocale={handleLocale}
               onNavigate={() => setMenuOpen(false)}
               onLogout={handleLogout}
             />
@@ -269,12 +306,11 @@ export default function AppShell({
           {isDemo && (
             <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-plum">
-                <span className="font-semibold">You’re in a demo workspace.</span>{" "}
-                It clears automatically after 24 hours — create a free account
-                to keep your own salon content.
+                <span className="font-semibold">{s.demoBanner}</span>{" "}
+                {s.demoBannerBody}
               </p>
               <Link href="/signup" className="btn-primary btn-sm shrink-0">
-                Create free account
+                {s.createFreeAccount}
               </Link>
             </div>
           )}
@@ -315,7 +351,7 @@ export default function AppShell({
         className="print:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         <ul className="grid grid-cols-6">
-          {NAV.map((item) => {
+          {NAV.map((item, index) => {
             const active =
               item.href === "/app"
                 ? pathname === "/app"
@@ -331,7 +367,7 @@ export default function AppShell({
                   }`}
                 >
                   <Icon className="h-5 w-5" />
-                  {item.short}
+                  {s.navShort[index]}
                 </Link>
               </li>
             );

@@ -374,3 +374,37 @@ const DICTIONARIES: Record<Locale, LandingDictionary> = { en, vi };
 export function getLandingDictionary(locale: Locale): LandingDictionary {
   return DICTIONARIES[locale];
 }
+
+/** App-shell strings. Content itself (captions) stays English for US clients. */
+export const APP_STRINGS = {
+  en: {
+    nav: ["Overview", "Content calendar", "Campaigns", "Review replies", "Library", "Salon settings"],
+    navShort: ["Home", "Posts", "Campaigns", "Reviews", "Library", "Settings"],
+    demoWorkspace: "Demo workspace",
+    logOut: "Log out",
+    loggingOut: "Logging out…",
+    demoBanner: "You’re in a demo workspace.",
+    demoBannerBody: "It clears automatically after 24 hours — create a free account to keep your own salon content.",
+    createFreeAccount: "Create free account",
+    readyToPost: "Ready to post",
+    openLibrary: "Open library",
+    planNextWeek: "Plan next week",
+    language: "Language",
+  },
+  vi: {
+    nav: ["Tổng quan", "Lịch bài đăng", "Chiến dịch", "Trả lời review", "Thư viện", "Cài đặt tiệm"],
+    navShort: ["Trang chủ", "Bài đăng", "Chiến dịch", "Review", "Thư viện", "Cài đặt"],
+    demoWorkspace: "Không gian dùng thử",
+    logOut: "Đăng xuất",
+    loggingOut: "Đang đăng xuất…",
+    demoBanner: "Bạn đang ở không gian dùng thử.",
+    demoBannerBody: "Dữ liệu tự xóa sau 24 giờ — tạo tài khoản miễn phí để giữ nội dung của tiệm bạn.",
+    createFreeAccount: "Tạo tài khoản miễn phí",
+    readyToPost: "Sẵn sàng đăng",
+    openLibrary: "Mở thư viện",
+    planNextWeek: "Lên lịch tuần tới",
+    language: "Ngôn ngữ",
+  },
+} as const;
+
+export const LOCALE_COOKIE = "polisha_locale";

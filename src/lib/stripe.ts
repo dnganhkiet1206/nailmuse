@@ -163,3 +163,39 @@ export async function cancelStripeSubscription(
     return false;
   }
 }
+
+/**
+ * Cancels every non-terminal subscription for a customer. Used on account
+ * deletion so a checkout whose webhook has not landed yet cannot leave an
+ * orphan subscription billing a deleted account. True only if the list
+ * call succeeded and every cancellation succeeded.
+ */
+export async function cancelAllStripeSubscriptionsForCustomer(
+  customerId: string,
+): Promise<boolean> {
+  const secret = process.env.STRIPE_SECRET_KEY;
+  if (!secret || !customerId) return false;
+  try {
+    const res = await fetch(
+      `https://api.stripe.com/v1/subscriptions?customer=${encodeURIComponent(customerId)}&status=all&limit=100`,
+      {
+        headers: { Authorization: `Bearer ${secret}` },
+        signal: AbortSignal.timeout(20_000),
+      },
+    );
+    if (res.status === 404) return true;
+    if (!res.ok) return false;
+    const data = (await res.json()) as {
+      data?: Array<{ id?: string; status?: string }>;
+    };
+    const terminal = new Set(["canceled", "incomplete_expired"]);
+    for (const sub of data.data ?? []) {
+      if (!sub.id || terminal.has(String(sub.status))) continue;
+      if (!(await cancelStripeSubscription(sub.id))) return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("[stripe] cancel-all failed:", error);
+    return false;
+  }
+}
