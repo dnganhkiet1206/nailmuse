@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { APP_STRINGS, isLocale, LOCALE_COOKIE } from "@/lib/i18n";
 import CopyButton from "@/components/CopyButton";
 import {
   ArrowRightIcon,
@@ -26,6 +28,8 @@ const DAY_ORDER = [
 ];
 
 export default async function DashboardPage() {
+  const cookieLocale = (await cookies()).get(LOCALE_COOKIE)?.value;
+  const s = APP_STRINGS[isLocale(cookieLocale) ? cookieLocale : "en"];
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
@@ -111,14 +115,14 @@ export default async function DashboardPage() {
         </p>
       )}
 
-      <section aria-label="Ready to post">
+      <section aria-label={s.readyToPost}>
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold tracking-tight">Ready to post</h2>
+          <h2 className="text-xl font-semibold tracking-tight">{s.readyToPost}</h2>
           <Link
             href="/app/library"
             className="inline-flex items-center gap-1 text-sm font-semibold text-rose-dark hover:underline"
           >
-            Open library
+            {s.openLibrary}
             <ArrowRightIcon className="h-4 w-4" />
           </Link>
         </div>
@@ -217,7 +221,7 @@ export default async function DashboardPage() {
           className="group rounded-xl bg-plum p-5 text-white transition hover:bg-ink"
         >
           <CalendarIcon className="h-5 w-5 text-blush" />
-          <h2 className="mt-3 text-lg font-semibold">Plan next week</h2>
+          <h2 className="mt-3 text-lg font-semibold">{s.planNextWeek}</h2>
           <p className="mt-1 text-sm text-blush/90">
             A fresh calendar of captions, hashtags and photo ideas.
           </p>
