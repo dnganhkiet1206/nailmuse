@@ -237,6 +237,20 @@ export default async function DashboardPage() {
             </span>
           </Link>
           <Link
+            href="/app/rebook"
+            className="group rounded-2xl border border-gold/50 bg-white p-5 transition hover:border-gold"
+          >
+            <StarIcon className="h-5 w-5 text-rose-dark" />
+            <h3 className="mt-3 text-lg font-semibold">Bring clients back</h3>
+            <p className="mt-1 text-sm text-muted">
+              Who is due for a fill this week, with the reminder text written.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
+              See who is due
+              <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+          <Link
             href="/app/create"
             className="group rounded-2xl border border-line bg-white p-5 transition hover:border-gold"
           >
