@@ -18,18 +18,18 @@ import { PLANS } from "@/lib/plans";
 const FEATURES = [
   {
     icon: CalendarIcon,
-    title: "A week of posts in 60 seconds",
+    title: "A week of posts in one sitting",
     body: "Ready-to-post captions, scroll-stopping hooks, hashtags, visual ideas and posting times — all built from your salon’s services and style.",
   },
   {
     icon: MegaphoneIcon,
-    title: "Promos that fill slow days",
-    body: "Turn a quiet Tuesday around with a friendly SMS, email, or Instagram DM written in your voice.",
+    title: "Promos for slow days",
+    body: "A friendly SMS, email, or Instagram DM for quiet Tuesdays — written in your voice, ready to send to clients who opted in.",
   },
   {
     icon: StarIcon,
-    title: "More 5-star Google reviews",
-    body: "Ask happy clients for reviews with a short, warm message that actually gets replies.",
+    title: "Ask for Google reviews, nicely",
+    body: "Short, warm review-request messages you can send happy clients after their appointment.",
   },
   {
     icon: HeartIcon,
@@ -156,13 +156,12 @@ export default async function LandingPage() {
               Built for nail salons, not generic marketers
             </span>
             <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-              Your AI marketing assistant for a{" "}
-              <span className="italic text-rose-dark">fully booked</span>{" "}
-              salon.
+              A week of nail salon posts,{" "}
+              <span className="italic text-rose-dark">written for you</span>.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
               NailMuse turns your salon details into a week of ready-to-post
-              captions, promos, and client win-backs — in about 60 seconds. No
+              captions, promos, and client win-backs — without staring at a blank page. No
               marketing degree. No blank page.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -248,7 +247,7 @@ export default async function LandingPage() {
 
             <div className="absolute -bottom-5 -left-4 hidden items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold shadow-lg sm:flex">
               <BoltIcon className="h-4 w-4 text-rose" />
-              Draft ready in 34 seconds
+              Ready to copy & post
             </div>
           </div>
         </div>
@@ -270,7 +269,7 @@ export default async function LandingPage() {
       <section id="features" className="border-b border-line bg-white/60">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <div className="max-w-2xl">
-            <p className="eyebrow">Everything you need to stay booked</p>
+            <p className="eyebrow">Everything you need to post consistently</p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
               Marketing that fits between clients
             </h2>
@@ -305,7 +304,7 @@ export default async function LandingPage() {
         <div className="max-w-2xl">
           <p className="eyebrow">How it works</p>
           <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            From empty feed to booked week in three steps
+            From blank page to a week of posts in three steps
           </h2>
         </div>
         <div className="mt-12 grid gap-5 md:grid-cols-3">
@@ -314,7 +313,7 @@ export default async function LandingPage() {
               key={step.n}
               className="relative rounded-2xl border border-line bg-white p-6"
             >
-              <span className="font-display text-4xl font-semibold text-blush">
+              <span aria-hidden="true" className="font-display text-4xl font-semibold text-rose/50">
                 {step.n}
               </span>
               <h3 className="mt-3 font-display text-xl font-semibold">
@@ -410,7 +409,7 @@ export default async function LandingPage() {
               >
                 {plan.popular && (
                   <span className="absolute -top-3 left-6 rounded-full bg-plum px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
-                    Most popular
+                    Best for weekly posting
                   </span>
                 )}
                 <h3 className="font-display text-2xl font-semibold">
@@ -437,14 +436,18 @@ export default async function LandingPage() {
                     plan.popular ? "btn-primary" : "btn-secondary"
                   }`}
                 >
-                  Start free today
+                  {plan.id === "free"
+                    ? "Start free"
+                    : `Start free, upgrade to ${plan.name} anytime`}
                 </Link>
               </div>
             ))}
           </div>
           <p className="mt-6 text-center text-xs text-muted">
-            Paid plans are launching soon — every new account starts on the Free
-            plan, and you can upgrade from Settings once billing opens.
+            Every account starts free — no card required. Paid plans bill
+            monthly through Stripe and can be cancelled anytime from Settings;
+            access continues until the end of the paid period. One generation
+            is one content calendar (1–14 posts) or one campaign message.
           </p>
         </div>
       </section>
@@ -481,7 +484,7 @@ export default async function LandingPage() {
       <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
         <div className="rounded-[2rem] bg-plum px-6 py-14 text-center text-white sm:px-10">
           <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            Your next week of content is 60 seconds away
+            Your next week of content is one click away
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-blush">
             Tell NailMuse about your salon, pick a goal, and start posting like

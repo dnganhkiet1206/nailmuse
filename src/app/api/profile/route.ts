@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { updateProfile } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { isTone } from "@/lib/options";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function PUT(req: Request) {
   const user = await getCurrentUser();
@@ -12,6 +13,9 @@ export async function PUT(req: Request) {
       { status: 401 },
     );
   }
+
+  const limited = checkRateLimit(`profile:${user.id}`, 60, 5 * 60 * 1000);
+  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
 
   const body = await readJsonObject(req);
   if (!body) {

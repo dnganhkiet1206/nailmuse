@@ -14,9 +14,9 @@ export const PLANS: PlanInfo[] = [
     name: "Free",
     price: 0,
     limit: 7,
-    blurb: "Try a full week of posts on us.",
+    blurb: "Try NailMuse with a few weeks of content on us.",
     features: [
-      "7 AI generations per month",
+      "7 generations/month (1 generation = one calendar or one campaign)",
       "1- to 14-day content calendars",
       "All campaign types (SMS, Email, IG DM)",
       "Saved content library",
@@ -29,7 +29,7 @@ export const PLANS: PlanInfo[] = [
     limit: 30,
     blurb: "For a salon posting every week.",
     features: [
-      "30 AI generations per month",
+      "30 generations/month — about a fresh calendar every week, plus campaigns",
       "1- to 14-day content calendars",
       "All campaign types (SMS, Email, IG DM)",
       "Saved content library",
@@ -43,7 +43,7 @@ export const PLANS: PlanInfo[] = [
     limit: 200,
     blurb: "For busy salons filling the calendar every week.",
     features: [
-      "200 AI generations per month",
+      "200 generations/month for daily posting and frequent campaigns",
       "1- to 14-day content calendars",
       "All campaign types (SMS, Email, IG DM)",
       "Everything in Starter, with room to post daily",
@@ -55,7 +55,7 @@ const LIMITS: Record<string, number> = {
   free: 7,
   starter: 30,
   pro: 200,
-  demo: 500,
+  demo: 20,
 };
 
 export function monthlyLimit(plan: string): number {

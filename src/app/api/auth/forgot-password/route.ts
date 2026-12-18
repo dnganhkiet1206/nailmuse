@@ -50,6 +50,8 @@ export async function POST(req: Request) {
     );
   }
 
+  const emailLimit = checkRateLimit(`forgot-email:${email}`, 3, 15 * 60 * 1000);
+  if (!emailLimit.ok) return generic;
   const found = getUserWithHash(email);
   if (!found || found.user.isGuest) return generic;
 
@@ -61,7 +63,9 @@ export async function POST(req: Request) {
     new Date(Date.now() + RESET_MINUTES * 60 * 1000).toISOString(),
   );
   const link = `${siteUrl()}/reset-password?token=${token}`;
-  await sendEmail({
+  // Fire-and-forget: response timing must not reveal whether the account
+  // exists, and a slow email provider must not hang the request.
+  void sendEmail({
     to: email,
     subject: "Reset your NailMuse password",
     text: [

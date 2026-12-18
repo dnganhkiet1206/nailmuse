@@ -9,7 +9,11 @@ import {
 import { getStr, readJsonObject } from "@/lib/http";
 import { isCampaignChannel, isCampaignType } from "@/lib/options";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
-import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import {
+  acquireGenerationLock,
+  checkRateLimit,
+  rateLimitResponse,
+} from "@/lib/ratelimit";
 import type { NewContent } from "@/lib/types";
 
 export async function POST(req: Request) {
@@ -66,13 +70,27 @@ export async function POST(req: Request) {
     );
   }
 
-  const profile = getProfile(user.id);
-  const result = await generateCampaign(profile, {
-    campaignType,
-    channel,
-    offer,
-    notes,
-  });
+  const releaseLock = acquireGenerationLock(user.id);
+  if (!releaseLock) {
+    return NextResponse.json(
+      {
+        error: "generation_in_progress",
+        message: "A generation is already running. Wait for it to finish.",
+      },
+      { status: 409 },
+    );
+  }
+  let result;
+  try {
+    const profile = getProfile(user.id);
+    result = await generateCampaign(
+      profile,
+      { campaignType, channel, offer, notes },
+      { allowAi: !user.isGuest },
+    );
+  } finally {
+    releaseLock();
+  }
 
   const items: NewContent[] = [
     {

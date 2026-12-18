@@ -296,6 +296,7 @@ export default function CampaignStudio({
                 key={type.value}
                 type="button"
                 onClick={() => setCampaignType(type.value)}
+                aria-pressed={campaignType === type.value}
                 className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
                   campaignType === type.value
                     ? "border-plum bg-plum text-white shadow-sm"
@@ -381,25 +382,32 @@ export default function CampaignStudio({
         )}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <button
-            type="submit"
-            disabled={loading || remaining === 0}
-            className="btn-primary px-6 py-3 text-base"
-          >
-            <SparklesIcon className="h-4 w-4" />
-            {loading ? "Writing your campaign…" : "Generate campaign"}
-          </button>
+          {remaining === 0 ? (
+            <Link href="/app/settings" className="btn-primary px-6 py-3 text-base">
+              <SparklesIcon className="h-4 w-4" />
+              Upgrade to keep creating
+            </Link>
+          ) : (
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-primary px-6 py-3 text-base"
+            >
+              <SparklesIcon className="h-4 w-4" />
+              {loading ? "Writing your campaign…" : "Generate campaign"}
+            </button>
+          )}
           <p className="text-xs text-muted">
             {remaining > 0
               ? `${remaining} generation${remaining === 1 ? "" : "s"} left this month`
-              : "You’ve reached this month’s limit. Upgrade to keep creating."}
+              : `You’ve used all ${usage.limit} generations on the ${planLabel} plan. They reset on the 1st.`}
           </p>
         </div>
       </form>
 
       {loading && (
         <section className="space-y-4">
-          <p className="flex items-center gap-2 text-sm font-medium text-rose-dark">
+          <p aria-live="polite" className="flex items-center gap-2 text-sm font-medium text-rose-dark">
             <span className="h-2 w-2 animate-ping rounded-full bg-rose" />
             {LOADING_STEPS[loadingStep]}
           </p>

@@ -60,6 +60,64 @@ export default async function DashboardPage() {
         </span>
       </header>
 
+      {(() => {
+        const steps = [
+          {
+            done: Boolean(
+              profile.salonName && profile.services && profile.bookingLink,
+            ),
+            label: "Complete your salon profile (services, prices, booking link)",
+            href: "/app/settings",
+          },
+          {
+            done: counts.posts + counts.campaigns > 0,
+            label: "Generate your first week of posts",
+            href: "/app/create",
+          },
+          {
+            done: counts.used > 0,
+            label: "Copy a post and mark it as used",
+            href: "/app/library",
+          },
+        ];
+        const remaining = steps.filter((step) => !step.done);
+        if (!remaining.length) return null;
+        return (
+          <section
+            aria-label="Getting started checklist"
+            className="rounded-2xl border border-rose/30 bg-blush/50 p-5"
+          >
+            <p className="font-semibold text-plum">Getting started</p>
+            <ul className="mt-3 space-y-2">
+              {steps.map((step) => (
+                <li key={step.label} className="flex items-center gap-3 text-sm">
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                      step.done
+                        ? "bg-plum text-white"
+                        : "border border-rose/50 bg-white text-transparent"
+                    }`}
+                  >
+                    ✓
+                  </span>
+                  {step.done ? (
+                    <span className="text-muted line-through">{step.label}</span>
+                  ) : (
+                    <Link
+                      href={step.href}
+                      className="font-medium text-plum underline-offset-2 hover:underline"
+                    >
+                      {step.label}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })()}
+
       {!profile.salonName && (
         <div className="flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -80,13 +138,9 @@ export default async function DashboardPage() {
 
       {!aiOn && (
         <p className="rounded-2xl border border-line bg-white px-4 py-3 text-xs text-muted">
-          <span className="font-semibold text-ink">Template mode:</span>{" "}
-          generations use built-in nail salon templates. Add{" "}
-          <code className="rounded bg-sand px-1.5 py-0.5 font-mono text-[11px] text-plum">
-            AI_API_KEY
-          </code>{" "}
-          to <code className="font-mono text-[11px]">.env.local</code> to switch
-          on live AI writing.
+          <span className="font-semibold text-ink">Template writing:</span>{" "}
+          your drafts are written from built-in nail salon templates tuned to
+          your profile. Edit any line before posting.
         </p>
       )}
 

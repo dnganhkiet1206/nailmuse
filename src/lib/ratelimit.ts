@@ -68,8 +68,13 @@ export function clientIp(req: Request): string {
   if (!trustProxyHeaders()) return "local";
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+    // Take the address added by our own proxy (counting from the right),
+    // not the leftmost value a client can spoof. TRUST_PROXY_HOPS = number
+    // of trusted proxies in front of the app (default 1).
+    const hops = Math.max(1, Number(process.env.TRUST_PROXY_HOPS || 1) || 1);
+    const parts = forwarded.split(",").map((part) => part.trim()).filter(Boolean);
+    const ip = parts[parts.length - hops];
+    if (ip) return ip;
   }
   return req.headers.get("x-real-ip")?.trim() || "local";
 }
@@ -85,4 +90,23 @@ export function rateLimitResponse(retryAfterSec: number): Response {
       headers: { "Retry-After": String(retryAfterSec) },
     },
   );
+}
+
+const globalForGenLock = globalThis as unknown as {
+  __nmGenerationLocks?: Set<number>;
+};
+
+/**
+ * One in-flight generation per user. Without this, parallel requests all
+ * pass the usage check before any of them is charged, multiplying AI cost.
+ * Returns a release function, or null if a generation is already running.
+ */
+export function acquireGenerationLock(userId: number): (() => void) | null {
+  if (!globalForGenLock.__nmGenerationLocks) {
+    globalForGenLock.__nmGenerationLocks = new Set();
+  }
+  const locks = globalForGenLock.__nmGenerationLocks;
+  if (locks.has(userId)) return null;
+  locks.add(userId);
+  return () => locks.delete(userId);
 }

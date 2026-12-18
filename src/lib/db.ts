@@ -20,6 +20,7 @@ function openDb(): DatabaseSync {
   const db = new DatabaseSync(DB_PATH);
   db.exec("PRAGMA journal_mode = WAL;");
   db.exec("PRAGMA foreign_keys = ON;");
+  db.exec("PRAGMA busy_timeout = 5000;");
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -76,6 +77,10 @@ function openDb(): DatabaseSync {
       PRIMARY KEY (user_id, month)
     );
     CREATE INDEX IF NOT EXISTS idx_content_user ON content_items(user_id, id DESC);
+    CREATE TABLE IF NOT EXISTS stripe_events (
+      event_id TEXT PRIMARY KEY,
+      processed_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS password_resets (
       token TEXT PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -94,11 +99,30 @@ function openDb(): DatabaseSync {
       "ALTER TABLE users ADD COLUMN stripe_customer_id TEXT NOT NULL DEFAULT '';",
     );
   }
+  if (!userColumns.some((col) => col.name === "billing_event_at")) {
+    db.exec(
+      "ALTER TABLE users ADD COLUMN billing_event_at INTEGER NOT NULL DEFAULT 0;",
+    );
+  }
   if (!userColumns.some((col) => col.name === "stripe_subscription_id")) {
     db.exec(
       "ALTER TABLE users ADD COLUMN stripe_subscription_id TEXT NOT NULL DEFAULT '';",
     );
   }
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+    CREATE INDEX IF NOT EXISTS idx_resets_user ON password_resets(user_id);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_users_stripe_customer
+      ON users(stripe_customer_id) WHERE stripe_customer_id != '';
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_users_stripe_subscription
+      ON users(stripe_subscription_id) WHERE stripe_subscription_id != '';
+  `);
+  // Opportunistic cleanup of expired auth artifacts.
+  const nowIso = new Date().toISOString();
+  db.prepare("DELETE FROM sessions WHERE expires_at <= ?").run(nowIso);
+  db.prepare(
+    "DELETE FROM password_resets WHERE expires_at <= ? OR used_at != ''",
+  ).run(nowIso);
   return db;
 }
 
@@ -571,4 +595,30 @@ export function findUserIdByStripeSubscription(
     .prepare("SELECT id FROM users WHERE stripe_subscription_id = ?")
     .get(subscriptionId) as Row | undefined;
   return row ? Number(row.id) : null;
+}
+
+/** Records a Stripe webhook event; false if it was already processed. */
+export function recordStripeEvent(eventId: string): boolean {
+  if (!eventId) return true;
+  const info = getDb()
+    .prepare(
+      "INSERT OR IGNORE INTO stripe_events (event_id, processed_at) VALUES (?, ?)",
+    )
+    .run(eventId, new Date().toISOString());
+  return Number(info.changes) > 0;
+}
+
+export function getBillingEventAt(userId: number): number {
+  const row = getDb()
+    .prepare("SELECT billing_event_at FROM users WHERE id = ?")
+    .get(userId) as Row | undefined;
+  return row ? Number(row.billing_event_at || 0) : 0;
+}
+
+export function setBillingEventAt(userId: number, eventCreated: number): void {
+  getDb()
+    .prepare(
+      "UPDATE users SET billing_event_at = MAX(billing_event_at, ?) WHERE id = ?",
+    )
+    .run(eventCreated, userId);
 }

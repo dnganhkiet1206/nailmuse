@@ -64,7 +64,11 @@ function parseJsonLoose(content: unknown): unknown {
   return null;
 }
 
-async function callAi(system: string, user: string): Promise<unknown | null> {
+async function callAi(
+  system: string,
+  user: string,
+  maxTokens: number,
+): Promise<unknown | null> {
   const apiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
   // Keyless endpoints (e.g. OVH anonymous tier) need no Authorization header.
   if (!apiKey && !process.env.AI_BASE_URL) return null;
@@ -72,6 +76,15 @@ async function callAi(system: string, user: string): Promise<unknown | null> {
   const baseUrl = (
     process.env.AI_BASE_URL || "https://api.openai.com/v1"
   ).replace(/\/+$/, "");
+  // Never send an API key over cleartext HTTP (localhost excepted for dev).
+  if (
+    apiKey &&
+    !baseUrl.startsWith("https://") &&
+    !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(baseUrl)
+  ) {
+    console.error("[ai] refusing non-HTTPS AI_BASE_URL with an API key");
+    return null;
+  }
   const res = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
@@ -81,6 +94,7 @@ async function callAi(system: string, user: string): Promise<unknown | null> {
     body: JSON.stringify({
       model: aiModel(),
       temperature: 0.85,
+      max_tokens: maxTokens,
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: system },
@@ -264,20 +278,29 @@ function normalizeCampaign(
         .slice(0, 4)
     : [];
 
+  // Hard compliance floor, enforced server-side (the model is only asked):
+  // SMS must carry an opt-out, email must mention unsubscribing.
+  let safeBody = body;
+  if (input.channel === "SMS" && !/reply stop/i.test(safeBody)) {
+    safeBody = `${safeBody.replace(/\s+$/, "")} Reply STOP to opt out.`;
+  }
+  if (input.channel === "Email" && !/unsubscribe/i.test(safeBody)) {
+    safeBody = `${safeBody.replace(/\s+$/, "")}\n\nDon't want these emails? Unsubscribe anytime — your email tool adds the link and our postal address.`;
+  }
   return {
     title: str(item.title, 120) || campaignTypeLabel(input.campaignType),
     channel: input.channel,
     headline,
-    body,
+    body: safeBody.slice(0, 4000),
     cta: str(item.cta, 160),
     tips,
   };
 }
 
 const TEMPLATE_NOTICE =
-  "Demo mode: generated with built-in templates. Add AI_API_KEY (or AI_BASE_URL for keyless endpoints) to your environment for live AI writing.";
+  "Written with NailMuse's built-in nail salon templates. Every line is editable before you post.";
 const FALLBACK_NOTICE =
-  "The AI service didn't respond, so we used built-in templates instead. You can edit every line before posting.";
+  "Live AI writing was unavailable just now, so we used built-in templates instead. You can edit every line before posting.";
 
 interface CalendarResult {
   posts: GeneratedPost[];
@@ -288,10 +311,11 @@ interface CalendarResult {
 async function generateCalendarBase(
   profile: Profile,
   input: CalendarInput,
+  allowAi: boolean,
 ): Promise<CalendarResult> {
-  if (isAiConfigured()) {
+  if (allowAi && isAiConfigured()) {
     try {
-      const raw = await callAi(SYSTEM_PROMPT, buildCalendarPrompt(profile, input));
+      const raw = await callAi(SYSTEM_PROMPT, buildCalendarPrompt(profile, input), 6000);
       const posts = normalizePosts(raw, input);
       if (posts) {
         if (posts.length < input.days) {
@@ -325,8 +349,13 @@ async function generateCalendarBase(
 export async function generateCalendar(
   profile: Profile,
   input: CalendarInput,
+  options: { allowAi?: boolean } = {},
 ): Promise<CalendarResult> {
-  const result = await generateCalendarBase(profile, input);
+  const result = await generateCalendarBase(
+    profile,
+    input,
+    options.allowAi !== false,
+  );
   if (!input.startDate) return result;
   return {
     ...result,
@@ -340,16 +369,18 @@ export async function generateCalendar(
 export async function generateCampaign(
   profile: Profile,
   input: CampaignInput,
+  options: { allowAi?: boolean } = {},
 ): Promise<{
   campaign: GeneratedCampaign;
   source: "ai" | "template";
   notice?: string;
 }> {
-  if (isAiConfigured()) {
+  if (options.allowAi !== false && isAiConfigured()) {
     try {
       const raw = await callAi(
         SYSTEM_PROMPT,
         buildCampaignPrompt(profile, input),
+        1200,
       );
       const campaign = normalizeCampaign(raw, input);
       if (campaign) return { campaign, source: "ai" };

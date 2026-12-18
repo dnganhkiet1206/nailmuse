@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/smoke.mjs",
-    "verify": "npm run lint && npm run typecheck && npm run build && npm run smoke"
+    "verify": "npm run lint && npm run typecheck && npm run build && npm run smoke",
+    "backup": "node scripts/backup.mjs"
   },
   "dependencies": {
     "next": "16.5.2",

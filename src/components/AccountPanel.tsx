@@ -22,6 +22,7 @@ export default function AccountPanel({
 }) {
   const [deleting, setDeleting] = useState(false);
   const [billingPending, setBillingPending] = useState("");
+  const [deletePassword, setDeletePassword] = useState("");
   const [error, setError] = useState("");
   const router = useRouter();
   const pct = Math.min(100, Math.round((used / limit) * 100));
@@ -53,14 +54,22 @@ export default function AccountPanel({
 
   async function handleDelete() {
     if (isDemo) return;
+    if (!deletePassword) {
+      setError("Enter your current password to delete your account.");
+      return;
+    }
     const confirmed = window.confirm(
-      "Delete your account and all saved content? This cannot be undone.",
+      "Delete your account and all saved content? Any paid plan will be cancelled first. This cannot be undone.",
     );
     if (!confirmed) return;
     setError("");
     setDeleting(true);
     try {
-      const res = await fetch("/api/account", { method: "DELETE" });
+      const res = await fetch("/api/account", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: deletePassword }),
+      });
       if (!res.ok) {
         const data = (await res.json().catch(() => null)) as {
           message?: string;
@@ -188,6 +197,17 @@ export default function AccountPanel({
           <a href="/api/export" download className="btn-secondary">
             Export my data (.json)
           </a>
+          {!isDemo && (
+            <input
+              type="password"
+              className="input max-w-xs"
+              placeholder="Current password (to delete)"
+              aria-label="Current password, required to delete your account"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              autoComplete="current-password"
+            />
+          )}
           <button
             type="button"
             onClick={handleDelete}

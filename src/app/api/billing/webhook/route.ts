@@ -3,8 +3,12 @@ import {
   applySubscription,
   findUserIdByStripeCustomer,
   findUserIdByStripeSubscription,
+  getBillingEventAt,
   getBillingInfo,
+  recordStripeEvent,
+  setBillingEventAt,
 } from "@/lib/db";
+import { readTextCapped } from "@/lib/http";
 import { planForPriceId, verifyStripeSignature } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +25,15 @@ function obj(value: unknown): Json {
 
 /**
  * Stripe is the source of truth for paid plans. Checkout only starts the
- * flow; this webhook (signature-verified) is what actually changes
- * users.plan, including downgrades when a subscription ends.
+ * flow; this webhook (signature-verified, deduplicated, order-guarded) is
+ * what actually changes users.plan, including downgrades when a
+ * subscription ends.
  */
 export async function POST(req: Request) {
-  const rawBody = await req.text();
+  const rawBody = await readTextCapped(req, 512_000);
+  if (rawBody === null) {
+    return NextResponse.json({ error: "payload_too_large" }, { status: 413 });
+  }
   if (!verifyStripeSignature(rawBody, req.headers.get("stripe-signature"))) {
     return NextResponse.json({ error: "invalid_signature" }, { status: 400 });
   }
@@ -37,21 +45,53 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
 
+  // Idempotency: Stripe retries deliveries; process each event once.
+  if (!recordStripeEvent(str(event.id))) {
+    return NextResponse.json({ received: true, duplicate: true });
+  }
+
   const type = str(event.type);
+  const eventCreated = Number(event.created || 0);
   const object = obj(obj(event.data).object);
 
+  /** Applies a plan change unless a newer billing event already landed. */
+  function applyIfNewer(
+    userId: number,
+    plan: string,
+    customerId: string,
+    subscriptionId: string,
+  ): void {
+    if (eventCreated && eventCreated < getBillingEventAt(userId)) {
+      console.warn("[stripe] ignoring out-of-order event", type, event.id);
+      return;
+    }
+    applySubscription(userId, plan, customerId, subscriptionId);
+    if (eventCreated) setBillingEventAt(userId, eventCreated);
+  }
+
   if (type === "checkout.session.completed") {
+    const paymentStatus = str(object.payment_status);
+    if (paymentStatus !== "paid" && paymentStatus !== "no_payment_required") {
+      return NextResponse.json({ received: true, ignored: "unpaid" });
+    }
     const userId = Number(
       str(object.client_reference_id) || str(obj(object.metadata).user_id),
     );
     const plan = str(obj(object.metadata).plan);
     if (userId && (plan === "starter" || plan === "pro")) {
-      applySubscription(
-        userId,
-        plan,
-        str(object.customer),
-        str(object.subscription),
-      );
+      const billing = getBillingInfo(userId);
+      const customerId = str(object.customer);
+      if (
+        billing?.stripeCustomerId &&
+        customerId &&
+        billing.stripeCustomerId !== customerId
+      ) {
+        console.error("[stripe] customer mismatch for user", userId);
+        return NextResponse.json({ received: true, ignored: "mismatch" });
+      }
+      applyIfNewer(userId, plan, customerId, str(object.subscription));
+    } else {
+      console.error("[stripe] checkout event without user/plan", event.id);
     }
   } else if (
     type === "customer.subscription.updated" ||
@@ -74,12 +114,14 @@ export async function POST(req: Request) {
         type !== "customer.subscription.deleted" &&
         (status === "active" || status === "trialing" || status === "past_due");
       const billing = getBillingInfo(userId);
-      applySubscription(
+      applyIfNewer(
         userId,
         active ? paidPlan : "free",
         customerId || billing?.stripeCustomerId || "",
         active ? subscriptionId : "",
       );
+    } else {
+      console.error("[stripe] subscription event for unknown user", event.id);
     }
   }
 

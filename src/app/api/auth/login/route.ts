@@ -34,8 +34,18 @@ export async function POST(req: Request) {
     );
   }
 
-  const found = getUserWithHash(email);
-  if (!found || !verifyPassword(password, found.passwordHash)) {
+  // Cap before hashing (scrypt on a huge input blocks the event loop) and
+  // always run one verify so unknown emails take the same time as wrong
+  // passwords (no account enumeration by timing).
+  const DUMMY_HASH =
+    "00000000000000000000000000000000:" +
+    "0".repeat(128);
+  const found = password.length <= 72 ? getUserWithHash(email) : null;
+  const passwordOk = verifyPassword(
+    password.slice(0, 72),
+    found?.passwordHash || DUMMY_HASH,
+  );
+  if (!found || !passwordOk) {
     return NextResponse.json(
       {
         error: "invalid_credentials",

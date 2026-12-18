@@ -96,6 +96,7 @@ function SidebarContent({
               key={item.href}
               href={item.href}
               onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                 active
                   ? "bg-plum text-white shadow-sm"
@@ -191,7 +192,7 @@ export default function AppShell({
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink"
           aria-label="Open menu"
         >
           <MenuIcon className="h-5 w-5" />
@@ -236,7 +237,28 @@ export default function AppShell({
       )}
 
       <div className="flex-1 lg:pl-64">
-        <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-plum focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        >
+          Skip to content
+        </a>
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10"
+        >
+          {isDemo && (
+            <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-plum">
+                <span className="font-semibold">You’re in a demo workspace.</span>{" "}
+                It clears automatically after 24 hours — create a free account
+                to keep your own salon content.
+              </p>
+              <Link href="/signup" className="btn-primary btn-sm shrink-0">
+                Create free account
+              </Link>
+            </div>
+          )}
           {children}
         </main>
       </div>

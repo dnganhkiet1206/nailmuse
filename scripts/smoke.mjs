@@ -40,6 +40,7 @@ const server = spawn(
       STRIPE_SECRET_KEY: "",
     },
     stdio: ["ignore", "pipe", "pipe"],
+    detached: true,
   },
 );
 let serverLog = "";
@@ -79,15 +80,21 @@ async function call(method, url, { cookie, body } = {}) {
 
 try {
   const health = await waitForHealth();
-  check("health ok", health.ok === true && health.db === "ok");
-  check("health reports template AI mode", health.ai === "template-mode");
+  check("health ok", health.ok === true);
+  check(
+    "health does not leak integration config",
+    health.ai === undefined && health.billing === undefined,
+  );
 
   const landing = await fetch(`${BASE}/`);
   check("landing renders", landing.status === 200);
   check(
     "security headers present",
     landing.headers.get("x-content-type-options") === "nosniff" &&
-      landing.headers.get("x-frame-options") === "DENY",
+      landing.headers.get("x-frame-options") === "DENY" &&
+      (landing.headers.get("content-security-policy") || "").includes(
+        "frame-ancestors 'none'",
+      ),
   );
 
   const email = `smoke-${Date.now()}@example.com`;
@@ -184,6 +191,12 @@ try {
   });
   check("unsigned webhook rejected", webhook.status === 400);
 
+  const badDelete = await call("DELETE", "/api/account", {
+    cookie,
+    body: { password: "wrong-password-123" },
+  });
+  check("account deletion requires correct password", badDelete.res.status === 403);
+
   const login = await call("POST", "/api/auth/login", {
     body: { email, password: "smoke-password-123" },
   });
@@ -192,7 +205,11 @@ try {
   failed += 1;
   console.error(error);
 } finally {
-  server.kill("SIGTERM");
+  try {
+    process.kill(-server.pid, "SIGTERM");
+  } catch {
+    server.kill("SIGTERM");
+  }
   rmSync(tmp, { recursive: true, force: true });
 }
 
