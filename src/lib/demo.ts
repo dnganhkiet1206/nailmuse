@@ -29,6 +29,7 @@ function seedDemoContent(userId: number): void {
     specialties: "Gel-X, chrome & cat-eye designs, bridal sets",
     tone: "friendly",
     bookingLink: "https://luxenails.example.com/book",
+    reviewLink: "https://g.page/r/luxe-nails/review",
     audience: "Women 25–45, students, brides, local regulars",
     offer: "20% off your first visit",
   });

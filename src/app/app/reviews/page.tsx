@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import ReviewBoosterStudio from "@/components/ReviewBoosterStudio";
 import ReviewReplyStudio from "@/components/ReviewReplyStudio";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage } from "@/lib/db";
@@ -16,11 +17,14 @@ export default async function ReviewsPage() {
   const limit = monthlyLimit(user.plan);
 
   return (
-    <ReviewReplyStudio
+    <>
+      <ReviewBoosterStudio hasReviewLink={Boolean(profile.reviewLink)} />
+      <ReviewReplyStudio
       salonName={profile.salonName}
       initialUsage={{ used, limit }}
       planLabel={planName(user.plan)}
-      locale={await getLocale()}
-    />
+        locale={await getLocale()}
+      />
+    </>
   );
 }

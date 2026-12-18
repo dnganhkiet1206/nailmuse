@@ -23,6 +23,7 @@ const profile: Profile = {
   specialties: "Gel-X",
   tone: "friendly",
   bookingLink: "https://example.com/book",
+  reviewLink: "",
   audience: "Regulars",
   offer: "20% off first visit",
   updatedAt: "2026-12-18T00:00:00.000Z",

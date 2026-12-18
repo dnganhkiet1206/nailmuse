@@ -71,6 +71,7 @@ export interface Profile {
   specialties: string;
   tone: string;
   bookingLink: string;
+  reviewLink: string;
   audience: string;
   offer: string;
   updatedAt: string;

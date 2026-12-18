@@ -92,6 +92,7 @@ export async function POST(req: Request) {
       specialties: "",
       tone: "friendly",
       bookingLink: "",
+      reviewLink: "",
       audience: "",
       offer: "",
     });

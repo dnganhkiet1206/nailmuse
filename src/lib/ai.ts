@@ -875,3 +875,69 @@ export async function generateRescueBundle(
   }
   return { bundle: template, source: "template", notice: TEMPLATE_NOTICE };
 }
+
+export interface ReviewBooster {
+  counterCard: string;
+  sms: string;
+  thankYouPost: { hook: string; body: string; hashtags: string[] };
+}
+
+const BOOSTER_SYSTEM_PROMPT = `You write a Google review booster kit for a US nail salon. Return JSON only: {"counterCard":string,"sms":string,"thankYouPost":{"hook":string,"body":string,"hashtags":string[]}}. Rules: ask every happy client the same way; never offer discounts, gifts, or anything in exchange for a review; never ask for 5 stars specifically; never filter who gets asked. Include the review link exactly if provided. SMS under 320 characters ending with "Reply STOP to opt out." Counter card is 2-3 short lines for a printed sign. Thank-you post celebrates clients generally without inventing reviews or ratings.`;
+
+function normalizeBooster(raw: unknown): ReviewBooster | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  const post = obj.thankYouPost as Record<string, unknown> | undefined;
+  const counterCard = typeof obj.counterCard === "string" ? obj.counterCard.trim().slice(0, 400) : "";
+  const sms = typeof obj.sms === "string" ? obj.sms.trim().slice(0, 400) : "";
+  const hook = typeof post?.hook === "string" ? post.hook.trim().slice(0, 160) : "";
+  const body = typeof post?.body === "string" ? post.body.trim().slice(0, 1200) : "";
+  if (!counterCard || !sms || !hook || !body) return null;
+  const hashtags = Array.isArray(post?.hashtags)
+    ? post.hashtags
+        .filter((h): h is string => typeof h === "string")
+        .map((h) => (h.startsWith("#") ? h : `#${h}`).replace(/\s+/g, "").slice(0, 40))
+        .slice(0, 10)
+    : [];
+  return {
+    counterCard,
+    sms: /reply stop/i.test(sms) ? sms : `${sms} Reply STOP to opt out.`,
+    thankYouPost: { hook, body, hashtags },
+  };
+}
+
+export async function generateReviewBooster(
+  profile: Profile,
+  options: { allowAi?: boolean } = {},
+): Promise<{ kit: ReviewBooster; source: "ai" | "template"; notice?: string }> {
+  const salon = profile.salonName || "our salon";
+  const link = profile.reviewLink || profile.bookingLink;
+  const linkText = link ? ` ${link}` : "";
+  const template: ReviewBooster = {
+    counterCard: `Love your nails? 💅\nTell Google about ${salon} — scan or tap:${linkText}\nThank you for supporting a local salon!`,
+    sms: `Hi from ${salon}! Thanks for coming in today. If you loved your set, a quick Google review means the world to us:${linkText} Reply STOP to opt out.`,
+    thankYouPost: {
+      hook: "Thank you for choosing local",
+      body: `Every set, every visit, every kind word — thank you for supporting ${salon}. If we made your day, sharing your experience on Google helps other clients find us.${linkText}`,
+      hashtags: ["#thankyou", "#supportlocal", "#nailsalon", "#freshset"],
+    },
+  };
+  if (options.allowAi !== false && isAiConfigured()) {
+    try {
+      const raw = await callAi(
+        BOOSTER_SYSTEM_PROMPT,
+        `SALON PROFILE (JSON):\n${JSON.stringify({ ...profileForPrompt(profile), google_review_link: profile.reviewLink || "(not provided)" }, null, 2)}`,
+        900,
+      );
+      const kit = normalizeBooster(raw);
+      if (kit) return { kit, source: "ai" };
+    } catch (error) {
+      log.error("ai_generation_failed", {
+        kind: "review_booster",
+        message: String(error).slice(0, 300),
+      });
+    }
+    return { kit: template, source: "template", notice: FALLBACK_NOTICE };
+  }
+  return { kit: template, source: "template", notice: TEMPLATE_NOTICE };
+}
