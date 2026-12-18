@@ -68,7 +68,7 @@ Tạo file `.env.local` trong `/Users/danganhkiet/Documents/nailmuse` (xem mẫu
 | --- | --- | --- |
 | `AI_API_KEY` | Key của OpenAI hoặc nhà cung cấp tương thích OpenAI. Bỏ trống = chế độ template. (`OPENAI_API_KEY` cũng được chấp nhận.) | trống |
 | `AI_BASE_URL` | Địa chỉ API chat completions. Chỉ đặt `AI_BASE_URL` (không cần `AI_API_KEY`) để dùng endpoint không cần key. | `https://api.openai.com/v1` |
-| `AI_MODEL` | Tên model | `gpt-4o-mini` |
+| `AI_MODEL` | Tên model | `gpt-6-luna` |
 | `AI_DAILY_CALL_LIMIT` | Trần cuộc gọi AI/ngày (vượt thì tự dùng template) | `2000` |
 | `NM_DB_PATH` | Đường dẫn file SQLite | `data/nailmuse.db` |
 | `NEXT_PUBLIC_APP_URL` | URL công khai của site (dùng cho metadata, sitemap, robots) | `http://localhost:3000` (hoặc `VERCEL_URL`) |

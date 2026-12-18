@@ -143,3 +143,24 @@ test("landing JSON-LD mirrors plan prices and FAQ, escapes script breakout", () 
   assert.ok(!script.includes("</script>"));
   assert.equal(JSON.parse(script).mainEntity[0].name, "Giá?</script>");
 });
+
+import { buildChatRequest } from "../src/lib/ai.ts";
+
+test("chat request shape matches model family", () => {
+  const prev = process.env.AI_MODEL;
+  try {
+    delete process.env.AI_MODEL;
+    const luna = buildChatRequest("s", "u", 100);
+    assert.equal(luna.model, "gpt-6-luna");
+    assert.equal(luna.reasoning_effort, "none");
+    assert.equal(luna.max_completion_tokens, 100);
+    assert.equal("max_tokens" in luna, false);
+    process.env.AI_MODEL = "some-open-model";
+    const classic = buildChatRequest("s", "u", 100);
+    assert.equal(classic.max_tokens, 100);
+    assert.equal(classic.temperature, 0.85);
+  } finally {
+    if (prev === undefined) delete process.env.AI_MODEL;
+    else process.env.AI_MODEL = prev;
+  }
+});

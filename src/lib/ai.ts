@@ -60,7 +60,8 @@ function recentBlock(recent: ContentItem[] | undefined): string {
 }
 
 export function aiModel(): string {
-  return process.env.AI_MODEL || "gpt-4o-mini";
+  // gpt-4o-mini shuts down 2027-01-14; gpt-6-luna is OpenAI's replacement.
+  return process.env.AI_MODEL || "gpt-6-luna";
 }
 
 export function isAiConfigured(): boolean {
@@ -170,6 +171,40 @@ async function callAi(
   }
 }
 
+
+/**
+ * Request shape per model family. GPT-6 reasoning models reject
+ * `max_tokens` and default to medium reasoning (hidden tokens, slower);
+ * short marketing copy wants reasoning off and `max_completion_tokens`.
+ * Other OpenAI-compatible providers keep the classic shape.
+ */
+export function buildChatRequest(
+  system: string,
+  user: string,
+  maxTokens: number,
+): Record<string, unknown> {
+  const model = aiModel();
+  const base: Record<string, unknown> = {
+    model,
+    response_format: { type: "json_object" },
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ],
+  };
+  if (/^gpt-6/.test(model)) {
+    return {
+      ...base,
+      reasoning_effort: "none",
+      max_completion_tokens: maxTokens,
+    };
+  }
+  if (/^(gpt-5|o[134])/.test(model)) {
+    return { ...base, max_completion_tokens: maxTokens };
+  }
+  return { ...base, temperature: 0.85, max_tokens: maxTokens };
+}
+
 async function callAiProvider(
   baseUrl: string,
   apiKey: string | undefined,
@@ -183,16 +218,7 @@ async function callAiProvider(
       "Content-Type": "application/json",
       ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
     },
-    body: JSON.stringify({
-      model: aiModel(),
-      temperature: 0.85,
-      max_tokens: maxTokens,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    }),
+    body: JSON.stringify(buildChatRequest(system, user, maxTokens)),
     signal: AbortSignal.timeout(45_000),
   });
 
