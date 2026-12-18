@@ -10,7 +10,7 @@ services:
       # AI writing (leave AI_API_KEY empty for built-in template mode)
       AI_API_KEY: ${AI_API_KEY:-}
       AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
-      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+      AI_MODEL: ${AI_MODEL:-gpt-6-luna}
       # Password reset email (Resend)
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       EMAIL_FROM: ${EMAIL_FROM:-}
