@@ -10,8 +10,10 @@ import { captionWithTags, contentToText } from "@/lib/format";
 import {
   GOALS,
   PLATFORMS,
+  TONES,
   type GoalValue,
   type Platform,
+  type ToneValue,
 } from "@/lib/options";
 import type { ContentItem } from "@/lib/types";
 
@@ -148,7 +150,7 @@ export default function CalendarStudio({
   planLabel,
 }: {
   salonName: string;
-  defaultTone: string;
+  defaultTone: ToneValue;
   defaultStartDate: string;
   initialUsage: { used: number; limit: number };
   planLabel: string;
@@ -159,6 +161,7 @@ export default function CalendarStudio({
     "TikTok",
   ]);
   const [days, setDays] = useState(7);
+  const [tone, setTone] = useState<ToneValue>(defaultTone);
   const [startDate, setStartDate] = useState(defaultStartDate);
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
@@ -209,6 +212,7 @@ export default function CalendarStudio({
           platforms,
           days,
           notes,
+          tone,
           startDate: startDate || undefined,
         }),
       });
@@ -358,6 +362,23 @@ export default function CalendarStudio({
           </div>
         </fieldset>
 
+        <fieldset>
+          <legend className="label">Voice for this batch</legend>
+          <div className="flex flex-wrap gap-2">
+            {TONES.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                onClick={() => setTone(t.value)}
+                aria-pressed={tone === t.value}
+                className={`chip ${tone === t.value ? "chip-active" : ""}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
         <div className="grid gap-5 sm:grid-cols-[150px_170px_1fr]">
           <div>
             <label htmlFor="days" className="label">
@@ -439,7 +460,7 @@ export default function CalendarStudio({
           )}
           <p className="text-xs text-muted">
             {remaining > 0
-              ? `${remaining} left this month · tone: ${defaultTone}`
+              ? `${remaining} left this month · voice: ${TONES.find((t) => t.value === tone)?.label ?? tone}`
               : `You’ve used all ${usage.limit} on the ${planLabel} plan this month. They reset on the 1st.`}
           </p>
         </div>

@@ -3,7 +3,7 @@ import CalendarStudio from "@/components/CalendarStudio";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage } from "@/lib/db";
 import { todayIso } from "@/lib/dates";
-import { toneLabel } from "@/lib/options";
+import { isTone } from "@/lib/options";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
 
 export const metadata = { title: "Content calendar" };
@@ -19,7 +19,7 @@ export default async function CreatePage() {
   return (
     <CalendarStudio
       salonName={profile.salonName}
-      defaultTone={toneLabel(profile.tone)}
+      defaultTone={isTone(profile.tone) ? profile.tone : "friendly"}
       defaultStartDate={todayIso()}
       initialUsage={{ used, limit }}
       planLabel={planName(user.plan)}
