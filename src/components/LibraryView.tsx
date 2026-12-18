@@ -1,5 +1,7 @@
 "use client";
 
+import { PAGE_STRINGS, type Locale } from "@/lib/i18n";
+
 import Link from "next/link";
 import { useMemo, useState, Suspense, lazy } from "react";
 import CopyButton from "./CopyButton";
@@ -154,10 +156,13 @@ function LibraryCard({
 export default function LibraryView({
   initialItems,
   total,
+  locale = "en",
 }: {
   initialItems: ContentItem[];
   total?: number;
+  locale?: Locale;
 }) {
+  const s = PAGE_STRINGS[locale];
   const [items, setItems] = useState(initialItems);
   const [filter, setFilter] = useState<Filter>("ready");
   const [query, setQuery] = useState("");
@@ -222,14 +227,12 @@ export default function LibraryView({
   return (
     <div className="space-y-6">
       <header>
-        <p className="eyebrow">Library</p>
+        <p className="eyebrow">{s.libraryEyebrow}</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Everything you’ve written
+          {s.libraryTitle}
         </h1>
         <p className="mt-2 max-w-xl text-sm text-muted">
-          Every post and campaign you generate is saved here. Copy what you
-          need, mark things as used once they’re live, and keep your best ideas
-          handy.
+          {s.libraryBody}
         </p>
         {total !== undefined && total > items.length && (
           <p className="mt-2 text-sm text-muted" role="status">

@@ -459,3 +459,34 @@ export const STUDIO_STRINGS = {
     writingPhotoCaption: "Đang viết caption…",
   },
 } as const;
+
+export const PAGE_STRINGS = {
+  en: {
+    settingsEyebrow: "Salon settings",
+    settingsTitle: "Tell Polisha AI about your salon",
+    settingsBody:
+      "The more Polisha AI knows, the more every caption and campaign sounds like your salon — not a generic template.",
+    libraryEyebrow: "Library",
+    libraryTitle: "Everything you've written",
+    libraryBody:
+      "Every post and campaign you generate is saved here. Copy what you need, mark things as used once they're live, and keep your best ideas handy.",
+    reviewsEyebrow: "Review replies",
+    reviewsTitle: "Reply to Google reviews, calmly",
+    reviewsBody:
+      "Paste a review and get a short, polite public reply you copy and post yourself. We never offer refunds or discounts in replies, and never ask anyone to change a review.",
+  },
+  vi: {
+    settingsEyebrow: "Cài đặt tiệm",
+    settingsTitle: "Giới thiệu tiệm của bạn cho Polisha AI",
+    settingsBody:
+      "Polisha AI càng hiểu tiệm, caption và chiến dịch càng giống giọng của tiệm bạn — không phải mẫu chung chung.",
+    libraryEyebrow: "Thư viện",
+    libraryTitle: "Mọi nội dung bạn đã viết",
+    libraryBody:
+      "Mọi bài đăng và chiến dịch bạn tạo đều lưu ở đây. Copy thứ bạn cần, đánh dấu đã dùng khi đã đăng, và giữ những ý hay nhất trong tầm tay.",
+    reviewsEyebrow: "Trả lời review",
+    reviewsTitle: "Trả lời review Google thật bình tĩnh",
+    reviewsBody:
+      "Dán review vào, nhận câu trả lời công khai ngắn gọn, lịch sự để bạn tự copy đăng. Chúng tôi không bao giờ hứa hoàn tiền hay giảm giá trong câu trả lời, và không yêu cầu ai sửa review.",
+  },
+} as const;

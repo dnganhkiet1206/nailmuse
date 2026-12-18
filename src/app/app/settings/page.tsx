@@ -6,6 +6,8 @@ import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage } from "@/lib/db";
 import { isDemoEmail } from "@/lib/demo";
+import { PAGE_STRINGS } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
 
 export const metadata = { title: "Salon settings" };
@@ -24,17 +26,17 @@ export default async function SettingsPage({
   const limit = monthlyLimit(user.plan);
   const aiOn = isAiConfigured();
   const isDemo = isDemoEmail(user.email);
+  const s = PAGE_STRINGS[await getLocale()];
 
   return (
     <div className="space-y-8">
       <header>
-        <p className="eyebrow">Salon settings</p>
+        <p className="eyebrow">{s.settingsEyebrow}</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Tell Polisha AI about your salon
+          {s.settingsTitle}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">
-          The more Polisha AI knows, the more every caption and campaign sounds
-          like your salon — not a generic template.
+          {s.settingsBody}
         </p>
       </header>
 

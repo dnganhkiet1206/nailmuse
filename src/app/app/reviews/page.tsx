@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import ReviewReplyStudio from "@/components/ReviewReplyStudio";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage } from "@/lib/db";
+import { getLocale } from "@/lib/locale";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
 
 export const metadata = { title: "Review replies" };
@@ -19,6 +20,7 @@ export default async function ReviewsPage() {
       salonName={profile.salonName}
       initialUsage={{ used, limit }}
       planLabel={planName(user.plan)}
+      locale={await getLocale()}
     />
   );
 }
