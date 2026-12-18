@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { aiRequiresVerification } from "@/lib/verification";
 import { generateCalendar } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
 import {
@@ -116,7 +117,7 @@ export async function POST(req: Request) {
     result = await generateCalendar(
       profile,
       { goal: goalRaw, platforms, days, notes, startDate },
-      { allowAi: !user.isGuest, recent },
+      { allowAi: !user.isGuest && !aiRequiresVerification(user.emailVerified), recent },
     );
   } finally {
     releaseLock();

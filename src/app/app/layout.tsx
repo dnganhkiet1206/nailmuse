@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getProfile } from "@/lib/db";
 import { isDemoEmail } from "@/lib/demo";
 import { planName } from "@/lib/plans";
+import { aiRequiresVerification } from "@/lib/verification";
 
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -23,6 +24,7 @@ export default async function AppLayout({
       planLabel={planName(user.plan)}
       salonName={profile.salonName}
       isDemo={isDemoEmail(user.email)}
+      needsVerification={!user.isGuest && aiRequiresVerification(user.emailVerified)}
     >
       {children}
     </AppShell>

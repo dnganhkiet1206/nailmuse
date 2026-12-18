@@ -59,6 +59,7 @@ export interface User {
   email: string;
   plan: string;
   isGuest: boolean;
+  emailVerified: boolean;
   createdAt: string;
 }
 

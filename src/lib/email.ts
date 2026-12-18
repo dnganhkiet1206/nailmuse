@@ -8,6 +8,15 @@ export function isEmailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }
 
+/**
+ * Whether live AI writing requires a verified email. Only enforced when
+ * email sending is configured — otherwise nobody could ever verify and
+ * the app would silently degrade to templates for everyone.
+ */
+export function aiRequiresVerification(emailVerified: boolean): boolean {
+  return isEmailConfigured() && !emailVerified;
+}
+
 export async function sendEmail(input: {
   to: string;
   subject: string;
