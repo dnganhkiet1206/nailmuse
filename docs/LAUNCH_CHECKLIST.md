@@ -1,4 +1,4 @@
-# LAUNCH_CHECKLIST — Đưa NailMuse ra dùng thử thật
+# LAUNCH_CHECKLIST — Đưa Polisha AI ra dùng thử thật
 
 Cập nhật: 18/12/2026. Mục tiêu: một URL thật để 5–10 tiệm nail dùng thử và
 đo xem họ có dùng lại + sẵn sàng trả $19 hay không. Không cần hoàn hảo;
@@ -19,7 +19,7 @@ AI để test model thật trong bản clone này; xem `CURRENT_STATUS.md`).
       Caddy/Nginx có ghi đè `X-Forwarded-For`).
 - [ ] `docker compose up -d --build`, mở `https://<domain>/api/health`
       phải trả `ok: true`.
-- [ ] Sao lưu: cron copy volume `nailmuse-data` (file SQLite) mỗi ngày ra
+- [ ] Sao lưu: cron copy volume `polisha-data` (file SQLite) mỗi ngày ra
       nơi khác; thử khôi phục một lần.
 
 ## 2. AI thật
@@ -41,7 +41,7 @@ AI để test model thật trong bản clone này; xem `CURRENT_STATUS.md`).
 ## 3. Email quên mật khẩu (Resend)
 
 - [ ] Tạo tài khoản Resend, xác thực domain gửi (SPF/DKIM theo hướng dẫn).
-- [ ] Điền `RESEND_API_KEY`, `EMAIL_FROM="NailMuse <hello@<domain>>"`.
+- [ ] Điền `RESEND_API_KEY`, `EMAIL_FROM="Polisha AI <hello@<domain>>"`.
 - [ ] Test trọn vòng: quên mật khẩu → nhận email → đặt lại → đăng nhập
       mật khẩu mới; mật khẩu cũ và phiên cũ phải bị đăng xuất.
 

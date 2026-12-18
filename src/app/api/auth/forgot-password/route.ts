@@ -67,17 +67,17 @@ export async function POST(req: Request) {
   // exists, and a slow email provider must not hang the request.
   void sendEmail({
     to: email,
-    subject: "Reset your NailMuse password",
+    subject: "Reset your Polisha AI password",
     text: [
       "Hi,",
       "",
-      `Use this link to choose a new NailMuse password. It expires in ${RESET_MINUTES} minutes and can be used once:`,
+      `Use this link to choose a new Polisha AI password. It expires in ${RESET_MINUTES} minutes and can be used once:`,
       "",
       link,
       "",
       "If you did not ask for this, you can ignore this email — your password stays the same.",
       "",
-      "— NailMuse",
+      "— Polisha AI",
     ].join("\n"),
   });
   return generic;

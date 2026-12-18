@@ -267,7 +267,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             onChange={(e) => setOffer(e.target.value)}
           />
           <p className="mt-1.5 text-xs text-muted">
-            Only write offers you actually run — NailMuse will never invent a
+            Only write offers you actually run — Polisha AI will never invent a
             discount.
           </p>
         </div>

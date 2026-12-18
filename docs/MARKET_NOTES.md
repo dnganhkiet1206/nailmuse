@@ -1,4 +1,4 @@
-# MARKET_NOTES — NailMuse
+# MARKET_NOTES — Polisha AI
 
 Ngày kiểm tra toàn bộ nguồn: **16/12/2026** (trừ khi ghi khác). Phạm vi: thị trường Mỹ.
 Quy ước: **[Sự thật]** = có nguồn dẫn ngay sau; **[Suy luận]** = diễn giải của người nghiên cứu; **[Chưa xác minh]** = có nhắc nhưng chưa kiểm chứng được từ nguồn gốc.
@@ -16,7 +16,7 @@ Lưu ý: giá và tính năng thay đổi nhanh — mọi con số dưới đây
 - **Agent Marketer mới:** tự chạy tìm kiếm như khách hàng (Google/ChatGPT/Gemini), sửa website + Google Profile, xin Google review và soạn trả lời review, nhắc rebooking theo chu kỳ từng khách. Đang **free early access**, chưa chốt giá ("We're in the process of finalizing the pricing").
 - **Giá (trang pricing chính thức, truy cập 16/12/2026):** Standard $28/tháng ($24 nếu trả năm); Gold $56/tháng ($48 trả năm); Platinum $168/tháng ($148 trả năm). Add-on Reception $50/tháng; Payroll $40/tháng + $6/người. Phí card 2,4% + 15¢ (tại quầy), 2,9% + 30¢ (hóa đơn online). Trial 14 ngày.
 - **Mạnh:** tất cả trong một (booking + thanh toán + marketing + AI), thương hiệu mạnh, AI chủ động làm thay.
-- **Yếu (so với NailMuse):** giá vào cao hơn $19/$39; muốn dùng AI phải chuyển toàn bộ hệ thống booking/thanh toán sang GlossGenius; Writing Assistant mới ở mức dùng thử giới hạn; không có gói chỉ làm nội dung.
+- **Yếu (so với Polisha AI):** giá vào cao hơn $19/$39; muốn dùng AI phải chuyển toàn bộ hệ thống booking/thanh toán sang GlossGenius; Writing Assistant mới ở mức dùng thử giới hạn; không có gói chỉ làm nội dung.
 - Nguồn: https://glossgenius.com/pricing ; https://glossgenius.com/marketer (truy cập 16/12/2026).
 
 ### 1.2. Fresha — booking + marketplace beauty toàn cầu (có mục Nail Salon)
@@ -40,7 +40,7 @@ Lưu ý: giá và tính năng thay đổi nhanh — mọi con số dưới đây
 - **Marketing/AI:** mọi công cụ marketing đi kèm gói: email marketing, **2.000 tin SMS marketing miễn phí/tháng**, template tin nhắn, nhóm khách hàng, automation (win-back, cảm ơn khách mới, sinh nhật), Flash Sales/Last Minute Discounts/Happy Hours, **Social Media Marketing Tool** ("instantly create and post social media content" từ review 5 sao, thông báo, ảnh tác phẩm), AI Receptionist (beta), review requests tự động, Reserve with Google.
 - **Giá (trang pricing chính thức, truy cập 16/12/2026):** $34,99/tháng + $20/tháng cho mỗi người thêm; Boost: 30% giá trị lần đầu của khách mới qua Boost, tối đa $100. Trial 14 ngày.
 - **Mạnh:** SMS marketing hào phóng (2.000 tin/tháng), marketplace lớn, giá một gói.
-- **Yếu:** đắt hơn NailMuse Starter/Pro khi có nhân viên thêm; social tool là tạo post từ review/tác phẩm, không phải lịch nội dung + chiến dịch đa kênh có chiến lược; vẫn gắn với việc dùng Booksy làm hệ thống chính.
+- **Yếu:** đắt hơn Polisha AI Starter/Pro khi có nhân viên thêm; social tool là tạo post từ review/tác phẩm, không phải lịch nội dung + chiến dịch đa kênh có chiến lược; vẫn gắn với việc dùng Booksy làm hệ thống chính.
 - Nguồn: https://biz.booksy.com/pricing ; https://biz.booksy.com/features/marketing-tools (truy cập 16/12/2026).
 
 ### 1.5. StyleSeat — booking + marketplace + "full AI marketing suite" (có trang Nail artists)
@@ -56,14 +56,14 @@ Lưu ý: giá và tính năng thay đổi nhanh — mọi con số dưới đây
 - **Marketing/AI:** review requests qua text (Google/Facebook), Text Marketing "generate and send high-converting text marketing campaigns using AI", AI Employee (trả lời, tóm tắt cuộc gọi, tự động hóa bán hàng/CSKH), webchat, inbox đa kênh.
 - **Giá:** trang https://www.podium.com/pricing/ yêu cầu chọn ngành/gặp sales, **không công bố giá** (truy cập 16/12/2026). Bên thứ ba (theoryroad.com, pabau.com, socialpilot.co) ghi Core ~$399/tháng, Pro ~$599/tháng, hợp đồng năm — **[Chưa xác minh]** từ Podium.
 - **Mạnh:** mạnh về xin review Google và nhắn tin chuyển đổi lead.
-- **Yếu:** đắt gấp nhiều lần NailMuse (theo nguồn thứ ba), không chuyên nail, không tạo lịch nội dung mạng xã hội.
+- **Yếu:** đắt gấp nhiều lần Polisha AI (theo nguồn thứ ba), không chuyên nail, không tạo lịch nội dung mạng xã hội.
 - Nguồn: https://www.podium.com/pricing/ (truy cập 16/12/2026).
 
 ### 1.7. Empacer — trợ lý AI viết nội dung cho tiệm nail (đối thủ trực tiếp về "chỉ nội dung")
 - **Khách hàng:** SMB nhiều ngành, có trang riêng **AI Assistant for Nail Salons** (caption nail set, bài đăng, tin nhắn khách, trả lời review, cập nhật giá).
 - **Giá:** trang pricing không công bố giá cố định — người dùng phải làm quiz để xem gói ("The price depends on the offer available to you"), có gói 1/4/12 tuần (truy cập 16/12/2026). Công ty: EMPACER LIMITED (Cyprus).
 - **Mạnh:** tập trung vào viết nội dung, không buộc đổi phần mềm booking.
-- **Yếu:** không phải sản phẩm chuyên biệt cho nail (38 ngành), không thấy lịch nội dung + campaign SMS/Email/IG DM theo tình huống như NailMuse; giá không minh bạch.
+- **Yếu:** không phải sản phẩm chuyên biệt cho nail (38 ngành), không thấy lịch nội dung + campaign SMS/Email/IG DM theo tình huống như Polisha AI; giá không minh bạch.
 - Nguồn: https://www.empacer.com/pricing ; https://www.empacer.com/ai-assistant/nail-salons/ (truy cập 16/12/2026).
 
 ### 1.8. Poppify — AI làm reel/video ngắn từ ảnh (gián tiếp, không chuyên salon)
@@ -81,14 +81,14 @@ Lưu ý: giá và tính năng thay đổi nhanh — mọi con số dưới đây
 - **Sản phẩm:** POS + thanh toán + web/booking + check-in + đăng bài Facebook/Google + quản lý review.
 - **Giá (theo tóm tắt 17/12/2026):** các gói **$0 / $49 / $99 / $199 mỗi tháng**; Check-in **$69/tháng + setup $499** (có đăng 4 bài/tháng trên Google/FB/IG).
 - **Khoảng trống (theo ghi chép lúc đó):** chưa thấy lịch nội dung 1–14 ngày chi tiết (hook/caption/hashtag/ý tưởng ảnh/giờ đăng) hay campaign SMS/Email/IG DM viết theo tình huống; mạnh về đăng Facebook/Google, còn Instagram/TikTok mỏng.
-- **Ý nghĩa cho NailMuse [Suy luận]:** Zota là "gói nền" cần tính đến khi phỏng vấn, không phải đối thủ thay thế; định vị NailMuse như lớp nội dung cộng thêm dùng link đặt lịch sẵn có (kể cả link Zota). Cần hỏi trong phỏng vấn: đang dùng gói Zota nào, ai đăng bài, có hài lòng không.
+- **Ý nghĩa cho Polisha AI [Suy luận]:** Zota là "gói nền" cần tính đến khi phỏng vấn, không phải đối thủ thay thế; định vị Polisha AI như lớp nội dung cộng thêm dùng link đặt lịch sẵn có (kể cả link Zota). Cần hỏi trong phỏng vấn: đang dùng gói Zota nào, ai đăng bài, có hài lòng không.
 
 ### 1.10. Đối thủ & case study đợt 2 (17/12/2026 — nguồn bản cũ mất, cần xác minh lại)
 
 > Trạng thái: **chưa xác minh lại**. Đây là phần chép lại từ tóm tắt `DECISIONS.md` cũ ngày 17/12/2026; các case study/số liệu chỉ được ghi là "hãng tự công bố", không còn link gốc để kiểm.
 
-- **Benadep — đối thủ trực tiếp gần nhất:** theo ghi chép đợt 2, gói **$39–$149/tháng**, **có tiếng Việt**, có **ảnh/video AI**, **auto-post** và **review reply**. Khác biệt của NailMuse được đề xuất: chiến lược nội dung theo tình huống + lịch 1–14 ngày + giọng chủ tiệm + review reply an toàn + không cần kết nối tài khoản + giá vào $19. **[Suy luận/Chưa xác minh lại]**
-- **GlossGenius — Genius AI trên Mastra:** case study về AI agent và quy trình **automated evals** (được dùng làm ý tưởng cho bộ eval nhỏ của NailMuse). Thông tin do hãng/đối tác công bố, chưa kiểm độc lập.
+- **Benadep — đối thủ trực tiếp gần nhất:** theo ghi chép đợt 2, gói **$39–$149/tháng**, **có tiếng Việt**, có **ảnh/video AI**, **auto-post** và **review reply**. Khác biệt của Polisha AI được đề xuất: chiến lược nội dung theo tình huống + lịch 1–14 ngày + giọng chủ tiệm + review reply an toàn + không cần kết nối tài khoản + giá vào $19. **[Suy luận/Chưa xác minh lại]**
+- **GlossGenius — Genius AI trên Mastra:** case study về AI agent và quy trình **automated evals** (được dùng làm ý tưởng cho bộ eval nhỏ của Polisha AI). Thông tin do hãng/đối tác công bố, chưa kiểm độc lập.
 - **Fresha — AI Concierge / Connect:** AI trả lời tin nhắn/cuộc gọi gắn với nền tảng booking của Fresha (giá add-on công khai 16/12/2026 ở mục 1.2). 
 - **Vagaro — Vera + Fill My Books:** bộ công cụ AI marketing/điền lịch của Vagaro; số liệu case study là do hãng tự công bố.
 - **Booksy — AI Receptionist (beta)** và **StyleSeat — AI social post builder / AI assistant 24/7** (đã ghi ở mục 1.4–1.5 theo trang chính thức ngày 16/12/2026).
@@ -110,14 +110,14 @@ Lưu ý: giá và tính năng thay đổi nhanh — mọi con số dưới đây
 
 ---
 
-## 3. Khoảng trống & cơ hội cho NailMuse
+## 3. Khoảng trống & cơ hội cho Polisha AI
 
-1. **Không đối thủ lớn nào định vị là "chỉ làm nội dung, không thay booking software".** Tất cả GlossGenius/Fresha/Vagaro/Booksy/StyleSeat đều bán hệ điều hành tiệm (booking + thanh toán). Chủ tiệm đã trả tiền cho một phần mềm khác sẽ không muốn đổi chỉ để lấy caption. NailMuse có thể bán như lớp cộng thêm, không cần migration. **[Suy luận từ bảng giá/tính năng ở mục 1]**
+1. **Không đối thủ lớn nào định vị là "chỉ làm nội dung, không thay booking software".** Tất cả GlossGenius/Fresha/Vagaro/Booksy/StyleSeat đều bán hệ điều hành tiệm (booking + thanh toán). Chủ tiệm đã trả tiền cho một phần mềm khác sẽ không muốn đổi chỉ để lấy caption. Polisha AI có thể bán như lớp cộng thêm, không cần migration. **[Suy luận từ bảng giá/tính năng ở mục 1]**
 2. **AI viết nội dung của đối thủ hoặc mới ở mức dùng thử, hoặc bị khoá sau gói đắt/add-on.** GlossGenius: Writing Assistant "Limited trial", agency Marketer chưa chốt giá; Fresha: AI Concierge $29,95–$99,95/tháng; Vagaro: Fill My Books "fees apply"; StyleSeat: AI social post builder chỉ có khi dùng hệ sinh thái StyleSeat. Chưa có công cụ nào quảng bá **lịch nội dung 1–14 ngày + campaign SMS/Email/IG DM theo tình huống (ngày vắng, khách quên, review, lễ, dịch vụ mới, refer-a-friend)** cho riêng tiệm nail. **[Sự thật về tính năng/giá, suy luận về khoảng trống]**
 3. **Yếu tố ngôn ngữ và văn hoá:** chủ tiệm/tech gốc Việt chiếm tỷ trọng lớn (mục 2). Một giao diện tiếng Việt đơn giản + caption tiếng Anh tự nhiên để đăng cho khách Mỹ là lợi thế khó bắt chước cho các app tổng quát. Đây là **[giả định cần kiểm chứng]** qua phỏng vấn, không phải sự thật đã đo.
 4. **Về giá:** Starter $19 ngang với Fresha Independent ($19,95) và giá khuyến mãi StyleSeat ($19) nhưng rẻ hơn đáng kể so với gói marketing thực tế của GlossGenius ($56/tháng trở lên cho Gold có text marketing + Google reviews), Vagaro cộng add-on, Booksy ($34,99 + $20/người) hay Podium (theo nguồn thứ ba ~$399/tháng). Tuy nhiên, người mua sẽ so sánh "$19 cho phần mềm làm hết mọi thứ" với "$19 chỉ cho nội dung" → cần định giá theo kết quả (lấp slot trống) và chứng minh tiết kiệm thời gian. **[Suy luận từ số liệu công khai]**
-5. **Rủi ro bị "nuốt tính năng":** GlossGenius đang đẩy Marketer (free early access) và StyleSeat đã có AI social post builder miễn phí trong gói → cửa sổ lợi thế hẹp, NailMuse cần nhanh và tập trung vào thứ họ chưa làm (chiến dịch đa kênh + ngách nail + song ngữ). **[Suy luận]**
-6. **Rào cản pháp lý khi gửi SMS:** campaign SMS/IG DM thực tế chịu quy định về tin nhắn quảng cáo và đăng ký số gửi (US 10DLC — chính Podium có nhắc "base 10DLC fee" trên trang pricing). Việc NailMuse chỉ *soạn nội dung* để chủ tiệm tự gửi qua công cụ sẵn có giúp giảm rủi ro này; nếu sau này gửi thay khách sẽ phải kiểm tra luật. **[Chưa xác minh chi tiết luật — cần chuyên gia trước khi gửi tin thay khách]**
+5. **Rủi ro bị "nuốt tính năng":** GlossGenius đang đẩy Marketer (free early access) và StyleSeat đã có AI social post builder miễn phí trong gói → cửa sổ lợi thế hẹp, Polisha AI cần nhanh và tập trung vào thứ họ chưa làm (chiến dịch đa kênh + ngách nail + song ngữ). **[Suy luận]**
+6. **Rào cản pháp lý khi gửi SMS:** campaign SMS/IG DM thực tế chịu quy định về tin nhắn quảng cáo và đăng ký số gửi (US 10DLC — chính Podium có nhắc "base 10DLC fee" trên trang pricing). Việc Polisha AI chỉ *soạn nội dung* để chủ tiệm tự gửi qua công cụ sẵn có giúp giảm rủi ro này; nếu sau này gửi thay khách sẽ phải kiểm tra luật. **[Chưa xác minh chi tiết luật — cần chuyên gia trước khi gửi tin thay khách]**
 
 ---
 
@@ -147,9 +147,9 @@ Lưu ý: giá và tính năng thay đổi nhanh — mọi con số dưới đây
 
 ## 6. Bài học rút ra từ nghiên cứu đợt 2 (17/12/2026 — tóm tắt lại, cần xác minh)
 
-1. **GlossGenius (Genius AI trên Mastra):** hãng công bố AI agent + quy trình **automated evals** để kiểm chất lượng đầu ra trước khi phát hành prompt/model mới. **Bài học [Suy luận]:** NailMuse nên có bộ eval nhỏ (10–15 case cố định: giá/ưu đãi, SMS opt-out, review reply an toàn, injection) chạy mỗi khi đổi prompt/model. Chưa làm.
-2. **Fresha (AI Concierge/Connect), Vagaro (Vera + Fill My Books), Booksy (AI Receptionist beta):** các nền tảng booking lớn đều nhét AI vào việc trả lời tin nhắn/cuộc gọi và điền lịch, gắn chặt với hệ sinh thái của họ. **Bài học:** không đối đầu trực diện bằng booking/POS; giữ NailMuse là lớp nội dung cộng thêm. Các case study/số liệu là do hãng tự công bố, cần xác minh lại nếu dùng để so sánh.
+1. **GlossGenius (Genius AI trên Mastra):** hãng công bố AI agent + quy trình **automated evals** để kiểm chất lượng đầu ra trước khi phát hành prompt/model mới. **Bài học [Suy luận]:** Polisha AI nên có bộ eval nhỏ (10–15 case cố định: giá/ưu đãi, SMS opt-out, review reply an toàn, injection) chạy mỗi khi đổi prompt/model. Chưa làm.
+2. **Fresha (AI Concierge/Connect), Vagaro (Vera + Fill My Books), Booksy (AI Receptionist beta):** các nền tảng booking lớn đều nhét AI vào việc trả lời tin nhắn/cuộc gọi và điền lịch, gắn chặt với hệ sinh thái của họ. **Bài học:** không đối đầu trực diện bằng booking/POS; giữ Polisha AI là lớp nội dung cộng thêm. Các case study/số liệu là do hãng tự công bố, cần xác minh lại nếu dùng để so sánh.
 3. **StyleSeat:** đã có AI social post builder và trợ lý AI 24/7 trong gói (theo trang chính thức 16/12/2026 ở mục 1.5). **Bài học:** cửa sổ khác biệt hẹp — phải nhấn vào lịch 1–14 ngày + campaign đa kênh theo tình huống + tiếng Việt (giả thuyết cần phỏng vấn).
 4. **Benadep:** đối thủ gần nhất về "chỉ nội dung" (theo ghi chép 17/12: $39–$149/tháng, tiếng Việt, ảnh/video AI, auto-post, review reply). **Quyết định tạm thời:** không làm ảnh/video AI (tránh "tác phẩm không có thật") và không tự đăng đa kênh (cần OAuth/App Review, giới hạn API TikTok/Instagram); khác biệt bằng nội dung có chiến lược theo tình huống, giọng chủ tiệm, review reply an toàn, không cần kết nối tài khoản, giá vào $19. **Chưa phỏng vấn khách để xác nhận.**
-5. **Zota:** là gói nền phổ biến trong cộng đồng tiệm nail người Việt, không phải đối thủ thay thế; các gói $0–$199/tháng chưa có lịch nội dung/campaign chi tiết như NailMuse. **Bài học:** định vị "NailMuse + Zota", dùng link đặt lịch sẵn có; cần kiểm chứng mức hài lòng của chủ tiệm với Zota trước khi kết luận.
+5. **Zota:** là gói nền phổ biến trong cộng đồng tiệm nail người Việt, không phải đối thủ thay thế; các gói $0–$199/tháng chưa có lịch nội dung/campaign chi tiết như Polisha AI. **Bài học:** định vị "Polisha AI + Zota", dùng link đặt lịch sẵn có; cần kiểm chứng mức hài lòng của chủ tiệm với Zota trước khi kết luận.
 6. **Nguồn thứ cấp & rủi ro dữ liệu:** giá Podium ($399/$599) và các khảo sát kiểu BrightLocal chỉ là nguồn thứ cấp, chưa xác minh; không đưa vào landing page hay tài liệu bán hàng khi chưa mở lại trang gốc. Các quyết định sản phẩm rút ra từ đợt 2 đã được port vào code ngày 18/12/2026 (review reply an toàn, campaign `rebook`, feedback "Would you use this?", trí nhớ 12 nội dung) — hiệu quả thực tế vẫn chờ khóa AI thật + phỏng vấn chủ tiệm.

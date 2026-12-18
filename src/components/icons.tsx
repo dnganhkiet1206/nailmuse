@@ -20,15 +20,23 @@ function Base({ children, ...props }: IconProps) {
 }
 
 export function LogoMark(props: IconProps) {
-  // Nail polish bottle with a muse sparkle — filled shapes so the mark
-  // stays readable at favicon size, unlike a thin outline.
+  // Polisha AI: three caption lines, the top one curving up into an
+  // almond nail — AI-written posts for nail salons in a single mark.
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-      <path d="M9.2 2h5.6a.8.8 0 0 1 .8.8v4.4H8.4V2.8a.8.8 0 0 1 .8-.8Z" />
-      <path d="M8.4 8.4h7.2l.7 2.1c1.6.8 2.7 2.4 2.7 4.3v3.4a3.8 3.8 0 0 1-3.8 3.8H8.8A3.8 3.8 0 0 1 5 18.2v-3.4c0-1.9 1.1-3.5 2.7-4.3l.7-2.1Z" />
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M3 18.5h13" />
+      <path d="M3 14.5h8.5c2.8 0 4.6-1.2 5.9-3.4" />
       <path
-        d="M12 12.6l.85 2.15L15 15.6l-2.15.85L12 18.6l-.85-2.15L9 15.6l2.15-.85L12 12.6Z"
-        fill="#96425c"
+        d="M14.2 10.2c.6-2.9 2.5-5.4 5.3-6.7.4 3-.6 6-2.9 8"
+        stroke="#d9b878"
       />
     </svg>
   );

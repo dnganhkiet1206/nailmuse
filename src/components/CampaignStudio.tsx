@@ -479,7 +479,7 @@ export default function CampaignStudio({
             No campaign yet
           </h2>
           <p className="mt-1 max-w-md text-sm text-muted">
-            Pick a goal above and NailMuse will write a message you can copy and
+            Pick a goal above and Polisha AI will write a message you can copy and
             send to your clients. Everything you generate is also saved to your
             library.
           </p>

@@ -1,11 +1,11 @@
-# PROJECT_CONTEXT — NailMuse
+# PROJECT_CONTEXT — Polisha AI
 
-Cập nhật: 18/12/2026. Dự án: prototype SaaS **"NailMuse — AI Marketing Assistant for Nail Salons"** (Mỹ). Mục tiêu: cho chủ tiệm nail tạo nội dung marketing (lịch 1–14 ngày đăng trên Instagram / TikTok / Facebook / Google, chiến dịch SMS / Email / Instagram DM và trả lời Google review an toàn) mà không cần biết marketing. Đây là prototype: chưa có khách trả tiền thật; mọi dữ liệu mẫu (Luxe Nails & Spa, `luxenails.example.com`...) là hư cấu.
+Cập nhật: 18/12/2026. Dự án: prototype SaaS **"Polisha AI — AI Marketing Assistant for Nail Salons"** (Mỹ). Mục tiêu: cho chủ tiệm nail tạo nội dung marketing (lịch 1–14 ngày đăng trên Instagram / TikTok / Facebook / Google, chiến dịch SMS / Email / Instagram DM và trả lời Google review an toàn) mà không cần biết marketing. Đây là prototype: chưa có khách trả tiền thật; mọi dữ liệu mẫu (Luxe Nails & Spa, `luxenails.example.com`...) là hư cấu.
 
 ## Stack
 
 - Next.js 16.5.2 (App Router, build bằng Turbopack) + React 19 + TypeScript strict + Tailwind CSS 4 (qua `@tailwindcss/turbopack`).
-- DB: SQLite bằng module `node:sqlite` (`DatabaseSync`); mặc định file `data/nailmuse.db` (có thể đổi bằng `NM_DB_PATH`). Có `PRAGMA journal_mode = WAL` và `PRAGMA foreign_keys = ON`; xóa user thì xóa session/profile/content theo cascade.
+- DB: SQLite bằng module `node:sqlite` (`DatabaseSync`); mặc định file `data/polisha.db` (có thể đổi bằng `NM_DB_PATH`). Có `PRAGMA journal_mode = WAL` và `PRAGMA foreign_keys = ON`; xóa user thì xóa session/profile/content theo cascade.
 - AI: `src/lib/ai.ts` gọi API tương thích OpenAI (`POST {AI_BASE_URL}/chat/completions`) với biến `AI_API_KEY` (hoặc `OPENAI_API_KEY`), `AI_BASE_URL` (mặc `https://api.openai.com/v1`), `AI_MODEL` (mặc `gpt-4o-mini`). Nếu chưa cấu hình thì dùng template có notice; nếu AI lỗi, trả JSON sai schema hoặc review reply vi phạm guardrail thì tự quay về template và báo notice. Nếu chỉ đặt `AI_BASE_URL` (không có key), request không gửi `Authorization` — dùng được endpoint miễn phí không cần key.
 - Auth: mật khẩu 12–72 ký tự băm bằng scrypt có salt (`src/lib/auth.ts`); session token được hash SHA-256 trước khi lưu trong `sessions`; cookie `nm_session` httpOnly, `sameSite=lax`, `secure` khi production.
 - Rate limit: in-memory fixed window (`src/lib/ratelimit.ts`) — chỉ đúng trong 1 tiến trình. `clientIp` chỉ đọc `X-Forwarded-For` khi `VERCEL=1` hoặc `TRUST_PROXY=1`; còn lại dùng bucket `local`.
@@ -74,7 +74,7 @@ Mọi route có quyền (yêu cầu session) và lọc dữ liệu theo `user_id
 ## Chạy thử
 
 ```bash
-cd "/Users/danganhkiet/Documents/nailmuse"
+cd "/Users/danganhkiet/Documents/polisha"
 npm ci               # hoặc npm install nếu chưa có node_modules
 npm run dev          # http://localhost:3000
 npm run verify       # lint + typecheck + 28 unit test + build + smoke 22 check

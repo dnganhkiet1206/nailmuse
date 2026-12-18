@@ -40,7 +40,7 @@ function VerifyInner() {
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-12">
       <div className="w-full max-w-md text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-plum via-[#5c2a47] to-rose text-white shadow-md">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-plum ring-1 ring-gold/40 text-white shadow-md">
           <LogoMark className="h-8 w-8" />
         </span>
         <h1 className="mt-6 font-display text-3xl font-semibold tracking-tight">
@@ -52,14 +52,14 @@ function VerifyInner() {
         </h1>
         <p className="mt-3 text-sm text-muted" role="status">
           {state === "done"
-            ? "Live AI writing is unlocked for your salon. Welcome to NailMuse."
+            ? "Live AI writing is unlocked for your salon. Welcome to Polisha AI."
             : state === "error"
               ? message
               : "One moment while we confirm your address."}
         </p>
         {state !== "working" && (
           <Link href="/app" className="btn-primary mt-8 px-6 py-3">
-            Open NailMuse
+            Open Polisha AI
           </Link>
         )}
       </div>

@@ -3,7 +3,7 @@ import LegalShell from "@/components/LegalShell";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How NailMuse handles your account, salon profile and saved content.",
+  description: "How Polisha AI handles your account, salon profile and saved content.",
 };
 
 export default function PrivacyPage() {
@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       <section>
         <h2>1. The short version</h2>
         <p>
-          NailMuse helps nail salons write marketing content. To do that we store
+          Polisha AI helps nail salons write marketing content. To do that we store
           the account details, salon profile and saved content you give us — and
           not much else. You can download or delete everything from your Salon
           settings at any time.
@@ -46,7 +46,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          NailMuse does not ask for and does not intend to store your clients’
+          Polisha AI does not ask for and does not intend to store your clients’
           personal information, payment card details or government IDs. Please
           don’t enter client data into captions, notes or your salon profile.
         </p>
@@ -80,7 +80,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Hosting and infrastructure providers:</strong> the servers
-            and database that run NailMuse.
+            and database that run Polisha AI.
           </li>
           <li>
             <strong>Payment provider:</strong> once paid plans launch, to
@@ -151,7 +151,7 @@ export default function PrivacyPage() {
         <p>
           Passwords are hashed with scrypt, sessions use HTTP-only cookies, and
           every account can only see its own content. No system is perfectly
-          secure, so use a unique password. NailMuse is a business tool for
+          secure, so use a unique password. Polisha AI is a business tool for
           adults and is not directed to children under 16.
         </p>
       </section>

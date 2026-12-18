@@ -1,4 +1,4 @@
-# TASKS — NailMuse
+# TASKS — Polisha AI
 
 Cập nhật lần cuối: 18/12/2026.
 
@@ -27,7 +27,7 @@ Cập nhật lần cuối: 18/12/2026.
 - Nhánh AI qua endpoint không cần key (Kilo Code gateway) — đã test calendar + campaign (`source: "ai"`).
 - Nhánh AI qua **Google Gemini** (AI Studio key trong `.env.local`, model `gemini-3.8-flash`) — đã test calendar + campaign trả `source: "ai"`, `notice: null`; nội dung dùng đúng offer/booking link/số điện thoại opt-out. Lưu ý: request đầu tiên có thể chậm > 45s (timeout → fallback template); request sau ~9–11s.
 - lint, typecheck, build sạch sau các sửa trên.
-- Đã tạo git repo + push lên GitHub (public) ngày 17/12/2026: https://github.com/dnganhkiet1206/nailmuse — chuyển public theo yêu cầu để xem trực tiếp; không có `.env.local`/DB/secret trong repo.
+- Đã tạo git repo + push lên GitHub (public) ngày 17/12/2026: https://github.com/dnganhkiet1206/polisha — chuyển public theo yêu cầu để xem trực tiếp; không có `.env.local`/DB/secret trong repo.
 
 ## Đợt hoàn thiện MVP (18/12/2026)
 

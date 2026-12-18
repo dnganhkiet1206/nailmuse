@@ -13,9 +13,9 @@ import type {
 } from "./types";
 
 const DB_PATH =
-  process.env.NM_DB_PATH || path.join(process.cwd(), "data", "nailmuse.db");
+  process.env.NM_DB_PATH || path.join(process.cwd(), "data", "polisha.db");
 
-const globalForDb = globalThis as unknown as { __nailmuseDb?: DatabaseSync };
+const globalForDb = globalThis as unknown as { __polishaDb?: DatabaseSync };
 
 function openDb(): DatabaseSync {
   mkdirSync(path.dirname(DB_PATH), { recursive: true });
@@ -162,10 +162,10 @@ function openDb(): DatabaseSync {
 }
 
 export function getDb(): DatabaseSync {
-  if (!globalForDb.__nailmuseDb) {
-    globalForDb.__nailmuseDb = openDb();
+  if (!globalForDb.__polishaDb) {
+    globalForDb.__polishaDb = openDb();
   }
-  return globalForDb.__nailmuseDb;
+  return globalForDb.__polishaDb;
 }
 
 type Row = Record<string, unknown>;

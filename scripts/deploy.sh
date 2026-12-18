@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# NailMuse one-command deploy on a fresh Ubuntu VPS with Docker + Caddy.
-# Usage: DOMAIN=nailmuse.example.com ./scripts/deploy.sh
+# Polisha AI one-command deploy on a fresh Ubuntu VPS with Docker + Caddy.
+# Usage: DOMAIN=polisha.example.com ./scripts/deploy.sh
 set -euo pipefail
 DOMAIN="${DOMAIN:?Set DOMAIN=your-domain.example.com}"
 cd "$(dirname "$0")/.."
@@ -38,10 +38,10 @@ fi
 
 for i in $(seq 1 30); do
   if curl -fsS "http://127.0.0.1:3000/api/health" >/dev/null; then
-    echo "NailMuse is up: https://${DOMAIN}"
+    echo "Polisha AI is up: https://${DOMAIN}"
     exit 0
   fi
   sleep 2
 done
-echo "Health check failed — see: docker compose logs nailmuse" >&2
+echo "Health check failed — see: docker compose logs polisha" >&2
 exit 1

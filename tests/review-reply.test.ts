@@ -154,7 +154,7 @@ test("generateCampaign rebook falls back cleanly without AI", async () => {
 
 // ---- DB: feedback column, migration from older DB, reply counts ----
 
-const dir = mkdtempSync(path.join(tmpdir(), "nailmuse-feedback-"));
+const dir = mkdtempSync(path.join(tmpdir(), "polisha-feedback-"));
 process.env.NM_DB_PATH = path.join(dir, "legacy.db");
 
 // Simulate a database created by an earlier build without content_items.feedback.

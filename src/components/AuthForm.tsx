@@ -95,7 +95,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           aria-hidden="true"
         />
         <div className="relative">
-          <Link href="/" className="inline-flex" aria-label="NailMuse home">
+          <Link href="/" className="inline-flex" aria-label="Polisha AI home">
             <BrandMark light />
           </Link>
           <p className="mt-16 max-w-md font-display text-4xl font-semibold leading-tight">
@@ -121,7 +121,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
       {/* Form panel */}
       <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-8">
         <div className="w-full max-w-md">
-          <Link href="/" className="mb-8 inline-flex lg:hidden" aria-label="NailMuse home">
+          <Link href="/" className="mb-8 inline-flex lg:hidden" aria-label="Polisha AI home">
             <BrandMark />
           </Link>
 
@@ -278,7 +278,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
               </>
             ) : (
               <>
-                New to NailMuse?{" "}
+                New to Polisha AI?{" "}
                 <Link
                   href="/signup"
                   className="font-semibold text-rose-dark hover:underline"

@@ -41,10 +41,10 @@ const en = {
     startFree: "Start free",
   },
   hero: {
-    eyebrow: "For US nail salons",
+    eyebrow: "AI marketing for nail salons",
     titleLead: "A week of nail salon posts,",
     titleAccent: "written for you",
-    body: "NailMuse turns your salon details into a week of ready-to-post captions, promos, and client win-backs. You review, copy, and post — that’s it.",
+    body: "Polisha AI turns your salon details into a week of ready-to-post captions, promos, and client win-backs. You review, copy, and post — that’s it.",
     cta: "Start free — no card needed",
     demo: "Try the live demo",
     bullets: [
@@ -58,12 +58,12 @@ const en = {
   },
   strip: {
     pill: "No software switch needed",
-    body: "Keep your booking software — GlossGenius, Fresha, Vagaro, Booksy, StyleSeat or Square. NailMuse just writes the posts, texts and emails you send.",
+    body: "Keep your booking software — GlossGenius, Fresha, Vagaro, Booksy, StyleSeat or Square. Polisha AI just writes the posts, texts and emails you send.",
   },
   features: {
     eyebrow: "Everything you need to post consistently",
     title: "Marketing that fits between clients",
-    body: "You didn’t open a nail salon to write captions at midnight. NailMuse writes the posts so you can get back to your clients.",
+    body: "You didn’t open a nail salon to write captions at midnight. Polisha AI writes the posts so you can get back to your clients.",
     items: [
       {
         title: "A week of posts in one sitting",
@@ -127,7 +127,7 @@ const en = {
       "Every account starts free — no card required. Paid plans bill monthly through Stripe and can be cancelled anytime from Settings; access continues until the end of the paid period. One use is one content calendar (1–14 posts) or one campaign message.",
     plans: {
       free: {
-        blurb: "Try NailMuse with a few weeks of content on us.",
+        blurb: "Try Polisha AI with a few weeks of content on us.",
         features: [
           "7 calendars or campaigns a month",
           "1- to 14-day content calendars",
@@ -161,11 +161,11 @@ const en = {
     items: [
       {
         q: "Do I need to know anything about marketing?",
-        a: "No. If you can tell us your salon name and what services you offer, NailMuse does the rest. Every caption is written to sound like a real salon owner — not an agency.",
+        a: "No. If you can tell us your salon name and what services you offer, Polisha AI does the rest. Every caption is written to sound like a real salon owner — not an agency.",
       },
       {
         q: "Do I need to switch my booking software?",
-        a: "No. Keep GlossGenius, Fresha, Vagaro, Booksy, StyleSeat, Square or whatever you already use. NailMuse doesn’t replace your booking system — it just writes the captions, promos and client messages you copy into it.",
+        a: "No. Keep GlossGenius, Fresha, Vagaro, Booksy, StyleSeat, Square or whatever you already use. Polisha AI doesn’t replace your booking system — it just writes the captions, promos and client messages you copy into it.",
       },
       {
         q: "Is this generic AI content or made for nail salons?",
@@ -177,7 +177,7 @@ const en = {
       },
       {
         q: "Does it post to Instagram or TikTok automatically?",
-        a: "Not yet. NailMuse focuses on writing great content fast, so you stay in control of what goes out. Auto-posting and scheduling are on the roadmap.",
+        a: "Not yet. Polisha AI focuses on writing great content fast, so you stay in control of what goes out. Auto-posting and scheduling are on the roadmap.",
       },
       {
         q: "What happens to my data?",
@@ -187,7 +187,7 @@ const en = {
   },
   finalCta: {
     title: "Your next week of content is one click away",
-    body: "Tell NailMuse about your salon, pick a goal, and have this week’s posts ready in minutes.",
+    body: "Tell Polisha AI about your salon, pick a goal, and have this week’s posts ready in minutes.",
     cta: "Create your free account",
     demo: "Explore the demo",
   },
@@ -214,7 +214,7 @@ const vi: LandingDictionary = {
     eyebrow: "Cho tiệm nail ở Mỹ",
     titleLead: "Một tuần bài đăng cho tiệm nail,",
     titleAccent: "đã viết sẵn cho bạn",
-    body: "NailMuse biến thông tin tiệm của bạn thành một tuần caption, khuyến mãi và tin nhắn kéo khách cũ — sẵn sàng để đăng. Bạn chỉ cần xem lại, sao chép và đăng.",
+    body: "Polisha AI biến thông tin tiệm của bạn thành một tuần caption, khuyến mãi và tin nhắn kéo khách cũ — sẵn sàng để đăng. Bạn chỉ cần xem lại, sao chép và đăng.",
     cta: "Dùng thử miễn phí — không cần thẻ",
     demo: "Xem bản demo",
     bullets: [
@@ -228,12 +228,12 @@ const vi: LandingDictionary = {
   },
   strip: {
     pill: "Không cần đổi phần mềm đặt lịch",
-    body: "Giữ nguyên phần mềm đặt lịch bạn đang dùng — GlossGenius, Fresha, Vagaro, Booksy, StyleSeat hay Square. NailMuse chỉ viết bài đăng, tin nhắn và email để bạn gửi.",
+    body: "Giữ nguyên phần mềm đặt lịch bạn đang dùng — GlossGenius, Fresha, Vagaro, Booksy, StyleSeat hay Square. Polisha AI chỉ viết bài đăng, tin nhắn và email để bạn gửi.",
   },
   features: {
     eyebrow: "Mọi thứ bạn cần để đăng đều đặn",
     title: "Marketing vừa khít giữa các lượt khách",
-    body: "Bạn mở tiệm nail không phải để viết caption lúc nửa đêm. NailMuse viết bài để bạn quay lại với khách của mình.",
+    body: "Bạn mở tiệm nail không phải để viết caption lúc nửa đêm. Polisha AI viết bài để bạn quay lại với khách của mình.",
     items: [
       {
         title: "Một tuần bài đăng trong một lần ngồi",
@@ -298,7 +298,7 @@ const vi: LandingDictionary = {
       "Mọi tài khoản đều bắt đầu miễn phí — không cần thẻ. Gói trả phí thanh toán hàng tháng qua Stripe và có thể hủy bất cứ lúc nào trong Cài đặt; quyền truy cập vẫn tiếp tục đến hết kỳ đã trả. Một lượt dùng là một lịch nội dung (1–14 bài) hoặc một tin nhắn chiến dịch.",
     plans: {
       free: {
-        blurb: "Dùng thử NailMuse với vài tuần nội dung miễn phí.",
+        blurb: "Dùng thử Polisha AI với vài tuần nội dung miễn phí.",
         features: [
           "7 lịch nội dung hoặc chiến dịch mỗi tháng",
           "Lịch nội dung từ 1 đến 14 ngày",
@@ -332,11 +332,11 @@ const vi: LandingDictionary = {
     items: [
       {
         q: "Tôi có cần biết gì về marketing không?",
-        a: "Không. Chỉ cần cho chúng tôi biết tên tiệm và các dịch vụ bạn làm, NailMuse lo phần còn lại. Mỗi caption đều được viết như giọng của một chủ tiệm thật — không phải agency.",
+        a: "Không. Chỉ cần cho chúng tôi biết tên tiệm và các dịch vụ bạn làm, Polisha AI lo phần còn lại. Mỗi caption đều được viết như giọng của một chủ tiệm thật — không phải agency.",
       },
       {
         q: "Tôi có phải đổi phần mềm đặt lịch không?",
-        a: "Không. Giữ nguyên GlossGenius, Fresha, Vagaro, Booksy, StyleSeat, Square hay bất cứ phần mềm nào bạn đang dùng. NailMuse không thay thế hệ thống đặt lịch — nó chỉ viết caption, khuyến mãi và tin nhắn để bạn sao chép vào đó.",
+        a: "Không. Giữ nguyên GlossGenius, Fresha, Vagaro, Booksy, StyleSeat, Square hay bất cứ phần mềm nào bạn đang dùng. Polisha AI không thay thế hệ thống đặt lịch — nó chỉ viết caption, khuyến mãi và tin nhắn để bạn sao chép vào đó.",
       },
       {
         q: "Đây là nội dung AI chung chung hay làm riêng cho tiệm nail?",
@@ -348,7 +348,7 @@ const vi: LandingDictionary = {
       },
       {
         q: "Nó có tự đăng lên Instagram hay TikTok không?",
-        a: "Chưa. NailMuse tập trung viết nội dung hay thật nhanh, để bạn luôn kiểm soát những gì được đăng. Tự động đăng và lên lịch đang nằm trong kế hoạch.",
+        a: "Chưa. Polisha AI tập trung viết nội dung hay thật nhanh, để bạn luôn kiểm soát những gì được đăng. Tự động đăng và lên lịch đang nằm trong kế hoạch.",
       },
       {
         q: "Dữ liệu của tôi thì sao?",
@@ -358,7 +358,7 @@ const vi: LandingDictionary = {
   },
   finalCta: {
     title: "Tuần nội dung tiếp theo chỉ cách một cú nhấp",
-    body: "Cho NailMuse biết về tiệm của bạn, chọn một mục tiêu, và có bài đăng cho tuần này trong vài phút.",
+    body: "Cho Polisha AI biết về tiệm của bạn, chọn một mục tiêu, và có bài đăng cho tuần này trong vài phút.",
     cta: "Tạo tài khoản miễn phí",
     demo: "Khám phá bản demo",
   },

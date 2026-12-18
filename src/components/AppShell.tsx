@@ -41,19 +41,19 @@ export function BrandMark({ light = false }: { light?: boolean }) {
         className={`flex h-10 w-10 items-center justify-center rounded-xl shadow-sm ${
           light
             ? "bg-white/15 text-white ring-1 ring-white/25"
-            : "bg-gradient-to-br from-plum via-[#5c2a47] to-rose text-white"
+            : "bg-plum text-white ring-1 ring-gold/40"
         }`}
       >
         <LogoMark className="h-6 w-6" />
       </span>
       <span
-        className={`font-display text-[22px] font-semibold leading-none tracking-tight ${
+        className={`text-[21px] font-semibold leading-none tracking-tight ${
           light ? "text-white" : "text-ink"
         }`}
       >
-        Nail
-        <span className={`italic ${light ? "text-blush" : "text-rose-dark"}`}>
-          Muse
+        Polisha
+        <span className="ml-1.5 align-middle text-[13px] font-bold tracking-[0.18em] text-gold">
+          AI
         </span>
       </span>
     </span>

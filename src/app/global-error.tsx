@@ -19,13 +19,13 @@ export default function GlobalError({
       <body className="flex min-h-screen items-center justify-center bg-cream px-4 text-center text-ink antialiased">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rose-dark">
-            NailMuse
+            Polisha AI
           </p>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
             Something went wrong
           </h1>
           <p className="mx-auto mt-3 max-w-md text-sm text-muted">
-            NailMuse ran into an unexpected problem. Your data is safe — please
+            Polisha AI ran into an unexpected problem. Your data is safe — please
             try again.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">

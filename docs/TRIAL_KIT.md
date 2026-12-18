@@ -29,7 +29,7 @@ Mỗi tiệm: 15 phút setup cùng nhau, 2 tuần dùng thử, 1 cuộc gọi h�
 
 ## Câu hỏi sau 1 tuần (5 phút)
 
-- Tuần này chị/anh đăng được mấy bài từ NailMuse? Bài nào được khách phản hồi?
+- Tuần này chị/anh đăng được mấy bài từ Polisha AI? Bài nào được khách phản hồi?
 - Có bài nào phải sửa nhiều mới dùng được? Sửa chỗ nào?
 - Việc viết caption trước đây tốn bao lâu mỗi tuần?
 - Nếu tháng sau thu $19/tháng (rẻ hơn 1 bộ móng), chị/anh có trả không? Vì sao?

@@ -301,7 +301,7 @@ export default function CalendarStudio({
             Plan your next week of posts
           </h1>
           <p className="mt-2 max-w-xl text-sm text-muted">
-            Pick a goal and the platforms you post on. NailMuse writes hooks,
+            Pick a goal and the platforms you post on. Polisha AI writes hooks,
             captions, hashtags, visual ideas and posting times you can copy
             straight into your apps.
           </p>

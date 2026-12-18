@@ -17,7 +17,7 @@ import type { User } from "./types";
 const GUEST_TTL_MS = 24 * 60 * 60 * 1000;
 
 export function isDemoEmail(email: string): boolean {
-  return /^demo(\+[a-f0-9]+)?@nailmuse\.app$/i.test(email);
+  return /^demo(\+[a-f0-9]+)?@polisha\.app$/i.test(email);
 }
 
 function seedDemoContent(userId: number): void {
@@ -93,7 +93,7 @@ function seedDemoContent(userId: number): void {
 export async function createDemoWorkspace(): Promise<User> {
   deleteOldGuests(new Date(Date.now() - GUEST_TTL_MS).toISOString());
 
-  const email = `demo+${randomBytes(5).toString("hex")}@nailmuse.app`;
+  const email = `demo+${randomBytes(5).toString("hex")}@polisha.app`;
   const user = createUser(
     email,
     await hashPassword(randomBytes(24).toString("hex")),

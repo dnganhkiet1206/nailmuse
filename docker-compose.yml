@@ -1,5 +1,5 @@
 services:
-  nailmuse:
+  polisha:
     build: .
     restart: unless-stopped
     ports:
@@ -22,7 +22,7 @@ services:
       # Set to 1 only behind a reverse proxy that overwrites X-Forwarded-For
       TRUST_PROXY: ${TRUST_PROXY:-}
     volumes:
-      - nailmuse-data:/app/data
+      - polisha-data:/app/data
 
 volumes:
-  nailmuse-data:
+  polisha-data:

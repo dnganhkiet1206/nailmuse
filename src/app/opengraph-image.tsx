@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "NailMuse — AI Marketing Assistant for Nail Salons";
+export const alt = "Polisha AI — AI Marketing Assistant for Nail Salons";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -15,7 +15,7 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px",
-          background: "linear-gradient(135deg, #47233a 0%, #2b1e1a 100%)",
+          background: "linear-gradient(135deg, #171310 0%, #2a2118 100%)",
           color: "#fbf7f3",
           fontFamily: "Georgia, serif",
         }}
@@ -29,7 +29,7 @@ export default function OpengraphImage() {
             color: "#f7e1e4",
           }}
         >
-          NailMuse
+          Polisha AI
         </div>
         <div
           style={{
