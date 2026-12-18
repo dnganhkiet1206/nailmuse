@@ -32,6 +32,7 @@ function openDb(): DatabaseSync {
       is_guest INTEGER NOT NULL DEFAULT 0,
       stripe_customer_id TEXT NOT NULL DEFAULT '',
       stripe_subscription_id TEXT NOT NULL DEFAULT '',
+      email_verified_at TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS sessions (
@@ -85,6 +86,12 @@ function openDb(): DatabaseSync {
       event_id TEXT PRIMARY KEY,
       processed_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS email_verifications (
+      token TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TEXT NOT NULL,
+      used_at TEXT NOT NULL DEFAULT ''
+    );
     CREATE TABLE IF NOT EXISTS password_resets (
       token TEXT PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -111,6 +118,16 @@ function openDb(): DatabaseSync {
   if (!userColumns.some((col) => col.name === "stripe_subscription_id")) {
     db.exec(
       "ALTER TABLE users ADD COLUMN stripe_subscription_id TEXT NOT NULL DEFAULT '';",
+    );
+  }
+  if (!userColumns.some((col) => col.name === "email_verified_at")) {
+    db.exec(
+      "ALTER TABLE users ADD COLUMN email_verified_at TEXT NOT NULL DEFAULT '';",
+    );
+    // Accounts that predate verification stay verified; only new signups
+    // (when email sending is configured) need to confirm.
+    db.exec(
+      "UPDATE users SET email_verified_at = created_at WHERE email_verified_at = '';",
     );
   }
   const sessionColumns = db.prepare("PRAGMA table_info(sessions)").all() as Row[];
@@ -159,6 +176,7 @@ function mapUser(row: Row): User {
     email: String(row.email),
     plan: String(row.plan),
     isGuest: Boolean(row.is_guest),
+    emailVerified: Boolean(row.email_verified_at),
     createdAt: String(row.created_at),
   };
 }
@@ -186,12 +204,12 @@ export function createUser(
   const now = new Date().toISOString();
   const info = db
     .prepare(
-      "INSERT INTO users (email, password_hash, plan, is_guest, created_at) VALUES (?, ?, ?, ?, ?)",
+      "INSERT INTO users (email, password_hash, plan, is_guest, email_verified_at, created_at) VALUES (?, ?, ?, ?, ?, ?)",
     )
-    .run(email, passwordHash, plan, isGuest ? 1 : 0, now);
+    .run(email, passwordHash, plan, isGuest ? 1 : 0, isGuest ? now : "", now);
   const id = Number(info.lastInsertRowid);
   ensureProfile(id);
-  return { id, email, plan, isGuest, createdAt: now };
+  return { id, email, plan, isGuest, emailVerified: isGuest, createdAt: now };
 }
 
 export function getUserWithHash(
@@ -660,6 +678,43 @@ export function consumePasswordReset(tokenHash: string): number | null {
 
 export function deleteUserSessions(userId: number): void {
   getDb().prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+}
+
+// ---------- Email verification ----------
+
+export function saveEmailVerification(
+  tokenHash: string,
+  userId: number,
+  expiresAt: string,
+): void {
+  const db = getDb();
+  db.prepare(
+    `DELETE FROM email_verifications WHERE user_id = ? AND token NOT IN
+       (SELECT token FROM email_verifications WHERE user_id = ?
+        ORDER BY expires_at DESC LIMIT 4)`,
+  ).run(userId, userId);
+  db.prepare(
+    "INSERT INTO email_verifications (token, user_id, expires_at) VALUES (?, ?, ?)",
+  ).run(tokenHash, userId, expiresAt);
+}
+
+/** Atomically consumes a verification token and marks the email verified. */
+export function consumeEmailVerification(tokenHash: string): number | null {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const row = db
+    .prepare(
+      `UPDATE email_verifications SET used_at = ?
+       WHERE token = ? AND used_at = '' AND expires_at > ?
+       RETURNING user_id`,
+    )
+    .get(now, tokenHash, now) as Row | undefined;
+  if (!row) return null;
+  const userId = Number(row.user_id);
+  db.prepare(
+    "UPDATE users SET email_verified_at = ? WHERE id = ? AND email_verified_at = ''",
+  ).run(now, userId);
+  return userId;
 }
 
 // ---------- Billing ----------

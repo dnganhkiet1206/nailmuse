@@ -138,13 +138,18 @@ export default function AppShell({
   planLabel,
   salonName,
   isDemo,
+  needsVerification = false,
 }: {
   children: ReactNode;
   email: string;
   planLabel: string;
   salonName: string;
   isDemo: boolean;
+  needsVerification?: boolean;
 }) {
+  const [verifyState, setVerifyState] = useState<"idle" | "sending" | "sent">(
+    "idle",
+  );
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -266,6 +271,33 @@ export default function AppShell({
               <Link href="/signup" className="btn-primary btn-sm shrink-0">
                 Create free account
               </Link>
+            </div>
+          )}
+          {needsVerification && (
+            <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-gold/50 bg-sand/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-ink">
+                <span className="font-semibold">Verify your email</span> to
+                unlock live AI writing. We sent a link to {email} — drafts
+                use templates until then.
+              </p>
+              <button
+                type="button"
+                disabled={verifyState !== "idle"}
+                onClick={async () => {
+                  setVerifyState("sending");
+                  const res = await fetch("/api/auth/resend-verification", {
+                    method: "POST",
+                  }).catch(() => null);
+                  setVerifyState(res?.ok ? "sent" : "idle");
+                }}
+                className="btn-secondary btn-sm shrink-0"
+              >
+                {verifyState === "sent"
+                  ? "Link sent"
+                  : verifyState === "sending"
+                    ? "Sending…"
+                    : "Resend link"}
+              </button>
             </div>
           )}
           {children}

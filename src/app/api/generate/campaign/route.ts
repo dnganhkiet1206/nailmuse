@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { aiRequiresVerification } from "@/lib/verification";
 import { generateCampaign } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
 import {
@@ -88,7 +89,7 @@ export async function POST(req: Request) {
     result = await generateCampaign(
       profile,
       { campaignType, channel, offer, notes },
-      { allowAi: !user.isGuest, recent },
+      { allowAi: !user.isGuest && !aiRequiresVerification(user.emailVerified), recent },
     );
   } finally {
     releaseLock();
