@@ -57,7 +57,7 @@ export default function PasswordForm({ isDemo }: { isDemo: boolean }) {
 
   return (
     <section className="card p-6 sm:p-7">
-      <h2 className="font-display text-2xl font-semibold">Password</h2>
+      <h2 className="text-2xl font-semibold">Password</h2>
       {isDemo ? (
         <p className="mt-2 text-sm text-muted">
           You’re in a temporary demo workspace, which uses a one-time guest

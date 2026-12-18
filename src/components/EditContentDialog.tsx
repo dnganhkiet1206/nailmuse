@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { CloseIcon } from "./icons";
+import { useFocusTrap } from "./useFocusTrap";
 import type { ContentItem } from "@/lib/types";
 
 function fieldLabels(item: ContentItem): { hook: string; body: string } {
@@ -37,6 +38,7 @@ export default function EditContentDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  const dialogRef = useFocusTrap<HTMLDivElement>(true);
   const isPost = item.kind === "post";
   const labels = fieldLabels(item);
 
@@ -95,6 +97,8 @@ export default function EditContentDialog({
         onClick={onClose}
       />
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-dialog-title"
@@ -105,7 +109,7 @@ export default function EditContentDialog({
             <p className="eyebrow">Edit before posting</p>
             <h2
               id="edit-dialog-title"
-              className="mt-1 font-display text-2xl font-semibold"
+              className="mt-1 text-2xl font-semibold"
             >
               {isPost ? "Edit post" : "Edit campaign"}
             </h2>

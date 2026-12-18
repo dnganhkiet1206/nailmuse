@@ -6,7 +6,7 @@ NailMuse là một web app SaaS (prototype) giúp chủ tiệm nail ở Mỹ có
 
 ## Đang có gì
 
-- **Landing page + bảng giá + FAQ** (Free / Starter $19 / Pro $39) — định vị "không cần đổi phần mềm booking"; ghi rõ gói trả phí chưa mở thanh toán.
+- **Landing page + bảng giá + FAQ** (Free / Starter $19 / Pro $39) — định vị "không cần đổi phần mềm booking"; nút nâng cấp nối Stripe Checkout (chưa cấu hình khóa thì báo rõ billing chưa kết nối).
 - **Đăng ký / đăng nhập / demo** — mật khẩu băm bằng scrypt, phiên đăng nhập lưu trong SQLite qua cookie `httpOnly`. Demo tạo **workspace riêng cho từng khách** (salon mẫu hư cấu + vài bài gợi ý sẵn), tự dọn sau 24 giờ. Đổi mật khẩu được trong Settings (tài khoản thường).
 - **Giới hạn tần suất cơ bản** (rate limit trong bộ nhớ): đăng ký, đăng nhập, demo, tạo nội dung, sửa nội dung, đổi mật khẩu.
 - **Khu vực làm việc `/app`**:
@@ -22,7 +22,7 @@ NailMuse là một web app SaaS (prototype) giúp chủ tiệm nail ở Mỹ có
   - Chỉ đặt `AI_BASE_URL` → dùng endpoint **không cần API key** (vd free tier ẩn danh của OVHcloud/Kilo); code không gửi `Authorization` khi không có key.
 - **Quên mật khẩu** (`/forgot-password` → email Resend → `/reset-password`): token một lần, hết hạn 60 phút, đổi xong đăng xuất mọi phiên. Chưa cấu hình email thì báo rõ, không im lặng nuốt yêu cầu.
 - **Thanh toán Stripe**: Checkout cho Starter/Pro, Billing Portal để đổi/hủy gói, webhook có kiểm chữ ký là nguồn sự thật cập nhật `users.plan` (kể cả hạ gói khi hủy). Chưa cấu hình khóa thì nút nâng cấp báo "billing chưa kết nối", không trừ tiền ai.
-- **Sẵn sàng deploy**: `Dockerfile` + `docker-compose.yml` (SQLite trên volume bền), `/api/health`, security headers, CI GitHub Actions (lint/typecheck/build/smoke), `npm run smoke` kiểm thử API đầu-cuối trên DB tạm.
+- **Sẵn sàng deploy**: `Dockerfile` + `docker-compose.yml` (SQLite trên volume bền), `/api/health`, security headers, CI GitHub Actions + `npm run verify` (lint/typecheck/9 unit test/build/smoke 17 check trên DB tạm).
 - **Trang pháp lý & SEO**: `/privacy`, `/terms` (bản mẫu tiếng Anh, **cần luật sư rà soát** và điền tên/email/địa chỉ thật trước khi mở công khai), `robots.txt`, `sitemap.xml`, metadata/OpenGraph, favicon, trang lỗi thân thiện (`error.tsx`, `global-error.tsx`).
 
 ## Chạy thử trên máy (ổ ngoài)

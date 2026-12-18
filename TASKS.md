@@ -46,3 +46,9 @@ Cập nhật lần cuối: 18/12/2026.
 - Vận hành: CSP + no-store API + tắt X-Powered-By, health tối thiểu (chi tiết cần HEALTH_TOKEN), busy_timeout/index/dọn session hết hạn, script backup VACUUM INTO, Dependabot, CI thêm npm audit.
 - UX/trust: bỏ copy dev (.env.local) khỏi UI, bỏ hứa kết quả/số liệu bịa, pricing CTA đúng gói, banner quay lại từ Stripe, checklist onboarding, CTA nâng cấp khi hết lượt, banner demo + CTA tạo tài khoản, skip-link/aria-current/aria-pressed/aria-live, input mobile 16px chống zoom iOS, touch target lớn hơn, contrast đậm hơn, font subset tiếng Việt, OG image, sitemap bỏ /login, /app noindex.
 - Còn chờ chủ dự án: khóa AI/Resend/Stripe + test thật, VPS/domain/HTTPS, pháp lý thật, backup offsite theo lịch, tiệm dùng thử.
+
+## Đợt qua đêm 18/12/2026 (branch `feat/ui-security-polish`, PR #9 — chưa merge)
+
+- Đã xong trên branch: Settings anchor/sticky-save, landing pricing/sample, Create tone chips, Library undo-delete, honeypot + disposable email, phân trang content/export cap/health cache, focus trap, pentest 35/35, vá trust-proxy + prompt-injection delimiting, hero `sizes`, lazy EditContentDialog, audit contrast AA + vá placeholder, 9 unit test trong `npm run verify`.
+- Còn lại: i18n nền EN/VI cho landing (chưa bật switch), tổng kết + ảnh chụp mới trước khi merge PR #9.
+- Chờ chủ dự án: duyệt/merge PR #9, khóa AI/Resend/Stripe, VPS/domain, pháp lý thật, tiệm dùng thử.

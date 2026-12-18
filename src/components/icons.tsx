@@ -19,6 +19,27 @@ function Base({ children, ...props }: IconProps) {
   );
 }
 
+export function LogoMark(props: IconProps) {
+  // Nail polish bottle: cap, neck and a rounded bottle with a shine line.
+  return (
+    <Base {...props}>
+      <path d="M10 2.5h4v5h-4z" />
+      <path d="M9 7.5h6l.6 2.2c1.7.7 2.9 2.4 2.9 4.3v4.5a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3V14c0-1.9 1.2-3.6 2.9-4.3L9 7.5z" />
+      <path d="M9 14.5c0 1.8.7 3.2 2 4" />
+    </Base>
+  );
+}
+
+export function HomeIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9.5V21h14V9.5" />
+      <path d="M9.5 21v-6h5v6" />
+    </Base>
+  );
+}
+
 export function SparklesIcon(props: IconProps) {
   return (
     <Base {...props}>

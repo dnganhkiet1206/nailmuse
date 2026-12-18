@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckIcon, CopyIcon } from "./icons";
 
 export default function CopyButton({
@@ -14,6 +14,20 @@ export default function CopyButton({
 }) {
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (resetTimer.current) clearTimeout(resetTimer.current);
+    },
+    [],
+  );
+
+  function flash(setter: (value: boolean) => void, ms: number) {
+    setter(true);
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => setter(false), ms);
+  }
 
   async function handleCopy() {
     let ok = false;
@@ -35,17 +49,16 @@ export default function CopyButton({
       document.body.removeChild(area);
     }
     if (ok) {
-      setCopied(true);
       setFailed(false);
-      window.setTimeout(() => setCopied(false), 1800);
+      flash(setCopied, 1800);
     } else {
-      setFailed(true);
-      window.setTimeout(() => setFailed(false), 3000);
+      setCopied(false);
+      flash(setFailed, 3000);
     }
   }
 
   return (
-    <button type="button" onClick={handleCopy} className={className}>
+    <button type="button" onClick={handleCopy} className={className} aria-live="polite">
       {copied ? (
         <CheckIcon className="h-3.5 w-3.5" />
       ) : (

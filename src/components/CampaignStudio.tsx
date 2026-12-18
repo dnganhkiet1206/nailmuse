@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import type { FormEvent } from "react";
 import CopyButton from "./CopyButton";
-import EditContentDialog from "./EditContentDialog";
+import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
+// Lazy: dialog only loads when the user actually opens the editor.
+const EditContentDialog = lazy(() => import("./EditContentDialog"));
 import { MegaphoneIcon, SparklesIcon } from "./icons";
 import { contentToText } from "@/lib/format";
 import {
@@ -75,7 +77,7 @@ function CampaignCard({
           <p className="mt-0.5 font-semibold leading-snug">{item.hook}</p>
         </div>
       ) : (
-        <h3 className="mt-3 font-display text-xl font-semibold leading-snug">
+        <h3 className="mt-3 text-xl font-semibold leading-snug">
           {item.hook}
         </h3>
       )}
@@ -167,6 +169,7 @@ export default function CampaignStudio({
   const [editing, setEditing] = useState<ContentItem | null>(null);
   const [source, setSource] = useState("");
   const [usage, setUsage] = useState(initialUsage);
+  const { pendingItem, requestDelete, undo } = useUndoDelete(campaigns, setCampaigns);
   const stepTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -236,18 +239,6 @@ export default function CampaignStudio({
     }
   }
 
-  async function handleDelete(item: ContentItem) {
-    if (!window.confirm("Delete this campaign from your library?")) return;
-    try {
-      const res = await fetch(`/api/content/${item.id}`, { method: "DELETE" });
-      if (res.ok) {
-        setCampaigns((current) => current.filter((c) => c.id !== item.id));
-      }
-    } catch {
-      // Ignore network errors; the item stays visible.
-    }
-  }
-
   const remaining = Math.max(0, usage.limit - usage.used);
 
   function handleSaved(updated: ContentItem) {
@@ -261,7 +252,7 @@ export default function CampaignStudio({
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">Campaigns</p>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
             Fill the calendar, bring clients back
           </h1>
           <p className="mt-2 max-w-xl text-sm text-muted">
@@ -271,7 +262,7 @@ export default function CampaignStudio({
           </p>
         </div>
         <span className="pill-plum self-start whitespace-nowrap sm:self-auto">
-          {usage.used}/{usage.limit} generations used · {planLabel}
+          {usage.used}/{usage.limit} used this month · {planLabel}
         </span>
       </header>
 
@@ -394,13 +385,13 @@ export default function CampaignStudio({
               className="btn-primary px-6 py-3 text-base"
             >
               <SparklesIcon className="h-4 w-4" />
-              {loading ? "Writing your campaign…" : "Generate campaign"}
+              {loading ? "Writing your campaign…" : "Write campaign"}
             </button>
           )}
           <p className="text-xs text-muted">
             {remaining > 0
-              ? `${remaining} generation${remaining === 1 ? "" : "s"} left this month`
-              : `You’ve used all ${usage.limit} generations on the ${planLabel} plan. They reset on the 1st.`}
+              ? `${remaining} left this month`
+              : `You’ve used all ${usage.limit} on the ${planLabel} plan this month. They reset on the 1st.`}
           </p>
         </div>
       </form>
@@ -431,7 +422,7 @@ export default function CampaignStudio({
         <section className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-display text-2xl font-semibold">
+              <h2 className="text-2xl font-semibold">
                 {campaigns.length} campaign{campaigns.length === 1 ? "" : "s"}{" "}
                 ready to send
               </h2>
@@ -452,17 +443,19 @@ export default function CampaignStudio({
                 item={item}
                 onEdit={(c) => setEditing(c)}
                 onToggle={handleToggle}
-                onDelete={handleDelete}
+                onDelete={requestDelete}
               />
             ))}
           </div>
 
           {editing && (
+            <Suspense fallback={null}>
             <EditContentDialog
               item={editing}
               onSaved={handleSaved}
               onClose={() => setEditing(null)}
             />
+            </Suspense>
           )}
         </section>
       )}
@@ -472,7 +465,7 @@ export default function CampaignStudio({
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blush text-rose-dark">
             <MegaphoneIcon className="h-5 w-5" />
           </span>
-          <h2 className="mt-4 font-display text-xl font-semibold">
+          <h2 className="mt-4 text-xl font-semibold">
             No campaign yet
           </h2>
           <p className="mt-1 max-w-md text-sm text-muted">
@@ -481,6 +474,9 @@ export default function CampaignStudio({
             library.
           </p>
         </section>
+      )}
+      {pendingItem && (
+        <UndoDeleteToast message="Campaign removed" onUndo={undo} />
       )}
     </div>
   );

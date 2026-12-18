@@ -7,6 +7,7 @@ import {
   normalizeEmail,
 } from "@/lib/auth";
 import { createUser, getUserWithHash, updateProfile } from "@/lib/db";
+import { honeypotTripped, isDisposableEmail } from "@/lib/abuse";
 import { getStr, readJsonObject } from "@/lib/http";
 import { passwordPolicyError } from "@/lib/password";
 import { checkRateLimit, clientIp, rateLimitResponse } from "@/lib/ratelimit";
@@ -24,6 +25,13 @@ export async function POST(req: Request) {
     );
   }
 
+  if (honeypotTripped(body)) {
+    // Pretend success shape without creating anything: bots get no signal.
+    return NextResponse.json(
+      { error: "invalid_request", message: "Invalid request." },
+      { status: 400 },
+    );
+  }
   const email = normalizeEmail(getStr(body, "email", 200));
   const password = typeof body.password === "string" ? body.password : "";
   const salonName = getStr(body, "salonName", 120);
@@ -31,6 +39,15 @@ export async function POST(req: Request) {
   if (!isValidEmail(email)) {
     return NextResponse.json(
       { error: "invalid_email", message: "Please enter a valid email address." },
+      { status: 400 },
+    );
+  }
+  if (isDisposableEmail(email)) {
+    return NextResponse.json(
+      {
+        error: "disposable_email",
+        message: "Please use your salon's real email so you can recover your account.",
+      },
       { status: 400 },
     );
   }
@@ -53,7 +70,7 @@ export async function POST(req: Request) {
 
   let user;
   try {
-    user = createUser(email, hashPassword(password), "free");
+    user = createUser(email, await hashPassword(password), "free");
   } catch {
     return NextResponse.json(
       {

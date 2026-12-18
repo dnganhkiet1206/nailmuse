@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { CheckIcon } from "./icons";
 import { TONES, isTone, type ToneValue } from "@/lib/options";
@@ -15,6 +15,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
   const [bookingLink, setBookingLink] = useState(initialProfile.bookingLink);
   const [audience, setAudience] = useState(initialProfile.audience);
   const [offer, setOffer] = useState(initialProfile.offer);
+  const [baseline, setBaseline] = useState(initialProfile);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -57,6 +58,17 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
         setError(data?.message || "Could not save your settings. Please try again.");
         return;
       }
+      setBaseline({
+        ...baseline,
+        salonName,
+        city,
+        services,
+        specialties,
+        tone: tone as ToneValue,
+        bookingLink: link,
+        audience,
+        offer,
+      });
       setSaved(true);
     } catch {
       setError("Network error. Please try again.");
@@ -65,10 +77,48 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
     }
   }
 
+  const dirty =
+    salonName !== baseline.salonName ||
+    city !== baseline.city ||
+    services !== baseline.services ||
+    specialties !== baseline.specialties ||
+    tone !== baseline.tone ||
+    bookingLink !== baseline.bookingLink ||
+    audience !== baseline.audience ||
+    offer !== baseline.offer;
+
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Unsaved profile edits shape every future caption — don't lose them to an
+  // accidental tab close, and let ⌘S / Ctrl+S save like a native app.
+  useEffect(() => {
+    if (!dirty) return;
+    function warnBeforeUnload(event: BeforeUnloadEvent) {
+      event.preventDefault();
+    }
+    window.addEventListener("beforeunload", warnBeforeUnload);
+    return () => window.removeEventListener("beforeunload", warnBeforeUnload);
+  }, [dirty]);
+
+  useEffect(() => {
+    function saveOnShortcut(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        if (dirty && !saving) formRef.current?.requestSubmit();
+      }
+    }
+    window.addEventListener("keydown", saveOnShortcut);
+    return () => window.removeEventListener("keydown", saveOnShortcut);
+  }, [dirty, saving]);
+
   return (
-    <form onSubmit={handleSubmit} className="card space-y-6 p-6 sm:p-7">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      className="card space-y-6 p-6 sm:p-7"
+    >
       <div>
-        <h2 className="font-display text-2xl font-semibold">Salon profile</h2>
+        <h2 className="text-2xl font-semibold">Salon profile</h2>
         <p className="mt-1 text-sm text-muted">
           Everything you write here shapes your captions, campaigns, hashtags
           and posting ideas. You can change it anytime.
@@ -82,7 +132,9 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
           </label>
           <input
             id="salonName"
+            name="salonName"
             type="text"
+            autoComplete="organization"
             className="input"
             maxLength={120}
             placeholder="e.g. Luxe Nails & Spa"
@@ -96,6 +148,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
           </label>
           <input
             id="city"
+            name="city"
             type="text"
             className="input"
             maxLength={120}
@@ -112,6 +165,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
         </label>
         <textarea
           id="services"
+          name="services"
           className="input min-h-[140px] resize-y font-mono text-[13px] leading-relaxed"
           maxLength={3000}
           rows={6}
@@ -132,6 +186,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
           </label>
           <input
             id="specialties"
+            name="specialties"
             type="text"
             className="input"
             maxLength={1000}
@@ -146,7 +201,11 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
           </label>
           <input
             id="bookingLink"
+            name="bookingLink"
             type="url"
+            autoComplete="url"
+            inputMode="url"
+            spellCheck={false}
             className="input"
             maxLength={300}
             placeholder="https://yoursalon.com/book"
@@ -184,6 +243,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
           </label>
           <input
             id="audience"
+            name="audience"
             type="text"
             className="input"
             maxLength={1000}
@@ -198,6 +258,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
           </label>
           <input
             id="offer"
+            name="offer"
             type="text"
             className="input"
             maxLength={300}
@@ -230,16 +291,29 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div
+        className={`sticky bottom-20 z-10 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 backdrop-blur transition lg:bottom-4 ${
+          dirty
+            ? "border-plum/25 bg-white/95 shadow-[0_16px_40px_-20px_rgba(71,35,58,0.5)]"
+            : "border-transparent bg-transparent"
+        }`}
+      >
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || !dirty}
           className="btn-primary px-6 py-3 text-base"
         >
-          {saving ? "Saving…" : "Save salon profile"}
+          {saving ? "Saving…" : dirty ? "Save changes" : "Saved"}
         </button>
-        <span className="text-xs text-muted">
-          Changes apply to everything you generate next.
+        <span className="text-xs text-muted" role="status">
+          {dirty ? (
+            <>
+              You have unsaved changes.
+              <span className="hidden sm:inline"> Press ⌘S to save.</span>
+            </>
+          ) : (
+            "Changes apply to everything you generate next."
+          )}
         </span>
       </div>
     </form>

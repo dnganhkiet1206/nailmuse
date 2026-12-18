@@ -7,7 +7,7 @@ import {
   insertContentBatchWithUsage,
 } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
-import { isGoal, isPlatform, type Platform } from "@/lib/options";
+import { isGoal, isPlatform, isTone, type Platform } from "@/lib/options";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
 import {
   acquireGenerationLock,
@@ -77,6 +77,8 @@ export async function POST(req: Request) {
   const startDate = startDateRaw || undefined;
 
   const notes = getStr(body, "notes", 400);
+  const toneRaw = getStr(body, "tone", 20);
+  const toneOverride = isTone(toneRaw) ? toneRaw : null;
   const month = monthKey();
   const used = getUsage(user.id, month);
   const limit = monthlyLimit(user.plan);
@@ -104,7 +106,10 @@ export async function POST(req: Request) {
   }
   let result;
   try {
-    const profile = getProfile(user.id);
+    const baseProfile = getProfile(user.id);
+    const profile = toneOverride
+      ? { ...baseProfile, tone: toneOverride }
+      : baseProfile;
     // Demo workspaces always use templates: no AI cost for anonymous use.
     result = await generateCalendar(
       profile,

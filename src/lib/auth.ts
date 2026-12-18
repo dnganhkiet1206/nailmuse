@@ -1,4 +1,4 @@
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 import {
@@ -11,17 +11,43 @@ import type { User } from "./types";
 export const SESSION_COOKIE = "nm_session";
 const SESSION_DAYS = 30;
 
-export function hashPassword(password: string): string {
+// Async scrypt behind a small semaphore: the sync version blocked the
+// single event loop, so a burst of login attempts froze the whole app.
+let scryptActive = 0;
+const scryptQueue: Array<() => void> = [];
+const SCRYPT_MAX = 4;
+
+function scryptAsync(password: string, salt: string): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const run = () => {
+      scryptActive += 1;
+      scrypt(password, salt, 64, (err, derived) => {
+        scryptActive -= 1;
+        const next = scryptQueue.shift();
+        if (next) next();
+        if (err) reject(err);
+        else resolve(derived);
+      });
+    };
+    if (scryptActive < SCRYPT_MAX) run();
+    else scryptQueue.push(run);
+  });
+}
+
+export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16).toString("hex");
-  const hash = scryptSync(password, salt, 64).toString("hex");
+  const hash = (await scryptAsync(password, salt)).toString("hex");
   return `${salt}:${hash}`;
 }
 
-export function verifyPassword(password: string, stored: string): boolean {
+export async function verifyPassword(
+  password: string,
+  stored: string,
+): Promise<boolean> {
   const [salt, key] = stored.split(":");
   if (!salt || !key) return false;
   const expected = Buffer.from(key, "hex");
-  const derived = scryptSync(password, salt, 64);
+  const derived = await scryptAsync(password, salt);
   return derived.length === expected.length && timingSafeEqual(derived, expected);
 }
 
@@ -29,12 +55,15 @@ function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
-export function createSessionForUser(userId: number): {
+export function createSessionForUser(
+  userId: number,
+  days: number = SESSION_DAYS,
+): {
   token: string;
   expiresAt: Date;
 } {
   const token = randomBytes(32).toString("hex");
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
   saveSession(hashToken(token), userId, expiresAt.toISOString());
   return { token, expiresAt };
 }

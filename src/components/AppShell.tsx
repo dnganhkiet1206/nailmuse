@@ -12,32 +12,35 @@ import {
   MegaphoneIcon,
   MenuIcon,
   SettingsIcon,
-  SparklesIcon,
+  HomeIcon,
+  LogoMark,
 } from "./icons";
+import { useFocusTrap } from "./useFocusTrap";
 
 interface NavItem {
   href: string;
   label: string;
+  short: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
 const NAV: NavItem[] = [
-  { href: "/app", label: "Overview", icon: SparklesIcon },
-  { href: "/app/create", label: "Content calendar", icon: CalendarIcon },
-  { href: "/app/campaigns", label: "Campaigns", icon: MegaphoneIcon },
-  { href: "/app/library", label: "Library", icon: FolderIcon },
-  { href: "/app/settings", label: "Salon settings", icon: SettingsIcon },
+  { href: "/app", label: "Overview", short: "Home", icon: HomeIcon },
+  { href: "/app/create", label: "Content calendar", short: "Posts", icon: CalendarIcon },
+  { href: "/app/campaigns", label: "Campaigns", short: "Campaigns", icon: MegaphoneIcon },
+  { href: "/app/library", label: "Library", short: "Library", icon: FolderIcon },
+  { href: "/app/settings", label: "Salon settings", short: "Settings", icon: SettingsIcon },
 ];
 
 export function BrandMark({ light = false }: { light?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <span
-        className={`flex h-9 w-9 items-center justify-center rounded-full ${
+        className={`flex h-9 w-9 items-center justify-center rounded-lg ${
           light ? "bg-white/15 text-white" : "bg-plum text-white"
         }`}
       >
-        <SparklesIcon className="h-4 w-4" />
+        <LogoMark className="h-5 w-5" />
       </span>
       <span
         className={`font-display text-xl font-semibold tracking-tight ${
@@ -78,10 +81,9 @@ function SidebarContent({
         <p className="mt-4 truncate text-sm font-semibold text-ink">
           {salonName || "Your salon"}
         </p>
-        <div className="mt-1 flex items-center gap-2">
-          <span className="pill-plum">{planLabel} plan</span>
-          {isDemo && <span className="pill-rose">Demo workspace</span>}
-        </div>
+        <p className="meta-line mt-1">
+          {planLabel} plan{isDemo ? " · Demo workspace" : ""}
+        </p>
       </div>
 
       <nav className="flex-1 space-y-1 px-3">
@@ -145,6 +147,7 @@ export default function AppShell({
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const menuRef = useFocusTrap<HTMLDivElement>(menuOpen);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -173,7 +176,7 @@ export default function AppShell({
 
   return (
     <div className="min-h-screen bg-cream lg:flex">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-white/80 backdrop-blur lg:block">
+      <aside className="print:hidden fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-white/80 backdrop-blur lg:block">
         <SidebarContent
           pathname={pathname}
           salonName={salonName}
@@ -185,7 +188,7 @@ export default function AppShell({
         />
       </aside>
 
-      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-cream/90 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="print:hidden sticky top-0 z-20 flex items-center justify-between border-b border-line bg-cream/90 px-4 py-3 backdrop-blur lg:hidden">
         <Link href="/app" className="inline-flex">
           <BrandMark />
         </Link>
@@ -194,6 +197,8 @@ export default function AppShell({
           onClick={() => setMenuOpen(true)}
           className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink"
           aria-label="Open menu"
+          aria-expanded={menuOpen}
+          aria-haspopup="dialog"
         >
           <MenuIcon className="h-5 w-5" />
         </button>
@@ -208,6 +213,8 @@ export default function AppShell({
             onClick={() => setMenuOpen(false)}
           />
           <div
+            ref={menuRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"
@@ -236,7 +243,7 @@ export default function AppShell({
         </div>
       )}
 
-      <div className="flex-1 lg:pl-64">
+      <div className="flex-1 lg:pl-64 print:pl-0">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-plum focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
@@ -245,7 +252,7 @@ export default function AppShell({
         </a>
         <main
           id="main-content"
-          className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10"
+          className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:py-10 print:max-w-none print:p-0"
         >
           {isDemo && (
             <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -262,6 +269,36 @@ export default function AppShell({
           {children}
         </main>
       </div>
+
+      {/* Bottom nav: thumb-reachable between clients on a phone. */}
+      <nav
+        aria-label="Primary"
+        className="print:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      >
+        <ul className="grid grid-cols-5">
+          {NAV.map((item) => {
+            const active =
+              item.href === "/app"
+                ? pathname === "/app"
+                : pathname.startsWith(item.href);
+            const Icon = item.icon;
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-2 text-[11px] font-medium transition active:scale-95 ${
+                    active ? "text-rose-dark" : "text-muted"
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                  {item.short}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </div>
   );
 }

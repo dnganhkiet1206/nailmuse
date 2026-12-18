@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     );
   }
 
-  updatePassword(userId, hashPassword(password));
+  updatePassword(userId, await hashPassword(password));
   // A reset should sign out every existing session.
   deleteUserSessions(userId);
   return NextResponse.json({

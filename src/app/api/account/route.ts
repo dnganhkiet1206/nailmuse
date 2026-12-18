@@ -39,7 +39,7 @@ export async function DELETE(req: Request) {
   const body = await readJsonObject(req);
   const password = body ? getStr(body, "password", 200) : "";
   const found = getUserWithHash(user.email);
-  if (!found || !password || !verifyPassword(password, found.passwordHash)) {
+  if (!found || !password || !(await verifyPassword(password, found.passwordHash))) {
     return NextResponse.json(
       {
         error: "invalid_password",

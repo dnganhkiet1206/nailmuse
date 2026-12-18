@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import {
+  attachSessionCookie,
+  createSessionForUser,
   getCurrentUser,
   hashPassword,
   verifyPassword,
 } from "@/lib/auth";
-import { getUserWithHash, updatePassword } from "@/lib/db";
+import { deleteUserSessions, getUserWithHash, updatePassword } from "@/lib/db";
 import { isDemoEmail } from "@/lib/demo";
 import { readJsonObject } from "@/lib/http";
 import { passwordPolicyError } from "@/lib/password";
@@ -59,13 +61,13 @@ export async function PUT(req: Request) {
   }
 
   const found = getUserWithHash(user.email);
-  if (!found || !verifyPassword(currentPassword, found.passwordHash)) {
+  if (!found || !(await verifyPassword(currentPassword, found.passwordHash))) {
     return NextResponse.json(
       { error: "invalid_credentials", message: "Current password is incorrect." },
       { status: 401 },
     );
   }
-  if (verifyPassword(newPassword, found.passwordHash)) {
+  if (await verifyPassword(newPassword, found.passwordHash)) {
     return NextResponse.json(
       {
         error: "same_password",
@@ -75,6 +77,12 @@ export async function PUT(req: Request) {
     );
   }
 
-  updatePassword(user.id, hashPassword(newPassword));
-  return NextResponse.json({ ok: true });
+  updatePassword(user.id, await hashPassword(newPassword));
+  // Revoke every existing session (a stolen cookie must die with the old
+  // password) and issue a fresh one for this device.
+  deleteUserSessions(user.id);
+  const session = createSessionForUser(user.id);
+  const res = NextResponse.json({ ok: true });
+  attachSessionCookie(res, session.token, session.expiresAt);
+  return res;
 }

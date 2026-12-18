@@ -29,7 +29,7 @@ export default async function SettingsPage({
     <div className="space-y-8">
       <header>
         <p className="eyebrow">Salon settings</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
           Tell NailMuse about your salon
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">
@@ -64,10 +64,24 @@ export default async function SettingsPage({
         </p>
       )}
 
-      <SettingsForm initialProfile={profile} />
+      <nav
+        aria-label="Settings sections"
+        className="flex flex-wrap gap-2"
+      >
+        <a href="#profile" className="chip">Salon profile</a>
+        <a href="#password" className="chip">Password</a>
+        <a href="#plan" className="chip">Plan &amp; billing</a>
+      </nav>
 
-      <PasswordForm isDemo={isDemo} />
+      <section id="profile" className="scroll-mt-24">
+        <SettingsForm initialProfile={profile} />
+      </section>
 
+      <section id="password" className="scroll-mt-24">
+        <PasswordForm isDemo={isDemo} />
+      </section>
+
+      <section id="plan" className="scroll-mt-24">
       <AccountPanel
         email={user.email}
         plan={user.plan}
@@ -76,6 +90,7 @@ export default async function SettingsPage({
         used={used}
         isDemo={isDemo}
       />
+      </section>
     </div>
   );
 }

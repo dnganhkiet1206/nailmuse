@@ -1,16 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, Suspense, lazy } from "react";
 import CopyButton from "./CopyButton";
-import EditContentDialog from "./EditContentDialog";
+import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
+// Lazy: dialog only loads when the user actually opens the editor.
+const EditContentDialog = lazy(() => import("./EditContentDialog"));
 import { FolderIcon, SparklesIcon } from "./icons";
 import { captionWithTags, contentToText } from "@/lib/format";
+import { matchesSearchQuery } from "@/lib/search";
+import { groupByTime } from "@/lib/timeGroups";
 import type { ContentItem } from "@/lib/types";
 
-type Filter = "all" | "post" | "campaign" | "used";
+type Filter = "ready" | "all" | "post" | "campaign" | "used";
 
 const FILTERS: { value: Filter; label: string }[] = [
+  { value: "ready", label: "Ready to post" },
   { value: "all", label: "All" },
   { value: "post", label: "Social posts" },
   { value: "campaign", label: "Campaigns" },
@@ -18,6 +23,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 ];
 
 function matchesFilter(item: ContentItem, filter: Filter): boolean {
+  if (filter === "ready") return item.status !== "used";
   if (filter === "all") return true;
   if (filter === "post") return item.kind === "post";
   if (filter === "campaign") return item.kind === "campaign";
@@ -46,24 +52,18 @@ function LibraryCard({
 
   return (
     <article className="card flex flex-col">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="pill-rose">{isPost ? "Post" : "Campaign"}</span>
-        {isPost ? (
-          <>
-            {item.dayLabel && <span className="pill-plum">{item.dayLabel}</span>}
-            <span className="pill-plum">{item.platform}</span>
-            {item.format && <span className="pill-plum">{item.format}</span>}
-          </>
-        ) : (
-          <>
-            <span className="pill-plum">{item.channel}</span>
-            <span className="pill-plum">{item.title || "Campaign"}</span>
-          </>
-        )}
+      <div className="flex items-center gap-2">
+        <p className="meta-line">
+          {isPost
+            ? [item.dayLabel, item.platform, item.format]
+                .filter(Boolean)
+                .join(" · ")
+            : [item.channel, item.title || "Campaign"]
+                .filter(Boolean)
+                .join(" · ")}
+        </p>
         {item.status === "used" && (
-          <span className="ml-auto text-[11px] font-semibold uppercase tracking-wider text-rose-dark">
-            Used
-          </span>
+          <span className="pill-rose ml-auto">Used</span>
         )}
       </div>
 
@@ -74,7 +74,7 @@ function LibraryCard({
         </p>
       )}
       <h3
-        className={`font-display text-lg font-semibold leading-snug ${
+        className={`text-base font-semibold leading-snug tracking-tight ${
           !isPost && item.channel === "Email" ? "mt-1.5" : "mt-3"
         }`}
       >
@@ -114,7 +114,7 @@ function LibraryCard({
               : contentToText(item)
           }
           label={isPost ? "Copy caption" : "Copy message"}
-          className="btn-secondary btn-sm"
+          className="btn-primary btn-sm"
         />
         <button
           type="button"
@@ -145,16 +145,20 @@ function LibraryCard({
 
 export default function LibraryView({
   initialItems,
+  total,
 }: {
   initialItems: ContentItem[];
+  total?: number;
 }) {
   const [items, setItems] = useState(initialItems);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>("ready");
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<ContentItem | null>(null);
+  const { pendingItem, requestDelete, undo } = useUndoDelete(items, setItems);
 
   const counts = useMemo(
     () => ({
+      ready: items.filter((i) => i.status !== "used").length,
       all: items.length,
       post: items.filter((i) => i.kind === "post").length,
       campaign: items.filter((i) => i.kind === "campaign").length,
@@ -163,21 +167,22 @@ export default function LibraryView({
     [items],
   );
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return items.filter((item) => {
-      if (!matchesFilter(item, filter)) return false;
-      if (!q) return true;
-      return (
-        item.hook.toLowerCase().includes(q) ||
-        item.body.toLowerCase().includes(q) ||
-        item.title.toLowerCase().includes(q) ||
-        item.platform.toLowerCase().includes(q) ||
-        item.channel.toLowerCase().includes(q) ||
-        item.hashtags.some((tag) => tag.toLowerCase().includes(q))
-      );
-    });
-  }, [items, filter, query]);
+  const filtered = useMemo(
+    () =>
+      items.filter(
+        (item) =>
+          matchesFilter(item, filter) &&
+          matchesSearchQuery(query, [
+            item.hook,
+            item.body,
+            item.title,
+            item.platform,
+            item.channel,
+            ...item.hashtags,
+          ]),
+      ),
+    [items, filter, query],
+  );
 
   const allText = filtered.map((item) => contentToText(item)).join("\n\n———\n\n");
 
@@ -205,23 +210,11 @@ export default function LibraryView({
     );
   }
 
-  async function handleDelete(item: ContentItem) {
-    if (!window.confirm("Delete this item from your library?")) return;
-    try {
-      const res = await fetch(`/api/content/${item.id}`, { method: "DELETE" });
-      if (res.ok) {
-        setItems((current) => current.filter((i) => i.id !== item.id));
-      }
-    } catch {
-      // Ignore network errors; the item stays visible.
-    }
-  }
-
   return (
     <div className="space-y-6">
       <header>
         <p className="eyebrow">Library</p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
           Everything you’ve written
         </h1>
         <p className="mt-2 max-w-xl text-sm text-muted">
@@ -229,6 +222,12 @@ export default function LibraryView({
           need, mark things as used once they’re live, and keep your best ideas
           handy.
         </p>
+        {total !== undefined && total > items.length && (
+          <p className="mt-2 text-sm text-muted" role="status">
+            Showing your {items.length} most recent of {total} saved items.
+            Use Export in Settings to download everything.
+          </p>
+        )}
       </header>
 
       {items.length === 0 ? (
@@ -236,7 +235,7 @@ export default function LibraryView({
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blush text-rose-dark">
             <FolderIcon className="h-5 w-5" />
           </span>
-          <h2 className="mt-4 font-display text-xl font-semibold">
+          <h2 className="mt-4 text-xl font-semibold">
             Your library is empty
           </h2>
           <p className="mt-1 max-w-sm text-sm text-muted">
@@ -248,7 +247,7 @@ export default function LibraryView({
               <SparklesIcon className="h-3.5 w-3.5" />
               Create a calendar
             </Link>
-            <Link href="/app/campaigns" className="btn-secondary btn-sm">
+            <Link href="/app/campaigns" className="btn-primary btn-sm">
               Write a campaign
             </Link>
           </div>
@@ -287,7 +286,18 @@ export default function LibraryView({
                 placeholder="Search captions, tags…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && query) {
+                    e.preventDefault();
+                    setQuery("");
+                  }
+                }}
               />
+              <p className="sr-only" role="status" aria-live="polite">
+                {query.trim()
+                  ? `${filtered.length} result${filtered.length === 1 ? "" : "s"} for “${query.trim()}”`
+                  : ""}
+              </p>
               {filtered.length > 0 && (
                 <CopyButton
                   text={allText}
@@ -300,7 +310,7 @@ export default function LibraryView({
 
           {filtered.length === 0 ? (
             <div className="card flex flex-col items-center py-12 text-center">
-              <h2 className="font-display text-xl font-semibold">
+              <h2 className="text-xl font-semibold">
                 Nothing matches yet
               </h2>
               <p className="mt-1 max-w-sm text-sm text-muted">
@@ -314,7 +324,7 @@ export default function LibraryView({
                     setFilter("all");
                     setQuery("");
                   }}
-                  className="btn-secondary btn-sm"
+                  className="btn-primary btn-sm"
                 >
                   Clear filters
                 </button>
@@ -324,27 +334,45 @@ export default function LibraryView({
               </div>
             </div>
           ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {filtered.map((item) => (
-                <LibraryCard
-                  key={item.id}
-                  item={item}
-                  onEdit={(i) => setEditing(i)}
-                  onToggle={handleToggle}
-                  onDelete={handleDelete}
-                />
+            <div className="space-y-8">
+              {groupByTime(filtered).map((group) => (
+                <section key={group.label} aria-label={group.label}>
+                  <h2 className="eyebrow mb-3">
+                    {group.label}
+                    <span className="ml-2 font-medium normal-case tracking-normal text-muted">
+                      {group.items.length}
+                    </span>
+                  </h2>
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    {group.items.map((item) => (
+                      <LibraryCard
+                        key={item.id}
+                        item={item}
+                        onEdit={(i) => setEditing(i)}
+                        onToggle={handleToggle}
+                        onDelete={requestDelete}
+                      />
+                    ))}
+                  </div>
+                </section>
               ))}
             </div>
           )}
         </>
       )}
 
+      {pendingItem && (
+        <UndoDeleteToast message="Removed from your library" onUndo={undo} />
+      )}
+
       {editing && (
+        <Suspense fallback={null}>
         <EditContentDialog
           item={editing}
           onSaved={handleSaved}
           onClose={() => setEditing(null)}
         />
+        </Suspense>
       )}
     </div>
   );

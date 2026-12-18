@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { isSessionIdle, shouldTouchSession } from "./session.ts";
 import type {
   ContentItem,
   ContentKind,
@@ -35,7 +36,8 @@ function openDb(): DatabaseSync {
     CREATE TABLE IF NOT EXISTS sessions (
       token TEXT PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      expires_at TEXT NOT NULL
+      expires_at TEXT NOT NULL,
+      last_seen_at TEXT NOT NULL DEFAULT ''
     );
     CREATE TABLE IF NOT EXISTS profiles (
       user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -107,6 +109,12 @@ function openDb(): DatabaseSync {
   if (!userColumns.some((col) => col.name === "stripe_subscription_id")) {
     db.exec(
       "ALTER TABLE users ADD COLUMN stripe_subscription_id TEXT NOT NULL DEFAULT '';",
+    );
+  }
+  const sessionColumns = db.prepare("PRAGMA table_info(sessions)").all() as Row[];
+  if (!sessionColumns.some((col) => col.name === "last_seen_at")) {
+    db.exec(
+      "ALTER TABLE sessions ADD COLUMN last_seen_at TEXT NOT NULL DEFAULT '';",
     );
   }
   db.exec(`
@@ -225,20 +233,36 @@ export function saveSession(
 ): void {
   getDb()
     .prepare(
-      "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)",
+      "INSERT INTO sessions (token, user_id, expires_at, last_seen_at) VALUES (?, ?, ?, ?)",
     )
-    .run(tokenHash, userId, expiresAt);
+    .run(tokenHash, userId, expiresAt, new Date().toISOString());
 }
 
 export function getUserBySession(tokenHash: string): User | null {
-  const row = getDb()
+  const db = getDb();
+  const now = new Date();
+  const row = db
     .prepare(
-      `SELECT u.* FROM sessions s
+      `SELECT u.*, s.last_seen_at AS session_last_seen_at FROM sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.token = ? AND s.expires_at > ?`,
     )
-    .get(tokenHash, new Date().toISOString()) as Row | undefined;
-  return row ? mapUser(row) : null;
+    .get(tokenHash, now.toISOString()) as Row | undefined;
+  if (!row) return null;
+  const lastSeen = String(row.session_last_seen_at ?? "");
+  // Idle timeout: revoke sessions unused for 7+ days even if the cookie
+  // has not reached its absolute expiry.
+  if (isSessionIdle(lastSeen, now.getTime())) {
+    db.prepare("DELETE FROM sessions WHERE token = ?").run(tokenHash);
+    return null;
+  }
+  if (shouldTouchSession(lastSeen, now.getTime())) {
+    db.prepare("UPDATE sessions SET last_seen_at = ? WHERE token = ?").run(
+      now.toISOString(),
+      tokenHash,
+    );
+  }
+  return mapUser(row);
 }
 
 export function deleteSession(tokenHash: string): void {
@@ -414,11 +438,58 @@ export function insertContentBatchWithUsage(
   }
 }
 
-export function listContent(userId: number): ContentItem[] {
+export const CONTENT_PAGE_MAX = 5000;
+
+/**
+ * Newest-first content, always bounded: an unbounded SELECT lets a heavy
+ * account (or a script abusing generate) turn every page load and export
+ * into a full-table scan + giant payload. Callers that need completeness
+ * (export) pass an explicit high limit and check countContent for truncation.
+ */
+export function listContent(
+  userId: number,
+  options: { limit?: number; offset?: number } = {},
+): ContentItem[] {
+  const limit = Math.min(
+    Math.max(Math.trunc(options.limit ?? 300), 1),
+    CONTENT_PAGE_MAX,
+  );
+  const offset = Math.max(Math.trunc(options.offset ?? 0), 0);
   const rows = getDb()
-    .prepare("SELECT * FROM content_items WHERE user_id = ? ORDER BY id DESC")
-    .all(userId) as Row[];
+    .prepare(
+      "SELECT * FROM content_items WHERE user_id = ? ORDER BY id DESC LIMIT ? OFFSET ?",
+    )
+    .all(userId, limit, offset) as Row[];
   return rows.map(mapContent);
+}
+
+export function countContent(userId: number): number {
+  const row = getDb()
+    .prepare("SELECT COUNT(*) AS n FROM content_items WHERE user_id = ?")
+    .get(userId) as { n: number };
+  return Number(row.n);
+}
+
+/** SQL aggregate so the dashboard never loads every row just to count. */
+export function countContentByKind(userId: number): {
+  posts: number;
+  campaigns: number;
+  used: number;
+} {
+  const row = getDb()
+    .prepare(
+      `SELECT
+         SUM(CASE WHEN kind = 'post' THEN 1 ELSE 0 END) AS posts,
+         SUM(CASE WHEN kind != 'post' THEN 1 ELSE 0 END) AS campaigns,
+         SUM(CASE WHEN status = 'used' THEN 1 ELSE 0 END) AS used
+       FROM content_items WHERE user_id = ?`,
+    )
+    .get(userId) as { posts: number | null; campaigns: number | null; used: number | null };
+  return {
+    posts: Number(row.posts ?? 0),
+    campaigns: Number(row.campaigns ?? 0),
+    used: Number(row.used ?? 0),
+  };
 }
 
 export function updateContentStatus(
@@ -514,7 +585,13 @@ export function savePasswordReset(
   expiresAt: string,
 ): void {
   const db = getDb();
-  db.prepare("DELETE FROM password_resets WHERE user_id = ?").run(userId);
+  // Keep earlier unexpired tokens valid: otherwise anyone can invalidate a
+  // victim's reset link by requesting a new one. Cap stored tokens instead.
+  db.prepare(
+    `DELETE FROM password_resets WHERE user_id = ? AND token NOT IN
+       (SELECT token FROM password_resets WHERE user_id = ?
+        ORDER BY expires_at DESC LIMIT 4)`,
+  ).run(userId, userId);
   db.prepare(
     "INSERT INTO password_resets (token, user_id, expires_at) VALUES (?, ?, ?)",
   ).run(tokenHash, userId, expiresAt);
@@ -595,6 +672,15 @@ export function findUserIdByStripeSubscription(
     .prepare("SELECT id FROM users WHERE stripe_subscription_id = ?")
     .get(subscriptionId) as Row | undefined;
   return row ? Number(row.id) : null;
+}
+
+/** True if this Stripe event was already fully processed. */
+export function hasStripeEvent(eventId: string): boolean {
+  if (!eventId) return false;
+  const row = getDb()
+    .prepare("SELECT event_id FROM stripe_events WHERE event_id = ?")
+    .get(eventId);
+  return Boolean(row);
 }
 
 /** Records a Stripe webhook event; false if it was already processed. */

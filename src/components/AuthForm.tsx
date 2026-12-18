@@ -1,14 +1,16 @@
 "use client";
 
+import Image from "next/image";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRightIcon, CheckIcon, SparklesIcon } from "./icons";
+import { ArrowRightIcon, CheckIcon, LogoMark } from "./icons";
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/password";
 
 const PERKS = [
-  "7 free AI generations every month",
+  "7 free calendars or campaigns every month",
   "A full week of posts in about 60 seconds",
   "Promos, win-backs and review requests",
   "Built for US nail salons",
@@ -19,7 +21,9 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const [salonName, setSalonName] = useState("");
   const [email, setEmail] = useState("");
+  const [companyWebsite, setCompanyWebsite] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [demoPending, setDemoPending] = useState(false);
@@ -35,7 +39,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(
-            isSignup ? { salonName, email, password } : { email, password },
+            isSignup ? { salonName, email, password, companyWebsite } : { email, password },
           ),
         },
       );
@@ -78,18 +82,21 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     <div className="flex min-h-screen bg-cream">
       {/* Left brand panel */}
       <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-plum p-10 text-white lg:flex xl:p-14">
-        <div
-          className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-rose/30 blur-3xl"
-          aria-hidden="true"
+        <Image
+          src="/images/manicure.webp"
+          alt=""
+          fill
+          priority
+          className="object-cover opacity-45"
         />
         <div
-          className="pointer-events-none absolute -bottom-20 -left-16 h-72 w-72 rounded-full bg-blush/20 blur-3xl"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-plum via-plum/55 to-plum/25"
           aria-hidden="true"
         />
         <div className="relative">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
-              <SparklesIcon className="h-4 w-4" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15">
+              <LogoMark className="h-5 w-5" />
             </span>
             <span className="font-display text-xl font-semibold tracking-tight">
               NailMuse
@@ -106,7 +113,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <ul className="relative space-y-3">
           {PERKS.map((perk) => (
             <li key={perk} className="flex items-center gap-3 text-sm">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/15">
                 <CheckIcon className="h-3.5 w-3.5" />
               </span>
               {perk}
@@ -122,8 +129,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
             href="/"
             className="mb-8 inline-flex items-center gap-2 font-display text-xl font-semibold text-ink lg:hidden"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-plum text-white">
-              <SparklesIcon className="h-4 w-4" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-plum text-white">
+              <LogoMark className="h-5 w-5" />
             </span>
             NailMuse
           </Link>
@@ -133,11 +140,24 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           </h1>
           <p className="mt-2 text-sm text-muted">
             {isSignup
-              ? "Start with 7 free generations every month. No card required."
+              ? "Start with 7 free calendars or campaigns every month. No card required."
               : "Log in to your salon’s marketing workspace."}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+            {isSignup && (
+              <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+                <label htmlFor="companyWebsite">Company website</label>
+                <input
+                  id="companyWebsite"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={companyWebsite}
+                  onChange={(e) => setCompanyWebsite(e.target.value)}
+                />
+              </div>
+            )}
             {isSignup && (
               <div>
                 <label htmlFor="salonName" className="label">
@@ -174,10 +194,11 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
               <label htmlFor="password" className="label">
                 Password
               </label>
+              <div className="relative">
               <input
                 id="password"
-                type="password"
-                className="input"
+                type={showPassword ? "text" : "password"}
+                className="input pr-16"
                 placeholder={
                   isSignup ? `At least ${MIN_PASSWORD_LENGTH} characters` : "Your password"
                 }
@@ -188,6 +209,16 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
                 maxLength={isSignup ? MAX_PASSWORD_LENGTH : undefined}
                 autoComplete={isSignup ? "new-password" : "current-password"}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-pressed={showPassword}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 text-xs font-semibold text-rose-dark transition hover:bg-blush"
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+              </div>
             </div>
 
             {!isSignup && (
