@@ -580,12 +580,18 @@ export function buildTemplateCampaign(
     body = fill(tpl.dm, vars);
   }
 
+  const complianceTip =
+    input.channel === "SMS"
+      ? "Only text clients who agreed to marketing texts, and honor STOP replies right away."
+      : input.channel === "Email"
+        ? "Send only to clients who opted in, and include your salon address plus a working unsubscribe link (your email tool usually adds these)."
+        : "Only DM people who already follow or message your salon — bulk unsolicited DMs can get the account restricted.";
   return {
     title: fill(tpl.title, vars),
     channel: input.channel,
     headline,
     body,
     cta: fill(tpl.cta, vars),
-    tips: tpl.tips,
+    tips: [...tpl.tips, complianceTip],
   };
 }

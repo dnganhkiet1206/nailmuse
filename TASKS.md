@@ -1,6 +1,6 @@
 # TASKS — NailMuse
 
-Cập nhật lần cuối: 17/12/2026.
+Cập nhật lần cuối: 18/12/2026.
 
 ## P1 — đã xong (cần tái kiểm nếu thay đổi route generate/content)
 
@@ -28,3 +28,12 @@ Cập nhật lần cuối: 17/12/2026.
 - Nhánh AI qua **Google Gemini** (AI Studio key trong `.env.local`, model `gemini-3.8-flash`) — đã test calendar + campaign trả `source: "ai"`, `notice: null`; nội dung dùng đúng offer/booking link/số điện thoại opt-out. Lưu ý: request đầu tiên có thể chậm > 45s (timeout → fallback template); request sau ~9–11s.
 - lint, typecheck, build sạch sau các sửa trên.
 - Đã tạo git repo + push lên GitHub (public) ngày 17/12/2026: https://github.com/dnganhkiet1206/nailmuse — chuyển public theo yêu cầu để xem trực tiếp; không có `.env.local`/DB/secret trong repo.
+
+## Đợt hoàn thiện MVP (18/12/2026)
+
+- Quên mật khẩu: bảng `password_resets`, token hash một lần/60 phút, email Resend (env-gated), đổi xong xóa mọi phiên; trang `/forgot-password`, `/reset-password`.
+- Stripe: Checkout + Billing Portal + webhook kiểm chữ ký cập nhật plan/hạ gói khi hủy; cột `stripe_customer_id`, `stripe_subscription_id`; chưa cấu hình khóa thì API trả 503 rõ ràng.
+- Deploy/vận hành: `Dockerfile`, `docker-compose.yml` (volume SQLite), `/api/health`, security headers, `output: standalone`.
+- Kiểm chứng trong repo: CI GitHub Actions + `scripts/smoke.mjs` (`npm run smoke`, `npm run verify`); ghim ESLint 9 hết cảnh báo peer dependency.
+- Tuân thủ: tips SMS/Email/IG DM nhắc opt-in/STOP/unsubscribe ở cả template và prompt AI.
+- Còn chờ chủ dự án: khóa AI/Resend/Stripe, VPS + domain, thông tin pháp lý thật, 5–10 tiệm dùng thử (xem `docs/LAUNCH_CHECKLIST.md`).

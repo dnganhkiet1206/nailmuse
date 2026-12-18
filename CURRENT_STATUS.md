@@ -1,10 +1,10 @@
 # CURRENT_STATUS — Trạng thái NailMuse
 
-Cập nhật lần cuối: 17/12/2026.
+Cập nhật lần cuối: 18/12/2026.
 
 ## Tình trạng hiện tại
 
-Prototype hoàn chỉnh cho kiểm thử nội bộ: landing + bảng giá + FAQ, đăng ký/đăng nhập/demo workspace riêng, tạo lịch nội dung 1–14 ngày (có ngày bắt đầu), tạo chiến dịch SMS/Email/Instagram DM, thư viện nội dung, sửa nội dung sau khi tạo, hồ sơ tiệm, đổi mật khẩu, xuất/xoá dữ liệu, trang pháp lý mẫu, robots/sitemap, trang lỗi thân thiện, rate limit cơ bản, DB tự nâng cấp cho DB cũ.
+MVP sẵn sàng đưa tiệm thật dùng thử (còn thiếu khóa dịch vụ + deploy): thanh toán Stripe (Checkout/Portal/webhook kiểm chữ ký), quên mật khẩu qua email Resend, Docker + health check + security headers, CI + smoke test trong repo, checklist ra mắt ở `docs/LAUNCH_CHECKLIST.md`. Các mục này chạy ở chế độ "chưa cấu hình" một cách trung thực khi thiếu khóa. Nền prototype trước đó: landing + bảng giá + FAQ, đăng ký/đăng nhập/demo workspace riêng, tạo lịch nội dung 1–14 ngày (có ngày bắt đầu), tạo chiến dịch SMS/Email/Instagram DM, thư viện nội dung, sửa nội dung sau khi tạo, hồ sơ tiệm, đổi mật khẩu, xuất/xoá dữ liệu, trang pháp lý mẫu, robots/sitemap, trang lỗi thân thiện, rate limit cơ bản, DB tự nâng cấp cho DB cũ.
 
 Kiến trúc: Next.js 16.5.2 (App Router, Turbopack) + React 19 + TypeScript strict + Tailwind CSS 4; SQLite qua `node:sqlite`; auth scrypt + session cookie httpOnly; AI OpenAI-compatible với fallback template.
 
@@ -32,8 +32,8 @@ Lưu ý: sau khi sửa `src/components/AppShell.tsx` (menu mobile: đóng bằng
 ## Chưa kiểm (cần key/thử thực tế)
 
 1. ~~Chạy thử với `AI_API_KEY` thật~~ — đã test với key Google Gemini (AI Studio) và endpoint miễn phí Kilo; chưa test provider trả phí khác (OpenRouter/Groq/Cohere).
-2. Thanh toán thật (Stripe hoặc tương đương) và webhook cập nhật `users.plan`.
-3. Deploy thật (SQLite không chạy được trên Vercel/serverless; cần Postgres/Turso hoặc VPS).
+2. Stripe test-mode trọn vòng (code đã nối; cần khóa + Price + webhook secret thật của chủ dự án).
+3. Deploy thật lên VPS/Docker + domain/HTTPS (SQLite một instance; serverless/nhiều instance mới cần Postgres/Turso).
 4. Luật sư rà soát `/privacy` và `/terms`; điền tên doanh nghiệp, email liên hệ.
 5. Phỏng vấn 5–10 chủ tiệm nail thật (đã có gợi ý trong `docs/MARKET_NOTES.md` mục 4).
 

@@ -27,6 +27,8 @@ function openDb(): DatabaseSync {
       password_hash TEXT NOT NULL,
       plan TEXT NOT NULL DEFAULT 'free',
       is_guest INTEGER NOT NULL DEFAULT 0,
+      stripe_customer_id TEXT NOT NULL DEFAULT '',
+      stripe_subscription_id TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS sessions (
@@ -74,12 +76,28 @@ function openDb(): DatabaseSync {
       PRIMARY KEY (user_id, month)
     );
     CREATE INDEX IF NOT EXISTS idx_content_user ON content_items(user_id, id DESC);
+    CREATE TABLE IF NOT EXISTS password_resets (
+      token TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TEXT NOT NULL,
+      used_at TEXT NOT NULL DEFAULT ''
+    );
   `);
 
   // Lightweight in-place migration for databases created by earlier builds.
   const userColumns = db.prepare("PRAGMA table_info(users)").all() as Row[];
   if (!userColumns.some((col) => col.name === "is_guest")) {
     db.exec("ALTER TABLE users ADD COLUMN is_guest INTEGER NOT NULL DEFAULT 0;");
+  }
+  if (!userColumns.some((col) => col.name === "stripe_customer_id")) {
+    db.exec(
+      "ALTER TABLE users ADD COLUMN stripe_customer_id TEXT NOT NULL DEFAULT '';",
+    );
+  }
+  if (!userColumns.some((col) => col.name === "stripe_subscription_id")) {
+    db.exec(
+      "ALTER TABLE users ADD COLUMN stripe_subscription_id TEXT NOT NULL DEFAULT '';",
+    );
   }
   return db;
 }
@@ -462,4 +480,95 @@ export function countByKind(
     },
     { posts: 0, campaigns: 0, used: 0 },
   );
+}
+
+// ---------- Password resets ----------
+
+export function savePasswordReset(
+  tokenHash: string,
+  userId: number,
+  expiresAt: string,
+): void {
+  const db = getDb();
+  db.prepare("DELETE FROM password_resets WHERE user_id = ?").run(userId);
+  db.prepare(
+    "INSERT INTO password_resets (token, user_id, expires_at) VALUES (?, ?, ?)",
+  ).run(tokenHash, userId, expiresAt);
+}
+
+/** Atomically consumes a reset token. Returns the user id, or null. */
+export function consumePasswordReset(tokenHash: string): number | null {
+  const db = getDb();
+  const row = db
+    .prepare(
+      `UPDATE password_resets SET used_at = ?
+       WHERE token = ? AND used_at = '' AND expires_at > ?
+       RETURNING user_id`,
+    )
+    .get(new Date().toISOString(), tokenHash, new Date().toISOString()) as
+    | Row
+    | undefined;
+  return row ? Number(row.user_id) : null;
+}
+
+export function deleteUserSessions(userId: number): void {
+  getDb().prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+}
+
+// ---------- Billing ----------
+
+export interface BillingInfo {
+  plan: string;
+  stripeCustomerId: string;
+  stripeSubscriptionId: string;
+}
+
+export function getBillingInfo(userId: number): BillingInfo | null {
+  const row = getDb()
+    .prepare(
+      "SELECT plan, stripe_customer_id, stripe_subscription_id FROM users WHERE id = ?",
+    )
+    .get(userId) as Row | undefined;
+  if (!row) return null;
+  return {
+    plan: String(row.plan),
+    stripeCustomerId: String(row.stripe_customer_id || ""),
+    stripeSubscriptionId: String(row.stripe_subscription_id || ""),
+  };
+}
+
+export function setStripeCustomer(userId: number, customerId: string): void {
+  getDb()
+    .prepare("UPDATE users SET stripe_customer_id = ? WHERE id = ?")
+    .run(customerId, userId);
+}
+
+export function applySubscription(
+  userId: number,
+  plan: string,
+  customerId: string,
+  subscriptionId: string,
+): void {
+  getDb()
+    .prepare(
+      `UPDATE users SET plan = ?, stripe_customer_id = ?,
+       stripe_subscription_id = ? WHERE id = ?`,
+    )
+    .run(plan, customerId, subscriptionId, userId);
+}
+
+export function findUserIdByStripeCustomer(customerId: string): number | null {
+  const row = getDb()
+    .prepare("SELECT id FROM users WHERE stripe_customer_id = ?")
+    .get(customerId) as Row | undefined;
+  return row ? Number(row.id) : null;
+}
+
+export function findUserIdByStripeSubscription(
+  subscriptionId: string,
+): number | null {
+  const row = getDb()
+    .prepare("SELECT id FROM users WHERE stripe_subscription_id = ?")
+    .get(subscriptionId) as Row | undefined;
+  return row ? Number(row.id) : null;
 }

@@ -190,6 +190,17 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
               />
             </div>
 
+            {!isSignup && (
+              <p className="text-right text-sm">
+                <Link
+                  href="/forgot-password"
+                  className="font-medium text-rose-dark hover:underline"
+                >
+                  Forgot your password?
+                </Link>
+              </p>
+            )}
+
             {error && (
               <p
                 role="alert"

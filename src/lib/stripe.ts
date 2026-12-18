@@ -1,0 +1,134 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+/**
+ * Minimal Stripe integration over the HTTP API (no SDK dependency):
+ * Checkout Sessions for upgrades, Billing Portal for self-serve changes,
+ * and signed webhooks as the source of truth for plan changes.
+ *
+ * Configure STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_STARTER
+ * and STRIPE_PRICE_PRO. Until then billing endpoints return 503 and the UI
+ * says billing is not connected — nothing charges a card.
+ */
+export function isBillingConfigured(): boolean {
+  return Boolean(
+    process.env.STRIPE_SECRET_KEY &&
+      process.env.STRIPE_PRICE_STARTER &&
+      process.env.STRIPE_PRICE_PRO,
+  );
+}
+
+export function priceIdForPlan(plan: string): string | null {
+  if (plan === "starter") return process.env.STRIPE_PRICE_STARTER || null;
+  if (plan === "pro") return process.env.STRIPE_PRICE_PRO || null;
+  return null;
+}
+
+export function planForPriceId(priceId: string): string | null {
+  if (priceId && priceId === process.env.STRIPE_PRICE_STARTER) return "starter";
+  if (priceId && priceId === process.env.STRIPE_PRICE_PRO) return "pro";
+  return null;
+}
+
+async function stripePost(
+  path: string,
+  params: Record<string, string>,
+): Promise<Record<string, unknown> | null> {
+  const secret = process.env.STRIPE_SECRET_KEY;
+  if (!secret) return null;
+  try {
+    const res = await fetch(`https://api.stripe.com/v1${path}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${secret}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams(params).toString(),
+      signal: AbortSignal.timeout(20_000),
+    });
+    const data = (await res.json().catch(() => null)) as Record<
+      string,
+      unknown
+    > | null;
+    if (!res.ok) {
+      console.error("[stripe] provider error", res.status, path);
+      return null;
+    }
+    return data;
+  } catch (error) {
+    console.error("[stripe] request failed:", error);
+    return null;
+  }
+}
+
+export async function createStripeCustomer(
+  email: string,
+  userId: number,
+): Promise<string | null> {
+  const data = await stripePost("/customers", {
+    email,
+    "metadata[user_id]": String(userId),
+  });
+  return typeof data?.id === "string" ? data.id : null;
+}
+
+export async function createCheckoutSession(input: {
+  customerId: string;
+  priceId: string;
+  userId: number;
+  plan: string;
+  successUrl: string;
+  cancelUrl: string;
+}): Promise<string | null> {
+  const data = await stripePost("/checkout/sessions", {
+    mode: "subscription",
+    customer: input.customerId,
+    "line_items[0][price]": input.priceId,
+    "line_items[0][quantity]": "1",
+    success_url: input.successUrl,
+    cancel_url: input.cancelUrl,
+    client_reference_id: String(input.userId),
+    "metadata[user_id]": String(input.userId),
+    "metadata[plan]": input.plan,
+    "subscription_data[metadata][user_id]": String(input.userId),
+    "subscription_data[metadata][plan]": input.plan,
+    allow_promotion_codes: "true",
+  });
+  return typeof data?.url === "string" ? data.url : null;
+}
+
+export async function createPortalSession(
+  customerId: string,
+  returnUrl: string,
+): Promise<string | null> {
+  const data = await stripePost("/billing_portal/sessions", {
+    customer: customerId,
+    return_url: returnUrl,
+  });
+  return typeof data?.url === "string" ? data.url : null;
+}
+
+/** Verifies a Stripe webhook signature header against the raw body. */
+export function verifyStripeSignature(
+  rawBody: string,
+  signatureHeader: string | null,
+): boolean {
+  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!secret || !signatureHeader) return false;
+  const parts = Object.fromEntries(
+    signatureHeader.split(",").map((part) => {
+      const [k, v] = part.split("=", 2);
+      return [k?.trim(), v?.trim()];
+    }),
+  ) as Record<string, string | undefined>;
+  const timestamp = parts.t;
+  const signature = parts.v1;
+  if (!timestamp || !signature) return false;
+  const ageSec = Math.abs(Date.now() / 1000 - Number(timestamp));
+  if (!Number.isFinite(ageSec) || ageSec > 300) return false;
+  const expected = createHmac("sha256", secret)
+    .update(`${timestamp}.${rawBody}`)
+    .digest("hex");
+  const a = Buffer.from(expected);
+  const b = Buffer.from(signature);
+  return a.length === b.length && timingSafeEqual(a, b);
+}

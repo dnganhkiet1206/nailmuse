@@ -153,7 +153,7 @@ function buildCampaignPrompt(profile: Profile, input: CampaignInput): string {
     input.channel === "SMS"
       ? "SMS rules: body must be under 300 characters, conversational, one clear CTA, and end with 'Reply STOP to opt out.' headline is a short internal label (max 30 characters)."
       : input.channel === "Email"
-        ? "Email rules: headline is a subject line (max 60 characters). Body is a complete, friendly email of 80–150 words with a greeting and sign-off using the salon name. Use line breaks."
+        ? "Email rules: headline is a subject line (max 60 characters). Body is a complete, friendly email of 80–150 words with a greeting and sign-off using the salon name. Use line breaks. End with a short line reminding the reader they can unsubscribe (their email tool adds the link and postal address)."
         : "Instagram DM rules: short, casual, and personal (under 400 characters), as if the salon owner is sliding into a client's DMs. headline is a short label.";
 
   return `Write a "${campaignTypeLabel(input.campaignType)}" marketing message for this nail salon.
