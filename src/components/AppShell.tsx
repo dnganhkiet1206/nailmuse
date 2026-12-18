@@ -44,7 +44,7 @@ export function BrandMark({ light = false }: { light?: boolean }) {
             : "bg-plum text-white ring-1 ring-gold/40"
         }`}
       >
-        <LogoMark className="h-6 w-6" />
+        <LogoMark className="h-7 w-7" />
       </span>
       <span
         className={`text-[21px] font-semibold leading-none tracking-tight ${
