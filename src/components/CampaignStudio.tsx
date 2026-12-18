@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import type { FormEvent } from "react";
 import CopyButton from "./CopyButton";
+import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
 import { MegaphoneIcon, SparklesIcon } from "./icons";
@@ -168,6 +169,7 @@ export default function CampaignStudio({
   const [editing, setEditing] = useState<ContentItem | null>(null);
   const [source, setSource] = useState("");
   const [usage, setUsage] = useState(initialUsage);
+  const { pendingItem, requestDelete, undo } = useUndoDelete(campaigns, setCampaigns);
   const stepTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -234,18 +236,6 @@ export default function CampaignStudio({
       }
     } catch {
       // Keep the previous state if the request failed.
-    }
-  }
-
-  async function handleDelete(item: ContentItem) {
-    if (!window.confirm("Delete this campaign from your library?")) return;
-    try {
-      const res = await fetch(`/api/content/${item.id}`, { method: "DELETE" });
-      if (res.ok) {
-        setCampaigns((current) => current.filter((c) => c.id !== item.id));
-      }
-    } catch {
-      // Ignore network errors; the item stays visible.
     }
   }
 
@@ -453,7 +443,7 @@ export default function CampaignStudio({
                 item={item}
                 onEdit={(c) => setEditing(c)}
                 onToggle={handleToggle}
-                onDelete={handleDelete}
+                onDelete={requestDelete}
               />
             ))}
           </div>
@@ -484,6 +474,9 @@ export default function CampaignStudio({
             library.
           </p>
         </section>
+      )}
+      {pendingItem && (
+        <UndoDeleteToast message="Campaign removed" onUndo={undo} />
       )}
     </div>
   );

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, Suspense, lazy } from "react";
+import { useMemo, useState, Suspense, lazy } from "react";
 import CopyButton from "./CopyButton";
+import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
 import { FolderIcon, SparklesIcon } from "./icons";
@@ -151,14 +152,7 @@ export default function LibraryView({
   const [filter, setFilter] = useState<Filter>("ready");
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<ContentItem | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<ContentItem | null>(null);
-  const deleteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (deleteTimer.current) clearTimeout(deleteTimer.current);
-    };
-  }, []);
+  const { pendingItem, requestDelete, undo } = useUndoDelete(items, setItems);
 
   const counts = useMemo(
     () => ({
@@ -211,35 +205,6 @@ export default function LibraryView({
     setItems((current) =>
       current.map((i) => (i.id === updated.id ? updated : i)),
     );
-  }
-
-  function commitDelete(item: ContentItem) {
-    void fetch(`/api/content/${item.id}`, { method: "DELETE" }).catch(() => {
-      // If the request fails the item reappears on next load; nothing lost.
-    });
-  }
-
-  function handleDelete(item: ContentItem) {
-    // Optimistic remove with an undo window; the DELETE only fires after.
-    if (pendingDelete && deleteTimer.current) {
-      clearTimeout(deleteTimer.current);
-      commitDelete(pendingDelete);
-    }
-    setItems((current) => current.filter((i) => i.id !== item.id));
-    setPendingDelete(item);
-    deleteTimer.current = setTimeout(() => {
-      commitDelete(item);
-      setPendingDelete(null);
-    }, 6000);
-  }
-
-  function undoDelete() {
-    if (!pendingDelete) return;
-    if (deleteTimer.current) clearTimeout(deleteTimer.current);
-    setItems((current) =>
-      [...current, pendingDelete].sort((a, b) => b.id - a.id),
-    );
-    setPendingDelete(null);
   }
 
   return (
@@ -362,7 +327,7 @@ export default function LibraryView({
                   item={item}
                   onEdit={(i) => setEditing(i)}
                   onToggle={handleToggle}
-                  onDelete={handleDelete}
+                  onDelete={requestDelete}
                 />
               ))}
             </div>
@@ -370,20 +335,8 @@ export default function LibraryView({
         </>
       )}
 
-      {pendingDelete && (
-        <div
-          role="status"
-          className="fixed bottom-24 left-1/2 z-30 flex -translate-x-1/2 items-center gap-4 rounded-full bg-plum py-2.5 pl-5 pr-2.5 text-sm text-white shadow-[0_20px_44px_-18px_rgba(71,35,58,0.7)] lg:bottom-8"
-        >
-          <span>Removed from your library</span>
-          <button
-            type="button"
-            onClick={undoDelete}
-            className="rounded-full bg-white/15 px-4 py-1.5 font-semibold transition hover:bg-white/25 active:scale-95"
-          >
-            Undo
-          </button>
-        </div>
+      {pendingItem && (
+        <UndoDeleteToast message="Removed from your library" onUndo={undo} />
       )}
 
       {editing && (

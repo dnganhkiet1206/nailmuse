@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import type { FormEvent } from "react";
 import CopyButton from "./CopyButton";
+import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
 import { ArrowRightIcon, SparklesIcon } from "./icons";
@@ -174,6 +175,7 @@ export default function CalendarStudio({
   const [editing, setEditing] = useState<ContentItem | null>(null);
   const [source, setSource] = useState<string>("");
   const [usage, setUsage] = useState(initialUsage);
+  const { pendingItem, requestDelete, undo } = useUndoDelete(posts, setPosts);
   const stepTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -266,18 +268,6 @@ export default function CalendarStudio({
       }
     } catch {
       // Keep the previous state if the request failed.
-    }
-  }
-
-  async function handleDelete(post: ContentItem) {
-    if (!window.confirm("Delete this post from your library?")) return;
-    try {
-      const res = await fetch(`/api/content/${post.id}`, { method: "DELETE" });
-      if (res.ok) {
-        setPosts((current) => current.filter((p) => p.id !== post.id));
-      }
-    } catch {
-      // Ignore network errors; the item stays visible.
     }
   }
 
@@ -521,7 +511,7 @@ export default function CalendarStudio({
                 post={post}
                 onEdit={(p) => setEditing(p)}
                 onToggle={handleToggle}
-                onDelete={handleDelete}
+                onDelete={requestDelete}
               />
             ))}
           </div>
@@ -536,6 +526,9 @@ export default function CalendarStudio({
             </Suspense>
           )}
         </section>
+      )}
+      {pendingItem && (
+        <UndoDeleteToast message="Post removed" onUndo={undo} />
       )}
     </div>
   );
