@@ -13,6 +13,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
   const [specialties, setSpecialties] = useState(initialProfile.specialties);
   const [tone, setTone] = useState<string>(initialProfile.tone);
   const [bookingLink, setBookingLink] = useState(initialProfile.bookingLink);
+  const [reviewLink, setReviewLink] = useState(initialProfile.reviewLink ?? "");
   const [audience, setAudience] = useState(initialProfile.audience);
   const [offer, setOffer] = useState(initialProfile.offer);
   const [baseline, setBaseline] = useState(initialProfile);
@@ -47,6 +48,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
           specialties,
           tone,
           bookingLink: link,
+          reviewLink: reviewLink.trim(),
           audience,
           offer,
         }),
@@ -66,6 +68,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
         specialties,
         tone: tone as ToneValue,
         bookingLink: link,
+        reviewLink: reviewLink.trim(),
         audience,
         offer,
       });
@@ -84,6 +87,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
     specialties !== baseline.specialties ||
     tone !== baseline.tone ||
     bookingLink !== baseline.bookingLink ||
+    reviewLink !== (baseline.reviewLink ?? "") ||
     audience !== baseline.audience ||
     offer !== baseline.offer;
 
@@ -212,6 +216,28 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             value={bookingLink}
             onChange={(e) => setBookingLink(e.target.value)}
           />
+        </div>
+        <div>
+          <label htmlFor="reviewLink" className="label">
+            Google review link
+          </label>
+          <input
+            id="reviewLink"
+            name="reviewLink"
+            type="url"
+            autoComplete="url"
+            inputMode="url"
+            spellCheck={false}
+            className="input"
+            maxLength={300}
+            placeholder="https://g.page/r/your-salon/review"
+            value={reviewLink}
+            onChange={(e) => setReviewLink(e.target.value)}
+          />
+          <p className="mt-1 text-xs text-muted">
+            Used by Review Booster so happy clients land straight on your
+            Google review form.
+          </p>
         </div>
       </div>
 

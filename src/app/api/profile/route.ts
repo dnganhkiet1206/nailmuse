@@ -27,12 +27,23 @@ export async function PUT(req: Request) {
 
   const toneRaw = getStr(body, "tone", 30);
   const bookingLink = getStr(body, "bookingLink", 300);
+  const reviewLink = getStr(body, "reviewLink", 300);
 
   if (bookingLink && !/^https?:\/\//i.test(bookingLink)) {
     return NextResponse.json(
       {
         error: "invalid_link",
         message: "Booking link must start with http:// or https://",
+      },
+      { status: 400 },
+    );
+  }
+
+  if (reviewLink && !/^https?:\/\//i.test(reviewLink)) {
+    return NextResponse.json(
+      {
+        error: "invalid_link",
+        message: "Google review link must start with http:// or https://",
       },
       { status: 400 },
     );
@@ -45,6 +56,7 @@ export async function PUT(req: Request) {
     specialties: getStr(body, "specialties", 1000),
     tone: isTone(toneRaw) ? toneRaw : "friendly",
     bookingLink,
+    reviewLink,
     audience: getStr(body, "audience", 1000),
     offer: getStr(body, "offer", 300),
   });

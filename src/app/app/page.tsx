@@ -215,54 +215,71 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Link
-          href="/app/create"
-          className="group rounded-xl bg-plum p-5 text-white transition hover:bg-ink"
-        >
-          <CalendarIcon className="h-5 w-5 text-blush" />
-          <h2 className="mt-3 text-lg font-semibold">{s.planNextWeek}</h2>
-          <p className="mt-1 text-sm text-blush/90">
-            A fresh calendar of captions, hashtags and photo ideas.
-          </p>
-          <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold">
-            Write my posts
-            <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
-          </span>
-        </Link>
-        <Link
-          href="/app/campaigns"
-          className="group rounded-xl border border-line bg-white p-5 transition hover:border-rose"
-        >
-          <MegaphoneIcon className="h-5 w-5 text-rose-dark" />
-          <h2 className="mt-3 text-lg font-semibold">
-            Fill a slow day, win clients back
-          </h2>
-          <p className="mt-1 text-sm text-muted">
-            One SMS, email or Instagram DM, written in your voice.
-          </p>
-          <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
-            Write a campaign
-            <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
-          </span>
-        </Link>
-        <Link
-          href="/app/reviews"
-          className="group rounded-xl border border-line bg-white p-5 transition hover:border-rose"
-        >
-          <StarIcon className="h-5 w-5 text-rose-dark" />
-          <h2 className="mt-3 text-lg font-semibold">
-            Reply to Google reviews
-          </h2>
-          <p className="mt-1 text-sm text-muted">
-            A calm, polite public reply to a happy or unhappy review — you
-            copy and post it yourself.
-          </p>
-          <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
-            Write a reply
-            <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
-          </span>
-        </Link>
+      <section aria-label="Money moves">
+        <h2 className="text-lg font-semibold tracking-tight">Money moves</h2>
+        <p className="mt-1 text-sm text-muted">
+          The four things that actually bring clients in. Pick the one you
+          need today.
+        </p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Link
+            href="/app/campaigns"
+            className="group rounded-2xl bg-plum p-5 text-white transition hover:bg-ink"
+          >
+            <MegaphoneIcon className="h-5 w-5 text-blush" />
+            <h3 className="mt-3 text-lg font-semibold">Fill empty chairs today</h3>
+            <p className="mt-1 text-sm text-blush/90">
+              Open slots become a post, a text, and a story in one tap.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold">
+              Fill my chair
+              <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+          <Link
+            href="/app/create"
+            className="group rounded-2xl border border-line bg-white p-5 transition hover:border-gold"
+          >
+            <CalendarIcon className="h-5 w-5 text-rose-dark" />
+            <h3 className="mt-3 text-lg font-semibold">Photo → caption</h3>
+            <p className="mt-1 text-sm text-muted">
+              Finished a set? Turn the photo into a caption before the client
+              leaves.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
+              Write from a photo
+              <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+          <Link
+            href="/app/reviews"
+            className="group rounded-2xl border border-line bg-white p-5 transition hover:border-gold"
+          >
+            <StarIcon className="h-5 w-5 text-rose-dark" />
+            <h3 className="mt-3 text-lg font-semibold">Get more Google reviews</h3>
+            <p className="mt-1 text-sm text-muted">
+              Counter card, thank-you text, and calm replies to every review.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
+              Open Review Booster
+              <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+          <Link
+            href="/app/create"
+            className="group rounded-2xl border border-line bg-white p-5 transition hover:border-gold"
+          >
+            <CalendarIcon className="h-5 w-5 text-rose-dark" />
+            <h3 className="mt-3 text-lg font-semibold">{s.planNextWeek}</h3>
+            <p className="mt-1 text-sm text-muted">
+              A week of posts, or a one-tap seasonal week before chairs fill.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
+              Write my posts
+              <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+        </div>
       </section>
 
       <p className="text-xs text-muted">

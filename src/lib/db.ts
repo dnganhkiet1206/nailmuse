@@ -49,6 +49,7 @@ function openDb(): DatabaseSync {
       specialties TEXT NOT NULL DEFAULT '',
       tone TEXT NOT NULL DEFAULT 'friendly',
       booking_link TEXT NOT NULL DEFAULT '',
+      review_link TEXT NOT NULL DEFAULT '',
       audience TEXT NOT NULL DEFAULT '',
       offer TEXT NOT NULL DEFAULT '',
       updated_at TEXT NOT NULL
@@ -134,6 +135,12 @@ function openDb(): DatabaseSync {
   if (!sessionColumns.some((col) => col.name === "last_seen_at")) {
     db.exec(
       "ALTER TABLE sessions ADD COLUMN last_seen_at TEXT NOT NULL DEFAULT '';",
+    );
+  }
+  const profileColumns = db.prepare("PRAGMA table_info(profiles)").all() as Row[];
+  if (!profileColumns.some((col) => col.name === "review_link")) {
+    db.exec(
+      "ALTER TABLE profiles ADD COLUMN review_link TEXT NOT NULL DEFAULT '';",
     );
   }
   const contentColumns = db
@@ -320,6 +327,7 @@ export function getProfile(userId: number): Profile {
     specialties: String(row.specialties),
     tone: String(row.tone),
     bookingLink: String(row.booking_link),
+    reviewLink: String(row.review_link ?? ""),
     audience: String(row.audience),
     offer: String(row.offer),
     updatedAt: String(row.updated_at),
@@ -334,7 +342,7 @@ export function updateProfile(userId: number, fields: ProfileFields): void {
     .prepare(
       `UPDATE profiles SET
         salon_name = ?, city = ?, services = ?, specialties = ?, tone = ?,
-        booking_link = ?, audience = ?, offer = ?, updated_at = ?
+        booking_link = ?, review_link = ?, audience = ?, offer = ?, updated_at = ?
        WHERE user_id = ?`,
     )
     .run(
@@ -344,6 +352,7 @@ export function updateProfile(userId: number, fields: ProfileFields): void {
       fields.specialties,
       fields.tone,
       fields.bookingLink,
+      fields.reviewLink,
       fields.audience,
       fields.offer,
       new Date().toISOString(),
