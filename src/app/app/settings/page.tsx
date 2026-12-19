@@ -6,11 +6,15 @@ import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage } from "@/lib/db";
 import { isDemoEmail } from "@/lib/demo";
-import { PAGE_STRINGS } from "@/lib/i18n";
-import { getLocale } from "@/lib/locale";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
+import { getRequestLocale } from "@/lib/locale.server";
+import { getSettingsDictionary } from "@/lib/messages/settings";
+import { getMetaDictionary } from "@/lib/messages/meta";
 
-export const metadata = { title: "Salon settings" };
+export async function generateMetadata() {
+  const locale = await getRequestLocale();
+  return { title: getMetaDictionary(locale).salonSettings };
+}
 
 export default async function SettingsPage({
   searchParams,
@@ -26,25 +30,22 @@ export default async function SettingsPage({
   const limit = monthlyLimit(user.plan);
   const aiOn = isAiConfigured();
   const isDemo = isDemoEmail(user.email);
-  const s = PAGE_STRINGS[await getLocale()];
+  const locale = await getRequestLocale();
+  const t = getSettingsDictionary(locale);
 
   return (
     <div className="space-y-8">
       <header>
-        <p className="eyebrow">{s.settingsEyebrow}</p>
+        <p className="eyebrow">{t.page.eyebrow}</p>
         <h1 className="page-title mt-2">
-          {s.settingsTitle}
+          {t.page.title}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">
-          {s.settingsBody}
-        </p>
+        <p className="mt-2 max-w-2xl text-sm text-muted">{t.page.body}</p>
       </header>
 
       <p className="rounded-2xl border border-line bg-white px-4 py-3 text-xs text-muted">
-        <span className="font-semibold text-ink">Writing mode:</span>{" "}
-        {aiOn
-          ? "Live AI writing is on — drafts are written fresh from your salon profile."
-          : "Drafts are written from built-in nail salon templates tuned to your profile."}
+        <span className="font-semibold text-ink">{t.page.writingMode}</span>{" "}
+        {aiOn ? t.page.aiOn : t.page.aiOff}
       </p>
 
       {billing === "success" && (
@@ -52,9 +53,8 @@ export default async function SettingsPage({
           role="status"
           className="rounded-2xl border border-plum/20 bg-blush/60 px-4 py-3 text-sm text-plum"
         >
-          <span className="font-semibold">Payment received.</span> Your new
-          plan activates within a few seconds — if the plan below still shows
-          the old one, refresh this page.
+          <span className="font-semibold">{t.page.paymentLead}</span>{" "}
+          {t.page.paymentRest}
         </p>
       )}
       {billing === "cancelled" && (
@@ -62,17 +62,17 @@ export default async function SettingsPage({
           role="status"
           className="rounded-2xl border border-line bg-white px-4 py-3 text-sm text-muted"
         >
-          Checkout cancelled — no charge was made and your plan is unchanged.
+          {t.page.checkoutCancelled}
         </p>
       )}
 
       <nav
-        aria-label="Settings sections"
+        aria-label={t.page.sectionsLabel}
         className="flex flex-wrap gap-2"
       >
-        <a href="#profile" className="chip">Salon profile</a>
-        <a href="#password" className="chip">Password</a>
-        <a href="#plan" className="chip">Plan &amp; billing</a>
+        <a href="#profile" className="chip">{t.page.nav.profile}</a>
+        <a href="#password" className="chip">{t.page.nav.password}</a>
+        <a href="#plan" className="chip">{t.page.nav.plan}</a>
       </nav>
 
       <section id="profile" className="scroll-mt-24">

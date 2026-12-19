@@ -3,10 +3,15 @@ import CampaignStudio from "@/components/CampaignStudio";
 import RescueStudio from "@/components/RescueStudio";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage } from "@/lib/db";
+import { getRequestLocale } from "@/lib/locale.server";
+import { getMetaDictionary } from "@/lib/messages/meta";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
-import { getLocale } from "@/lib/locale";
+import { hasSalonCore } from "@/lib/profile";
 
-export const metadata = { title: "Campaigns" };
+export async function generateMetadata() {
+  const locale = await getRequestLocale();
+  return { title: getMetaDictionary(locale).campaigns };
+}
 
 export default async function CampaignsPage() {
   const user = await getCurrentUser();
@@ -15,17 +20,15 @@ export default async function CampaignsPage() {
   const profile = getProfile(user.id);
   const used = getUsage(user.id, monthKey());
   const limit = monthlyLimit(user.plan);
-  const locale = await getLocale();
 
   return (
     <>
       <RescueStudio />
       <CampaignStudio
-      salonName={profile.salonName}
-      defaultOffer={profile.offer}
-      initialUsage={{ used, limit }}
-      planLabel={planName(user.plan)}
-        locale={locale}
+        profileIncomplete={!hasSalonCore(profile)}
+        defaultOffer={profile.offer}
+        initialUsage={{ used, limit }}
+        planLabel={planName(user.plan)}
       />
     </>
   );

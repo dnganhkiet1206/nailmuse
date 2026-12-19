@@ -6,7 +6,7 @@ Polisha AI là một web app SaaS (prototype) giúp chủ tiệm nail ở Mỹ c
 
 ## Đang có gì
 
-- **Landing page + bảng giá + FAQ** (Free / Starter $19 / Pro $39) — định vị "không cần đổi phần mềm booking"; nút nâng cấp nối Stripe Checkout (chưa cấu hình khóa thì báo rõ billing chưa kết nối). Có bản tiếng Việt cho landing qua `?lang=vi` (hreflang + JSON-LD); phần app vẫn tiếng Anh.
+- **Landing page + bảng giá + FAQ** (Free / Starter $19 / Pro $39) — định vị "không cần đổi phần mềm booking"; nút nâng cấp nối Stripe Checkout (chưa cấu hình khóa thì báo rõ billing chưa kết nối). **Song ngữ EN/VI toàn bộ giao diện**: landing dùng `?lang=vi` (hreflang + JSON-LD), app/auth/settings có nút EN | VI lưu lựa chọn trong cookie `polisha_locale` (ưu tiên `?lang` > cookie > Accept-Language). Nội dung AI/template và caption vẫn **tiếng Anh** để đăng cho khách Mỹ; chỉ giao diện + hướng dẫn đổi ngôn ngữ.
 - **Đăng ký / đăng nhập / demo** — mật khẩu 12–72 ký tự băm bằng scrypt, phiên đăng nhập lưu trong SQLite qua cookie `httpOnly` (tự hết hạn sau 7 ngày không dùng). Demo tạo **workspace riêng cho từng khách** (salon mẫu hư cấu + vài bài gợi ý sẵn, chỉ dùng template, tối đa 20 lượt), tự dọn sau 24 giờ. Honeypot + chặn email dùng một lần khi đăng ký. Đổi mật khẩu được trong Settings (tài khoản thường).
 - **Giới hạn tần suất cơ bản** (rate limit trong bộ nhớ): đăng ký, đăng nhập, demo, tạo nội dung (25/5 phút/user), sửa/xoá nội dung, đổi mật khẩu, quên mật khẩu.
 - **Khu vực làm việc `/app`**:
@@ -22,9 +22,9 @@ Polisha AI là một web app SaaS (prototype) giúp chủ tiệm nail ở Mỹ c
   - Chưa cấu hình gì (`AI_API_KEY` và `AI_BASE_URL` trống) → dùng **template dựng sẵn** cho tiệm nail, có ghi chú rõ là template (không giả vờ là AI).
   - Có `AI_API_KEY` (hoặc `OPENAI_API_KEY`) → gọi API tương thích OpenAI để viết nội dung theo hồ sơ tiệm; nếu lỗi hoặc trả về sai định dạng thì tự quay về template và báo cho người dùng. Prompt có luật "giọng chủ tiệm thật" (1 ý, 1 CTA, cấm hype/khan hiếm giả/guilt, không bịa giá, tối đa 2 emoji), nhớ 12 nội dung gần nhất kèm feedback để tránh lặp, và chống prompt injection bằng cách đóng gói dữ liệu người dùng dưới dạng JSON không đáng tin.
   - Chỉ đặt `AI_BASE_URL` → dùng endpoint **không cần API key** (vd free tier ẩn danh của OVHcloud/Kilo); code không gửi `Authorization` khi không có key. Có trần cuộc gọi AI/ngày (`AI_DAILY_CALL_LIMIT`, mặc định 2000) và giới hạn số request đồng thời.
-- **Quên mật khẩu** (`/forgot-password` → email Resend → `/reset-password`): token một lần, hết hạn 60 phút, đổi xong đăng xuất mọi phiên. Chưa cấu hình email thì báo rõ, không im lặng nuốt yêu cầu.
+- **Xác minh email & quên mật khẩu** (Resend, chưa cấu hình thì báo rõ): đăng ký gửi link xác minh dùng một lần, hết hạn 24 giờ; bật Resend thì viết AI trực tiếp yêu cầu email đã xác minh (chưa xác minh vẫn dùng template), có nút gửi lại trong app. Quên mật khẩu (`/forgot-password` → `/reset-password`): token một lần, hết hạn 60 phút, đổi xong đăng xuất mọi phiên. Email giao dịch song ngữ EN/VI theo locale người nhận.
 - **Thanh toán Stripe**: Checkout cho Starter/Pro, Billing Portal để đổi/hủy gói, webhook có kiểm chữ ký là nguồn sự thật cập nhật `users.plan` (kể cả hạ gói khi hủy). Chưa cấu hình khóa thì nút nâng cấp báo "billing chưa kết nối", không trừ tiền ai.
-- **Sẵn sàng deploy**: `Dockerfile` + `docker-compose.yml` (SQLite trên volume bền), `/api/health`, security headers + CSP, PWA manifest + OG image, CI GitHub Actions + `npm run verify` (lint/typecheck/28 unit test/build/smoke 22 check trên DB tạm). Có `scripts/backup.mjs` (`npm run backup`, dùng `VACUUM INTO`).
+- **Sẵn sàng deploy**: `Dockerfile` + `docker-compose.yml` (SQLite trên volume bền), `/api/health`, security headers + CSP, PWA manifest + OG image, CI GitHub Actions + `npm run verify` (lint/typecheck/42 unit test/build/smoke 23 check trên DB tạm). Có `scripts/backup.mjs` (`npm run backup`, dùng `VACUUM INTO`).
 - **Trang pháp lý & SEO**: `/privacy`, `/terms` (bản mẫu tiếng Anh, **cần luật sư rà soát** và điền tên/email/địa chỉ thật trước khi mở công khai), `robots.txt`, `sitemap.xml`, metadata/OpenGraph, favicon, trang lỗi thân thiện (`error.tsx`, `global-error.tsx`).
 
 ## Chạy thử trên máy
@@ -132,15 +132,15 @@ data/polisha.db              File SQLite (tự tạo khi chạy lần đầu, đ
 2. **SQLite = một instance.** Deploy bằng Docker trên VPS với volume bền là đủ cho giai đoạn đầu; Vercel/serverless hoặc chạy nhiều instance thì phải chuyển Postgres/Turso + rate limit dùng chung.
 3. **Rate limit chỉ trong bộ nhớ của 1 tiến trình.** Reset khi khởi động lại server và không dùng chung giữa nhiều instance — đủ cho prototype 1 máy; khi deploy nhiều instance cần Redis/Upstash hoặc tương đương.
 4. **Demo riêng theo phiên nhưng dọn theo lô.** Workspace demo cũ hơn 24 giờ bị xoá khi có người mới mở demo (không có cron chạy nền); dữ liệu demo không hiện với người khác.
-5. **Chưa có xác thực email / xác nhận đăng ký** (quên mật khẩu đã có, cần cấu hình Resend). Chưa có chính sách hoàn tiền. `privacy` và `terms` là bản mẫu tiếng Anh, còn chỗ trống `[your contact email]`, `[your business name...]` và **chưa được luật sư rà soát** — không tự coi là tư vấn pháp lý.
+5. **Xác minh email và quên mật khẩu đã nối code Resend nhưng chưa test vòng thật** (chưa có `RESEND_API_KEY`/`EMAIL_FROM` thật trong máy). Bật Resend thì viết AI trực tiếp mới yêu cầu xác minh email. Chưa có chính sách hoàn tiền. `privacy` và `terms` là bản mẫu tiếng Anh, còn chỗ trống `[your contact email]`, `[your business name...]` và **chưa được luật sư rà soát** — không tự coi là tư vấn pháp lý.
 6. **Chưa tự đăng bài** lên Instagram/TikTok/Google và chưa tự gửi SMS/Email — app viết nội dung để chủ tiệm tự copy và gửi bằng công cụ của họ. Vì vậy cũng chưa cần lưu thông tin khách hàng của tiệm.
 7. **Chưa kiểm chứng thị trường.** Chưa có phỏng vấn khách hàng thật, chưa có ai trả tiền. Trước khi làm thêm tính năng, nên thử bán/cho dùng thử với 5–10 tiệm thật và đo xem họ có dùng lại và trả tiền không.
 8. **AI viết có thể sai/chung chung.** Người dùng cần đọc lại trước khi đăng; các chiến dịch có nhắc không bịa giá/khuyến mãi, nhưng không có gì đảm bảo 100%. Bản trước (17/12/2026) đã test nhánh AI với endpoint miễn phí không cần key (Kilo Code gateway) và Google Gemini — tạo calendar và campaign đều trả về `source: "ai"`. **Trong bản clone GitHub hiện tại chưa có khóa AI** nên các tính năng mới (review reply, rebook, trí nhớ 12 nội dung) mới kiểm bằng template/guardrail/unit test, chưa kiểm lại với AI thật; cần test lại khi có khóa.
-9. **Giao diện tiếng Anh.** Nghiên cứu cho thấy nhiều chủ/tech tiệm nail là người gốc Việt — giao diện tiếng Việt + caption tiếng Anh là giả thuyết cơ hội cần phỏng vấn trước khi xây.
+9. **Bản dịch tiếng Việt chưa được người bản ngữ rà soát.** Giao diện đã song ngữ EN/VI, nhưng câu chữ VI do người viết code dịch; cần chủ tiệm Việt đọc thử để chỉnh từ ngữ. Caption/nội dung AI vẫn tiếng Anh (đăng cho khách Mỹ), đúng chủ đích.
 
 ## Bước tiếp theo gợi ý (theo thứ tự)
 
 1. Deploy bản Docker lên VPS + domain + HTTPS, điền khóa AI/Resend/Stripe (test mode), chạy hết `docs/LAUNCH_CHECKLIST.md`.
 2. Xin phản hồi từ 5–10 chủ tiệm nail thật — ghi lại họ có dùng lại tuần thứ hai không, thích gì, thiếu gì. Xem `docs/MARKET_NOTES.md` mục 4.
 3. Nếu có tín hiệu trả tiền: bật Stripe live, điền thông tin pháp lý thật + luật sư rà soát Terms/Privacy.
-4. Chỉ khi có khách trả tiền mới cân nhắc tự động đăng bài / gửi SMS (cần duyệt trước khi gửi, tuân thủ SMS/TCPA) hoặc giao diện tiếng Việt.
+4. Chỉ khi có khách trả tiền mới cân nhắc tự động đăng bài / gửi SMS (cần duyệt trước khi gửi, tuân thủ SMS/TCPA).

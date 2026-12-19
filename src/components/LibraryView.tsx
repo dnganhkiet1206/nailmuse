@@ -1,29 +1,23 @@
 "use client";
 
-import { PAGE_STRINGS, type Locale } from "@/lib/i18n";
-
 import Link from "next/link";
 import { useMemo, useState, Suspense, lazy } from "react";
 import CopyButton from "./CopyButton";
 import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
+import { useLocale } from "./LocaleProvider";
 import { FolderIcon, SparklesIcon } from "./icons";
 import { captionWithTags, contentToText } from "@/lib/format";
+import { apiErrorText, getCommonDictionary, kindText } from "@/lib/messages/common";
+import { getLibraryDictionary } from "@/lib/messages/library";
 import { matchesSearchQuery } from "@/lib/search";
 import { groupByTime } from "@/lib/timeGroups";
 import type { ContentItem } from "@/lib/types";
 
 type Filter = "ready" | "all" | "post" | "campaign" | "reply" | "used";
 
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: "ready", label: "Ready to post" },
-  { value: "all", label: "All" },
-  { value: "post", label: "Social posts" },
-  { value: "campaign", label: "Campaigns" },
-  { value: "reply", label: "Review replies" },
-  { value: "used", label: "Used" },
-];
+const FILTERS: Filter[] = ["ready", "all", "post", "campaign", "reply", "used"];
 
 function matchesFilter(item: ContentItem, filter: Filter): boolean {
   if (filter === "ready") return item.status !== "used";
@@ -47,6 +41,9 @@ function LibraryCard({
   onDelete: (item: ContentItem) => void;
   onRegenerated: (item: ContentItem) => void;
 }) {
+  const { locale } = useLocale();
+  const t = getLibraryDictionary(locale);
+  const c = getCommonDictionary(locale);
   const [busy, setBusy] = useState(false);
   const [regenBusy, setRegenBusy] = useState(false);
   const [regenError, setRegenError] = useState("");
@@ -63,12 +60,12 @@ function LibraryCard({
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.item) {
-        setRegenError(data?.message || "Could not write a new version.");
+        setRegenError(apiErrorText(locale, data, t.card.regenerateFailed));
         return;
       }
       onRegenerated(data.item as ContentItem);
     } catch {
-      setRegenError("Network error. Try again.");
+      setRegenError(c.errors.network);
     } finally {
       setRegenBusy(false);
     }
@@ -93,18 +90,23 @@ function LibraryCard({
                 .join(" · ")
             : isReply
               ? [item.title, item.platform].filter(Boolean).join(" · ")
-              : [item.channel, item.title || "Campaign"]
+              : [
+                  item.channel,
+                  item.title || kindText(locale, "campaign"),
+                ]
                   .filter(Boolean)
                   .join(" · ")}
         </p>
         {item.status === "used" && (
-          <span className="pill-rose ml-auto">Used</span>
+          <span className="pill-rose ml-auto">{t.card.used}</span>
         )}
       </div>
 
       {isEmail && (
         <p className="mt-3 text-xs text-muted">
-          <span className="font-semibold uppercase tracking-wider">Subject:</span>{" "}
+          <span className="font-semibold uppercase tracking-wider">
+            {t.card.subject}
+          </span>{" "}
           <span className="font-semibold text-ink">{item.hook}</span>
         </p>
       )}
@@ -127,14 +129,14 @@ function LibraryCard({
         <p className="mt-3 rounded-xl bg-cream px-3 py-2 text-xs leading-relaxed text-muted">
           {item.visualIdea && (
             <>
-              <span className="font-semibold text-ink">Visual:</span>{" "}
+              <span className="font-semibold text-ink">{t.card.visual}</span>{" "}
               {item.visualIdea}
             </>
           )}
           {item.visualIdea && item.bestTime && " · "}
           {item.bestTime && (
             <>
-              <span className="font-semibold text-ink">Best time:</span>{" "}
+              <span className="font-semibold text-ink">{t.card.bestTime}</span>{" "}
               {item.bestTime}
             </>
           )}
@@ -150,7 +152,13 @@ function LibraryCard({
                 ? item.body
                 : contentToText(item)
           }
-          label={isPost ? "Copy caption" : isReply ? "Copy reply" : "Copy message"}
+          label={
+            isPost
+              ? t.card.copyCaption
+              : isReply
+                ? t.card.copyReply
+                : t.card.copyMessage
+          }
           className="btn-primary btn-sm"
         />
         <button
@@ -158,7 +166,7 @@ function LibraryCard({
           onClick={() => onEdit(item)}
           className="btn-ghost btn-sm"
         >
-          Edit
+          {c.actions.edit}
         </button>
         <button
           type="button"
@@ -166,7 +174,7 @@ function LibraryCard({
           disabled={regenBusy}
           className="btn-ghost btn-sm"
         >
-          {regenBusy ? "Writing…" : "New version"}
+          {regenBusy ? t.card.writingVersion : t.card.newVersion}
         </button>
         <button
           type="button"
@@ -174,14 +182,14 @@ function LibraryCard({
           disabled={busy}
           className="btn-ghost btn-sm"
         >
-          {item.status === "used" ? "Mark as new" : "Mark as used"}
+          {item.status === "used" ? t.card.markAsNew : t.card.markAsUsed}
         </button>
         <button
           type="button"
           onClick={() => onDelete(item)}
           className="btn-ghost btn-sm ml-auto text-rose-dark hover:bg-blush hover:text-rose-dark"
         >
-          Delete
+          {c.actions.delete}
         </button>
       </div>
       {regenError && (
@@ -196,13 +204,12 @@ function LibraryCard({
 export default function LibraryView({
   initialItems,
   total,
-  locale = "en",
 }: {
   initialItems: ContentItem[];
   total?: number;
-  locale?: Locale;
 }) {
-  const s = PAGE_STRINGS[locale];
+  const { locale } = useLocale();
+  const t = getLibraryDictionary(locale);
   const [items, setItems] = useState(initialItems);
   const [filter, setFilter] = useState<Filter>("ready");
   const [query, setQuery] = useState("");
@@ -267,17 +274,14 @@ export default function LibraryView({
   return (
     <div className="space-y-6">
       <header>
-        <p className="eyebrow">{s.libraryEyebrow}</p>
+        <p className="eyebrow">{t.eyebrow}</p>
         <h1 className="page-title mt-2">
-          {s.libraryTitle}
+          {t.title}
         </h1>
-        <p className="mt-2 max-w-xl text-sm text-muted">
-          {s.libraryBody}
-        </p>
+        <p className="mt-2 max-w-xl text-sm text-muted">{t.description}</p>
         {total !== undefined && total > items.length && (
           <p className="mt-2 text-sm text-muted" role="status">
-            Showing your {items.length} most recent of {total} saved items.
-            Use Export in Settings to download everything.
+            {t.showingRecent(items.length, total)}
           </p>
         )}
       </header>
@@ -287,20 +291,15 @@ export default function LibraryView({
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blush text-rose-dark">
             <FolderIcon className="h-5 w-5" />
           </span>
-          <h2 className="mt-4 text-xl font-semibold">
-            Your library is empty
-          </h2>
-          <p className="mt-1 max-w-sm text-sm text-muted">
-            Generate a content calendar or a campaign and everything you create
-            will land here for easy copying.
-          </p>
+          <h2 className="mt-4 text-xl font-semibold">{t.empty.title}</h2>
+          <p className="mt-1 max-w-sm text-sm text-muted">{t.empty.body}</p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link href="/app/create" className="btn-primary btn-sm">
               <SparklesIcon className="h-3.5 w-3.5" />
-              Create a calendar
+              {t.empty.createCalendar}
             </Link>
             <Link href="/app/campaigns" className="btn-primary btn-sm">
-              Write a campaign
+              {t.empty.writeCampaign}
             </Link>
           </div>
         </div>
@@ -310,32 +309,32 @@ export default function LibraryView({
             <div className="flex flex-wrap gap-2">
               {FILTERS.map((f) => (
                 <button
-                  key={f.value}
+                  key={f}
                   type="button"
-                  onClick={() => setFilter(f.value)}
-                  aria-pressed={filter === f.value}
-                  className={`chip ${filter === f.value ? "chip-active" : ""}`}
+                  onClick={() => setFilter(f)}
+                  aria-pressed={filter === f}
+                  className={`chip ${filter === f ? "chip-active" : ""}`}
                 >
-                  {f.label}
+                  {t.filters[f]}
                   <span
                     className={`ml-0.5 text-[10px] ${
-                      filter === f.value ? "text-blush" : "text-muted"
+                      filter === f ? "text-blush" : "text-muted"
                     }`}
                   >
-                    {counts[f.value]}
+                    {counts[f]}
                   </span>
                 </button>
               ))}
             </div>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <label htmlFor="library-search" className="sr-only">
-                Search library
+                {t.search.label}
               </label>
               <input
                 id="library-search"
                 type="search"
                 className="input sm:w-56"
-                placeholder="Search captions, tags…"
+                placeholder={t.search.placeholder}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -346,14 +345,12 @@ export default function LibraryView({
                 }}
               />
               <p className="sr-only" role="status" aria-live="polite">
-                {query.trim()
-                  ? `${filtered.length} result${filtered.length === 1 ? "" : "s"} for “${query.trim()}”`
-                  : ""}
+                {query.trim() ? t.search.status(filtered.length, query.trim()) : ""}
               </p>
               {filtered.length > 0 && (
                 <CopyButton
                   text={allText}
-                  label={`Copy shown (${filtered.length})`}
+                  label={t.copyShown(filtered.length)}
                   className="btn-secondary btn-sm whitespace-nowrap"
                 />
               )}
@@ -362,12 +359,9 @@ export default function LibraryView({
 
           {filtered.length === 0 ? (
             <div className="card flex flex-col items-center py-12 text-center">
-              <h2 className="text-xl font-semibold">
-                Nothing matches yet
-              </h2>
+              <h2 className="text-xl font-semibold">{t.noMatches.title}</h2>
               <p className="mt-1 max-w-sm text-sm text-muted">
-                Try a different filter or search term — or generate something
-                new to add to your library.
+                {t.noMatches.body}
               </p>
               <div className="mt-5 flex gap-2">
                 <button
@@ -378,19 +372,19 @@ export default function LibraryView({
                   }}
                   className="btn-primary btn-sm"
                 >
-                  Clear filters
+                  {t.noMatches.clear}
                 </button>
                 <Link href="/app/create" className="btn-primary btn-sm">
-                  Create new
+                  {t.noMatches.createNew}
                 </Link>
               </div>
             </div>
           ) : (
             <div className="space-y-8">
               {groupByTime(filtered).map((group) => (
-                <section key={group.label} aria-label={group.label}>
+                <section key={group.label} aria-label={t.timeGroups[group.label]}>
                   <h2 className="eyebrow mb-3">
-                    {group.label}
+                    {t.timeGroups[group.label]}
                     <span className="ml-2 font-medium normal-case tracking-normal text-muted">
                       {group.items.length}
                     </span>
@@ -417,7 +411,7 @@ export default function LibraryView({
       )}
 
       {pendingItem && (
-        <UndoDeleteToast message="Removed from your library" onUndo={undo} />
+        <UndoDeleteToast message={t.toastRemoved} onUndo={undo} />
       )}
 
       {editing && (

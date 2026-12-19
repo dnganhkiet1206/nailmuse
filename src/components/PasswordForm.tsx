@@ -3,11 +3,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { CheckIcon } from "./icons";
-import {
-  MAX_PASSWORD_LENGTH,
-  MIN_PASSWORD_LENGTH,
-  passwordPolicyError,
-} from "@/lib/password";
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { useLocale } from "./LocaleProvider";
+import { apiErrorText, getCommonDictionary } from "@/lib/messages/common";
+import { getSettingsDictionary } from "@/lib/messages/settings";
 
 export default function PasswordForm({ isDemo }: { isDemo: boolean }) {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -16,18 +15,24 @@ export default function PasswordForm({ isDemo }: { isDemo: boolean }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const { locale } = useLocale();
+  const t = getSettingsDictionary(locale);
+  const common = getCommonDictionary(locale);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setSaved(false);
-    const policyError = passwordPolicyError(newPassword, "New password");
-    if (policyError) {
-      setError(policyError);
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      setError(t.password.minError(MIN_PASSWORD_LENGTH));
+      return;
+    }
+    if (newPassword.length > MAX_PASSWORD_LENGTH) {
+      setError(t.password.maxError(MAX_PASSWORD_LENGTH));
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError("The new passwords don’t match.");
+      setError(t.password.mismatch);
       return;
     }
     setSaving(true);
@@ -38,10 +43,11 @@ export default function PasswordForm({ isDemo }: { isDemo: boolean }) {
         body: JSON.stringify({ currentPassword, newPassword }),
       });
       const data = (await res.json().catch(() => null)) as {
+        error?: string;
         message?: string;
       } | null;
       if (!res.ok) {
-        setError(data?.message || "Could not change your password. Please try again.");
+        setError(apiErrorText(locale, data, t.password.changeFailed));
         return;
       }
       setCurrentPassword("");
@@ -49,7 +55,7 @@ export default function PasswordForm({ isDemo }: { isDemo: boolean }) {
       setConfirmPassword("");
       setSaved(true);
     } catch {
-      setError("Network error. Please try again.");
+      setError(common.errors.network);
     } finally {
       setSaving(false);
     }
@@ -57,24 +63,19 @@ export default function PasswordForm({ isDemo }: { isDemo: boolean }) {
 
   return (
     <section className="card p-6 sm:p-7">
-      <h2 className="text-2xl font-semibold">Password</h2>
+      <h2 className="text-2xl font-semibold">{t.password.title}</h2>
       {isDemo ? (
-        <p className="mt-2 text-sm text-muted">
-          You’re in a temporary demo workspace, which uses a one-time guest
-          login, so there’s no password to change here. Create a free account to
-          set your own password.
-        </p>
+        <p className="mt-2 text-sm text-muted">{t.password.demo}</p>
       ) : (
         <>
           <p className="mt-1 text-sm text-muted">
-            Use at least {MIN_PASSWORD_LENGTH} characters. Changing your password keeps you logged
-            in on this device.
+            {t.password.body(MIN_PASSWORD_LENGTH)}
           </p>
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <label htmlFor="currentPassword" className="label">
-                  Current password
+                  {t.password.current}
                 </label>
                 <input
                   id="currentPassword"
@@ -88,7 +89,7 @@ export default function PasswordForm({ isDemo }: { isDemo: boolean }) {
               </div>
               <div>
                 <label htmlFor="newPassword" className="label">
-                  New password
+                  {t.password.new}
                 </label>
                 <input
                   id="newPassword"
@@ -104,7 +105,7 @@ export default function PasswordForm({ isDemo }: { isDemo: boolean }) {
               </div>
               <div>
                 <label htmlFor="confirmPassword" className="label">
-                  Confirm new password
+                  {t.password.confirm}
                 </label>
                 <input
                   id="confirmPassword"
@@ -134,7 +135,7 @@ export default function PasswordForm({ isDemo }: { isDemo: boolean }) {
                 className="flex items-center gap-2 rounded-xl border border-line bg-sand/70 px-4 py-3 text-sm text-ink"
               >
                 <CheckIcon className="h-4 w-4 text-rose-dark" />
-                Password updated. Use your new password next time you log in.
+                {t.password.updated}
               </p>
             )}
 
@@ -143,7 +144,7 @@ export default function PasswordForm({ isDemo }: { isDemo: boolean }) {
               disabled={saving}
               className="btn-secondary"
             >
-              {saving ? "Updating…" : "Change password"}
+              {saving ? t.password.updating : t.password.change}
             </button>
           </form>
         </>

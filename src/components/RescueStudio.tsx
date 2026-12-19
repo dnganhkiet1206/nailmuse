@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import CopyButton from "@/components/CopyButton";
+import { useLocale } from "./LocaleProvider";
+import { apiErrorText, noticeText } from "@/lib/messages/common";
+import { getRescueDictionary } from "@/lib/messages/rescue";
 
 interface RescueItem {
   id: number;
@@ -12,6 +15,8 @@ interface RescueItem {
 }
 
 export default function RescueStudio() {
+  const { locale } = useLocale();
+  const t = getRescueDictionary(locale);
   const [when, setWhen] = useState("today 2–5pm");
   const [service, setService] = useState("");
   const [incentive, setIncentive] = useState("");
@@ -33,13 +38,13 @@ export default function RescueStudio() {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !Array.isArray(data?.items)) {
-        setError(data?.message || "Something went wrong. Try again.");
+        setError(apiErrorText(locale, data, t.errors.fallback));
         return;
       }
       setItems(data.items as RescueItem[]);
       if (data.notice) setNotice(String(data.notice));
     } catch {
-      setError("Network error. Check your connection and try again.");
+      setError(t.errors.network);
     } finally {
       setBusy(false);
     }
@@ -48,20 +53,15 @@ export default function RescueStudio() {
   return (
     <section
       className="card mb-8 border-gold/40 p-5 sm:p-6"
-      aria-label="Fill my chair"
+      aria-label={t.sectionLabel}
     >
-      <p className="eyebrow">Empty chairs cost money</p>
-      <h2 className="mt-1 text-xl font-semibold tracking-tight">
-        Fill my chair — rescue bundle
-      </h2>
-      <p className="mt-1 text-sm text-muted">
-        Slow day? Tell Polisha AI when chairs are open and get a post, a text
-        message, and a story ready to send in one tap.
-      </p>
+      <p className="eyebrow">{t.eyebrow}</p>
+      <h2 className="mt-1 text-xl font-semibold tracking-tight">{t.title}</h2>
+      <p className="mt-1 text-sm text-muted">{t.body}</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <div>
           <label className="label" htmlFor="rescue-when">
-            When are chairs open?
+            {t.form.whenLabel}
           </label>
           <input
             id="rescue-when"
@@ -69,12 +69,12 @@ export default function RescueStudio() {
             value={when}
             maxLength={80}
             onChange={(e) => setWhen(e.target.value)}
-            placeholder="today 2–5pm"
+            placeholder={t.form.whenPlaceholder}
           />
         </div>
         <div>
           <label className="label" htmlFor="rescue-service">
-            Service (optional)
+            {t.form.serviceLabel}
           </label>
           <input
             id="rescue-service"
@@ -82,12 +82,12 @@ export default function RescueStudio() {
             value={service}
             maxLength={80}
             onChange={(e) => setService(e.target.value)}
-            placeholder="Gel-X full set"
+            placeholder={t.form.servicePlaceholder}
           />
         </div>
         <div>
           <label className="label" htmlFor="rescue-incentive">
-            Incentive (optional)
+            {t.form.incentiveLabel}
           </label>
           <input
             id="rescue-incentive"
@@ -95,7 +95,7 @@ export default function RescueStudio() {
             value={incentive}
             maxLength={120}
             onChange={(e) => setIncentive(e.target.value)}
-            placeholder="$10 off today only"
+            placeholder={t.form.incentivePlaceholder}
           />
         </div>
       </div>
@@ -105,14 +105,14 @@ export default function RescueStudio() {
         disabled={busy || when.trim().length < 3}
         className="btn-primary mt-4 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {busy ? "Writing your bundle…" : "Fill my chair"}
+        {busy ? t.submitting : t.submit}
       </button>
       {error && (
         <p className="mt-2 text-sm text-rose-dark" role="alert">
           {error}
         </p>
       )}
-      {notice && <p className="meta-line mt-3">{notice}</p>}
+      {notice && <p className="meta-line mt-3">{noticeText(locale, notice)}</p>}
       {items.length > 0 && (
         <div className="mt-5 grid gap-3 lg:grid-cols-3" aria-live="polite">
           {items.map((item) => (
@@ -133,7 +133,7 @@ export default function RescueStudio() {
               <div className="mt-3">
                 <CopyButton
                   text={`${item.hook}\n\n${item.body}\n\n${item.hashtags.join(" ")}`.trim()}
-                  label="Copy"
+                  label={t.copy}
                 />
               </div>
             </article>

@@ -1,16 +1,21 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark } from "./AppShell";
+import { getRequestLocale } from "@/lib/locale.server";
+import { getLegalDictionary } from "@/lib/messages/legal";
 
-export default function LegalShell({
+export default async function LegalShell({
   title,
-  updated = "December 16, 2026",
+  updated,
   children,
 }: {
   title: string;
   updated?: string;
   children: ReactNode;
 }) {
+  const locale = await getRequestLocale();
+  const t = getLegalDictionary(locale);
+  const updatedText = updated ?? t.updatedDefault;
   return (
     <div className="min-h-screen bg-cream text-ink">
       <header className="border-b border-line bg-cream/85">
@@ -22,33 +27,38 @@ export default function LegalShell({
             href="/"
             className="text-sm font-medium text-muted transition hover:text-ink"
           >
-            ← Back to home
+            {t.backHome}
           </Link>
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-        <p className="eyebrow">Legal</p>
+        <p className="eyebrow">{t.eyebrow}</p>
         <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight">
           {title}
         </h1>
-        <p className="mt-2 text-sm text-muted">Last updated: {updated}</p>
+        <p className="mt-2 text-sm text-muted">{t.lastUpdated(updatedText)}</p>
         <div className="mt-5 rounded-2xl border border-rose/30 bg-blush/40 px-4 py-3 text-xs leading-relaxed text-plum">
-          <strong>Template notice:</strong> this page is a plain-language
-          starting point, not legal advice. Before launching publicly, have a
-          qualified attorney review it and replace the placeholders with your
-          legal business name, mailing address and contact email.
+          <strong>{t.templateNoticeLead}</strong> {t.templateNotice}
         </div>
+        {locale === "vi" && (
+          <p
+            lang="vi"
+            className="mt-3 rounded-2xl border border-line bg-white px-4 py-3 text-xs leading-relaxed text-muted"
+          >
+            {t.viNote}
+          </p>
+        )}
         <div className="mt-9 space-y-8 text-sm leading-relaxed text-muted [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-ink [&_li]:mt-1.5 [&_p]:mt-2 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
           {children}
         </div>
         <div className="mt-12 border-t border-line pt-6 text-sm text-muted">
-          See also:{" "}
+          {t.seeAlso}{" "}
           <Link href="/terms" className="font-medium text-rose-dark underline">
-            Terms of Service
+            {t.terms}
           </Link>{" "}
           ·{" "}
           <Link href="/privacy" className="font-medium text-rose-dark underline">
-            Privacy Policy
+            {t.privacy}
           </Link>
         </div>
       </main>

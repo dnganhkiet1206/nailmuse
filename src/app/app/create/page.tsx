@@ -7,9 +7,14 @@ import { getProfile, getUsage } from "@/lib/db";
 import { todayIso } from "@/lib/dates";
 import { isTone } from "@/lib/options";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
-import { getLocale } from "@/lib/locale";
+import { getRequestLocale } from "@/lib/locale.server";
+import { getMetaDictionary } from "@/lib/messages/meta";
+import { hasSalonCore } from "@/lib/profile";
 
-export const metadata = { title: "Content calendar" };
+export async function generateMetadata() {
+  const locale = await getRequestLocale();
+  return { title: getMetaDictionary(locale).contentCalendar };
+}
 
 export default async function CreatePage() {
   const user = await getCurrentUser();
@@ -18,19 +23,17 @@ export default async function CreatePage() {
   const profile = getProfile(user.id);
   const used = getUsage(user.id, monthKey());
   const limit = monthlyLimit(user.plan);
-  const locale = await getLocale();
 
   return (
     <>
-      <PhotoCaptionStudio locale={locale} />
+      <PhotoCaptionStudio />
       <SeasonalStrip />
       <CalendarStudio
-      salonName={profile.salonName}
-      defaultTone={isTone(profile.tone) ? profile.tone : "friendly"}
-      defaultStartDate={todayIso()}
-      initialUsage={{ used, limit }}
+        profileIncomplete={!hasSalonCore(profile)}
+        defaultTone={isTone(profile.tone) ? profile.tone : "friendly"}
+        defaultStartDate={todayIso()}
+        initialUsage={{ used, limit }}
         planLabel={planName(user.plan)}
-        locale={locale}
       />
     </>
   );

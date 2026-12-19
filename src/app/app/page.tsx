@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { APP_STRINGS, isLocale, LOCALE_COOKIE } from "@/lib/i18n";
 import CopyButton from "@/components/CopyButton";
 import {
   ArrowRightIcon,
   CalendarIcon,
+  CheckIcon,
   MegaphoneIcon,
   StarIcon,
 } from "@/components/icons";
@@ -15,8 +14,15 @@ import { countContentByKind, getProfile, getUsage, listClients, listContent } fr
 import { todayIso } from "@/lib/dates";
 import { captionWithTags, contentToText } from "@/lib/format";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
+import { hasSalonCore } from "@/lib/profile";
+import { getRequestLocale } from "@/lib/locale.server";
+import { getOverviewDictionary } from "@/lib/messages/overview";
+import { getMetaDictionary } from "@/lib/messages/meta";
 
-export const metadata = { title: "Overview" };
+export async function generateMetadata() {
+  const locale = await getRequestLocale();
+  return { title: getMetaDictionary(locale).overview };
+}
 
 const DAY_ORDER = [
   "Monday",
@@ -29,8 +35,6 @@ const DAY_ORDER = [
 ];
 
 export default async function DashboardPage() {
-  const cookieLocale = (await cookies()).get(LOCALE_COOKIE)?.value;
-  const s = APP_STRINGS[isLocale(cookieLocale) ? cookieLocale : "en"];
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
@@ -41,9 +45,12 @@ export default async function DashboardPage() {
   const limit = monthlyLimit(user.plan);
   const aiOn = isAiConfigured();
 
-  const todayName = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-  });
+  const locale = await getRequestLocale();
+  const t = getOverviewDictionary(locale);
+  const todayName = new Date().toLocaleDateString(
+    locale === "vi" ? "vi-VN" : "en-US",
+    { weekday: "long" },
+  );
 
   // The working list: posts not yet used, ordered by weekday, then campaigns.
   const readyPosts = items
@@ -63,24 +70,24 @@ export default async function DashboardPage() {
 
   const steps = [
     {
-      done: Boolean(profile.salonName && profile.services && profile.bookingLink),
-      label: "Complete your salon profile",
+      done: hasSalonCore(profile),
+      label: t.steps.profile,
       href: "/app/settings",
     },
     {
       done: counts.posts + counts.campaigns > 0,
-      label: "Write your first week of posts",
+      label: t.steps.firstWeek,
       href: "/app/create",
     },
     {
       done: counts.used > 0,
-      label: "Copy a post and mark it used",
+      label: t.steps.markUsed,
       href: "/app/library",
     },
   ];
   const nextStep = steps.find((s) => !s.done);
 
-  // One next best action, from real data only — never invented metrics.
+  // One next best action from real data only — never invented metrics.
   const horizon = new Date(`${todayIso()}T12:00:00`);
   horizon.setDate(horizon.getDate() + 3);
   const horizonIso = horizon.toISOString().slice(0, 10);
@@ -89,26 +96,35 @@ export default async function DashboardPage() {
     due.setDate(due.getDate() + c.cycleDays);
     return due.toISOString().slice(0, 10) <= horizonIso;
   }).length;
+  const vi = locale === "vi";
   const nextAction =
     dueClients > 0
       ? {
-          title: `${dueClients} client${dueClients === 1 ? " is" : "s are"} due for a fill`,
-          body: "Send the reminder before they book somewhere else.",
+          title: vi
+            ? `${dueClients} khách đến hạn làm lại móng`
+            : `${dueClients} client${dueClients === 1 ? " is" : "s are"} due for a fill`,
+          body: vi
+            ? "Chuẩn bị tin nhắn nhắc trước khi khách đặt chỗ khác."
+            : "Prepare their reminders before they book somewhere else.",
           href: "/app/rebook",
-          cta: "See who is due",
+          cta: vi ? "Chuẩn bị tin nhắn" : "Prepare reminders",
         }
       : readyPosts.length > 0
         ? {
-            title: "Post today's ready caption",
-            body: `${readyPosts.length} post${readyPosts.length === 1 ? "" : "s"} waiting below — copy one and post it.`,
+            title: vi ? "Đăng bài đã sẵn sàng hôm nay" : "Post today's ready caption",
+            body: vi
+              ? `${readyPosts.length} bài đang chờ bên dưới — copy một bài và đăng.`
+              : `${readyPosts.length} post${readyPosts.length === 1 ? "" : "s"} waiting below — copy one and post it.`,
             href: "/app/library",
-            cta: "Open library",
+            cta: vi ? "Mở thư viện" : "Open library",
           }
         : {
-            title: "Write this week's posts",
-            body: "One minute now, a week of captions ready to copy.",
+            title: vi ? "Viết bài cho tuần này" : "Create my week",
+            body: vi
+              ? "Một chạm, cả tuần caption sẵn sàng copy."
+              : "One click, a week of captions ready to copy.",
             href: "/app/create",
-            cta: "Write my posts",
+            cta: vi ? "Tạo tuần của tôi" : "Create my week",
           };
   const doneCount = steps.filter((s) => s.done).length;
 
@@ -117,27 +133,29 @@ export default async function DashboardPage() {
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="page-title">
-            {profile.salonName ? `Hi, ${profile.salonName}` : "Welcome to Polisha AI"}
+            {profile.salonName
+              ? t.greetingWithSalon(profile.salonName)
+              : t.welcome}
           </h1>
           <p className="mt-1.5 text-sm text-muted">
-            It’s {todayName}.{" "}
+            {t.todayPrefix(todayName)}
             {readyPosts.length > 0
-              ? `${readyPosts.length} post${readyPosts.length === 1 ? "" : "s"} ready to copy and post.`
-              : "Nothing waiting to post — write this week’s posts in a minute."}
+              ? t.readyPosts(readyPosts.length)
+              : t.nothingWaiting}
           </p>
         </div>
         <p className="meta-line">
-          {planName(user.plan)} plan · {used} of {limit} used this month
+          {t.planUsage(planName(user.plan), used, limit)}
         </p>
       </header>
 
       <section
-        aria-label="Next best action"
+        aria-label={vi ? "Việc quan trọng nhất" : "Next best action"}
         className="flex flex-col gap-3 rounded-2xl bg-plum p-5 text-white sm:flex-row sm:items-center sm:justify-between"
       >
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blush">
-            Next best action
+            {vi ? "Việc quan trọng nhất" : "Next best action"}
           </p>
           <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight">
             {nextAction.title}
@@ -154,46 +172,99 @@ export default async function DashboardPage() {
       </section>
 
       {nextStep && (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-rose/30 bg-blush/50 px-4 py-3 text-sm">
-          <span className="font-semibold text-plum">
-            Getting started {doneCount}/3
-          </span>
-          <span aria-hidden="true" className="text-muted">·</span>
-          <Link
-            href={nextStep.href}
-            className="inline-flex items-center gap-1 font-medium text-plum underline-offset-2 hover:underline"
-          >
-            {nextStep.label}
-            <ArrowRightIcon className="h-3.5 w-3.5" />
-          </Link>
-        </p>
+        <section
+          aria-label={t.gettingStarted(doneCount)}
+          className="rounded-xl border border-rose/30 bg-blush/50 p-4 sm:p-5"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold text-plum">
+              {t.gettingStarted(doneCount)}
+            </h2>
+            <div
+              aria-hidden="true"
+              className="h-1.5 w-24 overflow-hidden rounded-full bg-white/70"
+            >
+              <div
+                className="h-full rounded-full bg-rose"
+                style={{ width: `${(doneCount / steps.length) * 100}%` }}
+              />
+            </div>
+          </div>
+          <ol className="mt-3 space-y-2">
+            {steps.map((step, index) => (
+              <li
+                key={step.href}
+                className="flex items-center gap-2.5 text-sm"
+              >
+                <span
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                    step.done
+                      ? "bg-plum text-white"
+                      : step === nextStep
+                        ? "bg-white text-plum ring-1 ring-rose/40"
+                        : "bg-white/70 text-muted"
+                  }`}
+                >
+                  {step.done ? (
+                    <CheckIcon className="h-3 w-3" />
+                  ) : (
+                    index + 1
+                  )}
+                </span>
+                {step === nextStep ? (
+                  <Link
+                    href={step.href}
+                    className="inline-flex items-center gap-1 font-semibold text-plum underline-offset-2 hover:underline"
+                  >
+                    {step.label}
+                    <ArrowRightIcon className="h-3.5 w-3.5" />
+                  </Link>
+                ) : (
+                  <span className={step.done ? "text-muted" : "text-plum"}>
+                    {step.label}
+                    {step.done && (
+                      <span className="sr-only"> — {t.stepDone}</span>
+                    )}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
 
-      <section aria-label={s.readyToPost}>
+      <section aria-label={t.readyToPost}>
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold tracking-tight">{s.readyToPost}</h2>
-          <Link
-            href="/app/library"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-rose-dark hover:underline"
-          >
-            {s.openLibrary}
-            <ArrowRightIcon className="h-4 w-4" />
-          </Link>
+          <h2 className="text-xl font-semibold tracking-tight">{t.readyToPost}</h2>
+          <div className="flex items-center gap-3">
+            {readyPosts.length > 1 && (
+              <CopyButton
+                text={readyPosts
+                  .map((i) => captionWithTags(i.body, i.hashtags))
+                  .join("\n\n---\n\n")}
+                label={vi ? "Copy tất cả" : "Copy all"}
+                className="btn-secondary btn-sm"
+              />
+            )}
+            <Link
+              href="/app/library"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-rose-dark hover:underline"
+            >
+              {t.openLibrary}
+              <ArrowRightIcon className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
 
         {readyPosts.length === 0 &&
         readyCampaigns.length === 0 &&
         readyReplies.length === 0 ? (
           <div className="card mt-4 flex flex-col items-start gap-3 py-8">
-            <p className="font-semibold">Your week is a blank slate</p>
-            <p className="max-w-md text-sm text-muted">
-              Pick a goal — fill slow days, grow on Instagram, win clients
-              back — and Polisha AI writes the posts around your services and
-              prices.
-            </p>
+            <p className="font-semibold">{t.blank.title}</p>
+            <p className="max-w-md text-sm text-muted">{t.blank.body}</p>
             <Link href="/app/create" className="btn-primary">
               <CalendarIcon className="h-4 w-4" />
-              Write my posts
+              {t.blank.cta}
             </Link>
           </div>
         ) : (
@@ -216,7 +287,7 @@ export default async function DashboardPage() {
                 </div>
                 <CopyButton
                   text={captionWithTags(item.body, item.hashtags)}
-                  label="Copy caption"
+                  label={t.copyCaption}
                   className="btn-primary btn-sm shrink-0 self-start sm:self-center"
                 />
               </li>
@@ -228,7 +299,7 @@ export default async function DashboardPage() {
               >
                 <div className="min-w-0 flex-1">
                   <p className="meta-line">
-                    {[item.channel, item.title || "Campaign"]
+                    {[item.channel, item.title || t.campaignFallback]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
@@ -239,7 +310,7 @@ export default async function DashboardPage() {
                 </div>
                 <CopyButton
                   text={contentToText(item)}
-                  label="Copy message"
+                  label={t.copyMessage}
                   className="btn-secondary btn-sm shrink-0 self-start sm:self-center"
                 />
               </li>
@@ -260,7 +331,7 @@ export default async function DashboardPage() {
                 </div>
                 <CopyButton
                   text={item.body}
-                  label="Copy reply"
+                  label={t.copyReply}
                   className="btn-secondary btn-sm shrink-0 self-start sm:self-center"
                 />
               </li>
@@ -269,24 +340,25 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <section aria-label="Money moves">
-        <h2 className="text-lg font-semibold tracking-tight">Money moves</h2>
-        <p className="mt-1 text-sm text-muted">
-          The four things that actually bring clients in. Pick the one you
-          need today.
-        </p>
+      <section aria-label={t.moneyMoves.title}>
+        <h2 className="text-lg font-semibold tracking-tight">
+          {t.moneyMoves.title}
+        </h2>
+        <p className="mt-1 text-sm text-muted">{t.moneyMoves.body}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Link
             href="/app/campaigns"
             className="group rounded-2xl bg-plum p-5 text-white transition hover:bg-ink"
           >
             <MegaphoneIcon className="h-5 w-5 text-blush" />
-            <h3 className="mt-3 text-lg font-semibold">Fill empty chairs today</h3>
+            <h3 className="mt-3 text-lg font-semibold">
+              {t.moneyMoves.fillChair.title}
+            </h3>
             <p className="mt-1 text-sm text-blush/90">
-              Open slots become a post, a text, and a story in one tap.
+              {t.moneyMoves.fillChair.body}
             </p>
             <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold">
-              Fill my chair
+              {t.moneyMoves.fillChair.cta}
               <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
             </span>
           </Link>
@@ -295,12 +367,12 @@ export default async function DashboardPage() {
             className="group rounded-2xl border border-gold/50 bg-white p-5 transition hover:border-gold"
           >
             <StarIcon className="h-5 w-5 text-rose-dark" />
-            <h3 className="mt-3 text-lg font-semibold">Bring clients back</h3>
-            <p className="mt-1 text-sm text-muted">
-              Who is due for a fill this week, with the reminder text written.
-            </p>
+            <h3 className="mt-3 text-lg font-semibold">
+              {t.moneyMoves.rebook.title}
+            </h3>
+            <p className="mt-1 text-sm text-muted">{t.moneyMoves.rebook.body}</p>
             <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
-              See who is due
+              {t.moneyMoves.rebook.cta}
               <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
             </span>
           </Link>
@@ -309,13 +381,12 @@ export default async function DashboardPage() {
             className="group rounded-2xl border border-line bg-white p-5 transition hover:border-gold"
           >
             <CalendarIcon className="h-5 w-5 text-rose-dark" />
-            <h3 className="mt-3 text-lg font-semibold">Photo → caption</h3>
-            <p className="mt-1 text-sm text-muted">
-              Finished a set? Turn the photo into a caption before the client
-              leaves.
-            </p>
+            <h3 className="mt-3 text-lg font-semibold">
+              {t.moneyMoves.photo.title}
+            </h3>
+            <p className="mt-1 text-sm text-muted">{t.moneyMoves.photo.body}</p>
             <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
-              Write from a photo
+              {t.moneyMoves.photo.cta}
               <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
             </span>
           </Link>
@@ -324,12 +395,14 @@ export default async function DashboardPage() {
             className="group rounded-2xl border border-line bg-white p-5 transition hover:border-gold"
           >
             <StarIcon className="h-5 w-5 text-rose-dark" />
-            <h3 className="mt-3 text-lg font-semibold">Get more Google reviews</h3>
+            <h3 className="mt-3 text-lg font-semibold">
+              {t.moneyMoves.reviews.title}
+            </h3>
             <p className="mt-1 text-sm text-muted">
-              Counter card, thank-you text, and calm replies to every review.
+              {t.moneyMoves.reviews.body}
             </p>
             <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
-              Open Review Booster
+              {t.moneyMoves.reviews.cta}
               <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
             </span>
           </Link>
@@ -338,12 +411,14 @@ export default async function DashboardPage() {
             className="group rounded-2xl border border-line bg-white p-5 transition hover:border-gold"
           >
             <CalendarIcon className="h-5 w-5 text-rose-dark" />
-            <h3 className="mt-3 text-lg font-semibold">{s.planNextWeek}</h3>
+            <h3 className="mt-3 text-lg font-semibold">
+              {t.moneyMoves.planWeek.title}
+            </h3>
             <p className="mt-1 text-sm text-muted">
-              A week of posts, or a one-tap seasonal week before chairs fill.
+              {t.moneyMoves.planWeek.body}
             </p>
             <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
-              Write my posts
+              {t.moneyMoves.planWeek.cta}
               <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
             </span>
           </Link>
@@ -351,9 +426,11 @@ export default async function DashboardPage() {
       </section>
 
       <p className="text-xs text-muted">
-        {counts.posts + counts.campaigns + counts.replies} saved · {counts.used} marked used
-        {!aiOn &&
-          " · Drafts come from built-in nail salon templates tuned to your profile — edit any line before posting."}
+        {t.footer(
+          counts.posts + counts.campaigns + counts.replies,
+          counts.used,
+          !aiOn,
+        )}
       </p>
     </div>
   );

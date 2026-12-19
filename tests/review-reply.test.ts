@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import {
   generateCampaign,
+  generateRebookMessage,
   generateReviewReply,
   isSafeReviewReply,
 } from "../src/lib/ai.ts";
@@ -28,6 +29,28 @@ const profile: Profile = {
   offer: "20% off first visit",
   updatedAt: "2026-12-18T00:00:00.000Z",
 };
+
+test("rebook reminder template reads naturally with and without a service", async () => {
+  const withService = await generateRebookMessage(
+    profile,
+    { name: "Jessica M.", service: "Gel-X fill", weeks: 3 },
+    { allowAi: false },
+  );
+  assert.equal(withService.source, "template");
+  assert.ok(withService.message.startsWith("Hi Jessica, it's Luxe Nails"));
+  assert.ok(withService.message.includes("about 3 weeks since your Gel-X fill"));
+  assert.ok(withService.message.includes("https://example.com/book"));
+  assert.ok(withService.message.endsWith("Reply STOP to opt out."));
+
+  const noService = await generateRebookMessage(
+    profile,
+    { name: "Maria", service: "", weeks: 1 },
+    { allowAi: false },
+  );
+  assert.ok(noService.message.includes("about 1 week since your last set"));
+  assert.ok(!noService.message.includes("1 weeks"));
+  assert.ok(!noService.message.includes("your your"));
+});
 
 test("review-reply guardrail blocks compensation, review-change asks, legal threats, and too-short text", () => {
   const unsafe = [

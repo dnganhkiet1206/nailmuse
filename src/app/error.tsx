@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { BrandMark } from "@/components/AppShell";
+import { useLocale } from "@/components/LocaleProvider";
+import { getErrorsDictionary } from "@/lib/messages/errors";
 
 export default function RootError({
   error,
@@ -11,6 +13,8 @@ export default function RootError({
   error: unknown;
   retry: () => void;
 }) {
+  const { locale } = useLocale();
+  const t = getErrorsDictionary(locale);
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -20,20 +24,17 @@ export default function RootError({
       <Link href="/" className="inline-flex">
         <BrandMark />
       </Link>
-      <p className="eyebrow mt-10">Something went wrong</p>
+      <p className="eyebrow mt-10">{t.rootError.eyebrow}</p>
       <h1 className="mt-2 max-w-xl font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-        We hit a snag on our side
+        {t.rootError.title}
       </h1>
-      <p className="mt-3 max-w-md text-sm text-muted">
-        Your salon data is safe. Try again — if it keeps happening, go back home
-        and reload the page.
-      </p>
+      <p className="mt-3 max-w-md text-sm text-muted">{t.rootError.body}</p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
         <button type="button" onClick={() => retry()} className="btn-primary">
-          Try again
+          {t.rootError.retry}
         </button>
         <Link href="/" className="btn-secondary">
-          Back to home
+          {t.rootError.home}
         </Link>
       </div>
     </div>

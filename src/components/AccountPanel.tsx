@@ -4,6 +4,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CheckIcon, TrashIcon } from "./icons";
 import { PLANS } from "@/lib/plans";
+import { useLocale } from "./LocaleProvider";
+import { apiErrorText, getCommonDictionary } from "@/lib/messages/common";
+import { getSettingsDictionary } from "@/lib/messages/settings";
 
 export default function AccountPanel({
   email,
@@ -27,6 +30,9 @@ export default function AccountPanel({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const cancelDeleteRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
+  const { locale } = useLocale();
+  const t = getSettingsDictionary(locale);
+  const common = getCommonDictionary(locale);
 
   // Safe default focus: land on Cancel, never on the destructive action.
   useEffect(() => {
@@ -45,16 +51,17 @@ export default function AccountPanel({
       });
       const data = (await res.json().catch(() => null)) as {
         url?: string;
+        error?: string;
         message?: string;
       } | null;
       if (!res.ok || !data?.url) {
-        setError(data?.message || "Billing is unavailable right now.");
+        setError(apiErrorText(locale, data, t.account.errors.billingUnavailable));
         setBillingPending("");
         return;
       }
       window.location.assign(data.url);
     } catch {
-      setError("Network error. Please try again.");
+      setError(common.errors.network);
       setBillingPending("");
     }
   }
@@ -62,7 +69,7 @@ export default function AccountPanel({
   function requestDelete() {
     if (isDemo) return;
     if (!deletePassword) {
-      setError("Enter your current password to delete your account.");
+      setError(t.account.errors.enterPassword);
       return;
     }
     setError("");
@@ -81,16 +88,17 @@ export default function AccountPanel({
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => null)) as {
+          error?: string;
           message?: string;
         } | null;
-        setError(data?.message || "Could not delete your account. Please try again.");
+        setError(apiErrorText(locale, data, t.account.errors.deleteFailed));
         setDeleting(false);
         return;
       }
       router.push("/");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(common.errors.network);
       setDeleting(false);
     }
   }
@@ -101,31 +109,32 @@ export default function AccountPanel({
       <section className="card p-6 sm:p-7">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-2xl font-semibold">
-              Plan &amp; usage
-            </h2>
+            <h2 className="text-2xl font-semibold">{t.account.planUsage}</h2>
             <p className="mt-1 text-sm text-muted">
-              Signed in as <span className="font-medium text-ink">{email}</span>
+              {t.account.signedInAs}{" "}
+              <span className="font-medium text-ink">{email}</span>
             </p>
           </div>
-          <span className="pill-plum self-start">{planLabel} plan</span>
+          <span className="pill-plum self-start">
+            {t.account.planSuffix(planLabel)}
+          </span>
         </div>
 
         <div className="mt-5">
           <div className="flex items-center justify-between text-sm">
-            <span className="font-medium">Used this month</span>
+            <span className="font-medium">{t.account.usedThisMonth}</span>
             <span className="text-muted">
-              {used} of {limit} used
+              {t.account.usageOf(used, limit)}
             </span>
           </div>
           <div
             className="mt-2 h-2.5 overflow-hidden rounded-full bg-sand"
             role="progressbar"
-            aria-label="Monthly usage"
+            aria-label={t.account.monthlyUsage}
             aria-valuemin={0}
             aria-valuemax={limit}
             aria-valuenow={Math.min(used, limit)}
-            aria-valuetext={`${used} of ${limit} used`}
+            aria-valuetext={t.account.usageOf(used, limit)}
           >
             <div
               className="h-full rounded-full bg-rose transition-all"
@@ -148,18 +157,19 @@ export default function AccountPanel({
                   <h3 className="text-xl font-semibold">{p.name}</h3>
                   {current && (
                     <span className="pill-rose">
-                      <CheckIcon className="h-3 w-3" /> Current
+                      <CheckIcon className="h-3 w-3" /> {t.account.current}
                     </span>
                   )}
                 </div>
                 <p className="mt-2 text-3xl font-semibold">
                   ${p.price}
                   <span className="ml-1 text-xs font-normal text-muted">
-                    / month
+                    {t.account.perMonth}
                   </span>
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted">
-                  {p.blurb} {p.limit} calendars or campaigns per month.
+                  {t.account.planBlurb[p.id] ?? p.blurb}{" "}
+                  {t.account.planLimit(p.limit)}
                 </p>
                 <button
                   type="button"
@@ -172,22 +182,19 @@ export default function AccountPanel({
                   className="btn-secondary btn-sm mt-4 w-full"
                 >
                   {current
-                    ? "Your current plan"
+                    ? t.account.currentPlan
                     : billingPending.endsWith(p.id)
-                      ? "Opening checkout…"
+                      ? t.account.openingCheckout
                       : p.id === "free"
-                        ? "Downgrade in billing"
-                        : `Upgrade to ${p.name}`}
+                        ? t.account.downgrade
+                        : t.account.upgradeTo(p.name)}
                 </button>
               </div>
             );
           })}
         </div>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted">
-            Paid plans are billed through Stripe. You can change or cancel
-            anytime; access continues until the end of the paid period.
-          </p>
+          <p className="text-xs text-muted">{t.account.billingNote}</p>
           {!isDemo && plan !== "free" && (
             <button
               type="button"
@@ -195,7 +202,7 @@ export default function AccountPanel({
               onClick={() => goToBilling("/api/billing/portal")}
               className="btn-ghost btn-sm shrink-0"
             >
-              Manage billing
+              {t.account.manageBilling}
             </button>
           )}
         </div>
@@ -203,23 +210,21 @@ export default function AccountPanel({
 
       {/* Data & account */}
       <section className="card p-6 sm:p-7">
-        <h2 className="text-2xl font-semibold">Your data</h2>
+        <h2 className="text-2xl font-semibold">{t.account.yourData}</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted">
-          Download a copy of your salon profile and every saved post or campaign
-          as a JSON file. You can also delete your account and all of its data —
-          this takes effect immediately and can’t be undone.
+          {t.account.dataBody}
         </p>
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
           <a href="/api/export" download className="btn-secondary">
-            Export my data (.json)
+            {t.account.exportData}
           </a>
           {!isDemo && (
             <input
               type="password"
               className="input max-w-xs"
-              placeholder="Current password (to delete)"
-              aria-label="Current password, required to delete your account"
+              placeholder={t.account.deletePasswordPlaceholder}
+              aria-label={t.account.deletePasswordAria}
               value={deletePassword}
               onChange={(e) => setDeletePassword(e.target.value)}
               autoComplete="current-password"
@@ -233,7 +238,7 @@ export default function AccountPanel({
             className="inline-flex items-center justify-center gap-2 rounded-full border border-rose/40 px-5 py-2.5 text-sm font-semibold text-rose-dark transition hover:bg-blush disabled:cursor-not-allowed disabled:opacity-50"
           >
             <TrashIcon className="h-4 w-4" />
-            {deleting ? "Deleting…" : "Delete my account"}
+            {deleting ? t.account.deleting : t.account.deleteAccount}
           </button>
         </div>
         {confirmDelete && !isDemo && (
@@ -247,11 +252,10 @@ export default function AccountPanel({
             className="mt-4 rounded-2xl border border-rose/40 bg-blush/60 px-5 py-4"
           >
             <p id="delete-account-title" className="text-sm font-semibold text-rose-dark">
-              Delete your account permanently?
+              {t.account.confirmTitle}
             </p>
             <p id="delete-account-desc" className="mt-1 text-sm text-rose-dark">
-              Your salon profile and all saved content will be deleted, and any
-              paid plan will be cancelled first. This cannot be undone.
+              {t.account.confirmBody}
             </p>
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               <button
@@ -261,7 +265,7 @@ export default function AccountPanel({
                 onClick={() => setConfirmDelete(false)}
                 className="btn-secondary btn-sm"
               >
-                Keep my account
+                {t.account.keepAccount}
               </button>
               <button
                 type="button"
@@ -270,17 +274,13 @@ export default function AccountPanel({
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-rose-dark px-5 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <TrashIcon className="h-4 w-4" />
-                {deleting ? "Deleting…" : "Yes, delete permanently"}
+                {deleting ? t.account.deleting : t.account.confirmDelete}
               </button>
             </div>
           </div>
         )}
         {isDemo && (
-          <p className="mt-3 text-xs text-muted">
-            This is a temporary demo workspace. It’s cleared automatically
-            after 24 hours, so account deletion is turned off here. Create a
-            free account to keep your own salon content.
-          </p>
+          <p className="mt-3 text-xs text-muted">{t.account.demoNote}</p>
         )}
         {error && (
           <p

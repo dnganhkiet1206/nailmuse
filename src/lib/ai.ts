@@ -951,9 +951,10 @@ export async function generateRebookMessage(
 ): Promise<{ message: string; source: "ai" | "template" }> {
   const salon = profile.salonName || "your salon";
   const first = client.name.trim().split(/\s+/)[0] || "there";
-  const service = client.service || "your nails";
+  const service = client.service || "last set";
+  const wait = client.weeks === 1 ? "1 week" : `${client.weeks} weeks`;
   const booking = profile.bookingLink ? ` Book here: ${profile.bookingLink}` : " Reply to grab a spot.";
-  const template = `Hi ${first}, it's ${salon} 💅 It's been about ${client.weeks} weeks since your ${service} — time for a fresh set before they grow out.${booking} Reply STOP to opt out.`;
+  const template = `Hi ${first}, it's ${salon} 💅 It's been about ${wait} since your ${service} — time for a fresh set before they grow out.${booking} Reply STOP to opt out.`;
   if (options.allowAi !== false && isAiConfigured()) {
     try {
       const raw = await callAi(

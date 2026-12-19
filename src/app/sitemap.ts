@@ -4,12 +4,25 @@ import { siteUrl } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
   const lastModified = new Date("2026-12-18");
+  const landingLanguages = {
+    en: `${base}/`,
+    vi: `${base}/?lang=vi`,
+    "x-default": `${base}/`,
+  };
   return [
     {
       url: `${base}/`,
       lastModified,
       changeFrequency: "weekly",
       priority: 1,
+      alternates: { languages: landingLanguages },
+    },
+    {
+      url: `${base}/?lang=vi`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+      alternates: { languages: landingLanguages },
     },
     {
       url: `${base}/signup`,

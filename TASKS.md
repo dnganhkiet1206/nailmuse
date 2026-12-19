@@ -52,10 +52,32 @@ Cập nhật lần cuối: 18/12/2026.
 - Đã xong: prompt "giọng người thật" + trí nhớ 12 nội dung kèm feedback; feedback "Would you use this?" (`content_items.feedback`, PATCH, UI 3 loại thẻ, migration DB cũ); AI trả lời Google review an toàn (`kind:"reply"`, `POST /api/generate/reply`, guardrail + template fallback, `/app/reviews`, Library/Overview/Edit/AppShell); campaign `rebook` + luật `review_request`; test `tests/review-reply.test.ts` (guardrail, template, fallback, rebook, migration, counts) + cập nhật pagination test + smoke 22 check.
 - Kiểm chứng: `npm run verify` (lint + typecheck + 28 unit test + build + smoke 22/22) — xanh.
 - Chưa kiểm: AI thật cho review reply/rebook/trí nhớ (bản clone chưa có khóa); bấm thử UI `/app/reviews` + FeedbackPrompt trên trình duyệt thật (desktop/mobile).
-- Còn treo: bộ eval 10–15 case khi đổi prompt/model; phỏng vấn 5–10 chủ tiệm (so sánh Benadep/Zota); i18n tiếng Việt toàn app (chỉ nếu phỏng vấn xác nhận); **chưa commit/push** (chờ duyệt).
+- Còn treo: bộ eval 10–15 case khi đổi prompt/model; phỏng vấn 5–10 chủ tiệm (so sánh Benadep/Zota); **chưa commit/push** (chờ duyệt).
 
 ## Đợt qua đêm 18/12/2026 (branch `feat/ui-security-polish`, PR #9 — đã merge vào main)
 
 - Đã xong trên branch: Settings anchor/sticky-save, landing pricing/sample, Create tone chips, Library undo-delete, honeypot + disposable email, phân trang content/export cap/health cache, focus trap, pentest 35/35, vá trust-proxy + prompt-injection delimiting, hero `sizes`, lazy EditContentDialog, audit contrast AA + vá placeholder, 9 unit test trong `npm run verify`.
 - Còn lại: i18n nền EN/VI cho landing (chưa bật switch).
 - Chờ chủ dự án: khóa AI/Resend/Stripe, VPS/domain, pháp lý thật, tiệm dùng thử.
+
+## Đợt 18/12/2026 — song ngữ EN/VI toàn giao diện
+
+- Đã xong: nền locale `src/lib/i18n.ts` (`LOCALE_COOKIE=polisha_locale`, `resolveLocale` ưu tiên `?lang` > cookie > Accept-Language), `getRequestLocale()` server-side, `LocaleProvider` + `LocaleSwitch` (EN | VI) trên app shell/auth/landing; root layout đọc locale, `<html lang>` đúng; landing `?lang=` vẫn shareable và ghi cookie.
+- Dictionary tách theo khu vực: `common`, `auth`, `shell`, `overview`, `calendar`, `campaigns`, `reviews`, `library`, `settings`, `content`, `errors`, `legal`; EN là nguồn gốc, VI cùng shape (TS + test parity). Vocab mục tiêu/giọng văn/loại chiến dịch và lỗi API được map sang VI; lỗi API lạ giữ nguyên message gốc để không mất chi tiết.
+- Đã dịch: auth/login/signup/forgot/reset/verify-email, shell + banner demo/xác minh, overview, content calendar, campaigns, review replies, library (filter/nhóm thời gian/tìm kiếm), settings (hồ sơ/mật khẩu/gói/dữ liệu/xoá tài khoản), dialog sửa, feedback, copy/undo, error/not-found/loading. Trang privacy/terms giữ tiếng Anh + ghi chú VI rằng bản tiếng Anh là bản chính thức.
+- Giữ tiếng Anh có chủ đích: caption/nội dung AI hoặc template, title/hook/body đã lưu, ngày `Mon, Dec 21`, tên kênh/nền tảng/format, plan label, metadata title.
+- Kiểm chứng: `npm run verify` EXIT=0 — lint sạch, typecheck sạch, 36/36 unit test (thêm `tests/i18n.test.ts`), build sạch, smoke 23/23; đã bấm thử EN ↔ VI trên trình duyệt (cookie đổi, SSR đổi ngôn ngữ ngay) và xem các trang `/app`, `/app/create`, `/app/campaigns`, `/app/reviews`, `/app/library`, `/app/settings`, `/forgot-password`, `/privacy` ở VI.
+- Chưa kiểm/rủi ro: câu chữ VI chưa được người bản ngữ rà soát; chưa test toàn bộ luồng có lỗi API thật ở VI (mới test map qua unit test); `global-error.tsx` vẫn tiếng Anh vì thay thế root layout; **chưa commit/push** (chờ duyệt).
+
+## Đợt 18/12/2026 — nghiên cứu hướng phát triển tiếp theo
+
+- Đã xong: `docs/NEXT_DIRECTION.md` (phân tích đối thủ cập nhật 18/12/2026 + kế hoạch 30 ngày + hàng đợi tính năng có điều kiện); cập nhật `docs/MARKET_NOTES.md` mục 7 (đã mở lại trang Benadep, GlossGenius, GoStarTop, More Clients Club, Bunchasake).
+- Khuyến nghị: chưa xây thêm tính năng lớn; chạy 15 case AI_EVALS + deploy + trial 5–10 tiệm (TRIAL_KIT) để đo dùng lại và sẵn lòng trả $19. Không làm auto-post, ảnh/video AI, booking, SMS, AI receptionist lúc này.
+- Chưa làm: chưa sửa FAQ landing về auto-post, chưa đổi giá/gói; chờ Kiệt chốt hướng.
+
+## Đợt 18/12/2026 — cải tiến nhỏ, trau chuốt web (không thêm tính năng lớn)
+
+- Đã xong: FAQ landing EN/VI trung thực (chưa có auto-post/lên lịch); metadata + JSON-LD + sitemap theo locale; tiêu đề trang song ngữ (`messages/meta.ts`); checklist onboarding 3 bước có tiến độ + banner thiếu hồ sơ cốt lõi (`lib/profile.ts`); chip đánh giá ví dụ ở Review replies (`lib/reviewSamples.ts`); email xác minh/đặt lại mật khẩu song ngữ theo locale người nhận (`lib/emailTemplates.ts`); báo lỗi khi gửi lại email xác minh thất bại; dịch thông báo mẫu/AI fallback (`noticeText`); `LocaleSwitch` dễ bấm hơn; cập nhật privacy (cookie ngôn ngữ, Resend).
+- Bổ sung sau duyệt: thông báo đổi mật khẩu xong ở `/login?reset=1`; `/verify-email` thiếu token báo lỗi ngay không gọi API; map lỗi gửi email vào `apiErrorText`; đồng bộ README/PROJECT_CONTEXT.
+- Kiểm chứng: `npm run verify` EXIT=0 — 42/42 unit test, build sạch, smoke 23/23; kiểm trình duyệt thật (desktop) các luồng: landing EN/VI, đăng ký VI, checklist 0/3, gửi lại xác minh lỗi VI, chip ví dụ review + tạo câu trả lời, banner thiếu hồ sơ ở `/app/create`, thông báo mẫu tiếng Việt.
+- Chưa kiểm/rủi ro: chưa test Resend thật; chưa đo lại mobile thật sau khi đổi LocaleSwitch; **chưa commit/push** (chờ duyệt).

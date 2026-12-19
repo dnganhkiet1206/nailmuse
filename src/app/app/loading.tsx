@@ -1,6 +1,11 @@
-export default function AppLoading() {
+import { getRequestLocale } from "@/lib/locale.server";
+import { getErrorsDictionary } from "@/lib/messages/errors";
+
+export default async function AppLoading() {
+  const locale = await getRequestLocale();
+  const t = getErrorsDictionary(locale);
   return (
-    <div className="animate-pulse space-y-8" aria-busy="true" aria-label="Loading">
+    <div className="animate-pulse space-y-8" aria-busy="true" aria-label={t.loading}>
       <div className="space-y-3">
         <div className="h-3 w-24 rounded-full bg-sand" />
         <div className="h-9 w-72 max-w-full rounded-xl bg-sand" />

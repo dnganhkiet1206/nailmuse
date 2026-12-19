@@ -41,8 +41,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Technical basics:</strong> a session cookie so you stay
-            logged in, plus standard server logs (such as IP address and
-            request time) kept for security and troubleshooting.
+            logged in, a language cookie that remembers English or Vietnamese,
+            plus standard server logs (such as IP address and request time)
+            kept for security and troubleshooting.
           </li>
         </ul>
         <p>
@@ -77,6 +78,12 @@ export default function PrivacyPage() {
             <strong>AI provider (if enabled):</strong> when live AI writing is
             switched on, your salon profile, brief and notes are sent to the
             configured AI provider to generate the requested content.
+          </li>
+          <li>
+            <strong>Email delivery provider:</strong> when we send you an
+            account email such as an email verification or password reset link,
+            your email address and that message are shared with our email
+            delivery provider (Resend) only to deliver it.
           </li>
           <li>
             <strong>Hosting and infrastructure providers:</strong> the servers
@@ -141,8 +148,10 @@ export default function PrivacyPage() {
       <section>
         <h2>8. Cookies</h2>
         <p>
-          We use one essential cookie to keep you logged in. We do not use
-          advertising cookies or third-party tracking pixels on this site.
+          We use two functional cookies: a session cookie to keep you logged
+          in, and a language cookie (polisha_locale) that remembers whether you chose
+          English or Vietnamese. We do not use advertising cookies or
+          third-party tracking pixels on this site.
         </p>
       </section>
 

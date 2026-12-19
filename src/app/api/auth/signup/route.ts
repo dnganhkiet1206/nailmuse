@@ -9,6 +9,8 @@ import {
 import { createUser, getUserWithHash, updateProfile } from "@/lib/db";
 import { honeypotTripped, isDisposableEmail } from "@/lib/abuse";
 import { getStr, readJsonObject } from "@/lib/http";
+import { isLocale } from "@/lib/i18n";
+import { getRequestLocale } from "@/lib/locale.server";
 import { passwordPolicyError } from "@/lib/password";
 import { sendVerificationEmail } from "@/lib/verification";
 import { checkRateLimit, clientIp, rateLimitResponse } from "@/lib/ratelimit";
@@ -82,7 +84,10 @@ export async function POST(req: Request) {
     );
   }
 
-  void sendVerificationEmail(user.id, email);
+  const locale = isLocale(body.locale)
+    ? body.locale
+    : await getRequestLocale();
+  void sendVerificationEmail(user.id, email, locale);
 
   if (salonName) {
     updateProfile(user.id, {

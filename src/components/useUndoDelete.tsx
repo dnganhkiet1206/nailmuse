@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
+import { useLocale } from "./LocaleProvider";
+import { getCommonDictionary } from "@/lib/messages/common";
 
 const UNDO_WINDOW_MS = 6000;
 
@@ -101,6 +103,8 @@ export function UndoDeleteToast({
   message: string;
   onUndo: () => void;
 }) {
+  const { locale } = useLocale();
+  const t = getCommonDictionary(locale);
   return (
     <div
       role="status"
@@ -112,7 +116,7 @@ export function UndoDeleteToast({
         onClick={onUndo}
         className="rounded-full bg-white/15 px-4 py-1.5 font-semibold transition hover:bg-white/25 active:scale-95"
       >
-        Undo
+        {t.actions.undo}
       </button>
     </div>
   );

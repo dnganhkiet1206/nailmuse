@@ -3,8 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { CheckIcon } from "./icons";
-import { TONES, isTone, type ToneValue } from "@/lib/options";
+import { isTone, type ToneValue } from "@/lib/options";
 import type { Profile } from "@/lib/types";
+import { useLocale } from "./LocaleProvider";
+import { apiErrorText, getCommonDictionary, toneText } from "@/lib/messages/common";
+import { getSettingsDictionary } from "@/lib/messages/settings";
 
 export default function SettingsForm({ initialProfile }: { initialProfile: Profile }) {
   const [salonName, setSalonName] = useState(initialProfile.salonName);
@@ -20,6 +23,9 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const { locale } = useLocale();
+  const t = getSettingsDictionary(locale);
+  const common = getCommonDictionary(locale);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,11 +34,11 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
 
     const link = bookingLink.trim();
     if (link && !/^https?:\/\//i.test(link)) {
-      setError("Booking link must start with http:// or https://");
+      setError(t.profile.errors.invalidLink);
       return;
     }
     if (!isTone(tone)) {
-      setError("Please pick a tone.");
+      setError(t.profile.errors.pickTone);
       return;
     }
 
@@ -54,10 +60,11 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
         }),
       });
       const data = (await res.json().catch(() => null)) as {
+        error?: string;
         message?: string;
       } | null;
       if (!res.ok) {
-        setError(data?.message || "Could not save your settings. Please try again.");
+        setError(apiErrorText(locale, data, t.profile.errors.saveFailed));
         return;
       }
       setBaseline({
@@ -74,7 +81,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
       });
       setSaved(true);
     } catch {
-      setError("Network error. Please try again.");
+      setError(common.errors.network);
     } finally {
       setSaving(false);
     }
@@ -122,17 +129,14 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
       className="card space-y-6 p-6 sm:p-7"
     >
       <div>
-        <h2 className="text-2xl font-semibold">Salon profile</h2>
-        <p className="mt-1 text-sm text-muted">
-          Everything you write here shapes your captions, campaigns, hashtags
-          and posting ideas. You can change it anytime.
-        </p>
+        <h2 className="text-2xl font-semibold">{t.profile.title}</h2>
+        <p className="mt-1 text-sm text-muted">{t.profile.body}</p>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="salonName" className="label">
-            Salon name
+            {t.profile.salonName}
           </label>
           <input
             id="salonName"
@@ -141,14 +145,14 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             autoComplete="organization"
             className="input"
             maxLength={120}
-            placeholder="e.g. Luxe Nails & Spa"
+            placeholder={t.profile.salonNamePlaceholder}
             value={salonName}
             onChange={(e) => setSalonName(e.target.value)}
           />
         </div>
         <div>
           <label htmlFor="city" className="label">
-            City &amp; state
+            {t.profile.city}
           </label>
           <input
             id="city"
@@ -156,7 +160,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             type="text"
             className="input"
             maxLength={120}
-            placeholder="e.g. Austin, TX"
+            placeholder={t.profile.cityPlaceholder}
             value={city}
             onChange={(e) => setCity(e.target.value)}
           />
@@ -165,7 +169,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
 
       <div>
         <label htmlFor="services" className="label">
-          Services &amp; prices
+          {t.profile.services}
         </label>
         <textarea
           id="services"
@@ -173,20 +177,17 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
           className="input min-h-[140px] resize-y leading-relaxed"
           maxLength={3000}
           rows={6}
-          placeholder={"Classic Manicure $30\nGel Manicure $45\nGel-X Extensions $65\nClassic Pedicure $40"}
+          placeholder={t.profile.servicesPlaceholder}
           value={services}
           onChange={(e) => setServices(e.target.value)}
         />
-        <p className="mt-1.5 text-xs text-muted">
-          One service per line with the price. The first service is treated as
-          your signature service in captions.
-        </p>
+        <p className="mt-1.5 text-xs text-muted">{t.profile.servicesHelp}</p>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="specialties" className="label">
-            Specialties
+            {t.profile.specialties}
           </label>
           <input
             id="specialties"
@@ -194,14 +195,14 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             type="text"
             className="input"
             maxLength={1000}
-            placeholder="e.g. Gel-X, chrome, cat-eye, bridal sets"
+            placeholder={t.profile.specialtiesPlaceholder}
             value={specialties}
             onChange={(e) => setSpecialties(e.target.value)}
           />
         </div>
         <div>
           <label htmlFor="bookingLink" className="label">
-            Booking link
+            {t.profile.bookingLink}
           </label>
           <input
             id="bookingLink"
@@ -212,14 +213,14 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             spellCheck={false}
             className="input"
             maxLength={300}
-            placeholder="https://yoursalon.com/book"
+            placeholder={t.profile.bookingLinkPlaceholder}
             value={bookingLink}
             onChange={(e) => setBookingLink(e.target.value)}
           />
         </div>
         <div>
           <label htmlFor="reviewLink" className="label">
-            Google review link
+            {t.profile.reviewLink}
           </label>
           <input
             id="reviewLink"
@@ -230,33 +231,30 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             spellCheck={false}
             className="input"
             maxLength={300}
-            placeholder="https://g.page/r/your-salon/review"
+            placeholder={t.profile.reviewLinkPlaceholder}
             value={reviewLink}
             onChange={(e) => setReviewLink(e.target.value)}
           />
-          <p className="mt-1 text-xs text-muted">
-            Used by Review Booster so happy clients land straight on your
-            Google review form.
-          </p>
+          <p className="mt-1 text-xs text-muted">{t.profile.reviewLinkHelp}</p>
         </div>
       </div>
 
       <fieldset>
-        <legend className="label">Voice &amp; tone</legend>
+        <legend className="label">{t.profile.voiceTone}</legend>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {TONES.map((option) => (
+          {(["friendly", "luxury", "playful", "minimal"] as const).map((value) => (
             <button
-              key={option.value}
+              key={value}
               type="button"
-              onClick={() => setTone(option.value satisfies ToneValue)}
-              aria-pressed={tone === option.value}
+              onClick={() => setTone(value satisfies ToneValue)}
+              aria-pressed={tone === value}
               className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
-                tone === option.value
+                tone === value
                   ? "border-plum bg-plum text-white shadow-sm"
                   : "border-line bg-white text-ink hover:border-rose"
               }`}
             >
-              {option.label}
+              {toneText(locale, value)}
             </button>
           ))}
         </div>
@@ -265,7 +263,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="audience" className="label">
-            Who are your clients? (optional)
+            {t.profile.audience}
           </label>
           <input
             id="audience"
@@ -273,14 +271,14 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             type="text"
             className="input"
             maxLength={1000}
-            placeholder="e.g. Women 25–45, students, brides, regulars"
+            placeholder={t.profile.audiencePlaceholder}
             value={audience}
             onChange={(e) => setAudience(e.target.value)}
           />
         </div>
         <div>
           <label htmlFor="offer" className="label">
-            Current offer (optional)
+            {t.profile.offer}
           </label>
           <input
             id="offer"
@@ -288,14 +286,11 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             type="text"
             className="input"
             maxLength={300}
-            placeholder="e.g. 20% off your first visit"
+            placeholder={t.profile.offerPlaceholder}
             value={offer}
             onChange={(e) => setOffer(e.target.value)}
           />
-          <p className="mt-1.5 text-xs text-muted">
-            Only write offers you actually run — Polisha AI will never invent a
-            discount.
-          </p>
+          <p className="mt-1.5 text-xs text-muted">{t.profile.offerHelp}</p>
         </div>
       </div>
 
@@ -313,7 +308,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
           className="flex items-center gap-2 rounded-xl border border-line bg-sand/70 px-4 py-3 text-sm text-ink"
         >
           <CheckIcon className="h-4 w-4 text-rose-dark" />
-          Saved. Your next calendar or campaign will use these details.
+          {t.profile.saved}
         </p>
       )}
 
@@ -329,16 +324,20 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
           disabled={saving || !dirty}
           className="btn-primary px-6 py-3 text-base"
         >
-          {saving ? "Saving…" : dirty ? "Save changes" : "Saved"}
+          {saving
+            ? t.profile.saving
+            : dirty
+              ? t.profile.saveChanges
+              : t.profile.savedButton}
         </button>
         <span className="text-xs text-muted" role="status">
           {dirty ? (
             <>
-              You have unsaved changes.
-              <span className="hidden sm:inline"> Press ⌘S to save.</span>
+              {t.profile.unsaved}
+              <span className="hidden sm:inline">{t.profile.shortcutHint}</span>
             </>
           ) : (
-            "Changes apply to everything you generate next."
+            t.profile.changesApply
           )}
         </span>
       </div>
