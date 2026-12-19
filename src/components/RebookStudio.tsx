@@ -2,6 +2,9 @@
 
 import { useMemo, useState } from "react";
 import CopyButton from "@/components/CopyButton";
+import { useLocale } from "./LocaleProvider";
+import { apiErrorText } from "@/lib/messages/common";
+import { getRebookDictionary } from "@/lib/messages/rebook";
 
 export interface RebookClient {
   id: number;
@@ -25,6 +28,8 @@ export default function RebookStudio({
 }: {
   initialClients: RebookClient[];
 }) {
+  const { locale } = useLocale();
+  const t = getRebookDictionary(locale);
   const [clients, setClients] = useState(initialClients);
   const [name, setName] = useState("");
   const [service, setService] = useState("");
@@ -34,16 +39,19 @@ export default function RebookStudio({
   const [cycleDays, setCycleDays] = useState(21);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [messages, setMessages] = useState<Record<number, string>>({});
   const [msgBusy, setMsgBusy] = useState<number>(0);
   const [importText, setImportText] = useState("");
   const [importBusy, setImportBusy] = useState(false);
   const [importResult, setImportResult] = useState("");
+  const [importError, setImportError] = useState("");
 
   async function importClients() {
     if (importBusy || !importText.trim()) return;
     setImportBusy(true);
     setImportResult("");
+    setImportError("");
     try {
       const res = await fetch("/api/clients/import", {
         method: "POST",
@@ -51,19 +59,17 @@ export default function RebookStudio({
         body: JSON.stringify({ text: importText, cycleDays }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setImportResult(data?.message || "Import failed. Try again.");
+      if (!res.ok || !Array.isArray(data?.clients)) {
+        setImportError(apiErrorText(locale, data, t.import.failed));
         return;
       }
       setClients(data.clients as RebookClient[]);
       setImportText("");
       setImportResult(
-        `Imported ${data.imported} client${data.imported === 1 ? "" : "s"}` +
-          (data.duplicates ? `, skipped ${data.duplicates} already on your list` : "") +
-          ".",
+        t.import.imported(Number(data.imported) || 0, Number(data.duplicates) || 0),
       );
     } catch {
-      setImportResult("Network error. Try again.");
+      setImportError(t.errors.network);
     } finally {
       setImportBusy(false);
     }
@@ -90,14 +96,14 @@ export default function RebookStudio({
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.client) {
-        setError(data?.message || "Could not add that client.");
+        setError(apiErrorText(locale, data, t.add.error));
         return;
       }
       setClients((prev) => [...prev, data.client as RebookClient]);
       setName("");
       setService("");
     } catch {
-      setError("Network error. Try again.");
+      setError(t.errors.network);
     } finally {
       setBusy(false);
     }
@@ -106,6 +112,7 @@ export default function RebookStudio({
   async function writeMessage(client: RebookClient) {
     if (msgBusy) return;
     setMsgBusy(client.id);
+    setActionError("");
     try {
       const res = await fetch(`/api/clients/${client.id}/message`, {
         method: "POST",
@@ -115,186 +122,295 @@ export default function RebookStudio({
       const data = await res.json().catch(() => null);
       if (res.ok && data?.message) {
         setMessages((prev) => ({ ...prev, [client.id]: String(data.message) }));
+      } else {
+        setActionError(apiErrorText(locale, data, t.errors.actionFailed));
       }
+    } catch {
+      setActionError(t.errors.network);
     } finally {
       setMsgBusy(0);
     }
   }
 
   async function act(client: RebookClient, action: "contacted" | "booked") {
-    const res = await fetch(`/api/clients/${client.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action }),
-    });
-    const data = await res.json().catch(() => null);
-    if (res.ok && data?.client) {
-      setClients((prev) =>
-        prev.map((c) => (c.id === client.id ? (data.client as RebookClient) : c)),
-      );
-      if (action === "booked") {
-        setMessages((prev) => {
-          const next = { ...prev };
-          delete next[client.id];
-          return next;
-        });
+    setActionError("");
+    try {
+      const res = await fetch(`/api/clients/${client.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.client) {
+        setClients((prev) =>
+          prev.map((c) =>
+            c.id === client.id ? (data.client as RebookClient) : c,
+          ),
+        );
+        if (action === "booked") {
+          setMessages((prev) => {
+            const next = { ...prev };
+            delete next[client.id];
+            return next;
+          });
+        }
+      } else {
+        setActionError(apiErrorText(locale, data, t.errors.actionFailed));
       }
+    } catch {
+      setActionError(t.errors.network);
     }
   }
 
   async function remove(client: RebookClient) {
-    const res = await fetch(`/api/clients/${client.id}`, { method: "DELETE" });
-    if (res.ok) setClients((prev) => prev.filter((c) => c.id !== client.id));
+    setActionError("");
+    try {
+      const res = await fetch(`/api/clients/${client.id}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setClients((prev) => prev.filter((c) => c.id !== client.id));
+      } else {
+        const data = await res.json().catch(() => null);
+        setActionError(apiErrorText(locale, data, t.errors.actionFailed));
+      }
+    } catch {
+      setActionError(t.errors.network);
+    }
   }
 
   return (
     <div className="space-y-8">
       <header>
-        <p className="eyebrow">Rebook reminders</p>
+        <p className="eyebrow">{t.header.eyebrow}</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Bring clients back before they drift
+          {t.header.title}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">
-          Gel and acrylic clients are due every 2–3 weeks. Add a client once;
-          Polisha AI tells you who is due and writes the reminder text.
+          {t.header.body}
           {dueCount > 0 && (
             <span className="font-semibold text-ink">
               {" "}
-              {dueCount} client{dueCount === 1 ? " is" : "s are"} due now.
+              {t.header.dueNow(dueCount)}
             </span>
           )}
         </p>
       </header>
 
-      <section className="card p-5 sm:p-6" aria-label="Add a client">
-        <h2 className="text-lg font-semibold">Add a client</h2>
+      <section className="card p-5 sm:p-6" aria-label={t.add.aria}>
+        <h2 className="text-lg font-semibold">{t.add.title}</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div>
-            <label className="label" htmlFor="client-name">Name</label>
-            <input id="client-name" className="input" value={name} maxLength={80}
-              onChange={(e) => setName(e.target.value)} placeholder="Jessica M." />
+            <label className="label" htmlFor="client-name">
+              {t.add.name}
+            </label>
+            <input
+              id="client-name"
+              className="input"
+              value={name}
+              maxLength={80}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={t.add.namePlaceholder}
+            />
           </div>
           <div>
-            <label className="label" htmlFor="client-service">Service</label>
-            <input id="client-service" className="input" value={service} maxLength={80}
-              onChange={(e) => setService(e.target.value)} placeholder="Gel-X fill" />
+            <label className="label" htmlFor="client-service">
+              {t.add.service}
+            </label>
+            <input
+              id="client-service"
+              className="input"
+              value={service}
+              maxLength={80}
+              onChange={(e) => setService(e.target.value)}
+              placeholder={t.add.servicePlaceholder}
+            />
           </div>
           <div>
-            <label className="label" htmlFor="client-visit">Last visit</label>
-            <input id="client-visit" type="date" className="input" value={lastVisit}
-              onChange={(e) => setLastVisit(e.target.value)} />
+            <label className="label" htmlFor="client-visit">
+              {t.add.lastVisit}
+            </label>
+            <input
+              id="client-visit"
+              type="date"
+              className="input"
+              value={lastVisit}
+              onChange={(e) => setLastVisit(e.target.value)}
+            />
           </div>
           <div>
-            <label className="label" htmlFor="client-cycle">Remind after</label>
-            <select id="client-cycle" className="input" value={cycleDays}
-              onChange={(e) => setCycleDays(Number(e.target.value))}>
-              <option value={14}>2 weeks</option>
-              <option value={21}>3 weeks</option>
-              <option value={28}>4 weeks</option>
+            <label className="label" htmlFor="client-cycle">
+              {t.add.cycle}
+            </label>
+            <select
+              id="client-cycle"
+              className="input"
+              value={cycleDays}
+              onChange={(e) => setCycleDays(Number(e.target.value))}
+            >
+              <option value={14}>{t.add.cycleOptions.twoWeeks}</option>
+              <option value={21}>{t.add.cycleOptions.threeWeeks}</option>
+              <option value={28}>{t.add.cycleOptions.fourWeeks}</option>
             </select>
           </div>
           <div className="flex items-end">
-            <button type="button" onClick={() => void addClient()}
+            <button
+              type="button"
+              onClick={() => void addClient()}
               disabled={busy || !name.trim()}
-              className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50">
-              {busy ? "Adding…" : "Add client"}
+              className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {busy ? t.add.submitting : t.add.submit}
             </button>
           </div>
         </div>
-        {error && <p className="mt-2 text-sm text-rose-dark" role="alert">{error}</p>}
+        {error && (
+          <p className="mt-2 text-sm text-rose-dark" role="alert">
+            {error}
+          </p>
+        )}
       </section>
 
-      <section className="card p-5 sm:p-6" aria-label="Import clients">
-        <h2 className="text-lg font-semibold">Already have a client list?</h2>
+      <section className="card p-5 sm:p-6" aria-label={t.import.aria}>
+        <h2 className="text-lg font-semibold">{t.import.title}</h2>
         <p className="mt-1 text-sm text-muted">
-          Paste it here — one client per line, like{" "}
-          <span className="font-medium text-ink">
-            Jessica M., Gel-X fill, 2026-11-26
-          </span>
-          . Dates are optional; names alone work too. Or choose a CSV file
-          exported from your booking app.
+          {t.import.lead}{" "}
+          <span className="font-medium text-ink">{t.import.example}</span>
+          {t.import.rest}
         </p>
         <textarea
           className="input mt-3 min-h-28"
           value={importText}
           maxLength={200000}
           onChange={(e) => setImportText(e.target.value)}
-          placeholder={"Jessica M., Gel-X fill, 2026-11-26\nAnna, acrylic, 12/01/2026\nMaria"}
-          aria-label="Paste your client list"
+          placeholder={t.import.placeholder}
+          aria-label={t.import.textareaAria}
         />
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => void importClients()}
+          <button
+            type="button"
+            onClick={() => void importClients()}
             disabled={importBusy || !importText.trim()}
-            className="btn-primary disabled:cursor-not-allowed disabled:opacity-50">
-            {importBusy ? "Importing…" : "Import clients"}
+            className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {importBusy ? t.import.submitting : t.import.submit}
           </button>
           <label className="btn-secondary cursor-pointer">
-            Choose CSV file
-            <input type="file" accept=".csv,.txt,text/csv,text/plain" className="sr-only"
+            {t.import.chooseFile}
+            <input
+              type="file"
+              accept=".csv,.txt,text/csv,text/plain"
+              className="sr-only"
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (file) void file.text().then(setImportText);
-              }} />
+              }}
+            />
           </label>
           {importResult && (
-            <p className="text-sm text-ink" role="status">{importResult}</p>
+            <p className="text-sm text-ink" role="status">
+              {importResult}
+            </p>
+          )}
+          {importError && (
+            <p className="text-sm text-rose-dark" role="alert">
+              {importError}
+            </p>
           )}
         </div>
       </section>
 
-      {sorted.length === 0 ? (
-        <p className="card p-6 text-sm text-muted">
-          No clients yet. Add today&apos;s clients while they are in the chair —
-          in 3 weeks Polisha AI will remind you to bring them back.
+      {actionError && (
+        <p className="text-sm text-rose-dark" role="alert">
+          {actionError}
         </p>
+      )}
+
+      {sorted.length === 0 ? (
+        <p className="card p-6 text-sm text-muted">{t.list.empty}</p>
       ) : (
         <ul className="space-y-3">
           {sorted.map((client) => {
             const { due, days } = dueInfo(client);
             const dueNow = days <= 3;
             return (
-              <li key={client.id}
-                className={`card p-4 sm:p-5 ${dueNow ? "border-gold/50" : ""}`}>
+              <li
+                key={client.id}
+                className={`card p-4 sm:p-5 ${dueNow ? "border-gold/50" : ""}`}
+              >
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-semibold">{client.name}</p>
                   <span className={dueNow ? "pill-rose" : "meta-line"}>
                     {days < 0
-                      ? `${Math.abs(days)}d overdue`
+                      ? t.list.overdue(Math.abs(days))
                       : days === 0
-                        ? "Due today"
-                        : `Due in ${days}d`}
+                        ? t.list.dueToday
+                        : t.list.dueIn(days)}
                   </span>
                   <p className="meta-line">
-                    {[client.service, `last visit ${client.lastVisit}`,
-                      `due ${due.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`]
-                      .filter(Boolean).join(" · ")}
+                    {[
+                      client.service,
+                      t.list.lastVisit(client.lastVisit),
+                      t.list.due(
+                        due.toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                        }),
+                      ),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                   {client.lastContactedAt && (
-                    <p className="meta-line">· reminded</p>
+                    <p className="meta-line">{t.list.reminded}</p>
                   )}
                 </div>
                 {messages[client.id] && (
-                  <p className="mt-3 rounded-2xl border border-line bg-white p-3 text-sm" aria-live="polite">
+                  <p
+                    className="mt-3 rounded-2xl border border-line bg-white p-3 text-sm"
+                    aria-live="polite"
+                  >
                     {messages[client.id]}
                   </p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-1">
-                  <button type="button" onClick={() => void writeMessage(client)}
-                    disabled={msgBusy === client.id} className="btn-primary btn-sm">
-                    {msgBusy === client.id ? "Writing…" : "Write reminder"}
+                  <button
+                    type="button"
+                    onClick={() => void writeMessage(client)}
+                    disabled={msgBusy === client.id}
+                    className="btn-primary btn-sm"
+                  >
+                    {msgBusy === client.id
+                      ? t.list.writing
+                      : t.list.writeReminder}
                   </button>
                   {messages[client.id] && (
-                    <CopyButton text={messages[client.id]} label="Copy text" className="btn-secondary btn-sm" />
+                    <CopyButton
+                      text={messages[client.id]}
+                      label={t.list.copyText}
+                      className="btn-secondary btn-sm"
+                    />
                   )}
-                  <button type="button" onClick={() => void act(client, "contacted")} className="btn-ghost btn-sm">
-                    Mark reminded
+                  <button
+                    type="button"
+                    onClick={() => void act(client, "contacted")}
+                    className="btn-ghost btn-sm"
+                  >
+                    {t.list.markReminded}
                   </button>
-                  <button type="button" onClick={() => void act(client, "booked")} className="btn-ghost btn-sm">
-                    She booked ✓
+                  <button
+                    type="button"
+                    onClick={() => void act(client, "booked")}
+                    className="btn-ghost btn-sm"
+                  >
+                    {t.list.booked}
                   </button>
-                  <button type="button" onClick={() => void remove(client)}
-                    className="btn-ghost btn-sm ml-auto text-rose-dark">
-                    Remove
+                  <button
+                    type="button"
+                    onClick={() => void remove(client)}
+                    className="btn-ghost btn-sm ml-auto text-rose-dark"
+                  >
+                    {t.list.remove}
                   </button>
                 </div>
               </li>
@@ -302,10 +418,7 @@ export default function RebookStudio({
           })}
         </ul>
       )}
-      <p className="text-xs text-muted">
-        Only text clients who agreed to hear from your salon. Client details
-        stay in your account and are included in your data export.
-      </p>
+      <p className="text-xs text-muted">{t.footer}</p>
     </div>
   );
 }

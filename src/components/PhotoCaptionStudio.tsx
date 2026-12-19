@@ -2,7 +2,9 @@
 
 import { useRef, useState } from "react";
 import CopyButton from "@/components/CopyButton";
-import { STUDIO_STRINGS, type Locale } from "@/lib/i18n";
+import { useLocale } from "./LocaleProvider";
+import { apiErrorText, noticeText } from "@/lib/messages/common";
+import { getPhotoDictionary } from "@/lib/messages/photo";
 
 interface PhotoPost {
   hook: string;
@@ -24,12 +26,9 @@ async function fileToResizedDataUrl(file: File): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.82);
 }
 
-export default function PhotoCaptionStudio({
-  locale = "en",
-}: {
-  locale?: Locale;
-}) {
-  const s = STUDIO_STRINGS[locale];
+export default function PhotoCaptionStudio() {
+  const { locale } = useLocale();
+  const t = getPhotoDictionary(locale);
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string>("");
   const [note, setNote] = useState("");
@@ -43,13 +42,13 @@ export default function PhotoCaptionStudio({
     setPost(null);
     if (!file) return;
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
-      setError("Please choose a JPG, PNG, or WebP photo.");
+      setError(t.errors.badType);
       return;
     }
     try {
       setPreview(await fileToResizedDataUrl(file));
     } catch {
-      setError("That photo could not be read. Try another one.");
+      setError(t.errors.unreadable);
     }
   }
 
@@ -66,13 +65,13 @@ export default function PhotoCaptionStudio({
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.post) {
-        setError(data?.message || "Something went wrong. Try again.");
+        setError(apiErrorText(locale, data, t.errors.fallback));
         return;
       }
       setPost(data.post as PhotoPost);
       if (data.notice) setNotice(String(data.notice));
     } catch {
-      setError("Network error. Check your connection and try again.");
+      setError(t.errors.network);
     } finally {
       setBusy(false);
     }
@@ -83,13 +82,9 @@ export default function PhotoCaptionStudio({
     : "";
 
   return (
-    <section className="card mb-8 p-5 sm:p-6" aria-label="Photo to caption">
-      <h2 className="text-lg font-semibold tracking-tight">
-        {s.photoTitle}
-      </h2>
-      <p className="mt-1 text-sm text-muted">
-        {s.photoBody}
-      </p>
+    <section className="card mb-8 p-5 sm:p-6" aria-label={t.sectionLabel}>
+      <h2 className="text-lg font-semibold tracking-tight">{t.title}</h2>
+      <p className="mt-1 text-sm text-muted">{t.body}</p>
 
       <div className="mt-4 flex flex-col gap-4 sm:flex-row">
         <button
@@ -101,11 +96,11 @@ export default function PhotoCaptionStudio({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={preview}
-              alt="Your finished set"
+              alt={t.previewAlt}
               className="h-full w-full object-cover"
             />
           ) : (
-            s.addPhoto
+            t.addPhoto
           )}
         </button>
         <input
@@ -113,12 +108,12 @@ export default function PhotoCaptionStudio({
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
-          aria-label="Upload a photo of the finished set"
+          aria-label={t.uploadAria}
           onChange={(event) => void onFile(event.target.files?.[0])}
         />
         <div className="flex-1">
           <label className="label" htmlFor="photo-note">
-            {s.photoNoteLabel}
+            {t.noteLabel}
           </label>
           <input
             id="photo-note"
@@ -126,7 +121,7 @@ export default function PhotoCaptionStudio({
             value={note}
             maxLength={300}
             onChange={(event) => setNote(event.target.value)}
-            placeholder="e.g. almond chrome, done by Mai"
+            placeholder={t.notePlaceholder}
           />
           <button
             type="button"
@@ -134,7 +129,7 @@ export default function PhotoCaptionStudio({
             disabled={!preview || busy}
             className="btn-primary mt-3 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {busy ? s.writingPhotoCaption : s.writePhotoCaption}
+            {busy ? t.submitting : t.submit}
           </button>
           {error && (
             <p className="mt-2 text-sm text-rose-dark" role="alert">
@@ -145,7 +140,10 @@ export default function PhotoCaptionStudio({
       </div>
 
       {post && (
-        <div className="mt-5 rounded-2xl border border-line bg-white p-4" aria-live="polite">
+        <div
+          className="mt-5 rounded-2xl border border-line bg-white p-4"
+          aria-live="polite"
+        >
           <p className="font-semibold">{post.hook}</p>
           <p className="mt-1 whitespace-pre-line text-sm text-ink">{post.body}</p>
           {post.hashtags.length > 0 && (
@@ -153,9 +151,11 @@ export default function PhotoCaptionStudio({
               {post.hashtags.join(" ")}
             </p>
           )}
-          {notice && <p className="meta-line mt-3">{notice}</p>}
+          {notice && (
+            <p className="meta-line mt-3">{noticeText(locale, notice)}</p>
+          )}
           <div className="mt-3">
-            <CopyButton text={copyText} label="Copy caption" />
+            <CopyButton text={copyText} label={t.copy} />
           </div>
         </div>
       )}

@@ -186,9 +186,9 @@ export default async function LandingPage({
               </div>
               <article className="mt-4 border-t border-line pt-4">
                 <p className="meta-line">Day 1 · Monday · Instagram · Reel</p>
-                <h3 className="mt-1.5 font-semibold leading-snug">
+                <p className="mt-1.5 font-semibold leading-snug">
                   Your sign to book that fresh set
-                </h3>
+                </p>
                 <p className="mt-1 text-sm leading-relaxed text-muted">
                   Openings this week — your next gel manicure is waiting. Tap
                   the link in bio before the weekend fills up.
@@ -289,12 +289,11 @@ export default async function LandingPage({
           ))}
         </div>
 
-        {/* {t.sample.eyebrow} */}
         <div className="mt-16 rounded-3xl bg-plum p-6 text-white sm:p-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blush">
-                Sample output
+                {t.sample.eyebrow}
               </p>
               <h3 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">
                 {t.sample.title}

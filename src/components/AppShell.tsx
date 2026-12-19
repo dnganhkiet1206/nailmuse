@@ -55,7 +55,11 @@ export function BrandMark({ light = false }: { light?: boolean }) {
         }`}
       >
         Polisha
-        <span className="ml-1.5 align-middle text-[13px] font-bold tracking-[0.18em] text-gold">
+        <span
+          className={`ml-1.5 align-middle text-[13px] font-bold tracking-[0.18em] ${
+            light ? "text-gold" : "text-rose-dark"
+          }`}
+        >
           AI
         </span>
       </span>

@@ -3,6 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import CopyButton from "@/components/CopyButton";
+import { useLocale } from "./LocaleProvider";
+import { apiErrorText, noticeText } from "@/lib/messages/common";
+import { getBoosterDictionary } from "@/lib/messages/booster";
 
 interface KitItem {
   id: number;
@@ -17,6 +20,8 @@ export default function ReviewBoosterStudio({
 }: {
   hasReviewLink: boolean;
 }) {
+  const { locale } = useLocale();
+  const t = getBoosterDictionary(locale);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -35,13 +40,13 @@ export default function ReviewBoosterStudio({
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !Array.isArray(data?.items)) {
-        setError(data?.message || "Something went wrong. Try again.");
+        setError(apiErrorText(locale, data, t.errors.fallback));
         return;
       }
       setItems(data.items as KitItem[]);
       if (data.notice) setNotice(String(data.notice));
     } catch {
-      setError("Network error. Check your connection and try again.");
+      setError(t.errors.network);
     } finally {
       setBusy(false);
     }
@@ -50,24 +55,18 @@ export default function ReviewBoosterStudio({
   return (
     <section
       className="card mb-8 border-gold/40 p-5 sm:p-6"
-      aria-label="Review booster"
+      aria-label={t.sectionLabel}
     >
-      <p className="eyebrow">More reviews, more bookings</p>
-      <h2 className="mt-1 text-xl font-semibold tracking-tight">
-        Review Booster kit
-      </h2>
-      <p className="mt-1 text-sm text-muted">
-        One tap writes your counter card, a thank-you text, and a thank-you
-        post — all asking every happy client the same honest way, with your
-        Google review link included.
-      </p>
+      <p className="eyebrow">{t.eyebrow}</p>
+      <h2 className="mt-1 text-xl font-semibold tracking-tight">{t.title}</h2>
+      <p className="mt-1 text-sm text-muted">{t.body}</p>
       {!hasReviewLink && (
         <p className="mt-2 text-sm text-rose-dark">
-          Add your Google review link in{" "}
+          {t.missingLinkLead}{" "}
           <Link href="/app/settings" className="font-semibold underline">
-            Salon settings
+            {t.missingLinkLabel}
           </Link>{" "}
-          first so clients land straight on the review form.
+          {t.missingLinkRest}
         </p>
       )}
       <button
@@ -76,14 +75,14 @@ export default function ReviewBoosterStudio({
         disabled={busy}
         className="btn-primary mt-4 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {busy ? "Writing your kit…" : "Write my Review Booster kit"}
+        {busy ? t.submitting : t.submit}
       </button>
       {error && (
         <p className="mt-2 text-sm text-rose-dark" role="alert">
           {error}
         </p>
       )}
-      {notice && <p className="meta-line mt-3">{notice}</p>}
+      {notice && <p className="meta-line mt-3">{noticeText(locale, notice)}</p>}
       {items.length > 0 && (
         <div className="mt-5 grid gap-3 lg:grid-cols-3" aria-live="polite">
           {items.map((item) => (
@@ -103,7 +102,7 @@ export default function ReviewBoosterStudio({
               <div className="mt-3">
                 <CopyButton
                   text={`${item.body}\n\n${item.hashtags.join(" ")}`.trim()}
-                  label="Copy"
+                  label={t.copy}
                 />
               </div>
             </article>

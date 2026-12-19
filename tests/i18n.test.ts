@@ -14,6 +14,11 @@ import { getContentDictionary } from "../src/lib/messages/content.ts";
 import { getErrorsDictionary } from "../src/lib/messages/errors.ts";
 import { getLegalDictionary } from "../src/lib/messages/legal.ts";
 import { getMetaDictionary } from "../src/lib/messages/meta.ts";
+import { getRescueDictionary } from "../src/lib/messages/rescue.ts";
+import { getBoosterDictionary } from "../src/lib/messages/booster.ts";
+import { getSeasonalDictionary } from "../src/lib/messages/seasonal.ts";
+import { getPhotoDictionary } from "../src/lib/messages/photo.ts";
+import { getRebookDictionary } from "../src/lib/messages/rebook.ts";
 
 test("request locale precedence: explicit ?lang, saved cookie, Accept-Language", () => {
   assert.equal(LOCALE_COOKIE, "polisha_locale");
@@ -70,6 +75,11 @@ const DICTIONARIES = {
   errors: [getErrorsDictionary, getErrorsDictionary],
   legal: [getLegalDictionary, getLegalDictionary],
   meta: [getMetaDictionary, getMetaDictionary],
+  rescue: [getRescueDictionary, getRescueDictionary],
+  booster: [getBoosterDictionary, getBoosterDictionary],
+  seasonal: [getSeasonalDictionary, getSeasonalDictionary],
+  photo: [getPhotoDictionary, getPhotoDictionary],
+  rebook: [getRebookDictionary, getRebookDictionary],
 } as const;
 
 test("app dictionaries keep the same EN and VI structure", () => {
@@ -136,6 +146,30 @@ test("API error messages localize by error code/text and keep unknown detail", (
     "Some brand-specific server detail.",
   );
   assert.equal(apiErrorText("vi", null, "Lỗi chung."), "Lỗi chung.");
+  assert.equal(
+    apiErrorText(
+      "vi",
+      { message: "Google review link must start with http:// or https://" },
+      "fallback",
+    ),
+    "Link đánh giá Google phải bắt đầu bằng http:// hoặc https://",
+  );
+  assert.equal(
+    apiErrorText(
+      "vi",
+      { message: "Tell us when the chairs are open, e.g. today 2–5pm." },
+      "fallback",
+    ),
+    "Cho biết lúc tiệm có ghế trống, ví dụ hôm nay 2–5 giờ chiều.",
+  );
+  assert.equal(
+    apiErrorText(
+      "vi",
+      { message: "Add the client's name and last visit date." },
+      "fallback",
+    ),
+    "Hãy nhập tên khách và ngày khách đến gần nhất.",
+  );
 });
 
 test("common vocabulary helpers translate options and fall back safely", () => {

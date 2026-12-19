@@ -13,6 +13,7 @@ const en = {
   contentCalendar: "Content calendar",
   campaigns: "Campaigns",
   reviewReplies: "Review replies",
+  rebook: "Rebook reminders",
   library: "Library",
   salonSettings: "Salon settings",
 };
@@ -29,6 +30,7 @@ const vi: MetaDictionary = {
   contentCalendar: "Lịch nội dung",
   campaigns: "Chiến dịch",
   reviewReplies: "Trả lời đánh giá",
+  rebook: "Nhắc khách quay lại",
   library: "Thư viện",
   salonSettings: "Cài đặt tiệm",
 };

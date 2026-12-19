@@ -23,11 +23,10 @@ export default async function CreatePage() {
   const profile = getProfile(user.id);
   const used = getUsage(user.id, monthKey());
   const limit = monthlyLimit(user.plan);
-  const locale = await getRequestLocale();
 
   return (
     <>
-      <PhotoCaptionStudio locale={locale} />
+      <PhotoCaptionStudio />
       <SeasonalStrip />
       <CalendarStudio
         profileIncomplete={!hasSalonCore(profile)}

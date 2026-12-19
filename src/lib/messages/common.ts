@@ -232,6 +232,19 @@ const VI_MESSAGES: Record<string, string> = {
   "No billing account yet. Choose a paid plan first.":
     "Chưa có tài khoản thanh toán. Hãy chọn gói trả phí trước.",
   "Not found.": "Không tìm thấy.",
+  "Tell us when the chairs are open, e.g. today 2–5pm.":
+    "Cho biết lúc tiệm có ghế trống, ví dụ hôm nay 2–5 giờ chiều.",
+  "Add the client's name and last visit date.":
+    "Hãy nhập tên khách và ngày khách đến gần nhất.",
+  "Client not found.": "Không tìm thấy khách.",
+  "Google review link must start with http:// or https://":
+    "Link đánh giá Google phải bắt đầu bằng http:// hoặc https://",
+  "No client names found. One client per line works best.":
+    "Không tìm thấy tên khách nào. Mỗi dòng một khách là dễ nhất.",
+  "Paste your client list first.": "Hãy dán danh sách khách trước.",
+  "Please choose a JPG, PNG, or WebP photo of the finished set.":
+    "Hãy chọn ảnh JPG, PNG hoặc WebP của bộ móng đã hoàn thành.",
+  "That item was not found.": "Không tìm thấy nội dung đó.",
 };
 
 function normalizeMessage(message: string): string {

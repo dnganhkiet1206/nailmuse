@@ -7,7 +7,7 @@ import { getLandingDictionary } from "../src/lib/i18n.ts";
 import { getMetaDictionary } from "../src/lib/messages/meta.ts";
 import { noticeText } from "../src/lib/messages/common.ts";
 
-const LINK = "https://nailmuse.example/verify-email?token=abc123";
+const LINK = "https://polisha.example/verify-email?token=abc123";
 
 test("transactional emails follow recipient locale and keep the link intact", () => {
   const enVerify = verificationEmail("en", LINK, 24);
@@ -22,7 +22,7 @@ test("transactional emails follow recipient locale and keep the link intact", ()
   assert.ok(!viVerify.text.includes("Verify your Polisha AI email"));
   assert.ok(!viVerify.text.includes("If you did not create"));
 
-  const resetLink = "https://nailmuse.example/reset-password?token=xyz";
+  const resetLink = "https://polisha.example/reset-password?token=xyz";
   const enReset = passwordResetEmail("en", resetLink, 60);
   assert.equal(enReset.subject, "Reset your Polisha AI password");
   assert.ok(enReset.text.includes(resetLink));
@@ -108,5 +108,7 @@ test("SEO titles are localized for Vietnamese while English stays the default", 
   assert.equal(vi.contentCalendar, "Lịch nội dung");
   assert.equal(en.reviewReplies, "Review replies");
   assert.equal(vi.reviewReplies, "Trả lời đánh giá");
+  assert.equal(en.rebook, "Rebook reminders");
+  assert.equal(vi.rebook, "Nhắc khách quay lại");
   assert.notEqual(getLandingDictionary("en").meta.title, getLandingDictionary("vi").meta.title);
 });
