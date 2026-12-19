@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
-import type { FormEvent } from "react";
 import CopyButton from "./CopyButton";
 import FeedbackPrompt from "./FeedbackPrompt";
 import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
@@ -202,8 +201,7 @@ export default function CalendarStudio({
     );
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function generate() {
     setError("");
     setNotice("");
     if (platforms.length === 0) {
@@ -301,7 +299,7 @@ export default function CalendarStudio({
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">{t.header.eyebrow}</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="page-title mt-2">
             {t.header.title}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-muted">
@@ -325,7 +323,36 @@ export default function CalendarStudio({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="card space-y-6 p-6 sm:p-7">
+      <section className="card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div>
+          <h2 className="font-display text-2xl font-semibold tracking-tight">
+            {locale === "vi" ? "Tuần tới của bạn đã sẵn sàng" : "Your next week is ready to create"}
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            {locale === "vi"
+              ? "7 bài, đúng giọng và dịch vụ của tiệm. Không cần cấu hình gì thêm."
+              : "7 posts in your salon's voice, around your services. No setup needed."}
+          </p>
+        </div>
+        <button type="button" onClick={() => void generate()} disabled={loading || remaining === 0}
+          className="btn-primary shrink-0 px-6 py-3 text-base">
+          <SparklesIcon className="h-4 w-4" />
+          {loading ? t.actions.writing : locale === "vi" ? "Tạo tuần của tôi" : "Create my week"}
+        </button>
+      </section>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void generate();
+        }}
+        className="card space-y-6 p-6 sm:p-7"
+      >
+        <details>
+          <summary className="cursor-pointer text-sm font-semibold text-ink">
+            {locale === "vi" ? "Tùy chỉnh (không bắt buộc)" : "Customize (optional)"}
+          </summary>
+          <div className="mt-5 space-y-6">
         <fieldset>
           <legend className="label">{t.form.goalLegend}</legend>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -428,6 +455,9 @@ export default function CalendarStudio({
             />
           </div>
         </div>
+
+          </div>
+        </details>
 
         {error && (
           <div

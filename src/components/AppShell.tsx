@@ -23,8 +23,8 @@ import { getShellDictionary } from "@/lib/messages/shell";
 
 interface NavItem {
   href: string;
-  key: "overview" | "contentCalendar" | "campaigns" | "reviewReplies" | "library" | "salonSettings";
-  shortKey: "home" | "posts" | "campaigns" | "reviews" | "library" | "settings";
+  key: "overview" | "contentCalendar" | "campaigns" | "reviewReplies" | "rebook" | "library" | "salonSettings";
+  shortKey: "home" | "posts" | "campaigns" | "reviews" | "rebook" | "library" | "settings";
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
@@ -33,6 +33,7 @@ const NAV: NavItem[] = [
   { href: "/app/create", key: "contentCalendar", shortKey: "posts", icon: CalendarIcon },
   { href: "/app/campaigns", key: "campaigns", shortKey: "campaigns", icon: MegaphoneIcon },
   { href: "/app/reviews", key: "reviewReplies", shortKey: "reviews", icon: StarIcon },
+  { href: "/app/rebook", key: "rebook", shortKey: "rebook", icon: FolderIcon },
   { href: "/app/library", key: "library", shortKey: "library", icon: FolderIcon },
   { href: "/app/settings", key: "salonSettings", shortKey: "settings", icon: SettingsIcon },
 ];
@@ -340,7 +341,7 @@ export default function AppShell({
         className="print:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         <ul className="grid grid-cols-6">
-          {NAV.map((item) => {
+          {NAV.slice(0, 6).map((item) => {
             const active =
               item.href === "/app"
                 ? pathname === "/app"

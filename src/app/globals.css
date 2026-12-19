@@ -7,8 +7,8 @@
   --color-cream: #fdfcfa;
   --color-sand: #f4efe7;
   --color-blush: #f3e9dc;
-  --color-rose: #a97c50;
-  --color-rose-dark: #8a6238;
+  --color-rose: #9a5b6b;
+  --color-rose-dark: #7c4356;
   --color-plum: #171310;
   --color-ink: #16130f;
   --color-muted: #6f675c;
@@ -21,14 +21,9 @@ html {
 }
 
 body {
-  /* Warm salon backdrop: soft blush/gold glows over cream, fixed so
-     cards float on it while scrolling. */
-  background:
-    radial-gradient(60rem 34rem at 85% -10%, rgba(243, 233, 220, 0.8), transparent 60%),
-    radial-gradient(48rem 30rem at -10% 0%, rgba(244, 239, 231, 0.9), transparent 55%),
-    radial-gradient(40rem 26rem at 50% 115%, rgba(176, 141, 79, 0.1), transparent 60%),
-    var(--color-cream);
-  background-attachment: fixed;
+  /* Editorial luxury: flat warm white. No glows, no gradients — hierarchy
+     comes from type and spacing, not decoration. */
+  background: var(--color-cream);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -55,28 +50,28 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-plum px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-150 hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-2 min-h-11 rounded-xl bg-plum px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-150 hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-rose {
     @apply inline-flex items-center justify-center gap-2 rounded-lg bg-rose-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-150 hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-5 py-2.5 text-sm font-semibold text-ink transition duration-150 hover:border-rose hover:text-rose-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-2 min-h-11 rounded-xl border border-line bg-white px-5 py-2.5 text-sm font-semibold text-ink transition duration-150 hover:border-rose hover:text-rose-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-muted transition duration-150 hover:bg-sand hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-sm {
-    @apply min-h-10 px-3.5 py-2 text-xs;
+    @apply min-h-10 rounded-lg px-3.5 py-2 text-xs;
   }
   .input {
-    @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-muted outline-none transition duration-150 focus:border-rose focus:ring-2 focus:ring-rose/20 sm:text-sm;
+    @apply min-h-11 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-muted outline-none transition duration-150 focus:border-rose focus:ring-2 focus:ring-rose/20 sm:text-sm;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink;
   }
   .card {
-    @apply rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_1px_2px_rgba(22,19,15,0.05),0_12px_32px_-20px_rgba(22,19,15,0.28)];
+    @apply rounded-2xl border border-line/80 bg-white p-5 shadow-[0_1px_2px_rgba(22,19,15,0.04)];
   }
   .chip {
     @apply inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 text-xs font-medium text-ink transition duration-150 hover:border-rose hover:text-rose-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 active:scale-[0.97];
@@ -92,6 +87,9 @@ body {
   }
   .eyebrow {
     @apply text-xs font-semibold uppercase tracking-[0.12em] text-rose-dark;
+  }
+  .page-title {
+    @apply font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl;
   }
   .meta-line {
     @apply text-xs font-medium text-muted;

@@ -179,11 +179,39 @@ export default function RebookStudio({
     }
   }
 
+  const [batchBusy, setBatchBusy] = useState(false);
+  const dueClients = sorted.filter((c) => dueInfo(c).days <= 3).slice(0, 10);
+  const prepared = dueClients.filter((c) => messages[c.id]);
+
+  async function prepareBatch() {
+    if (batchBusy) return;
+    setBatchBusy(true);
+    setActionError("");
+    // Sequential, bounded at 10 — no parallel AI burst, no queue needed.
+    for (const client of dueClients) {
+      if (messages[client.id]) continue;
+      try {
+        const res = await fetch(`/api/clients/${client.id}/message`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data?.message) {
+          setMessages((prev) => ({ ...prev, [client.id]: String(data.message) }));
+        }
+      } catch {
+        /* keep going; owner can retry individually */
+      }
+    }
+    setBatchBusy(false);
+  }
+
   return (
     <div className="space-y-8">
       <header>
         <p className="eyebrow">{t.header.eyebrow}</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="page-title mt-2">
           {t.header.title}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">
@@ -196,6 +224,38 @@ export default function RebookStudio({
           )}
         </p>
       </header>
+
+      {dueClients.length > 0 && (
+        <section className="flex flex-col gap-3 rounded-2xl bg-plum p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-xl font-semibold tracking-tight">
+              {locale === "vi"
+                ? `${dueClients.length} khách cần nhắc`
+                : `${dueClients.length} client${dueClients.length === 1 ? "" : "s"} need attention`}
+            </h2>
+            <p className="mt-1 text-sm text-blush/90">
+              {locale === "vi"
+                ? "Chuẩn bị tất cả tin nhắn một lần. Bạn vẫn tự gửi và tự xác nhận đã liên hệ."
+                : "Prepare every reminder at once. You still send them and confirm contact yourself."}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <button type="button" onClick={() => void prepareBatch()} disabled={batchBusy}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-plum transition duration-150 hover:bg-blush active:scale-[0.98] disabled:opacity-50">
+              {batchBusy
+                ? locale === "vi" ? "Đang chuẩn bị…" : "Preparing…"
+                : locale === "vi" ? "Chuẩn bị tất cả tin nhắn" : "Prepare reminders"}
+            </button>
+            {prepared.length > 1 && (
+              <CopyButton
+                text={prepared.map((c) => `${c.name}: ${messages[c.id]}`).join("\n\n")}
+                label={locale === "vi" ? "Copy tất cả" : "Copy all"}
+                className="btn-secondary"
+              />
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="card p-5 sm:p-6" aria-label={t.add.aria}>
         <h2 className="text-lg font-semibold">{t.add.title}</h2>

@@ -10,7 +10,8 @@ import {
 } from "@/components/icons";
 import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
-import { countContentByKind, getProfile, getUsage, listContent } from "@/lib/db";
+import { countContentByKind, getProfile, getUsage, listClients, listContent } from "@/lib/db";
+import { todayIso } from "@/lib/dates";
 import { captionWithTags, contentToText } from "@/lib/format";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
 import { hasSalonCore } from "@/lib/profile";
@@ -85,13 +86,53 @@ export default async function DashboardPage() {
     },
   ];
   const nextStep = steps.find((s) => !s.done);
+
+  // One next best action from real data only — never invented metrics.
+  const horizon = new Date(`${todayIso()}T12:00:00`);
+  horizon.setDate(horizon.getDate() + 3);
+  const horizonIso = horizon.toISOString().slice(0, 10);
+  const dueClients = listClients(user.id).filter((c) => {
+    const due = new Date(`${c.lastVisit}T12:00:00`);
+    due.setDate(due.getDate() + c.cycleDays);
+    return due.toISOString().slice(0, 10) <= horizonIso;
+  }).length;
+  const vi = locale === "vi";
+  const nextAction =
+    dueClients > 0
+      ? {
+          title: vi
+            ? `${dueClients} khách đến hạn làm lại móng`
+            : `${dueClients} client${dueClients === 1 ? " is" : "s are"} due for a fill`,
+          body: vi
+            ? "Chuẩn bị tin nhắn nhắc trước khi khách đặt chỗ khác."
+            : "Prepare their reminders before they book somewhere else.",
+          href: "/app/rebook",
+          cta: vi ? "Chuẩn bị tin nhắn" : "Prepare reminders",
+        }
+      : readyPosts.length > 0
+        ? {
+            title: vi ? "Đăng bài đã sẵn sàng hôm nay" : "Post today's ready caption",
+            body: vi
+              ? `${readyPosts.length} bài đang chờ bên dưới — copy một bài và đăng.`
+              : `${readyPosts.length} post${readyPosts.length === 1 ? "" : "s"} waiting below — copy one and post it.`,
+            href: "/app/library",
+            cta: vi ? "Mở thư viện" : "Open library",
+          }
+        : {
+            title: vi ? "Viết bài cho tuần này" : "Create my week",
+            body: vi
+              ? "Một chạm, cả tuần caption sẵn sàng copy."
+              : "One click, a week of captions ready to copy.",
+            href: "/app/create",
+            cta: vi ? "Tạo tuần của tôi" : "Create my week",
+          };
   const doneCount = steps.filter((s) => s.done).length;
 
   return (
     <div className="space-y-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">
+          <h1 className="page-title">
             {profile.salonName
               ? t.greetingWithSalon(profile.salonName)
               : t.welcome}
@@ -107,6 +148,28 @@ export default async function DashboardPage() {
           {t.planUsage(planName(user.plan), used, limit)}
         </p>
       </header>
+
+      <section
+        aria-label={vi ? "Việc quan trọng nhất" : "Next best action"}
+        className="flex flex-col gap-3 rounded-2xl bg-plum p-5 text-white sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blush">
+            {vi ? "Việc quan trọng nhất" : "Next best action"}
+          </p>
+          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight">
+            {nextAction.title}
+          </h2>
+          <p className="mt-1 text-sm text-blush/90">{nextAction.body}</p>
+        </div>
+        <Link
+          href={nextAction.href}
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-plum transition duration-150 hover:bg-blush active:scale-[0.98]"
+        >
+          {nextAction.cta}
+          <ArrowRightIcon className="h-4 w-4" />
+        </Link>
+      </section>
 
       {nextStep && (
         <section
@@ -173,13 +236,24 @@ export default async function DashboardPage() {
       <section aria-label={t.readyToPost}>
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold tracking-tight">{t.readyToPost}</h2>
-          <Link
-            href="/app/library"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-rose-dark hover:underline"
-          >
-            {t.openLibrary}
-            <ArrowRightIcon className="h-4 w-4" />
-          </Link>
+          <div className="flex items-center gap-3">
+            {readyPosts.length > 1 && (
+              <CopyButton
+                text={readyPosts
+                  .map((i) => captionWithTags(i.body, i.hashtags))
+                  .join("\n\n---\n\n")}
+                label={vi ? "Copy tất cả" : "Copy all"}
+                className="btn-secondary btn-sm"
+              />
+            )}
+            <Link
+              href="/app/library"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-rose-dark hover:underline"
+            >
+              {t.openLibrary}
+              <ArrowRightIcon className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
 
         {readyPosts.length === 0 &&

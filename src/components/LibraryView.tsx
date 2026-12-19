@@ -275,7 +275,7 @@ export default function LibraryView({
     <div className="space-y-6">
       <header>
         <p className="eyebrow">{t.eyebrow}</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="page-title mt-2">
           {t.title}
         </h1>
         <p className="mt-2 max-w-xl text-sm text-muted">{t.description}</p>

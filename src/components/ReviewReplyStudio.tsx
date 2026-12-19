@@ -238,7 +238,7 @@ export default function ReviewReplyStudio({
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">{t.eyebrow}</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="page-title mt-2">
             {t.title}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-muted">{t.description}</p>
@@ -305,6 +305,11 @@ export default function ReviewReplyStudio({
           )}
         </div>
 
+        <details>
+          <summary className="cursor-pointer text-sm font-semibold text-ink">
+            {locale === "vi" ? "Thêm ngữ cảnh (không bắt buộc)" : "Add context (optional)"}
+          </summary>
+          <div className="mt-4 space-y-5">
         <div>
           <label htmlFor="reviewer-name" className="label">
             {t.form.reviewerName}
@@ -363,6 +368,8 @@ export default function ReviewReplyStudio({
           />
           <p className="mt-1.5 text-xs text-muted">{t.form.notesHelp}</p>
         </div>
+          </div>
+        </details>
 
         {error && (
           <div
