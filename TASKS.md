@@ -62,7 +62,7 @@ Cập nhật lần cuối: 18/12/2026.
 
 ## Đợt 18/12/2026 — song ngữ EN/VI toàn giao diện
 
-- Đã xong: nền locale `src/lib/i18n.ts` (`LOCALE_COOKIE=nm_lang`, `resolveLocale` ưu tiên `?lang` > cookie > Accept-Language), `getRequestLocale()` server-side, `LocaleProvider` + `LocaleSwitch` (EN | VI) trên app shell/auth/landing; root layout đọc locale, `<html lang>` đúng; landing `?lang=` vẫn shareable và ghi cookie.
+- Đã xong: nền locale `src/lib/i18n.ts` (`LOCALE_COOKIE=polisha_locale`, `resolveLocale` ưu tiên `?lang` > cookie > Accept-Language), `getRequestLocale()` server-side, `LocaleProvider` + `LocaleSwitch` (EN | VI) trên app shell/auth/landing; root layout đọc locale, `<html lang>` đúng; landing `?lang=` vẫn shareable và ghi cookie.
 - Dictionary tách theo khu vực: `common`, `auth`, `shell`, `overview`, `calendar`, `campaigns`, `reviews`, `library`, `settings`, `content`, `errors`, `legal`; EN là nguồn gốc, VI cùng shape (TS + test parity). Vocab mục tiêu/giọng văn/loại chiến dịch và lỗi API được map sang VI; lỗi API lạ giữ nguyên message gốc để không mất chi tiết.
 - Đã dịch: auth/login/signup/forgot/reset/verify-email, shell + banner demo/xác minh, overview, content calendar, campaigns, review replies, library (filter/nhóm thời gian/tìm kiếm), settings (hồ sơ/mật khẩu/gói/dữ liệu/xoá tài khoản), dialog sửa, feedback, copy/undo, error/not-found/loading. Trang privacy/terms giữ tiếng Anh + ghi chú VI rằng bản tiếng Anh là bản chính thức.
 - Giữ tiếng Anh có chủ đích: caption/nội dung AI hoặc template, title/hook/body đã lưu, ngày `Mon, Dec 21`, tên kênh/nền tảng/format, plan label, metadata title.

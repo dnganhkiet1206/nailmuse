@@ -66,7 +66,7 @@ Mọi route có quyền (yêu cầu session) và lọc dữ liệu theo `user_id
 2. SQLite + rate limit 1 tiến trình → phù hợp 1 VPS/Docker; cần Postgres/rate limit dùng chung nếu chạy nhiều instance.
 3. Stripe/Resend/AI đã nối code nhưng trong bản clone này chưa có khóa → chưa test vòng thật cho các tính năng AI mới (review reply/rebook/trí nhớ); mới kiểm bằng template/guardrail/unit test/build/smoke.
 4. `privacy`/`terms` là bản mẫu tiếng Anh, chưa luật sư rà soát.
-5. Giao diện đã song ngữ EN/VI (landing `?lang=vi`; app có nút EN | VI + cookie `nm_lang`). Bản dịch VI chưa được người bản ngữ rà soát; caption/nội dung AI vẫn tiếng Anh để đăng cho khách Mỹ.
+5. Giao diện đã song ngữ EN/VI (landing `?lang=vi`; app có nút EN | VI + cookie `polisha_locale`). Bản dịch VI chưa được người bản ngữ rà soát; caption/nội dung AI vẫn tiếng Anh để đăng cho khách Mỹ.
 6. Chưa tự đăng bài / tự gửi SMS-Email; chủ tiệm tự copy & đăng.
 7. Xác minh email đã nối code (Resend, cần key thật để test vòng thật); chưa có chính sách hoàn tiền hay bộ eval 15 case (đề xuất khi đổi prompt/model).
 8. `docs/MARKET_NOTES.md` mục 1.9–1.10 & 6 được chép lại từ tóm tắt 17/12/2026 (file gốc mất cùng ổ ngoài) — cần xác minh lại khi dùng cho bán hàng.
