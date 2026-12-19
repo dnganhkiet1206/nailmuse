@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { parseClientLines } from "../src/lib/clientImport.ts";
+
+test("parses name, service, ISO date lines", () => {
+  const { clients } = parseClientLines(
+    "Jessica M., Gel-X fill, 2026-11-26\nAnna, acrylic, 12/01/2026",
+    "2026-12-18",
+  );
+  assert.equal(clients.length, 2);
+  assert.deepEqual(clients[0], {
+    name: "Jessica M.",
+    service: "Gel-X fill",
+    lastVisit: "2026-11-26",
+    cycleDays: 21,
+  });
+  assert.equal(clients[1].lastVisit, "2026-12-01");
+});
+
+test("skips header, uses fallback date for plain names", () => {
+  const { clients } = parseClientLines(
+    "Name,Service,Last visit\nMaria\nLinh, gel",
+    "2026-12-18",
+    14,
+  );
+  assert.equal(clients.length, 2);
+  assert.equal(clients[0].lastVisit, "2026-12-18");
+  assert.equal(clients[0].cycleDays, 14);
+  assert.equal(clients[1].service, "gel");
+});
+
+test("handles POS-style rows with phone numbers", () => {
+  const { clients } = parseClientLines(
+    "Jessica M., (312) 555-0142, Gel-X fill, 2026-11-26\nAnna, 3125550199, acrylic, 2026-12-01",
+    "2026-12-18",
+  );
+  assert.equal(clients[0].name, "Jessica M.");
+  assert.equal(clients[0].service, "Gel-X fill");
+  assert.equal(clients[1].service, "acrylic");
+});

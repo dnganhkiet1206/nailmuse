@@ -36,6 +36,38 @@ export default function RebookStudio({
   const [error, setError] = useState("");
   const [messages, setMessages] = useState<Record<number, string>>({});
   const [msgBusy, setMsgBusy] = useState<number>(0);
+  const [importText, setImportText] = useState("");
+  const [importBusy, setImportBusy] = useState(false);
+  const [importResult, setImportResult] = useState("");
+
+  async function importClients() {
+    if (importBusy || !importText.trim()) return;
+    setImportBusy(true);
+    setImportResult("");
+    try {
+      const res = await fetch("/api/clients/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: importText, cycleDays }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setImportResult(data?.message || "Import failed. Try again.");
+        return;
+      }
+      setClients(data.clients as RebookClient[]);
+      setImportText("");
+      setImportResult(
+        `Imported ${data.imported} client${data.imported === 1 ? "" : "s"}` +
+          (data.duplicates ? `, skipped ${data.duplicates} already on your list` : "") +
+          ".",
+      );
+    } catch {
+      setImportResult("Network error. Try again.");
+    } finally {
+      setImportBusy(false);
+    }
+  }
 
   const sorted = useMemo(
     () =>
@@ -170,6 +202,44 @@ export default function RebookStudio({
           </div>
         </div>
         {error && <p className="mt-2 text-sm text-rose-dark" role="alert">{error}</p>}
+      </section>
+
+      <section className="card p-5 sm:p-6" aria-label="Import clients">
+        <h2 className="text-lg font-semibold">Already have a client list?</h2>
+        <p className="mt-1 text-sm text-muted">
+          Paste it here — one client per line, like{" "}
+          <span className="font-medium text-ink">
+            Jessica M., Gel-X fill, 2026-11-26
+          </span>
+          . Dates are optional; names alone work too. Or choose a CSV file
+          exported from your booking app.
+        </p>
+        <textarea
+          className="input mt-3 min-h-28"
+          value={importText}
+          maxLength={200000}
+          onChange={(e) => setImportText(e.target.value)}
+          placeholder={"Jessica M., Gel-X fill, 2026-11-26\nAnna, acrylic, 12/01/2026\nMaria"}
+          aria-label="Paste your client list"
+        />
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => void importClients()}
+            disabled={importBusy || !importText.trim()}
+            className="btn-primary disabled:cursor-not-allowed disabled:opacity-50">
+            {importBusy ? "Importing…" : "Import clients"}
+          </button>
+          <label className="btn-secondary cursor-pointer">
+            Choose CSV file
+            <input type="file" accept=".csv,.txt,text/csv,text/plain" className="sr-only"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void file.text().then(setImportText);
+              }} />
+          </label>
+          {importResult && (
+            <p className="text-sm text-ink" role="status">{importResult}</p>
+          )}
+        </div>
       </section>
 
       {sorted.length === 0 ? (
