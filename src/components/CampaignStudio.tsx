@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
-import type { FormEvent } from "react";
 import CopyButton from "./CopyButton";
 import FeedbackPrompt from "./FeedbackPrompt";
 import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
@@ -197,8 +196,20 @@ export default function CampaignStudio({
     };
   }, []);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const DEFAULT_CHANNEL: Record<CampaignTypeValue, CampaignChannel> = {
+    slow_day: "SMS",
+    win_back: "SMS",
+    rebook: "SMS",
+    review_request: "SMS",
+    holiday: "Instagram DM",
+    new_service: "Instagram DM",
+    referral: "Instagram DM",
+  };
+
+  async function generate(
+    typeOverride?: CampaignTypeValue,
+    channelOverride?: CampaignChannel,
+  ) {
     setError("");
     setNotice("");
     setLoading(true);
@@ -211,7 +222,12 @@ export default function CampaignStudio({
       const res = await fetch("/api/generate/campaign", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ campaignType, channel, offer, notes }),
+        body: JSON.stringify({
+          campaignType: typeOverride ?? campaignType,
+          channel: channelOverride ?? channel,
+          offer,
+          notes,
+        }),
       });
       const data = (await res.json().catch(() => null)) as CampaignResponse | null;
       if (!res.ok) {
@@ -300,7 +316,18 @@ export default function CampaignStudio({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="card space-y-6 p-6 sm:p-7">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void generate();
+        }}
+        className="card space-y-6 p-6 sm:p-7"
+      >
+        <p className="text-sm text-muted">
+          {locale === "vi"
+            ? "Chọn việc bạn cần — Polisha viết ngay, kênh gửi đã chọn sẵn hợp lý."
+            : "Pick what you need — Polisha writes it right away with a sensible channel."}
+        </p>
         <fieldset>
           <legend className="label">{t.form.typeLegend}</legend>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -308,7 +335,11 @@ export default function CampaignStudio({
               <button
                 key={type.value}
                 type="button"
-                onClick={() => setCampaignType(type.value)}
+                onClick={() => {
+                  setCampaignType(type.value);
+                  setChannel(DEFAULT_CHANNEL[type.value]);
+                  void generate(type.value, DEFAULT_CHANNEL[type.value]);
+                }}
                 aria-pressed={campaignType === type.value}
                 className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
                   campaignType === type.value

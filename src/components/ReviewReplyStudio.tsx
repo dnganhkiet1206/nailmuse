@@ -305,6 +305,11 @@ export default function ReviewReplyStudio({
           )}
         </div>
 
+        <details>
+          <summary className="cursor-pointer text-sm font-semibold text-ink">
+            {locale === "vi" ? "Thêm ngữ cảnh (không bắt buộc)" : "Add context (optional)"}
+          </summary>
+          <div className="mt-4 space-y-5">
         <div>
           <label htmlFor="reviewer-name" className="label">
             {t.form.reviewerName}
@@ -363,6 +368,8 @@ export default function ReviewReplyStudio({
           />
           <p className="mt-1.5 text-xs text-muted">{t.form.notesHelp}</p>
         </div>
+          </div>
+        </details>
 
         {error && (
           <div
