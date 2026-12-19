@@ -5,21 +5,22 @@ import type { FormEvent } from "react";
 import { CloseIcon } from "./icons";
 import { useFocusTrap } from "./useFocusTrap";
 import type { ContentItem } from "@/lib/types";
+import { useLocale } from "./LocaleProvider";
+import { apiErrorText, getCommonDictionary } from "@/lib/messages/common";
+import {
+  getContentDictionary,
+  type ContentDictionary,
+} from "@/lib/messages/content";
 
-function fieldLabels(item: ContentItem): { hook: string; body: string } {
-  if (item.kind === "post") {
-    return { hook: "Hook / first line", body: "Caption" };
-  }
-  if (item.kind === "reply") {
-    return { hook: "Label (for your library)", body: "Reply text" };
-  }
-  if (item.channel === "Email") {
-    return { hook: "Subject line", body: "Email body" };
-  }
-  if (item.channel === "SMS") {
-    return { hook: "Headline", body: "Text message" };
-  }
-  return { hook: "Headline", body: "Message" };
+function fieldLabels(
+  item: ContentItem,
+  t: ContentDictionary,
+): { hook: string; body: string } {
+  if (item.kind === "post") return t.edit.fields.post;
+  if (item.kind === "reply") return t.edit.fields.reply;
+  if (item.channel === "Email") return t.edit.fields.email;
+  if (item.channel === "SMS") return t.edit.fields.sms;
+  return t.edit.fields.other;
 }
 
 export default function EditContentDialog({
@@ -40,11 +41,14 @@ export default function EditContentDialog({
   const [bestTime, setBestTime] = useState(item.bestTime);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const { locale } = useLocale();
+  const t = getContentDictionary(locale);
+  const common = getCommonDictionary(locale);
 
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
   const isPost = item.kind === "post";
   const isCampaign = item.kind === "campaign";
-  const labels = fieldLabels(item);
+  const labels = fieldLabels(item, t);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -58,11 +62,11 @@ export default function EditContentDialog({
     event.preventDefault();
     setError("");
     if (!hook.trim()) {
-      setError(`${labels.hook} can’t be empty.`);
+      setError(t.edit.emptyError(labels.hook));
       return;
     }
     if (!body.trim()) {
-      setError(`${labels.body} can’t be empty.`);
+      setError(t.edit.emptyError(labels.body));
       return;
     }
     setSaving(true);
@@ -79,16 +83,17 @@ export default function EditContentDialog({
       });
       const data = (await res.json().catch(() => null)) as {
         item?: ContentItem;
+        error?: string;
         message?: string;
       } | null;
       if (!res.ok || !data?.item) {
-        setError(data?.message || "Could not save your changes. Please try again.");
+        setError(apiErrorText(locale, data, t.edit.saveError));
         return;
       }
       onSaved(data.item);
       onClose();
     } catch {
-      setError("Network error. Please try again.");
+      setError(common.errors.network);
     } finally {
       setSaving(false);
     }
@@ -98,7 +103,7 @@ export default function EditContentDialog({
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 p-4 py-8 backdrop-blur-sm sm:py-12">
       <button
         type="button"
-        aria-label="Close edit dialog"
+        aria-label={t.edit.closeDialog}
         className="fixed inset-0 cursor-default"
         onClick={onClose}
       />
@@ -112,22 +117,22 @@ export default function EditContentDialog({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="eyebrow">Edit before posting</p>
+            <p className="eyebrow">{t.edit.eyebrow}</p>
             <h2
               id="edit-dialog-title"
               className="mt-1 text-2xl font-semibold"
             >
               {isPost
-                ? "Edit post"
+                ? t.edit.titles.post
                 : isCampaign
-                  ? "Edit campaign"
-                  : "Edit review reply"}
+                  ? t.edit.titles.campaign
+                  : t.edit.titles.reply}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={common.actions.close}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-sand hover:text-ink"
           >
             <CloseIcon className="h-4 w-4" />
@@ -138,7 +143,7 @@ export default function EditContentDialog({
           {isCampaign && (
             <div>
               <label htmlFor="edit-title" className="label">
-                Campaign name (for your library)
+                {t.edit.campaignName}
               </label>
               <input
                 id="edit-title"
@@ -177,7 +182,7 @@ export default function EditContentDialog({
                     body.length > 300 ? "font-semibold text-rose-dark" : "text-muted"
                   }`}
                 >
-                  {body.length} / 300 characters
+                  {t.edit.smsCount(body.length)}
                 </span>
               )}
             </div>
@@ -197,7 +202,7 @@ export default function EditContentDialog({
             <>
               <div>
                 <label htmlFor="edit-hashtags" className="label">
-                  Hashtags
+                  {t.edit.hashtags}
                 </label>
                 <input
                   id="edit-hashtags"
@@ -208,14 +213,13 @@ export default function EditContentDialog({
                   onChange={(e) => setHashtags(e.target.value)}
                 />
                 <p className="mt-1.5 text-xs text-muted">
-                  Separate with spaces. Up to 12 tags; the # is added
-                  automatically.
+                  {t.edit.hashtagsHelp}
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-[1fr_150px]">
                 <div>
                   <label htmlFor="edit-visual" className="label">
-                    Visual idea
+                    {t.edit.visualIdea}
                   </label>
                   <input
                     id="edit-visual"
@@ -228,7 +232,7 @@ export default function EditContentDialog({
                 </div>
                 <div>
                   <label htmlFor="edit-time" className="label">
-                    Best time
+                    {t.edit.bestTime}
                   </label>
                   <input
                     id="edit-time"
@@ -246,7 +250,7 @@ export default function EditContentDialog({
 
           <div>
             <label htmlFor="edit-cta" className="label">
-              Call to action
+              {t.edit.cta}
             </label>
             <input
               id="edit-cta"
@@ -269,10 +273,10 @@ export default function EditContentDialog({
 
           <div className="flex flex-wrap justify-end gap-2 pt-1">
             <button type="button" onClick={onClose} className="btn-secondary">
-              Cancel
+              {common.actions.cancel}
             </button>
             <button type="submit" disabled={saving} className="btn-primary">
-              {saving ? "Saving…" : "Save changes"}
+              {saving ? common.actions.saving : t.edit.saveChanges}
             </button>
           </div>
         </form>

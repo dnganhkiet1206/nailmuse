@@ -3,7 +3,10 @@ import { NextResponse } from "next/server";
 import { isValidEmail, normalizeEmail } from "@/lib/auth";
 import { getUserWithHash, savePasswordReset } from "@/lib/db";
 import { isEmailConfigured, sendEmail } from "@/lib/email";
+import { passwordResetEmail } from "@/lib/emailTemplates";
 import { getStr, readJsonObject } from "@/lib/http";
+import { isLocale } from "@/lib/i18n";
+import { getRequestLocale } from "@/lib/locale.server";
 import { checkRateLimit, clientIp, rateLimitResponse } from "@/lib/ratelimit";
 import { siteUrl } from "@/lib/site";
 
@@ -63,22 +66,14 @@ export async function POST(req: Request) {
     new Date(Date.now() + RESET_MINUTES * 60 * 1000).toISOString(),
   );
   const link = `${siteUrl()}/reset-password?token=${token}`;
+  const locale = isLocale(body.locale)
+    ? body.locale
+    : await getRequestLocale();
   // Fire-and-forget: response timing must not reveal whether the account
   // exists, and a slow email provider must not hang the request.
   void sendEmail({
     to: email,
-    subject: "Reset your Polisha AI password",
-    text: [
-      "Hi,",
-      "",
-      `Use this link to choose a new Polisha AI password. It expires in ${RESET_MINUTES} minutes and can be used once:`,
-      "",
-      link,
-      "",
-      "If you did not ask for this, you can ignore this email — your password stays the same.",
-      "",
-      "— Polisha AI",
-    ].join("\n"),
+    ...passwordResetEmail(locale, link, RESET_MINUTES),
   });
   return generic;
 }

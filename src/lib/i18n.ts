@@ -1,14 +1,17 @@
-// Landing-page i18n foundation. English is the source of truth; the
-// Vietnamese dictionary must match its shape exactly (enforced by the
-// LandingDictionary type). Many US nail salons are Vietnamese-owned, so
-// the landing page can be read in Vietnamese via ?lang=vi. The app UI
-// itself stays English for now. Example posts in the sample-output
-// section intentionally stay English: they show what a salon would
-// publish to its US clients.
+// Locale foundation for the landing page and the app UI. English is the
+// source of truth; every Vietnamese dictionary must match its English
+// shape (enforced by the dictionary types and tests). Many US nail salons
+// are Vietnamese-owned, so the landing can be read via ?lang=vi and the
+// app via the EN/VI switch (persisted in a cookie). Example posts in the
+// landing sample-output section intentionally stay English: they show
+// what a salon would publish to its US clients — AI drafts always stay
+// English for the salon's American customers.
 
 export const LOCALES = ["en", "vi"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
+/** Remembers the salon owner's explicit EN/VI choice across visits. */
+export const LOCALE_COOKIE = "polisha_locale";
 
 export function isLocale(value: unknown): value is Locale {
   return value === "en" || value === "vi";
@@ -30,7 +33,23 @@ export function negotiateLocale(
   return DEFAULT_LOCALE;
 }
 
+/** Request precedence: explicit ?lang=, then saved cookie, then browser. */
+export function resolveLocale(input: {
+  explicit?: string | null;
+  cookie?: string | null;
+  acceptLanguage?: string | null;
+}): Locale {
+  if (isLocale(input.explicit)) return input.explicit;
+  if (isLocale(input.cookie)) return input.cookie;
+  return negotiateLocale(null, input.acceptLanguage);
+}
+
 const en = {
+  meta: {
+    title: "Polisha AI — AI Marketing Assistant for Nail Salons",
+    description:
+      "Polisha AI writes your social posts, promos, review requests and client win-backs in seconds — built for US nail salons. Works alongside your booking software.",
+  },
   nav: {
     skipToContent: "Skip to content",
     features: "Features",
@@ -41,7 +60,7 @@ const en = {
     startFree: "Start free",
   },
   hero: {
-    eyebrow: "AI marketing for nail salons",
+    eyebrow: "For US nail salons",
     titleLead: "A week of nail salon posts,",
     titleAccent: "written for you",
     body: "Polisha AI turns your salon details into a week of ready-to-post captions, promos, and client win-backs. You review, copy, and post — that’s it.",
@@ -177,7 +196,7 @@ const en = {
       },
       {
         q: "Does it post to Instagram or TikTok automatically?",
-        a: "Not yet. Polisha AI focuses on writing great content fast, so you stay in control of what goes out. Auto-posting and scheduling are on the roadmap.",
+        a: "No. Polisha AI focuses on writing great content fast, so you stay in control of what goes out. There is no auto-posting or scheduling — you copy each draft and post it yourself.",
       },
       {
         q: "What happens to my data?",
@@ -201,6 +220,11 @@ const en = {
 export type LandingDictionary = typeof en;
 
 const vi: LandingDictionary = {
+  meta: {
+    title: "Polisha AI — Trợ lý AI marketing cho tiệm nail",
+    description:
+      "Polisha AI viết bài đăng mạng xã hội, khuyến mãi, lời mời đánh giá và tin nhắn kéo khách cũ trong vài giây — dành riêng cho tiệm nail tại Mỹ. Dùng chung với phần mềm đặt lịch hiện có.",
+  },
   nav: {
     skipToContent: "Bỏ qua tới nội dung",
     features: "Tính năng",
@@ -348,7 +372,7 @@ const vi: LandingDictionary = {
       },
       {
         q: "Nó có tự đăng lên Instagram hay TikTok không?",
-        a: "Chưa. Polisha AI tập trung viết nội dung hay thật nhanh, để bạn luôn kiểm soát những gì được đăng. Tự động đăng và lên lịch đang nằm trong kế hoạch.",
+        a: "Không. Polisha AI tập trung viết nội dung hay thật nhanh để bạn luôn kiểm soát những gì được đăng. Hiện công cụ chưa tự động đăng hay lên lịch — bạn tự sao chép và đăng từng bài.",
       },
       {
         q: "Dữ liệu của tôi thì sao?",
@@ -374,40 +398,6 @@ const DICTIONARIES: Record<Locale, LandingDictionary> = { en, vi };
 export function getLandingDictionary(locale: Locale): LandingDictionary {
   return DICTIONARIES[locale];
 }
-
-/** App-shell strings. Content itself (captions) stays English for US clients. */
-export const APP_STRINGS = {
-  en: {
-    nav: ["Overview", "Content calendar", "Campaigns", "Review replies", "Library", "Salon settings"],
-    navShort: ["Home", "Posts", "Campaigns", "Reviews", "Library", "Settings"],
-    demoWorkspace: "Demo workspace",
-    logOut: "Log out",
-    loggingOut: "Logging out…",
-    demoBanner: "You’re in a demo workspace.",
-    demoBannerBody: "It clears automatically after 24 hours — create a free account to keep your own salon content.",
-    createFreeAccount: "Create free account",
-    readyToPost: "Ready to post",
-    openLibrary: "Open library",
-    planNextWeek: "Plan next week",
-    language: "Language",
-  },
-  vi: {
-    nav: ["Tổng quan", "Lịch bài đăng", "Chiến dịch", "Trả lời review", "Thư viện", "Cài đặt tiệm"],
-    navShort: ["Trang chủ", "Bài đăng", "Chiến dịch", "Review", "Thư viện", "Cài đặt"],
-    demoWorkspace: "Không gian dùng thử",
-    logOut: "Đăng xuất",
-    loggingOut: "Đang đăng xuất…",
-    demoBanner: "Bạn đang ở không gian dùng thử.",
-    demoBannerBody: "Dữ liệu tự xóa sau 24 giờ — tạo tài khoản miễn phí để giữ nội dung của tiệm bạn.",
-    createFreeAccount: "Tạo tài khoản miễn phí",
-    readyToPost: "Sẵn sàng đăng",
-    openLibrary: "Mở thư viện",
-    planNextWeek: "Lên lịch tuần tới",
-    language: "Ngôn ngữ",
-  },
-} as const;
-
-export const LOCALE_COOKIE = "polisha_locale";
 
 export const STUDIO_STRINGS = {
   en: {
@@ -457,36 +447,5 @@ export const STUDIO_STRINGS = {
     photoNoteLabel: "Muốn nhắc thêm gì không? (không bắt buộc)",
     writePhotoCaption: "Viết caption từ ảnh",
     writingPhotoCaption: "Đang viết caption…",
-  },
-} as const;
-
-export const PAGE_STRINGS = {
-  en: {
-    settingsEyebrow: "Salon settings",
-    settingsTitle: "Tell Polisha AI about your salon",
-    settingsBody:
-      "The more Polisha AI knows, the more every caption and campaign sounds like your salon — not a generic template.",
-    libraryEyebrow: "Library",
-    libraryTitle: "Everything you've written",
-    libraryBody:
-      "Every post and campaign you generate is saved here. Copy what you need, mark things as used once they're live, and keep your best ideas handy.",
-    reviewsEyebrow: "Review replies",
-    reviewsTitle: "Reply to Google reviews, calmly",
-    reviewsBody:
-      "Paste a review and get a short, polite public reply you copy and post yourself. We never offer refunds or discounts in replies, and never ask anyone to change a review.",
-  },
-  vi: {
-    settingsEyebrow: "Cài đặt tiệm",
-    settingsTitle: "Giới thiệu tiệm của bạn cho Polisha AI",
-    settingsBody:
-      "Polisha AI càng hiểu tiệm, caption và chiến dịch càng giống giọng của tiệm bạn — không phải mẫu chung chung.",
-    libraryEyebrow: "Thư viện",
-    libraryTitle: "Mọi nội dung bạn đã viết",
-    libraryBody:
-      "Mọi bài đăng và chiến dịch bạn tạo đều lưu ở đây. Copy thứ bạn cần, đánh dấu đã dùng khi đã đăng, và giữ những ý hay nhất trong tầm tay.",
-    reviewsEyebrow: "Trả lời review",
-    reviewsTitle: "Trả lời review Google thật bình tĩnh",
-    reviewsBody:
-      "Dán review vào, nhận câu trả lời công khai ngắn gọn, lịch sự để bạn tự copy đăng. Chúng tôi không bao giờ hứa hoàn tiền hay giảm giá trong câu trả lời, và không yêu cầu ai sửa review.",
   },
 } as const;

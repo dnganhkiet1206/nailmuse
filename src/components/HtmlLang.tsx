@@ -1,19 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
+import { persistLocaleCookie } from "./LocaleProvider";
+import type { Locale } from "@/lib/i18n";
 
 /**
- * The root layout renders <html lang="en"> and cannot see ?lang=vi, so the
- * Vietnamese landing syncs the document language client-side for screen
- * readers and translation tools. Restores "en" on unmount.
+ * Landing pages resolve their locale from ?lang= or Accept-Language, which
+ * the root layout cannot see. Sync <html lang>, persist the choice for the
+ * app, and let LocaleProvider take over on in-app navigation.
  */
-export default function HtmlLang({ lang }: { lang: string }) {
+export default function HtmlLang({ lang }: { lang: Locale }) {
   useEffect(() => {
-    const previous = document.documentElement.lang;
     document.documentElement.lang = lang;
-    return () => {
-      document.documentElement.lang = previous;
-    };
+    persistLocaleCookie(lang);
   }, [lang]);
   return null;
 }

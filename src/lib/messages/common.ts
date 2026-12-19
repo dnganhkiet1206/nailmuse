@@ -1,0 +1,291 @@
+import type { Locale } from "../i18n";
+
+// Shared UI vocabulary and helpers used across app screens. English is the
+// source of truth; `vi` must match its shape exactly.
+const en = {
+  actions: {
+    cancel: "Cancel",
+    close: "Close",
+    save: "Save",
+    saving: "Saving…",
+    saved: "Saved",
+    edit: "Edit",
+    delete: "Delete",
+    copy: "Copy",
+    copied: "Copied",
+    copyFailed: "Copy failed — select text manually",
+    undo: "Undo",
+    tryAgain: "Try again",
+    back: "Back",
+    loading: "Loading…",
+  },
+  errors: {
+    network: "Network error. Please try again.",
+    generic: "Something went wrong. Please try again.",
+  },
+  vocab: {
+    goals: {
+      more_bookings: "More bookings",
+      fill_slow_days: "Fill slow days",
+      grow_instagram: "Grow on social media",
+      win_back: "Win back lapsed clients",
+      holiday: "Holiday / seasonal promo",
+    },
+    tones: {
+      friendly: "Warm & friendly",
+      luxury: "Luxury & polished",
+      playful: "Fun & playful",
+      minimal: "Clean & minimal",
+    },
+    campaignTypes: {
+      slow_day: "Fill a slow day",
+      win_back: "Win back lapsed clients",
+      rebook: "Remind regulars to rebook",
+      review_request: "Ask for Google reviews",
+      holiday: "Holiday / seasonal promo",
+      new_service: "Announce a new service",
+      referral: "Refer-a-friend offer",
+    },
+    feedback: {
+      yes: "Yes, I'd use it",
+      edit: "Needs big edits",
+      no: "No",
+    },
+    kinds: {
+      post: "Social post",
+      campaign: "Campaign",
+      reply: "Review reply",
+    },
+  },
+};
+
+export type CommonDictionary = typeof en;
+
+const vi: CommonDictionary = {
+  actions: {
+    cancel: "Huỷ",
+    close: "Đóng",
+    save: "Lưu",
+    saving: "Đang lưu…",
+    saved: "Đã lưu",
+    edit: "Sửa",
+    delete: "Xoá",
+    copy: "Sao chép",
+    copied: "Đã sao chép",
+    copyFailed: "Sao chép thất bại — hãy chọn văn bản thủ công",
+    undo: "Hoàn tác",
+    tryAgain: "Thử lại",
+    back: "Quay lại",
+    loading: "Đang tải…",
+  },
+  errors: {
+    network: "Lỗi mạng. Vui lòng thử lại.",
+    generic: "Đã có lỗi xảy ra. Vui lòng thử lại.",
+  },
+  vocab: {
+    goals: {
+      more_bookings: "Thêm lượt đặt lịch",
+      fill_slow_days: "Lấp ngày vắng khách",
+      grow_instagram: "Tăng trưởng trên mạng xã hội",
+      win_back: "Kéo khách cũ quay lại",
+      holiday: "Khuyến mãi lễ / theo mùa",
+    },
+    tones: {
+      friendly: "Ấm áp & thân thiện",
+      luxury: "Sang trọng & chỉn chu",
+      playful: "Vui tươi & tinh nghịch",
+      minimal: "Gọn gàng & tối giản",
+    },
+    campaignTypes: {
+      slow_day: "Lấp ngày vắng khách",
+      win_back: "Kéo khách cũ quay lại",
+      rebook: "Nhắc khách quen đặt lịch lại",
+      review_request: "Mời khách đánh giá Google",
+      holiday: "Khuyến mãi lễ / theo mùa",
+      new_service: "Giới thiệu dịch vụ mới",
+      referral: "Ưu đãi giới thiệu bạn bè",
+    },
+    feedback: {
+      yes: "Có, tôi sẽ dùng",
+      edit: "Cần sửa nhiều",
+      no: "Không",
+    },
+    kinds: {
+      post: "Bài đăng",
+      campaign: "Chiến dịch",
+      reply: "Trả lời đánh giá",
+    },
+  },
+};
+
+const DICTIONARIES: Record<Locale, CommonDictionary> = { en, vi };
+
+export function getCommonDictionary(locale: Locale): CommonDictionary {
+  return DICTIONARIES[locale];
+}
+
+function lookup(locale: Locale, group: keyof CommonDictionary["vocab"], value: string): string {
+  const table = getCommonDictionary(locale).vocab[group] as Record<string, string>;
+  return table[value] ?? value;
+}
+
+export function goalText(locale: Locale, value: string): string {
+  return lookup(locale, "goals", value);
+}
+export function toneText(locale: Locale, value: string): string {
+  return lookup(locale, "tones", value);
+}
+export function campaignTypeText(locale: Locale, value: string): string {
+  return lookup(locale, "campaignTypes", value);
+}
+export function feedbackText(locale: Locale, value: string): string {
+  return lookup(locale, "feedback", value);
+}
+export function kindText(locale: Locale, value: string): string {
+  return lookup(locale, "kinds", value);
+}
+
+// Server API routes return stable `error` codes plus an English `message`.
+// The app shows the matching Vietnamese line when the UI is in VI; unknown
+// or dynamic messages fall back to the server text (English) so no detail
+// is lost.
+const VI_MESSAGES: Record<string, string> = {
+  "Invalid request.": "Yêu cầu không hợp lệ.",
+  "Please enter a valid email address.": "Vui lòng nhập địa chỉ email hợp lệ.",
+  "Please log in.": "Vui lòng đăng nhập.",
+  "Please log in first.": "Vui lòng đăng nhập trước.",
+  "Email and password are required.": "Vui lòng nhập email và mật khẩu.",
+  "Email or password is incorrect.": "Email hoặc mật khẩu không đúng.",
+  "Current password is incorrect.": "Mật khẩu hiện tại không đúng.",
+  "Password changes are turned off in the demo workspace.":
+    "Không thể đổi mật khẩu trong không gian demo.",
+  "Enter your current password.": "Vui lòng nhập mật khẩu hiện tại.",
+  "New password must be different from your current password.":
+    "Mật khẩu mới phải khác mật khẩu hiện tại.",
+  "Enter your current password to delete your account.":
+    "Nhập mật khẩu hiện tại để xoá tài khoản.",
+  "Demo workspaces can't be deleted here. They're cleared automatically after 24 hours.":
+    "Không thể xoá không gian demo tại đây. Không gian demo tự động được xoá sau 24 giờ.",
+  "You have an active paid plan but billing is unreachable. Cancel it from Manage billing first, then delete.":
+    "Tài khoản đang có gói trả phí nhưng không kết nối được thanh toán. Hãy huỷ gói trong Quản lý thanh toán trước, rồi xoá tài khoản.",
+  "We could not cancel your subscription, so the account was not deleted. Cancel from Manage billing and try again.":
+    "Không thể huỷ gói đăng ký nên tài khoản chưa bị xoá. Hãy huỷ trong Quản lý thanh toán rồi thử lại.",
+  "An account with this email already exists. Try logging in.":
+    "Email này đã có tài khoản. Hãy thử đăng nhập.",
+  "Please use your salon's real email so you can recover your account.":
+    "Vui lòng dùng email thật của tiệm để có thể khôi phục tài khoản.",
+  "This verification link is invalid or expired.":
+    "Liên kết xác minh này không hợp lệ hoặc đã hết hạn.",
+  "This verification link is invalid or expired. Request a new one from the app.":
+    "Liên kết xác minh này không hợp lệ hoặc đã hết hạn. Hãy yêu cầu liên kết mới trong ứng dụng.",
+  "This reset link is invalid or expired.":
+    "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.",
+  "This reset link is invalid, expired, or already used.":
+    "Liên kết đặt lại mật khẩu không hợp lệ, đã hết hạn hoặc đã được dùng.",
+  "Password updated. Log in with your new password.":
+    "Đã cập nhật mật khẩu. Hãy đăng nhập bằng mật khẩu mới.",
+  "If an account exists for that email, a password reset link is on its way.":
+    "Nếu email này có tài khoản, liên kết đặt lại mật khẩu đang được gửi tới.",
+  "Email sending is not set up yet.": "Tính năng gửi email chưa được thiết lập.",
+  "We couldn’t send the email right now. Please try again in a moment.":
+    "Chưa gửi được email lúc này. Vui lòng thử lại sau giây lát.",
+  "Password reset email is not set up yet. Please contact support to regain access.":
+    "Tính năng gửi email đặt lại mật khẩu chưa được thiết lập. Vui lòng liên hệ hỗ trợ để lấy lại quyền truy cập.",
+  "Too many attempts. Please wait a few minutes and try again.":
+    "Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.",
+  "Booking link must start with http:// or https://":
+    "Link đặt lịch phải bắt đầu bằng http:// hoặc https://",
+  "A generation is already running. Wait for it to finish.":
+    "Đang có một lượt tạo nội dung chạy dở. Vui lòng đợi hoàn tất.",
+  "Star rating must be a whole number from 1 to 5.":
+    "Số sao phải là số nguyên từ 1 đến 5.",
+  "Please paste the review text (5–1200 characters).":
+    "Vui lòng dán nội dung đánh giá (5–1200 ký tự).",
+  "Please choose a valid channel.": "Vui lòng chọn kênh hợp lệ.",
+  "Please choose a valid campaign type.": "Vui lòng chọn loại chiến dịch hợp lệ.",
+  "Please choose a valid goal.": "Vui lòng chọn mục tiêu hợp lệ.",
+  "Start date must be a valid date.": "Ngày bắt đầu phải là ngày hợp lệ.",
+  "Days must be between 1 and 14.": "Số ngày phải từ 1 đến 14.",
+  "Pick at least one platform.": "Vui lòng chọn ít nhất một nền tảng.",
+  "Send a status or feedback value.": "Thiếu trạng thái hoặc đánh giá phản hồi.",
+  "Status must be 'new' or 'used'.": "Trạng thái phải là 'new' hoặc 'used'.",
+  "Feedback must be 'yes', 'edit', or 'no'.":
+    "Phản hồi phải là 'yes', 'edit' hoặc 'no'.",
+  "The headline or subject can't be empty.": "Tiêu đề không được để trống.",
+  "The message can't be empty.": "Nội dung tin nhắn không được để trống.",
+  "Hashtags must be a list or text.": "Hashtag phải là danh sách hoặc văn bản.",
+  "Item not found.": "Không tìm thấy nội dung.",
+  "Invalid item id.": "Mã nội dung không hợp lệ.",
+  "You are already on this plan.": "Bạn đang dùng gói này rồi.",
+  "You already have an active subscription. Use Manage billing to change plans — Stripe will prorate the difference.":
+    "Bạn đã có gói đăng ký đang hoạt động. Dùng Quản lý thanh toán để đổi gói — Stripe sẽ tính chênh lệch theo tỷ lệ.",
+  "Create a free account before choosing a paid plan.":
+    "Hãy tạo tài khoản miễn phí trước khi chọn gói trả phí.",
+  "Billing is not connected yet, so no card will be charged.":
+    "Thanh toán chưa được kết nối nên bạn chưa bị trừ tiền.",
+  "Billing is not connected yet.": "Thanh toán chưa được kết nối.",
+  "Could not start checkout. Try again.":
+    "Không thể bắt đầu thanh toán. Vui lòng thử lại.",
+  "Could not open billing. Try again.":
+    "Không thể mở trang thanh toán. Vui lòng thử lại.",
+  "Choose the Starter or Pro plan.": "Hãy chọn gói Starter hoặc Pro.",
+  "No billing account yet. Choose a paid plan first.":
+    "Chưa có tài khoản thanh toán. Hãy chọn gói trả phí trước.",
+  "Not found.": "Không tìm thấy.",
+};
+
+function normalizeMessage(message: string): string {
+  return message.replace(/[’‘]/g, "'").trim();
+}
+
+// Template/AI fallback notices returned by the generate endpoints. They are
+// informational (not errors), so they get their own lookup.
+const VI_NOTICES: Record<string, string> = {
+  "Written with Polisha AI's built-in nail salon templates. Every line is editable before you post.":
+    "Được viết bằng mẫu soạn sẵn cho tiệm nail của Polisha AI. Bạn có thể sửa mọi dòng trước khi đăng.",
+  "Live AI writing was unavailable just now, so we used built-in templates instead. You can edit every line before posting.":
+    "Tính năng viết bằng AI trực tiếp lúc này không khả dụng nên chúng tôi dùng mẫu soạn sẵn thay thế. Bạn có thể sửa mọi dòng trước khi đăng.",
+  "Live AI writing was unavailable or didn't pass our safety check just now, so we used a safe built-in template instead. You can edit it before posting.":
+    "Tính năng viết bằng AI trực tiếp lúc này không khả dụng hoặc chưa vượt qua bước kiểm tra an toàn nên chúng tôi dùng mẫu an toàn có sẵn thay thế. Bạn có thể sửa lại trước khi đăng.",
+};
+
+/** Localizes a known informational generation notice for display. */
+export function noticeText(locale: Locale, notice: string): string {
+  if (locale === "en") return notice;
+  const trimmed = notice.trim();
+  return VI_NOTICES[normalizeMessage(trimmed)] ?? trimmed;
+}
+
+export interface ApiErrorPayload {
+  error?: string;
+  message?: string;
+}
+
+/** Localizes a failed API response for display in the current UI language. */
+export function apiErrorText(
+  locale: Locale,
+  data: ApiErrorPayload | null | undefined,
+  fallback: string,
+): string {
+  const message = data?.message?.trim();
+  if (locale === "en") return message || fallback;
+  if (!message) return fallback;
+
+  const normalized = normalizeMessage(message);
+  const exact = VI_MESSAGES[normalized];
+  if (exact) return exact;
+
+  const passwordMin = normalized.match(/^(?:New password|Password) must be at least (\d+) characters\.$/);
+  if (passwordMin) return `Mật khẩu phải có ít nhất ${passwordMin[1]} ký tự.`;
+  const passwordMax = normalized.match(/^(?:New password|Password) must be at most (\d+) characters\.$/);
+  if (passwordMax) return `Mật khẩu tối đa ${passwordMax[1]} ký tự.`;
+
+  const limit = normalized.match(
+    /^You've used all (\d+) generations this month on the (\w+) plan\. Upgrade to keep creating\.$/,
+  );
+  if (limit) {
+    return `Bạn đã dùng hết ${limit[1]} lượt trong tháng này ở gói ${limit[2]}. Nâng cấp để tiếp tục tạo nội dung.`;
+  }
+
+  return message || fallback;
+}

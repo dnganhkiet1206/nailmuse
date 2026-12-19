@@ -14,6 +14,7 @@ export interface FaqItem {
 export function buildLandingJsonLd(
   locale: "en" | "vi",
   faqItems: FaqItem[],
+  description = "AI marketing assistant for US nail salons: social posts, promos, review requests and client win-backs in seconds.",
 ): Record<string, unknown>[] {
   const url = siteUrl();
   const app = {
@@ -24,8 +25,7 @@ export function buildLandingJsonLd(
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     inLanguage: locale === "vi" ? "vi" : "en",
-    description:
-      "AI marketing assistant for US nail salons: social posts, promos, review requests and client win-backs in seconds.",
+    description,
     offers: PLANS.map((plan) => ({
       "@type": "Offer",
       name: plan.name,

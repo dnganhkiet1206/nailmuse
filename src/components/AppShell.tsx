@@ -17,22 +17,24 @@ import {
   StarIcon,
 } from "./icons";
 import { useFocusTrap } from "./useFocusTrap";
-import { APP_STRINGS, LOCALE_COOKIE, type Locale } from "@/lib/i18n";
+import LocaleSwitch from "./LocaleSwitch";
+import { useLocale } from "./LocaleProvider";
+import { getShellDictionary } from "@/lib/messages/shell";
 
 interface NavItem {
   href: string;
-  label: string;
-  short: string;
+  key: "overview" | "contentCalendar" | "campaigns" | "reviewReplies" | "library" | "salonSettings";
+  shortKey: "home" | "posts" | "campaigns" | "reviews" | "library" | "settings";
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
 const NAV: NavItem[] = [
-  { href: "/app", label: "Overview", short: "Home", icon: HomeIcon },
-  { href: "/app/create", label: "Content calendar", short: "Posts", icon: CalendarIcon },
-  { href: "/app/campaigns", label: "Campaigns", short: "Campaigns", icon: MegaphoneIcon },
-  { href: "/app/reviews", label: "Review replies", short: "Reviews", icon: StarIcon },
-  { href: "/app/library", label: "Library", short: "Library", icon: FolderIcon },
-  { href: "/app/settings", label: "Salon settings", short: "Settings", icon: SettingsIcon },
+  { href: "/app", key: "overview", shortKey: "home", icon: HomeIcon },
+  { href: "/app/create", key: "contentCalendar", shortKey: "posts", icon: CalendarIcon },
+  { href: "/app/campaigns", key: "campaigns", shortKey: "campaigns", icon: MegaphoneIcon },
+  { href: "/app/reviews", key: "reviewReplies", shortKey: "reviews", icon: StarIcon },
+  { href: "/app/library", key: "library", shortKey: "library", icon: FolderIcon },
+  { href: "/app/settings", key: "salonSettings", shortKey: "settings", icon: SettingsIcon },
 ];
 
 export function BrandMark({ light = false }: { light?: boolean }) {
@@ -68,8 +70,6 @@ function SidebarContent({
   planLabel,
   isDemo,
   loggingOut,
-  locale,
-  onLocale,
   onNavigate,
   onLogout,
 }: {
@@ -79,12 +79,11 @@ function SidebarContent({
   planLabel: string;
   isDemo: boolean;
   loggingOut: boolean;
-  locale: Locale;
-  onLocale: (locale: Locale) => void;
   onNavigate?: () => void;
   onLogout: () => void;
 }) {
-  const s = APP_STRINGS[locale];
+  const { locale } = useLocale();
+  const t = getShellDictionary(locale);
   return (
     <div className="flex h-full flex-col">
       <div className="px-5 pb-6 pt-6">
@@ -92,15 +91,19 @@ function SidebarContent({
           <BrandMark />
         </Link>
         <p className="mt-4 truncate text-sm font-semibold text-ink">
-          {salonName || "Your salon"}
+          {salonName || t.yourSalon}
         </p>
         <p className="meta-line mt-1">
-          {planLabel} plan{isDemo ? ` · ${s.demoWorkspace}` : ""}
+          {t.planSuffix(planLabel)}
+          {isDemo ? ` · ${t.demoWorkspace}` : ""}
         </p>
+        <div className="mt-3">
+          <LocaleSwitch />
+        </div>
       </div>
 
       <nav className="flex-1 space-y-1 px-3">
-        {NAV.map((item, index) => {
+        {NAV.map((item) => {
           const active =
             item.href === "/app"
               ? pathname === "/app"
@@ -119,33 +122,16 @@ function SidebarContent({
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              {s.nav[index]}
+              {t.nav[item.key]}
             </Link>
           );
         })}
       </nav>
 
       <div className="border-t border-line px-5 py-4">
-        <p className="truncate text-xs text-muted" title={isDemo ? undefined : email}>
-          {isDemo ? s.demoWorkspace : email}
+        <p className="truncate text-xs text-muted" title={email}>
+          {email}
         </p>
-        <div className="mt-3 flex items-center gap-2 text-sm" aria-label={s.language}>
-          {(["en", "vi"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => onLocale(option)}
-              aria-pressed={locale === option}
-              className={`rounded-full px-2.5 py-1 text-xs font-semibold transition ${
-                locale === option
-                  ? "bg-plum text-white"
-                  : "text-muted hover:bg-sand hover:text-ink"
-              }`}
-            >
-              {option === "en" ? "EN" : "VI"}
-            </button>
-          ))}
-        </div>
         <button
           type="button"
           onClick={onLogout}
@@ -153,7 +139,7 @@ function SidebarContent({
           className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-muted transition hover:text-rose-dark disabled:opacity-50"
         >
           <LogOutIcon className="h-4 w-4" />
-          {loggingOut ? s.loggingOut : s.logOut}
+          {loggingOut ? t.loggingOut : t.logOut}
         </button>
       </div>
     </div>
@@ -167,7 +153,6 @@ export default function AppShell({
   salonName,
   isDemo,
   needsVerification = false,
-  initialLocale = "en",
 }: {
   children: ReactNode;
   email: string;
@@ -175,23 +160,16 @@ export default function AppShell({
   salonName: string;
   isDemo: boolean;
   needsVerification?: boolean;
-  initialLocale?: Locale;
 }) {
-  const [verifyState, setVerifyState] = useState<"idle" | "sending" | "sent">(
-    "idle",
-  );
+  const [verifyState, setVerifyState] = useState<
+    "idle" | "sending" | "sent" | "error"
+  >("idle");
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [locale, setLocale] = useState<Locale>(initialLocale);
-  const s = APP_STRINGS[locale];
-
-  function handleLocale(next: Locale) {
-    setLocale(next);
-    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
-    router.refresh();
-  }
+  const { locale } = useLocale();
+  const t = getShellDictionary(locale);
   const menuRef = useFocusTrap<HTMLDivElement>(menuOpen);
 
   useEffect(() => {
@@ -229,8 +207,6 @@ export default function AppShell({
           planLabel={planLabel}
           isDemo={isDemo}
           loggingOut={loggingOut}
-          locale={locale}
-          onLocale={handleLocale}
           onLogout={handleLogout}
         />
       </aside>
@@ -239,23 +215,26 @@ export default function AppShell({
         <Link href="/app" className="inline-flex">
           <BrandMark />
         </Link>
-        <button
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink"
-          aria-label="Open menu"
-          aria-expanded={menuOpen}
-          aria-haspopup="dialog"
-        >
-          <MenuIcon className="h-5 w-5" />
-        </button>
+        <div className="flex items-center gap-3">
+          <LocaleSwitch />
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink"
+            aria-label={t.openMenu}
+            aria-expanded={menuOpen}
+            aria-haspopup="dialog"
+          >
+            <MenuIcon className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <button
             type="button"
-            aria-label="Close menu"
+            aria-label={t.closeMenu}
             className="absolute inset-0 bg-ink/40"
             onClick={() => setMenuOpen(false)}
           />
@@ -264,7 +243,7 @@ export default function AppShell({
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            aria-label="Navigation menu"
+            aria-label={t.navigationMenu}
             className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-2xl"
           >
             <button
@@ -272,7 +251,7 @@ export default function AppShell({
               onClick={() => setMenuOpen(false)}
               autoFocus
               className="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-sand"
-              aria-label="Close menu"
+              aria-label={t.closeMenu}
             >
               <CloseIcon className="h-5 w-5" />
             </button>
@@ -283,8 +262,6 @@ export default function AppShell({
               planLabel={planLabel}
               isDemo={isDemo}
               loggingOut={loggingOut}
-              locale={locale}
-              onLocale={handleLocale}
               onNavigate={() => setMenuOpen(false)}
               onLogout={handleLogout}
             />
@@ -297,7 +274,7 @@ export default function AppShell({
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-plum focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
         >
-          Skip to content
+          {t.skipToContent}
         </a>
         <main
           id="main-content"
@@ -306,39 +283,47 @@ export default function AppShell({
           {isDemo && (
             <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-plum">
-                <span className="font-semibold">{s.demoBanner}</span>{" "}
-                {s.demoBannerBody}
+                <span className="font-semibold">{t.demoBanner.lead}</span>{" "}
+                {t.demoBanner.rest}
               </p>
               <Link href="/signup" className="btn-primary btn-sm shrink-0">
-                {s.createFreeAccount}
+                {t.demoBanner.cta}
               </Link>
             </div>
           )}
           {needsVerification && (
             <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-gold/50 bg-sand/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
               <p className="text-sm text-ink">
-                <span className="font-semibold">Verify your email</span> to
-                unlock live AI writing. We sent a link to {email} — drafts
-                use templates until then.
+                <span className="font-semibold">{t.verifyBanner.lead}</span>
+                {t.verifyBanner.rest(email)}
               </p>
-              <button
-                type="button"
-                disabled={verifyState !== "idle"}
-                onClick={async () => {
-                  setVerifyState("sending");
-                  const res = await fetch("/api/auth/resend-verification", {
-                    method: "POST",
-                  }).catch(() => null);
-                  setVerifyState(res?.ok ? "sent" : "idle");
-                }}
-                className="btn-secondary btn-sm shrink-0"
-              >
-                {verifyState === "sent"
-                  ? "Link sent"
-                  : verifyState === "sending"
-                    ? "Sending…"
-                    : "Resend link"}
-              </button>
+              {verifyState === "error" && (
+                <p role="alert" className="mt-1.5 text-xs font-medium text-rose-dark">
+                  {t.verifyBanner.failed}
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              disabled={verifyState === "sending"}
+              onClick={async () => {
+                setVerifyState("sending");
+                const res = await fetch("/api/auth/resend-verification", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ locale }),
+                }).catch(() => null);
+                setVerifyState(res?.ok ? "sent" : "error");
+              }}
+              className="btn-secondary btn-sm shrink-0"
+            >
+              {verifyState === "sent"
+                ? t.verifyBanner.sent
+                : verifyState === "sending"
+                  ? t.verifyBanner.sending
+                  : t.verifyBanner.resend}
+            </button>
             </div>
           )}
           {children}
@@ -347,11 +332,11 @@ export default function AppShell({
 
       {/* Bottom nav: thumb-reachable between clients on a phone. */}
       <nav
-        aria-label="Primary"
+        aria-label={t.navPrimary}
         className="print:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         <ul className="grid grid-cols-6">
-          {NAV.map((item, index) => {
+          {NAV.map((item) => {
             const active =
               item.href === "/app"
                 ? pathname === "/app"
@@ -367,7 +352,7 @@ export default function AppShell({
                   }`}
                 >
                   <Icon className="h-5 w-5" />
-                  {s.navShort[index]}
+                  {t.navShort[item.shortKey]}
                 </Link>
               </li>
             );

@@ -1,7 +1,5 @@
 "use client";
 
-import { STUDIO_STRINGS, type Locale } from "@/lib/i18n";
-
 import Link from "next/link";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import type { FormEvent } from "react";
@@ -11,7 +9,13 @@ import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
 import { ArrowRightIcon, SparklesIcon } from "./icons";
+import { useLocale } from "./LocaleProvider";
 import { captionWithTags, contentToText } from "@/lib/format";
+import { apiErrorText, noticeText, goalText, toneText } from "@/lib/messages/common";
+import {
+  getCalendarDictionary,
+  type CalendarDictionary,
+} from "@/lib/messages/calendar";
 import {
   GOALS,
   PLATFORMS,
@@ -32,22 +36,18 @@ interface CalendarResponse {
   message?: string;
 }
 
-const LOADING_STEPS = [
-  "Reading your salon profile…",
-  "Writing hooks and captions…",
-  "Choosing hashtags and posting times…",
-];
-
 const DAY_OPTIONS = [1, 3, 5, 7, 10, 14];
 
 function PostCard({
   post,
+  t,
   onEdit,
   onToggle,
   onDelete,
   onFeedback,
 }: {
   post: ContentItem;
+  t: CalendarDictionary;
   onEdit: (post: ContentItem) => void;
   onToggle: (post: ContentItem) => void;
   onDelete: (post: ContentItem) => void;
@@ -69,7 +69,7 @@ function PostCard({
         <span className="pill-plum">{post.format}</span>
         {post.status === "used" && (
           <span className="ml-auto text-[11px] font-semibold uppercase tracking-wider text-rose-dark">
-            Used
+            {t.card.used}
           </span>
         )}
       </div>
@@ -90,7 +90,7 @@ function PostCard({
         {post.visualIdea && (
           <div>
             <dt className="font-semibold uppercase tracking-wider text-muted">
-              Visual idea
+              {t.card.visualIdea}
             </dt>
             <dd className="mt-0.5 leading-relaxed text-ink">
               {post.visualIdea}
@@ -101,7 +101,7 @@ function PostCard({
           {post.cta && (
             <div>
               <dt className="font-semibold uppercase tracking-wider text-muted">
-                CTA
+                {t.card.cta}
               </dt>
               <dd className="mt-0.5 text-ink">{post.cta}</dd>
             </div>
@@ -109,7 +109,7 @@ function PostCard({
           {post.bestTime && (
             <div>
               <dt className="font-semibold uppercase tracking-wider text-muted">
-                Best time
+                {t.card.bestTime}
               </dt>
               <dd className="mt-0.5 text-ink">{post.bestTime}</dd>
             </div>
@@ -122,7 +122,7 @@ function PostCard({
       <div className="mt-auto flex flex-wrap items-center gap-1 pt-4">
         <CopyButton
           text={captionWithTags(post.body, post.hashtags)}
-          label="Copy caption"
+          label={t.card.copyCaption}
           className="btn-secondary btn-sm"
         />
         <button
@@ -130,7 +130,7 @@ function PostCard({
           onClick={() => onEdit(post)}
           className="btn-ghost btn-sm"
         >
-          Edit
+          {t.card.edit}
         </button>
         <button
           type="button"
@@ -138,14 +138,14 @@ function PostCard({
           disabled={busy}
           className="btn-ghost btn-sm"
         >
-          {post.status === "used" ? "Mark as new" : "Mark as used"}
+          {post.status === "used" ? t.card.markNew : t.card.markUsed}
         </button>
         <button
           type="button"
           onClick={() => onDelete(post)}
           className="btn-ghost btn-sm ml-auto text-rose-dark hover:bg-blush hover:text-rose-dark"
         >
-          Delete
+          {t.card.delete}
         </button>
       </div>
     </article>
@@ -153,21 +153,20 @@ function PostCard({
 }
 
 export default function CalendarStudio({
-  salonName,
+  profileIncomplete,
   defaultTone,
   defaultStartDate,
   initialUsage,
   planLabel,
-  locale = "en",
 }: {
-  salonName: string;
+  profileIncomplete: boolean;
   defaultTone: ToneValue;
   defaultStartDate: string;
   initialUsage: { used: number; limit: number };
   planLabel: string;
-  locale?: Locale;
 }) {
-  const s = STUDIO_STRINGS[locale];
+  const { locale } = useLocale();
+  const t = getCalendarDictionary(locale);
   const [goal, setGoal] = useState<GoalValue>("more_bookings");
   const [platforms, setPlatforms] = useState<Platform[]>([
     "Instagram",
@@ -208,13 +207,13 @@ export default function CalendarStudio({
     setError("");
     setNotice("");
     if (platforms.length === 0) {
-      setError("Pick at least one platform.");
+      setError(t.errors.pickPlatform);
       return;
     }
     setLoading(true);
     setLoadingStep(0);
     stepTimer.current = setInterval(() => {
-      setLoadingStep((step) => (step + 1) % LOADING_STEPS.length);
+      setLoadingStep((step) => (step + 1) % t.loading.steps.length);
     }, 1500);
 
     try {
@@ -238,7 +237,7 @@ export default function CalendarStudio({
           setLimitReached(true);
           if (data.usage) setUsage(data.usage);
         }
-        setError(data?.message || "Something went wrong. Please try again.");
+        setError(apiErrorText(locale, data, t.errors.generic));
         return;
       }
       setPosts(data?.posts ?? []);
@@ -252,7 +251,7 @@ export default function CalendarStudio({
       if (data?.usage) setUsage(data.usage);
       setLimitReached(false);
     } catch {
-      setError("Network error. Please try again.");
+      setError(t.errors.network);
     } finally {
       if (stepTimer.current) {
         clearInterval(stepTimer.current);
@@ -301,24 +300,26 @@ export default function CalendarStudio({
     <div className="space-y-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow">{s.calendarEyebrow}</p>
+          <p className="eyebrow">{t.header.eyebrow}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {s.calendarTitle}
+            {t.header.title}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-muted">
-            {s.calendarBody}
+            {t.header.body}
           </p>
         </div>
+        <span className="pill-plum self-start whitespace-nowrap sm:self-auto">
+          {t.header.usageLine(usage.used, usage.limit, planLabel)}
+        </span>
       </header>
 
-      {!salonName && (
+      {profileIncomplete && (
         <div className="flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-plum">
-            Add your salon name, services and booking link in Settings for much
-            sharper captions.
+            {t.salonPrompt.body}
           </p>
           <Link href="/app/settings" className="btn-secondary btn-sm shrink-0">
-            Open settings
+            {t.salonPrompt.cta}
             <ArrowRightIcon className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -326,7 +327,7 @@ export default function CalendarStudio({
 
       <form onSubmit={handleSubmit} className="card space-y-6 p-6 sm:p-7">
         <fieldset>
-          <legend className="label">{s.goalLegend}</legend>
+          <legend className="label">{t.form.goalLegend}</legend>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {GOALS.map((g) => (
               <button
@@ -340,14 +341,14 @@ export default function CalendarStudio({
                     : "border-line bg-white text-ink hover:border-rose"
                 }`}
               >
-                {g.label}
+                {goalText(locale, g.value)}
               </button>
             ))}
           </div>
         </fieldset>
 
         <fieldset>
-          <legend className="label">{s.platformLegend}</legend>
+          <legend className="label">{t.form.platformsLegend}</legend>
           <div className="flex flex-wrap gap-2">
             {PLATFORMS.map((platform) => (
               <button
@@ -366,17 +367,17 @@ export default function CalendarStudio({
         </fieldset>
 
         <fieldset>
-          <legend className="label">{s.voiceLegend}</legend>
+          <legend className="label">{t.form.toneLegend}</legend>
           <div className="flex flex-wrap gap-2">
-            {TONES.map((t) => (
+            {TONES.map((toneOption) => (
               <button
-                key={t.value}
+                key={toneOption.value}
                 type="button"
-                onClick={() => setTone(t.value)}
-                aria-pressed={tone === t.value}
-                className={`chip ${tone === t.value ? "chip-active" : ""}`}
+                onClick={() => setTone(toneOption.value)}
+                aria-pressed={tone === toneOption.value}
+                className={`chip ${tone === toneOption.value ? "chip-active" : ""}`}
               >
-                {t.label}
+                {toneText(locale, toneOption.value)}
               </button>
             ))}
           </div>
@@ -385,7 +386,7 @@ export default function CalendarStudio({
         <div className="grid gap-5 sm:grid-cols-[150px_170px_1fr]">
           <div>
             <label htmlFor="days" className="label">
-              {s.countLegend}
+              {t.form.daysLabel}
             </label>
             <select
               id="days"
@@ -395,14 +396,14 @@ export default function CalendarStudio({
             >
               {DAY_OPTIONS.map((option) => (
                 <option key={option} value={option}>
-                  {option === 1 ? "1 post" : `${option} posts`}
+                  {t.form.postCount(option)}
                 </option>
               ))}
             </select>
           </div>
           <div>
             <label htmlFor="startDate" className="label">
-              First post date
+              {t.form.startDateLabel}
             </label>
             <input
               id="startDate"
@@ -414,14 +415,14 @@ export default function CalendarStudio({
           </div>
           <div>
             <label htmlFor="notes" className="label">
-              Anything to promote or mention? (optional)
+              {t.form.notesLabel}
             </label>
             <textarea
               id="notes"
               className="input min-h-[44px] resize-y"
               rows={2}
               maxLength={400}
-              placeholder="e.g. We just launched Gel-X. Promote our weekday specials. Keep it classy."
+              placeholder={t.form.notesPlaceholder}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
@@ -439,7 +440,7 @@ export default function CalendarStudio({
                 href="/app/settings"
                 className="ml-2 font-semibold underline"
               >
-                See plans
+                {t.errors.seePlans}
               </Link>
             )}
           </div>
@@ -449,7 +450,7 @@ export default function CalendarStudio({
           {remaining === 0 ? (
             <Link href="/app/settings" className="btn-primary px-6 py-3 text-base">
               <SparklesIcon className="h-4 w-4" />
-              Upgrade to keep creating
+              {t.actions.upgrade}
             </Link>
           ) : (
             <button
@@ -458,13 +459,13 @@ export default function CalendarStudio({
               className="btn-primary px-6 py-3 text-base"
             >
               <SparklesIcon className="h-4 w-4" />
-              {loading ? s.writingPosts : s.writePosts}
+              {loading ? t.actions.writing : t.actions.write}
             </button>
           )}
           <p className="text-xs text-muted">
             {remaining > 0
-              ? `${remaining} left this month · voice: ${TONES.find((t) => t.value === tone)?.label ?? tone}`
-              : `You’ve used all ${usage.limit} on the ${planLabel} plan this month. They reset on the 1st.`}
+              ? t.usage.remaining(remaining, toneText(locale, tone))
+              : t.usage.exhausted(usage.limit, planLabel)}
           </p>
         </div>
       </form>
@@ -473,7 +474,7 @@ export default function CalendarStudio({
         <section className="space-y-4">
           <p aria-live="polite" className="flex items-center gap-2 text-sm font-medium text-rose-dark">
             <span className="h-2 w-2 animate-ping rounded-full bg-rose" />
-            {LOADING_STEPS[loadingStep]}
+            {t.loading.steps[loadingStep]}
           </p>
           <div className="grid gap-4 lg:grid-cols-2">
             {[0, 1].map((i) => (
@@ -491,7 +492,7 @@ export default function CalendarStudio({
 
       {!loading && notice && (
         <p className="rounded-2xl border border-line bg-sand/70 px-4 py-3 text-xs text-muted">
-          {notice}
+          {noticeText(locale, notice)}
         </p>
       )}
 
@@ -500,18 +501,19 @@ export default function CalendarStudio({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-2xl font-semibold">
-                {posts.length} {posts.length === 1 ? "post" : "posts"} ready to post
+                {t.results.title(posts.length)}
               </h2>
               <p className="text-xs text-muted">
-                Saved to your library ·{" "}
-                {source === "ai" ? "written by AI" : "built-in templates"}
+                {source === "ai"
+                  ? t.results.savedByAi
+                  : t.results.savedByTemplates}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="pill-rose">Newest first</span>
+              <span className="pill-rose">{t.results.newestFirst}</span>
               <CopyButton
                 text={allText}
-                label="Copy all posts"
+                label={t.results.copyAll}
                 className="btn-secondary btn-sm"
               />
             </div>
@@ -521,6 +523,7 @@ export default function CalendarStudio({
               <PostCard
                 key={post.id}
                 post={post}
+                t={t}
                 onEdit={(p) => setEditing(p)}
                 onToggle={handleToggle}
                 onDelete={requestDelete}
@@ -541,7 +544,7 @@ export default function CalendarStudio({
         </section>
       )}
       {pendingItem && (
-        <UndoDeleteToast message="Post removed" onUndo={undo} />
+        <UndoDeleteToast message={t.toast.postRemoved} onUndo={undo} />
       )}
     </div>
   );

@@ -2,16 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CheckIcon, CopyIcon } from "./icons";
+import { useLocale } from "./LocaleProvider";
+import { getCommonDictionary } from "@/lib/messages/common";
 
 export default function CopyButton({
   text,
-  label = "Copy",
+  label,
   className = "btn-secondary btn-sm",
 }: {
   text: string;
   label?: string;
   className?: string;
 }) {
+  const { locale } = useLocale();
+  const t = getCommonDictionary(locale);
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -64,7 +68,11 @@ export default function CopyButton({
       ) : (
         <CopyIcon className="h-3.5 w-3.5" />
       )}
-      {copied ? "Copied" : failed ? "Copy failed — select text manually" : label}
+      {copied
+        ? t.actions.copied
+        : failed
+          ? t.actions.copyFailed
+          : (label ?? t.actions.copy)}
     </button>
   );
 }

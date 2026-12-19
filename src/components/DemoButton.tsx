@@ -2,6 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useLocale } from "./LocaleProvider";
+import { apiErrorText, getCommonDictionary } from "@/lib/messages/common";
+import { getAuthDictionary } from "@/lib/messages/auth";
 
 export default function DemoButton({
   label = "Try the live demo",
@@ -17,6 +20,9 @@ export default function DemoButton({
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const { locale } = useLocale();
+  const t = getAuthDictionary(locale);
+  const common = getCommonDictionary(locale);
 
   async function start() {
     setPending(true);
@@ -25,16 +31,17 @@ export default function DemoButton({
       const res = await fetch("/api/auth/demo", { method: "POST" });
       if (!res.ok) {
         const data = (await res.json().catch(() => null)) as {
+          error?: string;
           message?: string;
         } | null;
-        setError(data?.message || "Could not open the demo right now. Please try again.");
+        setError(apiErrorText(locale, data, t.form.demoError));
         setPending(false);
         return;
       }
       router.push("/app");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(common.errors.network);
       setPending(false);
     }
   }

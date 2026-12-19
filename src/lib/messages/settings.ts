@@ -1,0 +1,260 @@
+import type { Locale } from "../i18n";
+
+const en = {
+  page: {
+    eyebrow: "Salon settings",
+    title: "Tell Polisha AI about your salon",
+    body: "The more Polisha AI knows, the more every caption and campaign sounds like your salon — not a generic template.",
+    writingMode: "Writing mode:",
+    aiOn: "Live AI writing is on — drafts are written fresh from your salon profile.",
+    aiOff:
+      "Drafts are written from built-in nail salon templates tuned to your profile.",
+    paymentLead: "Payment received.",
+    paymentRest:
+      "Your new plan activates within a few seconds — if the plan below still shows the old one, refresh this page.",
+    checkoutCancelled:
+      "Checkout cancelled — no charge was made and your plan is unchanged.",
+    sectionsLabel: "Settings sections",
+    nav: {
+      profile: "Salon profile",
+      password: "Password",
+      plan: "Plan & billing",
+    },
+  },
+  profile: {
+    title: "Salon profile",
+    body: "Everything you write here shapes your captions, campaigns, hashtags and posting ideas. You can change it anytime.",
+    salonName: "Salon name",
+    salonNamePlaceholder: "e.g. Luxe Nails & Spa",
+    city: "City & state",
+    cityPlaceholder: "e.g. Austin, TX",
+    services: "Services & prices",
+    servicesPlaceholder:
+      "Classic Manicure $30\nGel Manicure $45\nGel-X Extensions $65\nClassic Pedicure $40",
+    servicesHelp:
+      "One service per line with the price. The first service is treated as your signature service in captions.",
+    specialties: "Specialties",
+    specialtiesPlaceholder: "e.g. Gel-X, chrome, cat-eye, bridal sets",
+    bookingLink: "Booking link",
+    bookingLinkPlaceholder: "https://yoursalon.com/book",
+    reviewLink: "Google review link (optional)",
+    reviewLinkPlaceholder: "https://g.page/r/your-salon/review",
+    reviewLinkHelp:
+      "Used by Review Booster so happy clients land straight on your Google review form.",
+    voiceTone: "Voice & tone",
+    audience: "Who are your clients? (optional)",
+    audiencePlaceholder: "e.g. Women 25–45, students, brides, regulars",
+    offer: "Current offer (optional)",
+    offerPlaceholder: "e.g. 20% off your first visit",
+    offerHelp:
+      "Only write offers you actually run — Polisha AI will never invent a discount.",
+    saved: "Saved. Your next calendar or campaign will use these details.",
+    saving: "Saving…",
+    saveChanges: "Save changes",
+    savedButton: "Saved",
+    unsaved: "You have unsaved changes.",
+    shortcutHint: " Press ⌘S to save.",
+    changesApply: "Changes apply to everything you generate next.",
+    errors: {
+      invalidLink: "Booking link must start with http:// or https://",
+      pickTone: "Please pick a tone.",
+      saveFailed: "Could not save your settings. Please try again.",
+    },
+  },
+  password: {
+    title: "Password",
+    demo:
+      "You’re in a temporary demo workspace, which uses a one-time guest login, so there’s no password to change here. Create a free account to set your own password.",
+    body: (min: number) =>
+      `Use at least ${min} characters. Changing your password keeps you logged in on this device.`,
+    current: "Current password",
+    new: "New password",
+    confirm: "Confirm new password",
+    mismatch: "The new passwords don’t match.",
+    minError: (min: number) =>
+      `New password must be at least ${min} characters.`,
+    maxError: (max: number) =>
+      `New password must be at most ${max} characters.`,
+    changeFailed: "Could not change your password. Please try again.",
+    updated: "Password updated. Use your new password next time you log in.",
+    updating: "Updating…",
+    change: "Change password",
+  },
+  account: {
+    planUsage: "Plan & usage",
+    planSuffix: (plan: string) => `${plan} plan`,
+    signedInAs: "Signed in as",
+    usedThisMonth: "Used this month",
+    usageOf: (used: number, limit: number) => `${used} of ${limit} used`,
+    monthlyUsage: "Monthly usage",
+    current: "Current",
+    perMonth: "/ month",
+    planBlurb: {
+      free: "Try Polisha AI with a few weeks of content on us.",
+      starter: "For a salon posting every week.",
+      pro: "For busy salons filling the calendar every week.",
+    } as Record<string, string>,
+    planLimit: (limit: number) =>
+      `${limit} calendars or campaigns per month.`,
+    currentPlan: "Your current plan",
+    openingCheckout: "Opening checkout…",
+    downgrade: "Downgrade in billing",
+    upgradeTo: (name: string) => `Upgrade to ${name}`,
+    billingNote:
+      "Paid plans are billed through Stripe. You can change or cancel anytime; access continues until the end of the paid period.",
+    manageBilling: "Manage billing",
+    yourData: "Your data",
+    dataBody:
+      "Download a copy of your salon profile and every saved post or campaign as a JSON file. You can also delete your account and all of its data — this takes effect immediately and can’t be undone.",
+    exportData: "Export my data (.json)",
+    deletePasswordPlaceholder: "Current password (to delete)",
+    deletePasswordAria:
+      "Current password, required to delete your account",
+    deleting: "Deleting…",
+    deleteAccount: "Delete my account",
+    confirmTitle: "Delete your account permanently?",
+    confirmBody:
+      "Your salon profile and all saved content will be deleted, and any paid plan will be cancelled first. This cannot be undone.",
+    keepAccount: "Keep my account",
+    confirmDelete: "Yes, delete permanently",
+    demoNote:
+      "This is a temporary demo workspace. It’s cleared automatically after 24 hours, so account deletion is turned off here. Create a free account to keep your own salon content.",
+    errors: {
+      billingUnavailable: "Billing is unavailable right now.",
+      deleteFailed: "Could not delete your account. Please try again.",
+      enterPassword: "Enter your current password to delete your account.",
+    },
+  },
+};
+
+export type SettingsDictionary = typeof en;
+
+const vi: SettingsDictionary = {
+  page: {
+    eyebrow: "Cài đặt tiệm",
+    title: "Cho Polisha AI biết về tiệm của bạn",
+    body: "Polisha AI càng biết nhiều, caption và chiến dịch càng giống tiệm bạn — không phải mẫu chung chung.",
+    writingMode: "Chế độ viết:",
+    aiOn: "Đang dùng AI trực tiếp — bản nháp được viết mới dựa trên hồ sơ tiệm của bạn.",
+    aiOff:
+      "Bản nháp được viết từ mẫu soạn sẵn cho tiệm nail theo hồ sơ của bạn.",
+    paymentLead: "Đã nhận thanh toán.",
+    paymentRest:
+      "Gói mới sẽ kích hoạt trong vài giây — nếu bên dưới vẫn hiện gói cũ, hãy tải lại trang này.",
+    checkoutCancelled:
+      "Đã huỷ thanh toán — bạn chưa bị trừ tiền và gói hiện tại không đổi.",
+    sectionsLabel: "Các mục cài đặt",
+    nav: {
+      profile: "Hồ sơ tiệm",
+      password: "Mật khẩu",
+      plan: "Gói & thanh toán",
+    },
+  },
+  profile: {
+    title: "Hồ sơ tiệm",
+    body: "Mọi thông tin bạn điền ở đây định hình caption, chiến dịch, hashtag và ý tưởng đăng bài. Bạn có thể sửa bất cứ lúc nào.",
+    salonName: "Tên tiệm",
+    salonNamePlaceholder: "VD: Luxe Nails & Spa",
+    city: "Thành phố & bang",
+    cityPlaceholder: "VD: Austin, TX",
+    services: "Dịch vụ & giá",
+    servicesPlaceholder:
+      "Classic Manicure $30\nGel Manicure $45\nGel-X Extensions $65\nClassic Pedicure $40",
+    servicesHelp:
+      "Mỗi dòng một dịch vụ kèm giá. Dịch vụ đầu tiên được xem là dịch vụ chủ lực của tiệm trong caption.",
+    specialties: "Dịch vụ đặc trưng",
+    specialtiesPlaceholder: "VD: Gel-X, chrome, cat-eye, móng cô dâu",
+    bookingLink: "Link đặt lịch",
+    bookingLinkPlaceholder: "https://yoursalon.com/book",
+    reviewLink: "Link đánh giá Google (không bắt buộc)",
+    reviewLinkPlaceholder: "https://g.page/r/tiem-cua-ban/review",
+    reviewLinkHelp:
+      "Dùng cho Review Booster để khách vui lòng mở thẳng biểu mẫu đánh giá Google của tiệm.",
+    voiceTone: "Giọng văn & phong cách",
+    audience: "Khách hàng của bạn là ai? (không bắt buộc)",
+    audiencePlaceholder: "VD: Phụ nữ 25–45, sinh viên, cô dâu, khách quen",
+    offer: "Ưu đãi hiện tại (không bắt buộc)",
+    offerPlaceholder: "VD: 20% off your first visit",
+    offerHelp:
+      "Chỉ ghi ưu đãi bạn thực sự áp dụng — Polisha AI sẽ không tự bịa ra khuyến mãi.",
+    saved: "Đã lưu. Lịch nội dung hoặc chiến dịch tiếp theo sẽ dùng thông tin này.",
+    saving: "Đang lưu…",
+    saveChanges: "Lưu thay đổi",
+    savedButton: "Đã lưu",
+    unsaved: "Bạn có thay đổi chưa lưu.",
+    shortcutHint: " Nhấn ⌘S để lưu.",
+    changesApply: "Thay đổi áp dụng cho mọi nội dung tạo tiếp theo.",
+    errors: {
+      invalidLink: "Link đặt lịch phải bắt đầu bằng http:// hoặc https://",
+      pickTone: "Vui lòng chọn một phong cách.",
+      saveFailed: "Không lưu được cài đặt. Vui lòng thử lại.",
+    },
+  },
+  password: {
+    title: "Mật khẩu",
+    demo:
+      "Bạn đang ở không gian demo tạm thời, dùng đăng nhập khách một lần nên không có mật khẩu để đổi ở đây. Hãy tạo tài khoản miễn phí để đặt mật khẩu riêng.",
+    body: (min: number) =>
+      `Dùng ít nhất ${min} ký tự. Đổi mật khẩu vẫn giữ bạn đăng nhập trên thiết bị này.`,
+    current: "Mật khẩu hiện tại",
+    new: "Mật khẩu mới",
+    confirm: "Xác nhận mật khẩu mới",
+    mismatch: "Mật khẩu mới không khớp nhau.",
+    minError: (min: number) =>
+      `Mật khẩu mới phải có ít nhất ${min} ký tự.`,
+    maxError: (max: number) =>
+      `Mật khẩu mới tối đa ${max} ký tự.`,
+    changeFailed: "Không đổi được mật khẩu. Vui lòng thử lại.",
+    updated: "Đã cập nhật mật khẩu. Hãy dùng mật khẩu mới ở lần đăng nhập tới.",
+    updating: "Đang cập nhật…",
+    change: "Đổi mật khẩu",
+  },
+  account: {
+    planUsage: "Gói & mức sử dụng",
+    planSuffix: (plan: string) => `Gói ${plan}`,
+    signedInAs: "Đăng nhập bằng",
+    usedThisMonth: "Đã dùng tháng này",
+    usageOf: (used: number, limit: number) => `Đã dùng ${used}/${limit}`,
+    monthlyUsage: "Mức sử dụng trong tháng",
+    current: "Đang dùng",
+    perMonth: "/ tháng",
+    planBlurb: {
+      free: "Dùng thử Polisha AI với vài tuần nội dung miễn phí.",
+      starter: "Cho tiệm đăng bài mỗi tuần.",
+      pro: "Cho tiệm đông khách, kín lịch mỗi tuần.",
+    },
+    planLimit: (limit: number) =>
+      `${limit} lịch nội dung hoặc chiến dịch mỗi tháng.`,
+    currentPlan: "Gói hiện tại của bạn",
+    openingCheckout: "Đang mở trang thanh toán…",
+    downgrade: "Hạ gói trong trang thanh toán",
+    upgradeTo: (name: string) => `Nâng cấp lên ${name}`,
+    billingNote:
+      "Gói trả phí được thanh toán qua Stripe. Bạn có thể đổi hoặc huỷ bất cứ lúc nào; quyền truy cập vẫn kéo dài đến hết kỳ đã trả.",
+    manageBilling: "Quản lý thanh toán",
+    yourData: "Dữ liệu của bạn",
+    dataBody:
+      "Tải bản sao hồ sơ tiệm và mọi bài đăng hoặc chiến dịch đã lưu dưới dạng file JSON. Bạn cũng có thể xoá tài khoản và toàn bộ dữ liệu — có hiệu lực ngay và không thể hoàn tác.",
+    exportData: "Xuất dữ liệu của tôi (.json)",
+    deletePasswordPlaceholder: "Mật khẩu hiện tại (để xoá)",
+    deletePasswordAria: "Mật khẩu hiện tại, cần để xoá tài khoản",
+    deleting: "Đang xoá…",
+    deleteAccount: "Xoá tài khoản của tôi",
+    confirmTitle: "Xoá vĩnh viễn tài khoản của bạn?",
+    confirmBody:
+      "Hồ sơ tiệm và toàn bộ nội dung đã lưu sẽ bị xoá; gói trả phí (nếu có) sẽ được huỷ trước. Không thể hoàn tác.",
+    keepAccount: "Giữ tài khoản",
+    confirmDelete: "Có, xoá vĩnh viễn",
+    demoNote:
+      "Đây là không gian demo tạm thời, tự động xoá sau 24 giờ nên không thể xoá tài khoản ở đây. Hãy tạo tài khoản miễn phí để giữ nội dung của tiệm bạn.",
+    errors: {
+      billingUnavailable: "Thanh toán tạm thời chưa khả dụng.",
+      deleteFailed: "Không xoá được tài khoản. Vui lòng thử lại.",
+      enterPassword: "Nhập mật khẩu hiện tại để xoá tài khoản.",
+    },
+  },
+};
+
+export function getSettingsDictionary(locale: Locale): SettingsDictionary {
+  return locale === "vi" ? vi : en;
+}

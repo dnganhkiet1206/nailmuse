@@ -4,17 +4,32 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/icons";
+import LocaleSwitch from "@/components/LocaleSwitch";
+import { useLocale } from "@/components/LocaleProvider";
+import { apiErrorText } from "@/lib/messages/common";
+import { getAuthDictionary } from "@/lib/messages/auth";
 
 function VerifyInner() {
   const params = useSearchParams();
   const token = params.get("token") ?? "";
-  const [state, setState] = useState<"working" | "done" | "error">("working");
-  const [message, setMessage] = useState("");
+  const { locale } = useLocale();
+  const t = getAuthDictionary(locale);
+  const [state, setState] = useState<"working" | "done" | "error">(
+    token ? "working" : "error",
+  );
+  const [errorData, setErrorData] = useState<{
+    error?: string;
+    message?: string;
+  } | null>(null);
+  const [networkError, setNetworkError] = useState(false);
   const started = useRef(false);
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    // Opening /verify-email without a link shows the fallback message below
+    // instead of calling the API.
+    if (!token) return;
     fetch("/api/auth/verify-email", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -26,40 +41,48 @@ function VerifyInner() {
           return;
         }
         const data = (await res.json().catch(() => null)) as {
+          error?: string;
           message?: string;
         } | null;
-        setMessage(data?.message || "This verification link is invalid or expired.");
+        setErrorData(data);
         setState("error");
       })
       .catch(() => {
-        setMessage("Network error. Please try the link again.");
+        setNetworkError(true);
         setState("error");
       });
   }, [token]);
 
+  const message = networkError
+    ? t.verify.networkError
+    : apiErrorText(locale, errorData, t.verify.invalidFallback);
+
   return (
-    <main className="flex min-h-dvh items-center justify-center px-4 py-12">
+    <main className="relative flex min-h-dvh items-center justify-center px-4 py-12">
+      <div className="absolute right-4 top-4 z-20">
+        <LocaleSwitch />
+      </div>
       <div className="w-full max-w-md text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-plum ring-1 ring-gold/40 text-white shadow-md">
-          <LogoMark className="h-8 w-8" />
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-plum text-white">
+          <LogoMark className="h-6 w-6" />
         </span>
         <h1 className="mt-6 font-display text-3xl font-semibold tracking-tight">
           {state === "done"
-            ? "Email verified"
+            ? t.verify.titleDone
             : state === "error"
-              ? "Link not valid"
-              : "Verifying your email…"}
+              ? t.verify.titleError
+              : t.verify.titleWorking}
         </h1>
         <p className="mt-3 text-sm text-muted" role="status">
           {state === "done"
-            ? "Live AI writing is unlocked for your salon. Welcome to Polisha AI."
+            ? t.verify.done
             : state === "error"
               ? message
-              : "One moment while we confirm your address."}
+              : t.verify.working}
         </p>
         {state !== "working" && (
           <Link href="/app" className="btn-primary mt-8 px-6 py-3">
-            Open Polisha AI
+            {t.verify.openApp}
           </Link>
         )}
       </div>

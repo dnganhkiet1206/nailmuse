@@ -1,7 +1,5 @@
 "use client";
 
-import { STUDIO_STRINGS, type Locale } from "@/lib/i18n";
-
 import Link from "next/link";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import type { FormEvent } from "react";
@@ -11,7 +9,13 @@ import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
 import { MegaphoneIcon, SparklesIcon } from "./icons";
+import { useLocale } from "./LocaleProvider";
 import { contentToText } from "@/lib/format";
+import { apiErrorText, noticeText, campaignTypeText } from "@/lib/messages/common";
+import {
+  getCampaignDictionary,
+  type CampaignDictionary,
+} from "@/lib/messages/campaigns";
 import {
   CAMPAIGN_CHANNELS,
   CAMPAIGN_TYPES,
@@ -30,20 +34,25 @@ interface CampaignResponse {
   message?: string;
 }
 
-const LOADING_STEPS = [
-  "Reading your salon profile…",
-  "Finding the right angle for this campaign…",
-  "Polishing the message so it sounds like you…",
-];
+const CHANNEL_HINT_KEY: Record<
+  CampaignChannel,
+  keyof CampaignDictionary["form"]["channelHints"]
+> = {
+  SMS: "sms",
+  Email: "email",
+  "Instagram DM": "dm",
+};
 
 function CampaignCard({
   item,
+  t,
   onEdit,
   onToggle,
   onDelete,
   onFeedback,
 }: {
   item: ContentItem;
+  t: CampaignDictionary;
   onEdit: (item: ContentItem) => void;
   onToggle: (item: ContentItem) => void;
   onDelete: (item: ContentItem) => void;
@@ -62,15 +71,15 @@ function CampaignCard({
     <article className="card flex flex-col">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="pill-rose">
-          {item.channel || "Campaign"}
+          {item.channel || t.card.campaignFallback}
         </span>
-        <span className="pill-plum">{item.title || "Campaign"}</span>
+        <span className="pill-plum">{item.title || t.card.campaignFallback}</span>
         {item.channel === "SMS" && (
-          <span className="pill-plum">{item.body.length} chars</span>
+          <span className="pill-plum">{t.card.chars(item.body.length)}</span>
         )}
         {item.status === "used" && (
           <span className="ml-auto text-[11px] font-semibold uppercase tracking-wider text-rose-dark">
-            Used
+            {t.card.used}
           </span>
         )}
       </div>
@@ -78,7 +87,7 @@ function CampaignCard({
       {isEmail ? (
         <div className="mt-4 rounded-xl bg-cream px-3.5 py-2.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-            Subject line
+            {t.card.subjectLine}
           </p>
           <p className="mt-0.5 font-semibold leading-snug">{item.hook}</p>
         </div>
@@ -95,7 +104,7 @@ function CampaignCard({
       {item.cta && (
         <p className="mt-3 text-xs">
           <span className="font-semibold uppercase tracking-wider text-muted">
-            CTA:
+            {t.card.cta}:
           </span>{" "}
           <span className="text-ink">{item.cta}</span>
         </p>
@@ -104,7 +113,7 @@ function CampaignCard({
       {item.tips.length > 0 && (
         <div className="mt-4 rounded-xl bg-cream p-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-            Tips before you send
+            {t.card.tipsTitle}
           </p>
           <ul className="mt-1.5 space-y-1.5 text-xs leading-relaxed text-ink">
             {item.tips.map((tip) => (
@@ -122,7 +131,7 @@ function CampaignCard({
       <div className="mt-auto flex flex-wrap items-center gap-1 pt-4">
         <CopyButton
           text={contentToText(item)}
-          label="Copy message"
+          label={t.card.copyMessage}
           className="btn-secondary btn-sm"
         />
         <button
@@ -130,7 +139,7 @@ function CampaignCard({
           onClick={() => onEdit(item)}
           className="btn-ghost btn-sm"
         >
-          Edit
+          {t.card.edit}
         </button>
         <button
           type="button"
@@ -138,14 +147,14 @@ function CampaignCard({
           disabled={busy}
           className="btn-ghost btn-sm"
         >
-          {item.status === "used" ? "Mark as new" : "Mark as used"}
+          {item.status === "used" ? t.card.markNew : t.card.markUsed}
         </button>
         <button
           type="button"
           onClick={() => onDelete(item)}
           className="btn-ghost btn-sm ml-auto text-rose-dark hover:bg-blush hover:text-rose-dark"
         >
-          Delete
+          {t.card.delete}
         </button>
       </div>
     </article>
@@ -153,19 +162,18 @@ function CampaignCard({
 }
 
 export default function CampaignStudio({
-  salonName,
+  profileIncomplete,
   defaultOffer,
   initialUsage,
   planLabel,
-  locale = "en",
 }: {
-  salonName: string;
+  profileIncomplete: boolean;
   defaultOffer: string;
   initialUsage: { used: number; limit: number };
   planLabel: string;
-  locale?: Locale;
 }) {
-  const s = STUDIO_STRINGS[locale];
+  const { locale } = useLocale();
+  const t = getCampaignDictionary(locale);
   const [campaignType, setCampaignType] =
     useState<CampaignTypeValue>("slow_day");
   const [channel, setChannel] = useState<CampaignChannel>("SMS");
@@ -196,7 +204,7 @@ export default function CampaignStudio({
     setLoading(true);
     setLoadingStep(0);
     stepTimer.current = setInterval(() => {
-      setLoadingStep((step) => (step + 1) % LOADING_STEPS.length);
+      setLoadingStep((step) => (step + 1) % t.loading.steps.length);
     }, 1500);
 
     try {
@@ -211,7 +219,7 @@ export default function CampaignStudio({
           setLimitReached(true);
           if (data.usage) setUsage(data.usage);
         }
-        setError(data?.message || "Something went wrong. Please try again.");
+        setError(apiErrorText(locale, data, t.errors.generic));
         return;
       }
       if (data?.campaign) {
@@ -222,7 +230,7 @@ export default function CampaignStudio({
       if (data?.usage) setUsage(data.usage);
       setLimitReached(false);
     } catch {
-      setError("Network error. Please try again.");
+      setError(t.errors.network);
     } finally {
       if (stepTimer.current) {
         clearInterval(stepTimer.current);
@@ -268,33 +276,33 @@ export default function CampaignStudio({
     <div className="space-y-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow">Campaigns</p>
+          <p className="eyebrow">{t.header.eyebrow}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Fill the calendar, bring clients back
+            {t.header.title}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-muted">
-            One message at a time: a slow-day text, a win-back note, a review
-            request, or a holiday promo — written for SMS, email, or Instagram
-            DM.
+            {t.header.body}
           </p>
         </div>
+        <span className="pill-plum self-start whitespace-nowrap sm:self-auto">
+          {t.header.usageLine(usage.used, usage.limit, planLabel)}
+        </span>
       </header>
 
-      {!salonName && (
+      {profileIncomplete && (
         <div className="flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-plum">
-            Add your salon name, booking link and offer in Settings so campaigns
-            are ready to send.
+            {t.salonPrompt.body}
           </p>
           <Link href="/app/settings" className="btn-secondary btn-sm shrink-0">
-            Open settings
+            {t.salonPrompt.cta}
           </Link>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="card space-y-6 p-6 sm:p-7">
         <fieldset>
-          <legend className="label">{s.campaignGoalLegend}</legend>
+          <legend className="label">{t.form.typeLegend}</legend>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {CAMPAIGN_TYPES.map((type) => (
               <button
@@ -308,14 +316,14 @@ export default function CampaignStudio({
                     : "border-line bg-white text-ink hover:border-rose"
                 }`}
               >
-                {type.label}
+                {campaignTypeText(locale, type.value)}
               </button>
             ))}
           </div>
         </fieldset>
 
         <fieldset>
-          <legend className="label">{s.campaignChannelLegend}</legend>
+          <legend className="label">{t.form.channelLegend}</legend>
           <div className="flex flex-wrap gap-2">
             {CAMPAIGN_CHANNELS.map((option) => (
               <button
@@ -330,42 +338,38 @@ export default function CampaignStudio({
             ))}
           </div>
           <p className="mt-2 text-xs text-muted">
-            {channel === "SMS"
-              ? "Short and conversational, under 300 characters, with an opt-out line."
-              : channel === "Email"
-                ? "A friendly email with a subject line, body, and sign-off from your salon."
-                : "Casual and personal, like you’re messaging a regular client."}
+            {t.form.channelHints[CHANNEL_HINT_KEY[channel]]}
           </p>
         </fieldset>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="offer" className="label">
-              {s.campaignOfferLegend}
+              {t.form.offerLabel}
             </label>
             <input
               id="offer"
               type="text"
               className="input"
               maxLength={200}
-              placeholder="e.g. 20% off your first visit"
+              placeholder={t.form.offerPlaceholder}
               value={offer}
               onChange={(e) => setOffer(e.target.value)}
             />
             <p className="mt-1.5 text-xs text-muted">
-              Leave blank to keep it soft and non-discount.
+              {t.form.offerHint}
             </p>
           </div>
           <div>
             <label htmlFor="campaign-notes" className="label">
-              Extra details (optional)
+              {t.form.notesLabel}
             </label>
             <textarea
               id="campaign-notes"
               className="input min-h-[44px] resize-y"
               rows={2}
               maxLength={400}
-              placeholder="e.g. Openings this Tuesday 10am–2pm. New chrome colors just arrived."
+              placeholder={t.form.notesPlaceholder}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
@@ -380,7 +384,7 @@ export default function CampaignStudio({
             {error}
             {limitReached && (
               <Link href="/app/settings" className="ml-2 font-semibold underline">
-                See plans
+                {t.errors.seePlans}
               </Link>
             )}
           </div>
@@ -390,7 +394,7 @@ export default function CampaignStudio({
           {remaining === 0 ? (
             <Link href="/app/settings" className="btn-primary px-6 py-3 text-base">
               <SparklesIcon className="h-4 w-4" />
-              Upgrade to keep creating
+              {t.actions.upgrade}
             </Link>
           ) : (
             <button
@@ -399,13 +403,13 @@ export default function CampaignStudio({
               className="btn-primary px-6 py-3 text-base"
             >
               <SparklesIcon className="h-4 w-4" />
-              {loading ? s.writingCampaign : s.writeCampaign}
+              {loading ? t.actions.writing : t.actions.write}
             </button>
           )}
           <p className="text-xs text-muted">
             {remaining > 0
-              ? `${remaining} left this month`
-              : `You’ve used all ${usage.limit} on the ${planLabel} plan this month. They reset on the 1st.`}
+              ? t.usage.remaining(remaining)
+              : t.usage.exhausted(usage.limit, planLabel)}
           </p>
         </div>
       </form>
@@ -414,7 +418,7 @@ export default function CampaignStudio({
         <section className="space-y-4">
           <p aria-live="polite" className="flex items-center gap-2 text-sm font-medium text-rose-dark">
             <span className="h-2 w-2 animate-ping rounded-full bg-rose" />
-            {LOADING_STEPS[loadingStep]}
+            {t.loading.steps[loadingStep]}
           </p>
           <div className="card animate-pulse space-y-3">
             <div className="h-5 w-40 rounded-full bg-sand" />
@@ -428,7 +432,7 @@ export default function CampaignStudio({
 
       {!loading && notice && (
         <p className="rounded-2xl border border-line bg-sand/70 px-4 py-3 text-xs text-muted">
-          {notice}
+          {noticeText(locale, notice)}
         </p>
       )}
 
@@ -437,17 +441,16 @@ export default function CampaignStudio({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-2xl font-semibold">
-                {campaigns.length} campaign{campaigns.length === 1 ? "" : "s"}{" "}
-                ready to send
+                {t.results.title(campaigns.length)}
               </h2>
               <p className="text-xs text-muted">
-                Saved to your library ·{" "}
-                {source === "ai" ? "written by AI" : "built-in templates"}
+                {source === "ai"
+                  ? t.results.savedByAi
+                  : t.results.savedByTemplates}
               </p>
             </div>
             <span className="pill-rose inline-flex items-center gap-1 self-start sm:self-auto">
-              <MegaphoneIcon className="h-3.5 w-3.5" /> Copy and send from your
-              own phone or email
+              <MegaphoneIcon className="h-3.5 w-3.5" /> {t.results.copyFromOwn}
             </span>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
@@ -455,6 +458,7 @@ export default function CampaignStudio({
               <CampaignCard
                 key={item.id}
                 item={item}
+                t={t}
                 onEdit={(c) => setEditing(c)}
                 onToggle={handleToggle}
                 onDelete={requestDelete}
@@ -481,17 +485,15 @@ export default function CampaignStudio({
             <MegaphoneIcon className="h-5 w-5" />
           </span>
           <h2 className="mt-4 text-xl font-semibold">
-            No campaign yet
+            {t.empty.title}
           </h2>
           <p className="mt-1 max-w-md text-sm text-muted">
-            Pick a goal above and Polisha AI will write a message you can copy and
-            send to your clients. Everything you generate is also saved to your
-            library.
+            {t.empty.body}
           </p>
         </section>
       )}
       {pendingItem && (
-        <UndoDeleteToast message="Campaign removed" onUndo={undo} />
+        <UndoDeleteToast message={t.toast.campaignRemoved} onUndo={undo} />
       )}
     </div>
   );

@@ -35,13 +35,13 @@ src/
 docs/                    MARKET_NOTES.md (nghiên cứu đối thủ/thị trường, 16–17/12/2026),
                           LAUNCH_CHECKLIST.md (checklist deploy & kiểm chứng nhu cầu)
 tests/                   core, search, time-groups, content-pagination, review-reply (28 test)
-scripts/                 smoke.mjs (22 check), backup.mjs
+scripts/                 smoke.mjs (23 check), backup.mjs
 ```
 
 ## API chính
 
-- `POST /api/auth/signup` — email hợp lệ, mật khẩu 12–72 ký tự; tạo tài khoản Free; có honeypot + chặn email dùng một lần.
-- `POST /api/auth/login` / `logout` / `demo` / `forgot-password` / `reset-password`.
+- `POST /api/auth/signup` — email hợp lệ, mật khẩu 12–72 ký tự; tạo tài khoản Free; có honeypot + chặn email dùng một lần; gửi email xác minh nếu cấu hình Resend.
+- `POST /api/auth/login` / `logout` / `demo` / `verify-email` / `resend-verification` / `forgot-password` / `reset-password`.
 - `POST /api/generate/calendar` — body: goal, platforms (ít nhất 1), days (số nguyên 1–14), startDate (ISO, tùy chọn), notes. Nhớ 12 nội dung gần nhất + feedback.
 - `POST /api/generate/campaign` — body: campaignType (7 loại, gồm `rebook`), channel (SMS/Email/Instagram DM), offer, notes.
 - `POST /api/generate/reply` — body: rating (số nguyên 1–5), reviewerName (≤60), reviewText (5–1200 ký tự), notes (≤400). Lưu `kind:"reply"`, `goal:"review_reply"`, `channel:"Google"`, `platform:"Google review"`.
@@ -66,9 +66,9 @@ Mọi route có quyền (yêu cầu session) và lọc dữ liệu theo `user_id
 2. SQLite + rate limit 1 tiến trình → phù hợp 1 VPS/Docker; cần Postgres/rate limit dùng chung nếu chạy nhiều instance.
 3. Stripe/Resend/AI đã nối code nhưng trong bản clone này chưa có khóa → chưa test vòng thật cho các tính năng AI mới (review reply/rebook/trí nhớ); mới kiểm bằng template/guardrail/unit test/build/smoke.
 4. `privacy`/`terms` là bản mẫu tiếng Anh, chưa luật sư rà soát.
-5. UI tiếng Anh (landing có `?lang=vi`); giao diện tiếng Việt đầy đủ là giả thuyết cần phỏng vấn.
+5. Giao diện đã song ngữ EN/VI (landing `?lang=vi`; app có nút EN | VI + cookie `nm_lang`). Bản dịch VI chưa được người bản ngữ rà soát; caption/nội dung AI vẫn tiếng Anh để đăng cho khách Mỹ.
 6. Chưa tự đăng bài / tự gửi SMS-Email; chủ tiệm tự copy & đăng.
-7. Chưa có xác thực email, chính sách hoàn tiền, hay bộ eval 10–15 case (đề xuất khi đổi prompt/model).
+7. Xác minh email đã nối code (Resend, cần key thật để test vòng thật); chưa có chính sách hoàn tiền hay bộ eval 15 case (đề xuất khi đổi prompt/model).
 8. `docs/MARKET_NOTES.md` mục 1.9–1.10 & 6 được chép lại từ tóm tắt 17/12/2026 (file gốc mất cùng ổ ngoài) — cần xác minh lại khi dùng cho bán hàng.
 
 ## Chạy thử
@@ -77,7 +77,7 @@ Mọi route có quyền (yêu cầu session) và lọc dữ liệu theo `user_id
 cd "/Users/danganhkiet/Documents/polisha"
 npm ci               # hoặc npm install nếu chưa có node_modules
 npm run dev          # http://localhost:3000
-npm run verify       # lint + typecheck + 28 unit test + build + smoke 22 check
+npm run verify       # lint + typecheck + 36 unit test + build + smoke 23 check
 ```
 
 Muốn dùng AI thật: tạo `.env.local` với `AI_API_KEY` (và tùy chọn `AI_BASE_URL`, `AI_MODEL`). Không đưa `.env.local` lên mạng.

@@ -87,4 +87,3 @@ AI để test model thật trong bản clone này; xem `CURRENT_STATUS.md`).
   trước khi gửi).
 - Nhiều instance / Postgres / rate limit dùng chung (chỉ cần khi vượt
   khả năng 1 VPS).
-- Giao diện tiếng Việt (chờ phỏng vấn xác nhận nhu cầu).

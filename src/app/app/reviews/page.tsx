@@ -3,10 +3,15 @@ import ReviewBoosterStudio from "@/components/ReviewBoosterStudio";
 import ReviewReplyStudio from "@/components/ReviewReplyStudio";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage } from "@/lib/db";
-import { getLocale } from "@/lib/locale";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
+import { getRequestLocale } from "@/lib/locale.server";
+import { getMetaDictionary } from "@/lib/messages/meta";
+import { hasSalonIdentity } from "@/lib/profile";
 
-export const metadata = { title: "Review replies" };
+export async function generateMetadata() {
+  const locale = await getRequestLocale();
+  return { title: getMetaDictionary(locale).reviewReplies };
+}
 
 export default async function ReviewsPage() {
   const user = await getCurrentUser();
@@ -20,10 +25,9 @@ export default async function ReviewsPage() {
     <>
       <ReviewBoosterStudio hasReviewLink={Boolean(profile.reviewLink)} />
       <ReviewReplyStudio
-      salonName={profile.salonName}
-      initialUsage={{ used, limit }}
-      planLabel={planName(user.plan)}
-        locale={await getLocale()}
+        profileIncomplete={!hasSalonIdentity(profile)}
+        initialUsage={{ used, limit }}
+        planLabel={planName(user.plan)}
       />
     </>
   );

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BrandMark } from "@/components/AppShell";
 import DemoButton from "@/components/DemoButton";
 import HtmlLang from "@/components/HtmlLang";
+import LandingLocaleSwitch from "@/components/LandingLocaleSwitch";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -15,7 +16,8 @@ import {
   StarIcon,
 } from "@/components/icons";
 import { getCurrentUser } from "@/lib/auth";
-import { getLandingDictionary, negotiateLocale } from "@/lib/i18n";
+import { getLandingDictionary } from "@/lib/i18n";
+import { getRequestLocale } from "@/lib/locale.server";
 import { PLANS } from "@/lib/plans";
 import { buildLandingJsonLd, jsonLdScript } from "@/lib/structured-data";
 
@@ -42,15 +44,28 @@ export async function generateMetadata({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }): Promise<Metadata> {
   const params = await searchParams;
-  const locale = negotiateLocale(
+  const locale = await getRequestLocale(
     typeof params.lang === "string" ? params.lang : null,
   );
+  const t = getLandingDictionary(locale);
   return {
+    title: { absolute: t.meta.title },
+    description: t.meta.description,
     alternates: {
       canonical: locale === "vi" ? "/?lang=vi" : "/",
       languages: { en: "/", vi: "/?lang=vi", "x-default": "/" },
     },
-    openGraph: { locale: locale === "vi" ? "vi_VN" : "en_US" },
+    openGraph: {
+      locale: locale === "vi" ? "vi_VN" : "en_US",
+      title: t.meta.title,
+      description: t.meta.description,
+      url: locale === "vi" ? "/?lang=vi" : "/",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t.meta.title,
+      description: t.meta.description,
+    },
   };
 }
 
@@ -61,7 +76,7 @@ export default async function LandingPage({
 }) {
   const user = await getCurrentUser();
   const params = await searchParams;
-  const locale = negotiateLocale(
+  const locale = await getRequestLocale(
     typeof params.lang === "string" ? params.lang : null,
   );
   const t = getLandingDictionary(locale);
@@ -72,7 +87,9 @@ export default async function LandingPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: jsonLdScript(buildLandingJsonLd(locale, t.faq.items)),
+          __html: jsonLdScript(
+            buildLandingJsonLd(locale, t.faq.items, t.meta.description),
+          ),
         }}
       />
       <a
@@ -96,26 +113,7 @@ export default async function LandingPage({
             </a>
           </nav>
           <div className="flex items-center gap-2">
-            <nav
-              aria-label="Language / Ngôn ngữ"
-              className="mr-1 flex items-center gap-1 text-sm font-medium"
-            >
-              <Link
-                href="/?lang=en"
-                aria-current={locale === "en" ? "true" : undefined}
-                className={locale === "en" ? "text-ink" : "text-muted transition hover:text-ink"}
-              >
-                EN
-              </Link>
-              <span aria-hidden="true" className="text-muted">|</span>
-              <Link
-                href="/?lang=vi"
-                aria-current={locale === "vi" ? "true" : undefined}
-                className={locale === "vi" ? "text-ink" : "text-muted transition hover:text-ink"}
-              >
-                VI
-              </Link>
-            </nav>
+            <LandingLocaleSwitch locale={locale} />
             {user ? (
               <Link href="/app" className="btn-primary btn-sm">
                 {t.nav.openApp}

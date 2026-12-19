@@ -3,12 +3,11 @@
 import { useState } from "react";
 import type { ContentFeedback } from "@/lib/types";
 import type { FeedbackValue } from "@/lib/options";
+import { useLocale } from "./LocaleProvider";
+import { feedbackText } from "@/lib/messages/common";
+import { getContentDictionary } from "@/lib/messages/content";
 
-const OPTIONS: { value: FeedbackValue; label: string }[] = [
-  { value: "yes", label: "Yes, I'd use it" },
-  { value: "edit", label: "Needs big edits" },
-  { value: "no", label: "No" },
-];
+const OPTIONS: FeedbackValue[] = ["yes", "edit", "no"];
 
 /**
  * Tiny feedback loop on every generated card: one tap saves how useful the
@@ -22,6 +21,8 @@ export default function FeedbackPrompt({
   item: { id: number; feedback: ContentFeedback };
   onFeedback?: (id: number, feedback: FeedbackValue) => void;
 }) {
+  const { locale } = useLocale();
+  const t = getContentDictionary(locale);
   const [value, setValue] = useState<ContentFeedback>(item.feedback);
   const [saving, setSaving] = useState<FeedbackValue | null>(null);
   const [error, setError] = useState("");
@@ -42,7 +43,7 @@ export default function FeedbackPrompt({
       onFeedback?.(item.id, next);
     } catch {
       setValue(previous);
-      setError("Couldn't save feedback. Please try again.");
+      setError(t.feedback.saveError);
     } finally {
       setSaving(null);
     }
@@ -52,15 +53,15 @@ export default function FeedbackPrompt({
     <div className="mt-3 border-t border-line pt-3">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-          Would you use this?
+          {t.feedback.question}
         </span>
         {OPTIONS.map((option) => {
-          const active = value === option.value;
+          const active = value === option;
           return (
             <button
-              key={option.value}
+              key={option}
               type="button"
-              onClick={() => send(option.value)}
+              onClick={() => send(option)}
               disabled={saving !== null}
               aria-pressed={active}
               className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition disabled:opacity-60 ${
@@ -69,7 +70,7 @@ export default function FeedbackPrompt({
                   : "border-line bg-white text-ink hover:border-rose"
               }`}
             >
-              {saving === option.value ? "Saving…" : option.label}
+              {saving === option ? t.feedback.saving : feedbackText(locale, option)}
             </button>
           );
         })}
@@ -80,7 +81,7 @@ export default function FeedbackPrompt({
         </p>
       ) : value ? (
         <p role="status" className="mt-1.5 text-[11px] text-muted">
-          Saved — thanks, this helps tune your future drafts.
+          {t.feedback.saved}
         </p>
       ) : null}
     </div>
