@@ -32,7 +32,7 @@ export default async function SettingsPage({
     <div className="space-y-8">
       <header>
         <p className="eyebrow">{s.settingsEyebrow}</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="page-title mt-2">
           {s.settingsTitle}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">

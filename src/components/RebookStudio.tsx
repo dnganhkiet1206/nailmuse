@@ -151,7 +151,7 @@ export default function RebookStudio({
     <div className="space-y-8">
       <header>
         <p className="eyebrow">Rebook reminders</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="page-title mt-2">
           Bring clients back before they drift
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">

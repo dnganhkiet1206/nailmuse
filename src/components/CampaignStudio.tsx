@@ -269,7 +269,7 @@ export default function CampaignStudio({
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">Campaigns</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="page-title mt-2">
             Fill the calendar, bring clients back
           </h1>
           <p className="mt-2 max-w-xl text-sm text-muted">

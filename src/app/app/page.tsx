@@ -11,7 +11,8 @@ import {
 } from "@/components/icons";
 import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
-import { countContentByKind, getProfile, getUsage, listContent } from "@/lib/db";
+import { countContentByKind, getProfile, getUsage, listClients, listContent } from "@/lib/db";
+import { todayIso } from "@/lib/dates";
 import { captionWithTags, contentToText } from "@/lib/format";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
 
@@ -78,13 +79,44 @@ export default async function DashboardPage() {
     },
   ];
   const nextStep = steps.find((s) => !s.done);
+
+  // One next best action, from real data only — never invented metrics.
+  const horizon = new Date(`${todayIso()}T12:00:00`);
+  horizon.setDate(horizon.getDate() + 3);
+  const horizonIso = horizon.toISOString().slice(0, 10);
+  const dueClients = listClients(user.id).filter((c) => {
+    const due = new Date(`${c.lastVisit}T12:00:00`);
+    due.setDate(due.getDate() + c.cycleDays);
+    return due.toISOString().slice(0, 10) <= horizonIso;
+  }).length;
+  const nextAction =
+    dueClients > 0
+      ? {
+          title: `${dueClients} client${dueClients === 1 ? " is" : "s are"} due for a fill`,
+          body: "Send the reminder before they book somewhere else.",
+          href: "/app/rebook",
+          cta: "See who is due",
+        }
+      : readyPosts.length > 0
+        ? {
+            title: "Post today's ready caption",
+            body: `${readyPosts.length} post${readyPosts.length === 1 ? "" : "s"} waiting below — copy one and post it.`,
+            href: "/app/library",
+            cta: "Open library",
+          }
+        : {
+            title: "Write this week's posts",
+            body: "One minute now, a week of captions ready to copy.",
+            href: "/app/create",
+            cta: "Write my posts",
+          };
   const doneCount = steps.filter((s) => s.done).length;
 
   return (
     <div className="space-y-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">
+          <h1 className="page-title">
             {profile.salonName ? `Hi, ${profile.salonName}` : "Welcome to Polisha AI"}
           </h1>
           <p className="mt-1.5 text-sm text-muted">
@@ -98,6 +130,28 @@ export default async function DashboardPage() {
           {planName(user.plan)} plan · {used} of {limit} used this month
         </p>
       </header>
+
+      <section
+        aria-label="Next best action"
+        className="flex flex-col gap-3 rounded-2xl bg-plum p-5 text-white sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blush">
+            Next best action
+          </p>
+          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight">
+            {nextAction.title}
+          </h2>
+          <p className="mt-1 text-sm text-blush/90">{nextAction.body}</p>
+        </div>
+        <Link
+          href={nextAction.href}
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-plum transition duration-150 hover:bg-blush active:scale-[0.98]"
+        >
+          {nextAction.cta}
+          <ArrowRightIcon className="h-4 w-4" />
+        </Link>
+      </section>
 
       {nextStep && (
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-rose/30 bg-blush/50 px-4 py-3 text-sm">

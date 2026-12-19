@@ -378,8 +378,8 @@ export function getLandingDictionary(locale: Locale): LandingDictionary {
 /** App-shell strings. Content itself (captions) stays English for US clients. */
 export const APP_STRINGS = {
   en: {
-    nav: ["Overview", "Content calendar", "Campaigns", "Review replies", "Library", "Salon settings"],
-    navShort: ["Home", "Posts", "Campaigns", "Reviews", "Library", "Settings"],
+    nav: ["Today", "Create", "Campaigns", "Reviews", "Rebook", "Library", "Settings"],
+    navShort: ["Today", "Create", "Campaigns", "Reviews", "Rebook", "Library", "Settings"],
     demoWorkspace: "Demo workspace",
     logOut: "Log out",
     loggingOut: "Logging out…",
@@ -392,8 +392,8 @@ export const APP_STRINGS = {
     language: "Language",
   },
   vi: {
-    nav: ["Tổng quan", "Lịch bài đăng", "Chiến dịch", "Trả lời review", "Thư viện", "Cài đặt tiệm"],
-    navShort: ["Trang chủ", "Bài đăng", "Chiến dịch", "Review", "Thư viện", "Cài đặt"],
+    nav: ["Hôm nay", "Tạo bài", "Chiến dịch", "Review", "Nhắc khách", "Thư viện", "Cài đặt"],
+    navShort: ["Hôm nay", "Tạo bài", "Chiến dịch", "Review", "Nhắc khách", "Thư viện", "Cài đặt"],
     demoWorkspace: "Không gian dùng thử",
     logOut: "Đăng xuất",
     loggingOut: "Đang đăng xuất…",

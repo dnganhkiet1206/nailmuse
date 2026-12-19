@@ -27,12 +27,13 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
-  { href: "/app", label: "Overview", short: "Home", icon: HomeIcon },
-  { href: "/app/create", label: "Content calendar", short: "Posts", icon: CalendarIcon },
+  { href: "/app", label: "Today", short: "Today", icon: HomeIcon },
+  { href: "/app/create", label: "Create", short: "Create", icon: CalendarIcon },
   { href: "/app/campaigns", label: "Campaigns", short: "Campaigns", icon: MegaphoneIcon },
-  { href: "/app/reviews", label: "Review replies", short: "Reviews", icon: StarIcon },
+  { href: "/app/reviews", label: "Reviews", short: "Reviews", icon: StarIcon },
+  { href: "/app/rebook", label: "Rebook", short: "Rebook", icon: FolderIcon },
   { href: "/app/library", label: "Library", short: "Library", icon: FolderIcon },
-  { href: "/app/settings", label: "Salon settings", short: "Settings", icon: SettingsIcon },
+  { href: "/app/settings", label: "Settings", short: "Settings", icon: SettingsIcon },
 ];
 
 export function BrandMark({ light = false }: { light?: boolean }) {
@@ -351,7 +352,7 @@ export default function AppShell({
         className="print:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         <ul className="grid grid-cols-6">
-          {NAV.map((item, index) => {
+          {NAV.slice(0, 6).map((item, index) => {
             const active =
               item.href === "/app"
                 ? pathname === "/app"

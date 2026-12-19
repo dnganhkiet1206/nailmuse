@@ -11,7 +11,7 @@ import {
 import type { NewContent } from "@/lib/types";
 import { aiRequiresVerification } from "@/lib/verification";
 
-export async function POST(req: Request) {
+export async function POST() {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json(
