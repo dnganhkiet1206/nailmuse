@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import ModeTabs from "@/components/ModeTabs";
 import ReviewBoosterStudio from "@/components/ReviewBoosterStudio";
 import ReviewReplyStudio from "@/components/ReviewReplyStudio";
 import { getCurrentUser } from "@/lib/auth";
@@ -22,13 +23,31 @@ export default async function ReviewsPage() {
   const limit = monthlyLimit(user.plan);
 
   return (
-    <>
-      <ReviewBoosterStudio hasReviewLink={Boolean(profile.reviewLink)} />
-      <ReviewReplyStudio
-        profileIncomplete={!hasSalonIdentity(profile)}
-        initialUsage={{ used, limit }}
-        planLabel={planName(user.plan)}
-      />
-    </>
+    <ModeTabs
+      labelEn="Review modes"
+      labelVi="Chế độ review"
+      modes={[
+        {
+          id: "reply",
+          en: "Reply to a review",
+          vi: "Trả lời review",
+          content: (
+            <ReviewReplyStudio
+              profileIncomplete={!hasSalonIdentity(profile)}
+              initialUsage={{ used, limit }}
+              planLabel={planName(user.plan)}
+            />
+          ),
+        },
+        {
+          id: "kit",
+          en: "Review request kit",
+          vi: "Bộ xin review",
+          content: (
+            <ReviewBoosterStudio hasReviewLink={Boolean(profile.reviewLink)} />
+          ),
+        },
+      ]}
+    />
   );
 }

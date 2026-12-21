@@ -334,11 +334,18 @@ export default function CalendarStudio({
               : "7 posts in your salon's voice, around your services. No setup needed."}
           </p>
         </div>
-        <button type="button" onClick={() => void generate()} disabled={loading || remaining === 0}
-          className="btn-primary shrink-0 px-6 py-3 text-base">
-          <SparklesIcon className="h-4 w-4" />
-          {loading ? t.actions.writing : locale === "vi" ? "Tạo tuần của tôi" : "Create my week"}
-        </button>
+        {remaining === 0 ? (
+          <Link href="/app/settings" className="btn-primary shrink-0 px-6 py-3 text-base">
+            <SparklesIcon className="h-4 w-4" />
+            {t.actions.upgrade}
+          </Link>
+        ) : (
+          <button type="button" onClick={() => void generate()} disabled={loading}
+            className="btn-primary shrink-0 px-6 py-3 text-base">
+            <SparklesIcon className="h-4 w-4" />
+            {loading ? t.actions.writing : locale === "vi" ? "Tạo tuần của tôi" : "Create my week"}
+          </button>
+        )}
       </section>
 
       <form
@@ -456,6 +463,28 @@ export default function CalendarStudio({
           </div>
         </div>
 
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            {remaining === 0 ? (
+              <Link href="/app/settings" className="btn-primary px-6 py-3 text-base">
+                <SparklesIcon className="h-4 w-4" />
+                {t.actions.upgrade}
+              </Link>
+            ) : (
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn-primary px-6 py-3 text-base"
+              >
+                <SparklesIcon className="h-4 w-4" />
+                {loading ? t.actions.writing : t.actions.write}
+              </button>
+            )}
+            <p className="text-xs text-muted">
+              {remaining > 0
+                ? t.usage.remaining(remaining, toneText(locale, tone))
+                : t.usage.exhausted(usage.limit, planLabel)}
+            </p>
+          </div>
           </div>
         </details>
 
@@ -476,28 +505,6 @@ export default function CalendarStudio({
           </div>
         )}
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          {remaining === 0 ? (
-            <Link href="/app/settings" className="btn-primary px-6 py-3 text-base">
-              <SparklesIcon className="h-4 w-4" />
-              {t.actions.upgrade}
-            </Link>
-          ) : (
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn-primary px-6 py-3 text-base"
-            >
-              <SparklesIcon className="h-4 w-4" />
-              {loading ? t.actions.writing : t.actions.write}
-            </button>
-          )}
-          <p className="text-xs text-muted">
-            {remaining > 0
-              ? t.usage.remaining(remaining, toneText(locale, tone))
-              : t.usage.exhausted(usage.limit, planLabel)}
-          </p>
-        </div>
       </form>
 
       {loading && (

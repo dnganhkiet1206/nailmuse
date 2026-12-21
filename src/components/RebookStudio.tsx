@@ -257,7 +257,12 @@ export default function RebookStudio({
         </section>
       )}
 
-      <section className="card p-5 sm:p-6" aria-label={t.add.aria}>
+      <details className="card p-5 sm:p-6">
+        <summary className="cursor-pointer text-base font-semibold text-ink">
+          {locale === "vi" ? "Thêm / nhập khách" : "Add / import clients"}
+        </summary>
+        <div className="mt-5 space-y-6">
+      <section aria-label={t.add.aria}>
         <h2 className="text-lg font-semibold">{t.add.title}</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div>
@@ -385,6 +390,9 @@ export default function RebookStudio({
           {actionError}
         </p>
       )}
+
+        </div>
+      </details>
 
       {sorted.length === 0 ? (
         <p className="card p-6 text-sm text-muted">{t.list.empty}</p>

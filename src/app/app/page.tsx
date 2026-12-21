@@ -340,90 +340,27 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <section aria-label={t.moneyMoves.title}>
-        <h2 className="text-lg font-semibold tracking-tight">
-          {t.moneyMoves.title}
-        </h2>
-        <p className="mt-1 text-sm text-muted">{t.moneyMoves.body}</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <nav
+        aria-label={vi ? "Hành động nhanh" : "Quick actions"}
+        className="flex flex-wrap gap-2"
+      >
+        {[
+          { href: "/app/create", en: "Create my week", vi: "Tạo tuần của tôi" },
+          { href: "/app/campaigns", en: "Fill an open chair", vi: "Lấp ghế trống" },
+          { href: "/app/rebook", en: "Bring clients back", vi: "Nhắc khách quay lại" },
+          { href: "/app/create?mode=photo", en: "Photo to post", vi: "Ảnh thành bài" },
+          { href: "/app/reviews", en: "Respond to a review", vi: "Trả lời review" },
+        ].map((a) => (
           <Link
-            href="/app/campaigns"
-            className="group rounded-2xl bg-plum p-5 text-white transition hover:bg-ink"
+            key={a.en}
+            href={a.href}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink transition duration-150 hover:border-rose hover:text-rose-dark active:scale-[0.98]"
           >
-            <MegaphoneIcon className="h-5 w-5 text-blush" />
-            <h3 className="mt-3 text-lg font-semibold">
-              {t.moneyMoves.fillChair.title}
-            </h3>
-            <p className="mt-1 text-sm text-blush/90">
-              {t.moneyMoves.fillChair.body}
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold">
-              {t.moneyMoves.fillChair.cta}
-              <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
-            </span>
+            {vi ? a.vi : a.en}
+            <ArrowRightIcon className="h-3.5 w-3.5" />
           </Link>
-          <Link
-            href="/app/rebook"
-            className="group rounded-2xl border border-gold/50 bg-white p-5 transition hover:border-gold"
-          >
-            <StarIcon className="h-5 w-5 text-rose-dark" />
-            <h3 className="mt-3 text-lg font-semibold">
-              {t.moneyMoves.rebook.title}
-            </h3>
-            <p className="mt-1 text-sm text-muted">{t.moneyMoves.rebook.body}</p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
-              {t.moneyMoves.rebook.cta}
-              <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
-            </span>
-          </Link>
-          <Link
-            href="/app/create"
-            className="group rounded-2xl border border-line bg-white p-5 transition hover:border-gold"
-          >
-            <CalendarIcon className="h-5 w-5 text-rose-dark" />
-            <h3 className="mt-3 text-lg font-semibold">
-              {t.moneyMoves.photo.title}
-            </h3>
-            <p className="mt-1 text-sm text-muted">{t.moneyMoves.photo.body}</p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
-              {t.moneyMoves.photo.cta}
-              <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
-            </span>
-          </Link>
-          <Link
-            href="/app/reviews"
-            className="group rounded-2xl border border-line bg-white p-5 transition hover:border-gold"
-          >
-            <StarIcon className="h-5 w-5 text-rose-dark" />
-            <h3 className="mt-3 text-lg font-semibold">
-              {t.moneyMoves.reviews.title}
-            </h3>
-            <p className="mt-1 text-sm text-muted">
-              {t.moneyMoves.reviews.body}
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
-              {t.moneyMoves.reviews.cta}
-              <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
-            </span>
-          </Link>
-          <Link
-            href="/app/create"
-            className="group rounded-2xl border border-line bg-white p-5 transition hover:border-gold"
-          >
-            <CalendarIcon className="h-5 w-5 text-rose-dark" />
-            <h3 className="mt-3 text-lg font-semibold">
-              {t.moneyMoves.planWeek.title}
-            </h3>
-            <p className="mt-1 text-sm text-muted">
-              {t.moneyMoves.planWeek.body}
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-dark">
-              {t.moneyMoves.planWeek.cta}
-              <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
-            </span>
-          </Link>
-        </div>
-      </section>
+        ))}
+      </nav>
 
       <p className="text-xs text-muted">
         {t.footer(
