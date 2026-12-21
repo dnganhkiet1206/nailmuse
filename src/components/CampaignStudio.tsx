@@ -165,16 +165,18 @@ export default function CampaignStudio({
   defaultOffer,
   initialUsage,
   planLabel,
+  initialType,
 }: {
   profileIncomplete: boolean;
   defaultOffer: string;
   initialUsage: { used: number; limit: number };
   planLabel: string;
+  initialType?: CampaignTypeValue;
 }) {
   const { locale } = useLocale();
   const t = getCampaignDictionary(locale);
   const [campaignType, setCampaignType] =
-    useState<CampaignTypeValue>("slow_day");
+    useState<CampaignTypeValue>(initialType ?? "slow_day");
   const [channel, setChannel] = useState<CampaignChannel>("SMS");
   const [offer, setOffer] = useState(defaultOffer);
   const [notes, setNotes] = useState("");

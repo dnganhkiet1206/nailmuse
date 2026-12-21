@@ -348,6 +348,7 @@ export default async function DashboardPage() {
           { href: "/app/rebook", en: "Bring clients back", vi: "Nhắc khách quay lại" },
           { href: "/app/create?mode=photo", en: "Photo to post", vi: "Ảnh thành bài" },
           { href: "/app/reviews", en: "Respond to a review", vi: "Trả lời review" },
+          { href: "/app/campaigns?type=gift_card", en: "Sell gift cards", vi: "Bán thẻ quà tặng" },
         ].map((a) => (
           <Link
             key={a.en}
