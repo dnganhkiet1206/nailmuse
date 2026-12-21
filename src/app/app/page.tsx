@@ -360,7 +360,7 @@ export default async function DashboardPage() {
 
       <nav
         aria-label={vi ? "Hành động nhanh" : "Quick actions"}
-        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+        className="grid grid-cols-2 gap-3 lg:grid-cols-3"
       >
         {[
           { href: "/app/create", en: "Create my week", vi: "Tạo tuần của tôi" },
@@ -373,7 +373,7 @@ export default async function DashboardPage() {
           <Link
             key={a.en}
             href={a.href}
-            className="inline-flex min-h-14 items-center justify-center gap-1.5 rounded-2xl border border-line bg-white px-4 py-3 text-center text-sm font-bold text-ink transition duration-150 hover:border-rose hover:text-rose-dark active:scale-[0.98] sm:min-h-11 sm:rounded-xl sm:py-2.5 sm:font-semibold"
+            className="group flex min-h-24 flex-col items-start justify-between gap-3 rounded-3xl border border-line bg-white p-4 text-left font-display text-lg font-semibold text-ink shadow-[0_12px_28px_-18px_rgba(22,13,18,0.35)] transition duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-gold active:scale-[0.98]"
           >
             {vi ? a.vi : a.en}
             <ArrowRightIcon className="h-3.5 w-3.5" />

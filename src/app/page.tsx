@@ -139,7 +139,7 @@ export default async function LandingPage({
         <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10 lg:pb-28 lg:pt-24">
           <div>
             <p className="text-sm font-semibold text-gold">{t.hero.eyebrow}</p>
-            <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="mt-5 font-display text-5xl font-semibold leading-[0.98] tracking-[-0.02em] sm:text-6xl lg:text-7xl">
               {t.hero.titleLead}{" "}
               <span className="italic text-gold">{t.hero.titleAccent}</span>.
             </h1>
@@ -164,6 +164,9 @@ export default async function LandingPage({
 
           {/* Hero visual: salon photo with this week's posts card */}
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+            <span aria-hidden="true" className="absolute -left-10 top-24 hidden -rotate-90 font-display text-sm italic tracking-[0.35em] text-gold/80 lg:block">
+              LACQUER · LIGHT · CLIENTS
+            </span>
             <div className="overflow-hidden rounded-t-[10rem] rounded-b-2xl border border-gold/40 shadow-[0_32px_64px_-32px_rgba(23,19,16,0.55)]">
               <Image
                 src="/images/salon-hero.webp"
@@ -175,7 +178,7 @@ export default async function LandingPage({
                 className="aspect-[4/5] w-full object-cover sm:aspect-[4/3]"
               />
             </div>
-            <div className="relative mx-4 -mt-16 rounded-2xl border border-line bg-white p-5 shadow-[0_24px_48px_-24px_rgba(71,35,58,0.45)] sm:mx-8">
+            <div className="relative mx-4 -mt-20 -rotate-1 rounded-2xl border border-gold/50 bg-white p-5 text-ink shadow-[0_32px_56px_-24px_rgba(0,0,0,0.65)] transition duration-300 ease-[var(--ease-out)] hover:rotate-0 sm:mx-8">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="meta-line">{t.hero.cardMeta}</p>
@@ -218,6 +221,20 @@ export default async function LandingPage({
           </div>
         </div>
       </section>
+
+      <div className="overflow-hidden border-y border-gold/30 bg-plum py-3 text-white" aria-hidden="true">
+        <div className="marquee-track flex w-max gap-8 whitespace-nowrap font-display text-lg italic">
+          {Array.from({ length: 2 }).map((_, half) => (
+            <span key={half} className="flex gap-8">
+              {["Fill empty chairs", "Bring clients back", "Photo → caption", "Google reviews", "Gift cards", "Seasonal posts"].map((word) => (
+                <span key={word} className="flex items-center gap-8">
+                  {word} <span className="text-gold">✦</span>
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
 
       {/* Positioning strip */}
       <section className="border-t border-line bg-white/70">
@@ -370,7 +387,7 @@ export default async function LandingPage({
                 key={plan.id}
                 className={`relative rounded-2xl border p-6 ${
                   plan.popular
-                    ? "border-plum bg-plum text-white shadow-[0_24px_48px_-24px_rgba(71,35,58,0.6)]"
+                    ? "border-plum bg-plum text-white shadow-[0_24px_48px_-24px_rgba(71,35,58,0.6)] md:-my-4 md:py-10"
                     : "border-line bg-white"
                 }`}
               >
@@ -468,11 +485,11 @@ export default async function LandingPage({
             {t.faq.title}
           </h2>
         </div>
-        <div className="mt-10 space-y-3">
+        <div className="mt-10 border-t border-line">
           {t.faq.items.map((faq) => (
             <details
               key={faq.q}
-              className="group rounded-2xl border border-line bg-white p-5"
+              className="group border-b border-line py-5"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left font-semibold">
                 {faq.q}
@@ -490,8 +507,8 @@ export default async function LandingPage({
 
       {/* Final CTA */}
       <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-        <div className="rounded-3xl bg-plum px-6 py-14 text-center text-white sm:px-10">
-          <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+        <div className="noir-rays rounded-[2rem] px-6 py-20 text-center text-white sm:px-10">
+          <h2 className="mx-auto max-w-2xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">
             {t.finalCta.title}
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-blush">

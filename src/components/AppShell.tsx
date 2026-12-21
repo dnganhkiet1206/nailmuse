@@ -338,7 +338,7 @@ export default function AppShell({
       {/* Bottom nav: thumb-reachable between clients on a phone. */}
       <nav
         aria-label={t.navPrimary}
-        className="print:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="print:hidden fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-[1.75rem] bg-plum/95 shadow-[0_20px_40px_-16px_rgba(22,13,18,0.6)] backdrop-blur lg:hidden"
       >
         <ul className="grid grid-cols-6">
           {NAV.slice(0, 6).map((item) => {
@@ -352,8 +352,8 @@ export default function AppShell({
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-2 text-[10px] font-medium transition active:scale-95 ${
-                    active ? "text-rose-dark" : "text-muted"
+                  className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[10px] font-semibold transition active:scale-95 ${
+                    active ? "text-gold" : "text-white/60"
                   }`}
                 >
                   <Icon className="h-5 w-5" />
