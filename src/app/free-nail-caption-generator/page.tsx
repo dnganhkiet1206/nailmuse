@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import FreeCaptionTool from "@/components/FreeCaptionTool";
 import WaitlistForm from "@/components/WaitlistForm";
+import ShareButton from "@/components/ShareButton";
 
 export const metadata: Metadata = {
   title: "Free Nail Salon Caption Generator — Polisha AI",
@@ -21,7 +22,8 @@ export default function Page() {
       <div className="mt-8">
         <FreeCaptionTool />
       </div>
-      <div className="card mt-10 p-6">
+      <div className="mt-8"><ShareButton /></div>
+      <div className="card mt-6 p-6">
         <h2 className="font-display text-xl font-semibold">
           Get the full week written for you
         </h2>
