@@ -34,7 +34,7 @@ const FEATURE_ICONS = [
 function Logo() {
   return (
     <Link href="/" className="inline-flex">
-      <BrandMark />
+      <BrandMark light />
     </Link>
   );
 }
@@ -99,17 +99,17 @@ export default async function LandingPage({
       >
         {t.nav.skipToContent}
       </a>
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-cream/85 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-plum/90 text-white backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Logo />
-          <nav className="hidden items-center gap-8 text-sm font-medium text-muted md:flex">
-            <a href="#features" className="transition hover:text-ink">
+          <nav className="hidden items-center gap-8 text-sm font-medium text-white/70 md:flex">
+            <a href="#features" className="transition hover:text-white">
               {t.nav.features}
             </a>
-            <a href="#how" className="transition hover:text-ink">
+            <a href="#how" className="transition hover:text-white">
               {t.nav.how}
             </a>
-            <a href="#pricing" className="transition hover:text-ink">
+            <a href="#pricing" className="transition hover:text-white">
               {t.nav.pricing}
             </a>
           </nav>
@@ -135,28 +135,28 @@ export default async function LandingPage({
 
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
       {/* Hero */}
-      <section className="relative overflow-hidden">
+      <section className="noir-rays relative overflow-hidden text-white">
         <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10 lg:pb-28 lg:pt-24">
           <div>
-            <p className="eyebrow">{t.hero.eyebrow}</p>
+            <p className="text-sm font-semibold text-gold">{t.hero.eyebrow}</p>
             <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
               {t.hero.titleLead}{" "}
-              <span className="italic text-rose-dark">{t.hero.titleAccent}</span>.
+              <span className="italic text-gold">{t.hero.titleAccent}</span>.
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
               {t.hero.body}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/signup" className="btn-primary px-6 py-3 text-base">
+              <Link href="/signup" className="btn-primary btn-shine bg-gold px-6 py-3 text-base text-plum hover:bg-white">
                 {t.hero.cta}
                 <ArrowRightIcon className="h-4 w-4" />
               </Link>
               <DemoButton label={t.hero.demo} />
             </div>
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/75">
               {t.hero.bullets.map((bullet) => (
                 <li key={bullet} className="inline-flex items-center gap-1.5">
-                  <CheckIcon className="h-4 w-4 text-rose-dark" /> {bullet}
+                  <CheckIcon className="h-4 w-4 text-gold" /> {bullet}
                 </li>
               ))}
             </ul>
@@ -527,16 +527,16 @@ export default async function LandingPage({
           <Logo />
           <div className="flex flex-col gap-3 sm:items-end">
             <nav className="flex items-center gap-5 text-sm">
-              <Link href="/privacy" className="transition hover:text-ink">
+              <Link href="/privacy" className="transition hover:text-white">
                 {t.footer.privacy}
               </Link>
-              <Link href="/terms" className="transition hover:text-ink">
+              <Link href="/terms" className="transition hover:text-white">
                 {t.footer.terms}
               </Link>
-              <Link href="/free-tools" className="transition hover:text-ink">
+              <Link href="/free-tools" className="transition hover:text-white">
                 {locale === "vi" ? "Công cụ miễn phí" : "Free tools"}
               </Link>
-              <Link href="/login" className="transition hover:text-ink">
+              <Link href="/login" className="transition hover:text-white">
                 {t.nav.logIn}
               </Link>
             </nav>
