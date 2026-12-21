@@ -51,6 +51,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   rebook: "ask about a little thank-you when you rebook",
   new_service: "a new service we think you'll love",
   referral: "a thank-you perk for you and your friend",
+  gift_card: "a gift card for someone who deserves a nail day",
   default: "a little something special",
 };
 
@@ -574,6 +575,22 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Replace the placeholder offer with your real referral perk.",
       "Ask happy clients right after they compliment their set.",
       "Track referrals with a simple 'How did you hear about us?' field at booking.",
+    ],
+  },
+  gift_card: {
+    title: "Gift card push",
+    subject: "The easiest gift they'll actually love 🎁",
+    smsHeadline: "Gift cards are here",
+    sms: "{salon}: gift cards are in! {offer}. Perfect for birthdays & holidays. Grab one: {link}",
+    email:
+      "Hi there,\n\nStuck on a gift? Give them a nail day.\n\n{salon} gift cards are available now — {offer}. They pick the service and time that works for them.\n\nGet yours here: {link}\n\nWith love,\n{salon}",
+    dmHeadline: "Gift cards are here 🎁",
+    dm: "Hi! Quick heads-up: {salon} gift cards are available — {offer}. Want us to set one aside for you?",
+    cta: "Get a gift card",
+    tips: [
+      "Push gift cards 2–3 weeks before Mother's Day, Christmas and Valentine's.",
+      "Offer a weekday bonus card to pull redemptions into slow days.",
+      "Remind buyers gift cards make easy last-minute gifts — no wrapping needed.",
     ],
   },
 };
