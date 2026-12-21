@@ -164,7 +164,7 @@ export default async function DashboardPage() {
         </div>
         <Link
           href={nextAction.href}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-plum transition duration-150 hover:bg-blush active:scale-[0.98]"
+          className="inline-flex min-h-14 w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-white px-6 py-3 text-base font-bold text-plum transition duration-150 hover:bg-blush active:scale-[0.98] sm:w-auto"
         >
           {nextAction.cta}
           <ArrowRightIcon className="h-4 w-4" />
@@ -288,7 +288,7 @@ export default async function DashboardPage() {
                 <CopyButton
                   text={captionWithTags(item.body, item.hashtags)}
                   label={t.copyCaption}
-                  className="btn-primary btn-sm shrink-0 self-start sm:self-center"
+                  className="btn-primary min-h-12 w-full shrink-0 sm:w-auto sm:self-center"
                 />
               </li>
             ))}
@@ -342,7 +342,7 @@ export default async function DashboardPage() {
 
       <nav
         aria-label={vi ? "Hành động nhanh" : "Quick actions"}
-        className="flex flex-wrap gap-2"
+        className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
       >
         {[
           { href: "/app/create", en: "Create my week", vi: "Tạo tuần của tôi" },
@@ -354,7 +354,7 @@ export default async function DashboardPage() {
           <Link
             key={a.en}
             href={a.href}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink transition duration-150 hover:border-rose hover:text-rose-dark active:scale-[0.98]"
+            className="inline-flex min-h-14 items-center justify-center gap-1.5 rounded-2xl border border-line bg-white px-4 py-3 text-center text-sm font-bold text-ink transition duration-150 hover:border-rose hover:text-rose-dark active:scale-[0.98] sm:min-h-11 sm:rounded-xl sm:py-2.5 sm:font-semibold"
           >
             {vi ? a.vi : a.en}
             <ArrowRightIcon className="h-3.5 w-3.5" />
