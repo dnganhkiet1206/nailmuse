@@ -1,6 +1,6 @@
 # Polisha AI — AI Marketing Assistant cho tiệm nail (Mỹ)
 
-Polisha AI là một web app SaaS (prototype) giúp chủ tiệm nail ở Mỹ có nội dung marketing hằng tuần mà không cần biết marketing: lịch đăng bài 1–14 ngày cho Instagram / TikTok / Facebook / Google, các chiến dịch SMS / Email / Instagram DM (lấp ngày vắng khách, kéo khách quay lại, nhắc khách quen đặt lại, xin review Google, khuyến mãi lễ, giới thiệu dịch vụ mới, giới thiệu bạn bè) và **trả lời Google review an toàn** (không hứa hoàn tiền/giảm giá, không xin sửa/xoá review).
+Polisha AI là một web app SaaS giúp chủ tiệm nail ở Mỹ có nội dung marketing hằng tuần mà không cần biết marketing: lịch đăng bài 1–14 ngày cho Instagram / TikTok / Facebook / Google, các chiến dịch SMS / Email / Instagram DM (lấp ngày vắng khách, kéo khách quay lại, nhắc khách quen đặt lại, xin review Google, khuyến mãi lễ, giới thiệu dịch vụ mới, giới thiệu bạn bè) và **trả lời Google review an toàn** (không hứa hoàn tiền/giảm giá, không xin sửa/xoá review).
 
 > Đây là **MVP sẵn sàng cho dùng thử thật**: thanh toán Stripe và email quên mật khẩu đã nối code (chỉ cần điền khóa trong `.env.local`), nhưng chưa có khách trả tiền thật và chưa được kiểm chứng nhu cầu thị trường. Toàn bộ dữ liệu mẫu (Luxe Nails & Spa, `luxenails.example.com`...) là hư cấu. Nghiên cứu đối thủ & thị trường: `docs/MARKET_NOTES.md`.
 
@@ -12,7 +12,7 @@ Polisha AI là một web app SaaS (prototype) giúp chủ tiệm nail ở Mỹ c
 - **Khu vực làm việc `/app`**:
   - **Overview**: thống kê số nội dung, lượt dùng trong tháng, việc cần làm tiếp theo, link nhanh tới 3 công cụ.
   - **Content calendar** (`/app/create`): chọn mục tiêu, nền tảng, 1–14 bài, ngày bắt đầu (tùy chọn — có thì ghi ngày thật kiểu "Mon, Dec 21") → nhận hook, caption, hashtag, ý tưởng hình ảnh, CTA, giờ đăng gợi ý. Copy từng bài hoặc copy tất cả; **sửa nội dung** trước khi đăng.
-  - **Campaigns** (`/app/campaigns`): 7 kiểu chiến dịch (gồm nhắc khách quen đặt lại `rebook`) × 3 kênh (SMS, Email, Instagram DM), kèm mẹo trước khi gửi; SMS luôn có dòng opt-out; **sửa nội dung** trực tiếp.
+  - **Campaigns** (`/app/campaigns`): 10 kiểu chiến dịch (lấp ngày vắng, lấp lịch huỷ, kéo khách cũ, nhắc khách quen, xin review, lễ/mùa, dịch vụ mới, giới thiệu bạn, gift card, sinh nhật) × 3 kênh (SMS, Email, Instagram DM), kèm mẹo trước khi gửi; SMS luôn có dòng opt-out; **sửa nội dung** trực tiếp.
   - **Review replies** (`/app/reviews`): dán review Google, chọn 1–5 sao, viết reply ngắn lịch sự để tự copy & đăng. Review 4–5★ cảm ơn + mời quay lại; 1–3★ xin lỗi + mời liên hệ riêng; guardrail server chặn đề cập hoàn tiền/giảm giá/quà tặng, xin sửa/xoá review hoặc đe doạ pháp lý và tự dùng template an toàn nếu AI vi phạm.
   - **Feedback "Would you use this?"** trên mỗi thẻ nội dung (Yes / Needs big edits / No) — lưu vào DB và đưa vào "trí nhớ" 12 nội dung gần nhất cho lần viết sau.
   - **Library** (`/app/library`): lưu mọi nội dung đã tạo, lọc theo loại (bài viết, chiến dịch, review reply, đã dùng), tìm kiếm không dấu, nhóm theo thời gian, copy, sửa, đánh dấu đã dùng, xoá có Undo 6 giây (tối đa hiển thị 300 mục gần nhất, có ghi chú khi bị cắt).
@@ -25,6 +25,7 @@ Polisha AI là một web app SaaS (prototype) giúp chủ tiệm nail ở Mỹ c
 - **Xác minh email & quên mật khẩu** (Resend, chưa cấu hình thì báo rõ): đăng ký gửi link xác minh dùng một lần, hết hạn 24 giờ; bật Resend thì viết AI trực tiếp yêu cầu email đã xác minh (chưa xác minh vẫn dùng template), có nút gửi lại trong app. Quên mật khẩu (`/forgot-password` → `/reset-password`): token một lần, hết hạn 60 phút, đổi xong đăng xuất mọi phiên. Email giao dịch song ngữ EN/VI theo locale người nhận.
 - **Thanh toán Stripe**: Checkout cho Starter/Pro, Billing Portal để đổi/hủy gói, webhook có kiểm chữ ký là nguồn sự thật cập nhật `users.plan` (kể cả hạ gói khi hủy). Chưa cấu hình khóa thì nút nâng cấp báo "billing chưa kết nối", không trừ tiền ai.
 - **Sẵn sàng deploy**: `Dockerfile` + `docker-compose.yml` (SQLite trên volume bền), `/api/health`, security headers + CSP, PWA manifest + OG image, CI GitHub Actions + `npm run verify` (lint/typecheck/42 unit test/build/smoke 23 check trên DB tạm). Có `scripts/backup.mjs` (`npm run backup`, dùng `VACUUM INTO`).
+- **Tăng trưởng (20–21/12/2026)**: trial 14 ngày + gói năm tặng 2 tháng, waitlist + email xác nhận + xuất CSV admin, free tools (caption/review reply/empty-chair calculator) + hub, referral invite, trang so sánh booking software, SEO EN/VI + `llms.txt`, sticky CTA mobile, welcome email. Kế hoạch: `docs/GROWTH_PLAN.md`.
 - **Trang pháp lý & SEO**: `/privacy`, `/terms` (bản mẫu tiếng Anh, **cần luật sư rà soát** và điền tên/email/địa chỉ thật trước khi mở công khai), `robots.txt`, `sitemap.xml`, metadata/OpenGraph, favicon, trang lỗi thân thiện (`error.tsx`, `global-error.tsx`).
 
 ## Chạy thử trên máy
