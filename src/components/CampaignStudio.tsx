@@ -206,6 +206,7 @@ export default function CampaignStudio({
     new_service: "Instagram DM",
     referral: "Instagram DM",
     gift_card: "Instagram DM",
+    birthday: "SMS",
   };
 
   async function generate(
