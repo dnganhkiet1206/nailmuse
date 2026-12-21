@@ -538,7 +538,7 @@ export default async function LandingPage({
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-sm text-white/70 sm:flex-row sm:items-center sm:px-6">
           <Logo />
           <div className="flex flex-col gap-3 sm:items-end">
-            <nav className="flex items-center gap-5 text-sm">
+            <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
               <Link href="/privacy" className="transition hover:text-white">
                 {t.footer.privacy}
               </Link>

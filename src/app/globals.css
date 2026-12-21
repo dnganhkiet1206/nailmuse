@@ -242,3 +242,19 @@ body {
 .app-dark .bg-blush\/60, .app-dark .bg-sand\/60 { background-color: rgba(42, 26, 34, 0.85); }
 .app-dark .bg-blush\/50 { background-color: rgba(51, 32, 42, 0.85); }
 .app-dark .bg-sand\/70 { background-color: rgba(42, 26, 34, 0.85); }
+
+/* Batch 2: a11y/UX polish */
+::selection { background: #c9a45c; color: #160d12; }
+:focus-visible { outline: 2px solid #c9a45c; outline-offset: 2px; }
+html { scrollbar-color: #8c2f47 #160d12; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-thumb { background: #8c2f47; border-radius: 8px; }
+::-webkit-scrollbar-track { background: #160d12; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
