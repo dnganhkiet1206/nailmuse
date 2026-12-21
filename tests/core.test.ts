@@ -184,3 +184,11 @@ test("every campaign type has EN and VI labels", async () => {
     assert.notEqual(campaignTypeText("vi", type.value), type.value, `VI label missing: ${type.value}`);
   }
 });
+
+test("next seasons wrap around the year", async () => {
+  const { nextSeasons } = await import("../src/lib/seasons.ts");
+  const dec = nextSeasons(new Date(2026, 11, 21), 3);
+  assert.equal(dec[0].key, "christmas");
+  assert.equal(dec[1].key, "valentines");
+  assert.equal(dec[1].date.getFullYear(), 2027);
+});
