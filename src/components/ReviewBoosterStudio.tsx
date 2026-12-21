@@ -83,6 +83,17 @@ export default function ReviewBoosterStudio({
         </p>
       )}
       {notice && <p className="meta-line mt-3">{noticeText(locale, notice)}</p>}
+      {items.length > 1 && (
+        <div className="mt-5">
+          <CopyButton
+            text={items
+              .map((item) => `${item.title}\n${item.body}\n\n${item.hashtags.join(" ")}`.trim())
+              .join("\n\n---\n\n")}
+            label={locale === "vi" ? "Copy cả bộ" : "Copy whole kit"}
+            className="btn-secondary"
+          />
+        </div>
+      )}
       {items.length > 0 && (
         <div className="mt-5 grid gap-3 lg:grid-cols-3" aria-live="polite">
           {items.map((item) => (
