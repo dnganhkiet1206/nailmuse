@@ -25,6 +25,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages: landingLanguages },
     },
     {
+      url: `${base}/nail-salon-marketing`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${base}/vietnamese-nail-salon-marketing`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: `${base}/signup`,
       lastModified,
       changeFrequency: "monthly",
