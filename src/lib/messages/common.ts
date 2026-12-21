@@ -49,6 +49,7 @@ const en = {
       cancellation_fill: "Fill a cancelled slot",
       birthday: "Birthday treat",
       january_prebook: "Fill January (pre-book now)",
+      valentine_prebook: "Fill Valentine's week (pre-book)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -112,6 +113,7 @@ const vi: CommonDictionary = {
       cancellation_fill: "Lấp lịch bị huỷ",
       birthday: "Quà sinh nhật cho khách",
       january_prebook: "Lấp lịch tháng 1 (đặt trước)",
+      valentine_prebook: "Lấp lịch tuần Valentine (đặt trước)",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

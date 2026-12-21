@@ -34,3 +34,8 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   campaign `january_prebook` trong app + free tool công khai
   `/free-january-rebooking-text-generator` bắt chủ tiệm đang lo tháng 1,
   dẫn về waitlist/trial; mùa "January refresh" vào lịch mùa vụ.
+- Valentine pre-book kit (21/12/2026): nghiên cứu web/social cùng ngày —
+  tháng 2 vẫn vắng nhưng tuần 14/2 là deadline thật (regular đặt trước cuối
+  tháng 1, Galentine's đặt 2 ghế, gift card bán tháng 2 thành khách tháng 3).
+  Đã thêm campaign `valentine_prebook` trong app + free tool công khai
+  `/free-valentine-nail-booking-text-generator`, dẫn về waitlist/trial.

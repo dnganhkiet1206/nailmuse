@@ -264,3 +264,27 @@ html { scrollbar-color: #8c2f47 #160d12; }
   header, footer, .marquee-track { display: none !important; }
   details > *:not(summary) { display: block !important; }
 }
+
+/* Hero living light: slow ken-burns + drifting god-ray sweep */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-photo {
+    animation: hero-breathe 18s var(--ease-in-out) infinite alternate;
+  }
+  .noir-rays { position: relative; }
+  .noir-rays::before {
+    content: "";
+    position: absolute;
+    inset: -10% -5%;
+    pointer-events: none;
+    background: conic-gradient(from 200deg at 78% -20%, transparent 0deg, rgba(201, 164, 92, 0.12) 12deg, transparent 24deg, rgba(201, 164, 92, 0.08) 38deg, transparent 52deg);
+    animation: ray-drift 14s var(--ease-in-out) infinite alternate;
+  }
+}
+@keyframes hero-breathe {
+  from { transform: scale(1) translateY(0); }
+  to { transform: scale(1.07) translateY(-10px); }
+}
+@keyframes ray-drift {
+  from { transform: translateX(-3%) rotate(-1deg); opacity: 0.85; }
+  to { transform: translateX(3%) rotate(1deg); opacity: 1; }
+}
