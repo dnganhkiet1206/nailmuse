@@ -126,9 +126,10 @@ export default async function DashboardPage() {
             cta: vi ? "Tạo tuần của tôi" : "Create my week",
           };
   const doneCount = steps.filter((s) => s.done).length;
-  const upcoming = nextSeasons(new Date(), 1)[0];
-  const daysToSeason = Math.ceil(
-    (upcoming.date.getTime() - Date.now()) / 86400000,
+  const today = new Date(`${todayIso()}T00:00:00`);
+  const upcoming = nextSeasons(today, 1)[0];
+  const daysToSeason = Math.round(
+    (upcoming.date.getTime() - today.getTime()) / 86400000,
   );
 
   return (
