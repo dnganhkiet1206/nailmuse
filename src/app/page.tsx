@@ -549,6 +549,12 @@ export default async function LandingPage({
               <Link href="/free-tools" className="transition hover:text-white">
                 {locale === "vi" ? "Công cụ miễn phí" : "Free tools"}
               </Link>
+              <Link href="/free-nail-caption-generator" className="transition hover:text-white">
+                {locale === "vi" ? "Caption miễn phí" : "Free captions"}
+              </Link>
+              <Link href="/empty-chair-calculator" className="transition hover:text-white">
+                {locale === "vi" ? "Tính ghế trống" : "Chair calculator"}
+              </Link>
               <Link href="/login" className="transition hover:text-white">
                 {t.nav.logIn}
               </Link>
