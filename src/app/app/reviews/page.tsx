@@ -14,7 +14,12 @@ export async function generateMetadata() {
   return { title: getMetaDictionary(locale).reviewReplies };
 }
 
-export default async function ReviewsPage() {
+export default async function ReviewsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mode?: string }>;
+}) {
+  const { mode } = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
@@ -24,6 +29,7 @@ export default async function ReviewsPage() {
 
   return (
     <ModeTabs
+      initialMode={mode}
       labelEn="Review modes"
       labelVi="Chế độ review"
       modes={[
