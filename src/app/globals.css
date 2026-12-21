@@ -108,7 +108,7 @@ body {
     @apply text-sm font-semibold text-rose-dark;
   }
   .page-title {
-    @apply font-display text-3xl font-semibold tracking-[-0.02em] text-balance text-ink sm:text-4xl;
+    @apply font-display text-3xl font-semibold tracking-[-0.02em] text-balance break-words text-ink sm:text-4xl;
   }
   .meta-line {
     @apply text-xs font-medium text-muted;
