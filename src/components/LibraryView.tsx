@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, Suspense, lazy } from "react";
+import { useEffect, useMemo, useState, Suspense, lazy } from "react";
 import CopyButton from "./CopyButton";
 import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
@@ -213,6 +213,17 @@ export default function LibraryView({
   const [items, setItems] = useState(initialItems);
   const [filter, setFilter] = useState<Filter>("ready");
   const [query, setQuery] = useState("");
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(el.tagName)) {
+        e.preventDefault();
+        document.getElementById("library-search")?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [editing, setEditing] = useState<ContentItem | null>(null);
   const { pendingItem, requestDelete, undo } = useUndoDelete(items, setItems);
 
