@@ -5,7 +5,6 @@ import { useState } from "react";
 export default function WaitlistForm({ vi }: { vi: boolean }) {
   const [email, setEmail] = useState("");
   const [salonName, setSalonName] = useState("");
-  const [city, setCity] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
 
   async function submit(e: React.FormEvent) {
@@ -16,7 +15,7 @@ export default function WaitlistForm({ vi }: { vi: boolean }) {
       const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, salonName, city, website: "" }),
+        body: JSON.stringify({ email, salonName, website: "" }),
       });
       setState(res.ok ? "done" : "error");
     } catch {
@@ -45,7 +44,6 @@ export default function WaitlistForm({ vi }: { vi: boolean }) {
       <input id="wl-salon" type="text" value={salonName}
         onChange={(e) => setSalonName(e.target.value)} className="input"
         placeholder={vi ? "Tên tiệm (không bắt buộc)" : "Salon name (optional)"} />
-      <input type="hidden" value={city} onChange={(e) => setCity(e.target.value)} />
       <button type="submit" disabled={state === "busy"} className="btn-primary">
         {state === "busy"
           ? vi ? "Đang gửi…" : "Joining…"
