@@ -48,7 +48,7 @@ const en = {
   meta: {
     title: "Polisha AI — AI Marketing Assistant for Nail Salons",
     description:
-      "Polisha AI writes your social posts, promos, review requests and client win-backs in seconds — built for US nail salons. Works alongside your booking software.",
+      "Polisha AI fills empty chairs for US nail salons: a week of posts, same-day promos, rebook reminders and Google review requests in seconds. English & Vietnamese interface, works alongside your booking software.",
   },
   nav: {
     skipToContent: "Skip to content",
@@ -231,7 +231,7 @@ const vi: LandingDictionary = {
   meta: {
     title: "Polisha AI — Trợ lý AI marketing cho tiệm nail",
     description:
-      "Polisha AI viết bài đăng mạng xã hội, khuyến mãi, lời mời đánh giá và tin nhắn kéo khách cũ trong vài giây — dành riêng cho tiệm nail tại Mỹ. Dùng chung với phần mềm đặt lịch hiện có.",
+      "Polisha AI lấp ghế trống cho tiệm nail ở Mỹ: một tuần bài đăng, khuyến mãi trong ngày, nhắc khách quay lại và xin đánh giá Google trong vài giây. Giao diện tiếng Việt & tiếng Anh, dùng chung phần mềm đặt lịch hiện có.",
   },
   nav: {
     skipToContent: "Bỏ qua tới nội dung",
