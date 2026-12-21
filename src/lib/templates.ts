@@ -55,6 +55,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   birthday: "a little birthday treat from us",
   cancellation_fill: "one open chair today — first to reply gets it",
   january_prebook: "first pick of January times for regulars",
+  valentine_prebook: "first pick of Valentine's week times for regulars",
   default: "a little something special",
 };
 
@@ -642,6 +643,22 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "January is filled in December: ask every holiday client before they leave the chair, with two specific January times to choose from.",
       "Put the two real times in the offer field (for example: 'Thu Jan 8, 10am or Fri Jan 9, 2pm') — a choice of two gets replies, an open question gets ignored.",
       "Skip the blanket January discount: regulars who already love you need a personal nudge, not a coupon. Text gift-card holders in week 3–4 too.",
+    ],
+  },
+  valentine_prebook: {
+    title: "Valentine's pre-book",
+    subject: "First pick of Valentine's week at {salon} 💅",
+    smsHeadline: "First pick of Valentine's week",
+    sms: "{salon}: Valentine's week times are open and regulars get first pick — {offer}. Want me to hold one before Feb 14 fills up? Book: {link}",
+    email:
+      "Hi there,\n\nFebruary is quiet — except the week of Valentine's Day, and that week always fills first.\n\nRegulars get first pick at {salon}: {offer}. Bring a friend and make it a Galentine's date, or grab a gift card for someone who deserves a nail day.\n\nWant me to hold your time? Book here: {link}\n\nWith love,\n{salon}",
+    dmHeadline: "First pick of Valentine's week 💅",
+    dm: "Hi! Valentine's week at {salon} fills first every year, so I'm offering regulars first pick before I post times: {offer}. Want me to hold one?",
+    cta: "Hold my Valentine's time",
+    tips: [
+      "Start in late January: offer regulars first pick of Valentine's week with two specific times, before the Feb 14 deadline does the selling for you.",
+      "Put the two real times in the offer field (for example: 'Tue Feb 10, 10am or Wed Feb 11, 2pm') and mention two chairs side by side for Galentine's friend bookings.",
+      "Sell gift cards again for Valentine's: February buyers become March first visits, filling the next slow stretch without a blanket discount.",
     ],
   },
 };

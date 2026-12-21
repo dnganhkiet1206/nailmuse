@@ -25,6 +25,7 @@ export function GET() {
 - [Empty chair calculator](${base}/empty-chair-calculator)
 - [Free Google Business Profile post generator](${base}/free-google-business-profile-post-generator)
 - [Free January rebooking text generator](${base}/free-january-rebooking-text-generator)
+- [Free Valentine's nail booking text generator](${base}/free-valentine-nail-booking-text-generator)
 `;
   return new Response(body, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },

@@ -38,6 +38,7 @@ export const CAMPAIGN_TYPES = [
   { value: "gift_card", label: "Sell gift cards" },
   { value: "birthday", label: "Birthday treat" },
   { value: "january_prebook", label: "Fill January (pre-book now)" },
+  { value: "valentine_prebook", label: "Fill Valentine's week (pre-book)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];
