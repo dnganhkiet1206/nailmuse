@@ -217,6 +217,11 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             value={bookingLink}
             onChange={(e) => setBookingLink(e.target.value)}
           />
+          {/^https?:\/\/[^\s]+\.[^\s]+$/.test(bookingLink.trim()) && (
+            <a href={bookingLink.trim()} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs font-semibold text-rose-dark hover:underline">
+              {locale === "vi" ? "Mở thử link đặt lịch ↗" : "Open booking link to test ↗"}
+            </a>
+          )}
         </div>
         <div>
           <label htmlFor="reviewLink" className="label">
@@ -236,6 +241,11 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             onChange={(e) => setReviewLink(e.target.value)}
           />
           <p className="mt-1 text-xs text-muted">{t.profile.reviewLinkHelp}</p>
+          {/^https?:\/\/[^\s]+\.[^\s]+$/.test(reviewLink.trim()) && (
+            <a href={reviewLink.trim()} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs font-semibold text-rose-dark hover:underline">
+              {locale === "vi" ? "Mở thử link review ↗" : "Open review link to test ↗"}
+            </a>
+          )}
         </div>
       </div>
 
