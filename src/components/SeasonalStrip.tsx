@@ -4,41 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useLocale } from "./LocaleProvider";
 import { apiErrorText } from "@/lib/messages/common";
-import {
-  getSeasonalDictionary,
-  type SeasonalDictionary,
-} from "@/lib/messages/seasonal";
-
-/** US nail-season moments salons actually book around. */
-const SEASONS: {
-  key: keyof SeasonalDictionary["seasons"];
-  name: string;
-  month: number;
-  day: number;
-  theme: string;
-}[] = [
-  { key: "valentines", name: "Valentine's Day", month: 2, day: 14, theme: "pink/red sets, couples' pedicures, gift cards" },
-  { key: "springBreak", name: "Spring break", month: 3, day: 20, theme: "bright colors, vacation-ready sets, pedicure season opening" },
-  { key: "mothersDay", name: "Mother's Day", month: 5, day: 10, theme: "mom-and-me appointments, gift cards, soft elegant sets" },
-  { key: "prom", name: "Prom & graduation", month: 5, day: 25, theme: "prom sets, group bookings, chrome and French tips" },
-  { key: "summer", name: "Summer", month: 6, day: 21, theme: "neon, fruit art, pedicures, sandal season" },
-  { key: "backToSchool", name: "Back to school", month: 8, day: 20, theme: "teacher sets, fresh-start colors, student specials" },
-  { key: "halloween", name: "Halloween", month: 10, day: 31, theme: "spooky-cute art, black/orange sets, party nails" },
-  { key: "thanksgiving", name: "Thanksgiving", month: 11, day: 26, theme: "warm browns, family-photo-ready sets, gratitude posts" },
-  { key: "christmas", name: "Christmas & New Year", month: 12, day: 25, theme: "red/gold sets, party nails, gift cards, NYE sparkle" },
-];
-
-function nextSeasons(now = new Date()) {
-  return SEASONS.map((s) => {
-    let date = new Date(now.getFullYear(), s.month - 1, s.day);
-    if (date.getTime() < now.getTime() - 14 * 86400000) {
-      date = new Date(now.getFullYear() + 1, s.month - 1, s.day);
-    }
-    return { ...s, date };
-  })
-    .sort((a, b) => a.date.getTime() - b.date.getTime())
-    .slice(0, 3);
-}
+import { nextSeasons } from "@/lib/seasons";
+import { getSeasonalDictionary } from "@/lib/messages/seasonal";
 
 export default function SeasonalStrip() {
   const { locale } = useLocale();

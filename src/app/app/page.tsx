@@ -16,6 +16,7 @@ import { hasSalonCore } from "@/lib/profile";
 import { getRequestLocale } from "@/lib/locale.server";
 import { getOverviewDictionary } from "@/lib/messages/overview";
 import { getMetaDictionary } from "@/lib/messages/meta";
+import { nextSeasons } from "@/lib/seasons";
 
 export async function generateMetadata() {
   const locale = await getRequestLocale();
@@ -125,6 +126,10 @@ export default async function DashboardPage() {
             cta: vi ? "Tạo tuần của tôi" : "Create my week",
           };
   const doneCount = steps.filter((s) => s.done).length;
+  const upcoming = nextSeasons(new Date(), 1)[0];
+  const daysToSeason = Math.ceil(
+    (upcoming.date.getTime() - Date.now()) / 86400000,
+  );
 
   return (
     <div className="space-y-8">
@@ -337,6 +342,20 @@ export default async function DashboardPage() {
           </ul>
         )}
       </section>
+
+      {daysToSeason <= 35 && (
+        <Link
+          href="/app/create?mode=seasonal"
+          className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-rose/40 bg-blush/60 px-5 py-3 font-bold text-plum transition hover:border-rose active:scale-[0.99]"
+        >
+          <span>
+            {vi
+              ? `${upcoming.name} còn ${Math.max(daysToSeason, 0)} ngày — lên bài theo mùa ngay`
+              : `${upcoming.name} is ${Math.max(daysToSeason, 0)} days away — plan seasonal posts now`}
+          </span>
+          <ArrowRightIcon className="h-4 w-4 shrink-0" />
+        </Link>
+      )}
 
       <nav
         aria-label={vi ? "Hành động nhanh" : "Quick actions"}
