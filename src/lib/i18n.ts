@@ -101,12 +101,12 @@ const en = {
         body: "Send a gentle “we miss you” nudge to clients who haven’t been in for a while — no awkward hard sell.",
       },
       {
-        title: "A tone that sounds like you",
-        body: "Warm and friendly, luxury and polished, fun and playful, or clean and minimal. Just pick your vibe.",
+        title: "Bring regulars back before they drift",
+        body: "Polisha tracks who is due for a fill and writes the reminder for you — batch-prepare up to 10, copy, send. Reminders never count against your plan limit.",
       },
       {
-        title: "Everything saved in one library",
-        body: "Copy to Instagram or TikTok in one tap, mark posts as used, and come back to your best ideas anytime.",
+        title: "Photo in, caption out",
+        body: "Upload a photo of a finished set and get a ready-to-post caption with hashtags. Cancelled slot? One tap writes the post, text and story to fill it today.",
       },
     ],
   },
@@ -284,12 +284,12 @@ const vi: LandingDictionary = {
         body: "Gửi một lời nhắc nhẹ nhàng “tiệm nhớ bạn” tới khách lâu chưa ghé — không chèo kéo gượng gạo.",
       },
       {
-        title: "Giọng văn giống chính bạn",
-        body: "Ấm áp thân thiện, sang trọng chỉn chu, vui tươi trẻ trung, hay sạch sẽ tối giản. Chỉ cần chọn phong cách của bạn.",
+        title: "Kéo khách quen lại trước khi họ đi tiệm khác",
+        body: "Polisha theo dõi ai đến hạn làm lại móng và viết sẵn tin nhắn nhắc — chuẩn bị một loạt tới 10 khách, sao chép, gửi. Tin nhắn nhắc không tính vào hạn mức gói.",
       },
       {
-        title: "Mọi thứ lưu trong một thư viện",
-        body: "Sao chép sang Instagram hoặc TikTok chỉ một chạm, đánh dấu bài đã dùng, và quay lại những ý tưởng hay nhất bất cứ lúc nào.",
+        title: "Ảnh vào, caption ra",
+        body: "Tải ảnh bộ móng vừa làm xong, nhận caption sẵn sàng đăng kèm hashtag. Lịch bị huỷ? Một chạm viết luôn bài đăng, tin nhắn và story để lấp ghế hôm nay.",
       },
     ],
   },
