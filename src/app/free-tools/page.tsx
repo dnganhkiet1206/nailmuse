@@ -42,6 +42,11 @@ const TOOLS = [
     body: "Bring lapsed clients back: warm texts matched to how long she has been away, no blanket discount.",
   },
   {
+    href: "/free-cancellation-waitlist-text-generator",
+    title: "Cancellation & waitlist texts",
+    body: "Fill a cancelled chair fast: waitlist texts for the slot that just opened and the last call.",
+  },
+  {
     href: "/empty-chair-calculator",
     title: "Empty chair calculator",
     body: "See what slow days really cost your salon every month.",
