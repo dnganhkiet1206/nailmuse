@@ -26,10 +26,18 @@ export async function PUT(req: Request) {
   }
 
   const toneRaw = getStr(body, "tone", 30);
-  const bookingLink = getStr(body, "bookingLink", 300);
-  const reviewLink = getStr(body, "reviewLink", 300);
+  const bookingLink = getStr(body, "bookingLink", 300).trim();
+  const reviewLink = getStr(body, "reviewLink", 300).trim();
+  const validLink = (value: string) => {
+    try {
+      const url = new URL(value);
+      return (url.protocol === "http:" || url.protocol === "https:") && url.hostname.includes(".");
+    } catch {
+      return false;
+    }
+  };
 
-  if (bookingLink && !/^https?:\/\//i.test(bookingLink)) {
+  if (bookingLink && !validLink(bookingLink)) {
     return NextResponse.json(
       {
         error: "invalid_link",
@@ -39,7 +47,7 @@ export async function PUT(req: Request) {
     );
   }
 
-  if (reviewLink && !/^https?:\/\//i.test(reviewLink)) {
+  if (reviewLink && !validLink(reviewLink)) {
     return NextResponse.json(
       {
         error: "invalid_link",
