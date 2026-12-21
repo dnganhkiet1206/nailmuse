@@ -28,6 +28,7 @@ export type ToneValue = (typeof TONES)[number]["value"];
 
 export const CAMPAIGN_TYPES = [
   { value: "slow_day", label: "Fill a slow day" },
+  { value: "cancellation_fill", label: "Fill a cancelled slot" },
   { value: "win_back", label: "Win back lapsed clients" },
   { value: "rebook", label: "Remind regulars to rebook" },
   { value: "review_request", label: "Ask for Google reviews" },

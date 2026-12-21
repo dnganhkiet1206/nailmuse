@@ -282,3 +282,16 @@ test("counts separate posts, campaigns, replies, and used items", () => {
     used: 1,
   });
 });
+
+test("cancellation-fill campaign uses the owner's slot and SMS opt-out", () => {
+  const sms = buildTemplateCampaign(profile, {
+    campaignType: "cancellation_fill",
+    channel: "SMS",
+    offer: "today 2:30 PM, gel fill",
+    notes: "",
+  });
+  assert.ok(sms.body.includes("today 2:30 PM, gel fill"));
+  assert.ok(sms.body.includes("Reply STOP to opt out."));
+  assert.ok(sms.body.length < 300);
+  assert.ok(sms.tips.some((tip) => tip.includes("exact day, time and service")));
+});
