@@ -241,20 +241,25 @@ export default async function LandingPage({
               {t.features.body}
             </p>
           </div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-x-12 sm:grid-cols-2">
             {t.features.items.map((feature, i) => {
               const Icon = FEATURE_ICONS[i];
               return (
-                <div key={feature.title} className="card">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blush text-rose-dark">
+                <div
+                  key={feature.title}
+                  className="flex gap-4 border-t border-line py-6"
+                >
+                  <span className="mt-0.5 shrink-0 text-rose-dark">
                     <Icon className="h-5 w-5" />
                   </span>
-                  <h3 className="mt-4 font-display text-xl font-semibold">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {feature.body}
-                  </p>
+                  <div>
+                    <h3 className="font-display text-xl font-semibold">
+                      {feature.title}
+                    </h3>
+                    <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted">
+                      {feature.body}
+                    </p>
+                  </div>
                 </div>
               );
             })}
@@ -276,11 +281,7 @@ export default async function LandingPage({
               key={step.title}
               className="relative rounded-2xl border border-line bg-white p-6"
             >
-              <span aria-hidden="true" className="text-sm font-semibold tracking-widest text-rose-dark">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span aria-hidden="true" className="mt-3 block h-px w-10 bg-gold" />
-              <h3 className="mt-4 text-lg font-semibold">
+              <h3 className="text-lg font-semibold">
                 {step.title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -293,7 +294,7 @@ export default async function LandingPage({
         <div className="mt-16 rounded-3xl bg-plum p-6 text-white sm:p-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blush">
+              <p className="text-sm font-semibold text-blush">
                 {t.sample.eyebrow}
               </p>
               <h3 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">

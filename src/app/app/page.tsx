@@ -158,7 +158,7 @@ export default async function DashboardPage() {
         className="flex flex-col gap-3 rounded-2xl bg-plum p-5 text-white sm:flex-row sm:items-center sm:justify-between"
       >
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blush">
+          <p className="text-sm font-semibold text-blush">
             {vi ? "Việc quan trọng nhất" : "Next best action"}
           </p>
           <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight">
