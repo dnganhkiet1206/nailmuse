@@ -424,6 +424,22 @@ export default async function LandingPage({
         </div>
       </section>
 
+      {/* Free tools: internal links + lead magnets */}
+      <section className="mx-auto max-w-3xl px-4 pb-4 sm:px-6">
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            { href: "/free-nail-caption-generator", en: "Free caption generator", vi: "Tạo caption miễn phí" },
+            { href: "/free-google-review-reply-generator", en: "Free review replies", vi: "Trả lời review miễn phí" },
+            { href: "/empty-chair-calculator", en: "Empty chair calculator", vi: "Tính tiền ghế trống" },
+          ].map((tool) => (
+            <Link key={tool.href} href={tool.href}
+              className="card block p-5 text-center font-bold transition hover:border-rose active:scale-[0.99]">
+              {locale === "vi" ? tool.vi : tool.en}
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Waitlist: capture trial demand before launch */}
       <section className="mx-auto max-w-3xl px-4 pb-4 sm:px-6">
         <div className="card p-6 sm:p-8">
