@@ -48,6 +48,13 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   `/free-win-back-client-text-generator` (bắt tìm kiếm quanh năm, khác
   Jan/Valentine theo mùa), phô diễn lõi trả phí rebook/win-back trong app,
   dẫn về waitlist/trial.
+- Lấp lịch huỷ bằng waitlist (21/12/2026): ghế huỷ là tiền bốc hơi theo
+  giờ; thắng bằng danh sách chờ ngắn nhắn khách quen trước (không blast
+  toàn bộ list để tránh nhiều YES hơn ghế) + một giờ mở cụ thể + xin trả
+  lời nhanh. Đã thêm free tool evergreen
+  `/free-cancellation-waitlist-text-generator` (3 khoảnh khắc: vừa mở ghế,
+  báo trước waitlist, last call), phô diễn campaign cancellation_fill trả
+  phí trong app, dẫn về waitlist/trial.
 - Năm chiến dịch tiền mới (21/12/2026): thông báo tăng giá (giữ biên lợi
   nhuận), chính sách no-show/đặt cọc (bảo vệ ghế), chăm khách lần đầu
   (lần 2 biến khách lạ thành khách quen), bán gói/membership (tiền trả trước,

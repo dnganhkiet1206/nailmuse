@@ -8,6 +8,7 @@ const TOOLS = [
   { href: "/free-january-rebooking-text-generator", label: "Free January rebooking texts" },
   { href: "/free-valentine-nail-booking-text-generator", label: "Free Valentine's booking texts" },
   { href: "/free-win-back-client-text-generator", label: "Free win-back client texts" },
+  { href: "/free-cancellation-waitlist-text-generator", label: "Free cancellation waitlist texts" },
 ];
 
 /** Cross-links between free tools so one visit can become three. */
