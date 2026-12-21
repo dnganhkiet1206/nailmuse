@@ -387,6 +387,13 @@ export default async function LandingPage({
                     {t.pricing.perMonth}
                   </span>
                 </p>
+                {plan.price > 0 && (
+                  <p className={`mt-2 text-sm font-semibold ${plan.popular ? "text-gold" : "text-rose-dark"}`}>
+                    {locale === "vi"
+                      ? "Dùng thử miễn phí 14 ngày · hủy bất cứ lúc nào"
+                      : "14-day free trial · cancel anytime"}
+                  </p>
+                )}
                 <ul className="mt-6 space-y-2.5 text-sm">
                   {(t.pricing.plans[plan.id]?.features ?? plan.features).map((feature) => (
                     <li key={feature} className="flex items-start gap-2">

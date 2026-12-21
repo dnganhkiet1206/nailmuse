@@ -74,6 +74,11 @@ export async function createStripeCustomer(
   return typeof data?.id === "string" ? data.id : null;
 }
 
+export function trialDays(): number {
+  const raw = Number(process.env.STRIPE_TRIAL_DAYS ?? "14");
+  return Number.isFinite(raw) ? Math.min(30, Math.max(0, Math.floor(raw))) : 14;
+}
+
 export async function createCheckoutSession(input: {
   customerId: string;
   priceId: string;
@@ -97,6 +102,11 @@ export async function createCheckoutSession(input: {
     "metadata[plan]": input.plan,
     "subscription_data[metadata][user_id]": String(input.userId),
     "subscription_data[metadata][plan]": input.plan,
+    // 14-day free trial on paid plans: owners see real results before
+    // the first charge. STRIPE_TRIAL_DAYS=0 disables.
+    ...(trialDays() > 0
+      ? { "subscription_data[trial_period_days]": String(trialDays()) }
+      : {}),
       allow_promotion_codes: "true",
     },
     `checkout-${input.userId}-${input.plan}-${bucket}`,

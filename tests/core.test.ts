@@ -164,3 +164,14 @@ test("chat request shape matches model family", () => {
     else process.env.AI_MODEL = prev;
   }
 });
+
+test("trial days default 14, clamp 0..30", async () => {
+  const { trialDays } = await import("../src/lib/stripe.ts");
+  delete process.env.STRIPE_TRIAL_DAYS;
+  assert.equal(trialDays(), 14);
+  process.env.STRIPE_TRIAL_DAYS = "0";
+  assert.equal(trialDays(), 0);
+  process.env.STRIPE_TRIAL_DAYS = "99";
+  assert.equal(trialDays(), 30);
+  delete process.env.STRIPE_TRIAL_DAYS;
+});
