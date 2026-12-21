@@ -1,0 +1,28 @@
+# Polisha AI — hướng kiếm tiền (D tự nghiên cứu 20/12/2026)
+
+## Sự thật thị trường
+- Đối thủ lớn bán booking+payments+marketing gói $20–56/tháng (GlossGenius $24–28,
+  Fresha $19.95 + 20% khách mới, Vagaro $24–30 + add-on). Không đấu booking/POS.
+- Khách Mỹ tìm tiệm qua Google Maps top-3 + review; chủ tiệm Việt vắng đầu tuần,
+  khách cũ không quay lại, không ai viết bài đều.
+- Wedge của Polisha: lớp marketing cộng thêm, không thay POS/booking; giao diện
+  tiếng Việt, nội dung tiếng Anh; $19 rẻ hơn một khách quay lại.
+
+## Phễu kiếm tiền (không ads)
+1. Free tools bắt Google/social: caption generator, empty-chair calculator,
+   SEO pages EN/VI -> waitlist email.
+2. Trial 14 ngày gói trả phí; gói năm tặng 2 tháng.
+3. Kích hoạt: Create my week 1 chạm; Fill my chair; Rebook batch; Review kit.
+4. Giữ chân: nhắc khách chu kỳ 2–3 tuần = thói quen tuần; nội dung sẵn sàng đăng.
+5. Lan truyền: chủ tiệm giới thiệu chủ tiệm trong group Facebook nail USA
+   (chỉ khi có khách thật hài lòng; không spam group).
+
+## Thứ tự làm tiếp trong code
+- Google Business Profile post trong lịch tuần (kênh khách tìm thấy tiệm).
+- Referral: mời tiệm bạn, cả hai thêm lượt/tuần trial.
+- Email chào mừng + nhắc kích hoạt khi có Resend thật.
+- Trang so sánh trung thực vs GlossGenius/Fresha/Vagaro (bắt tìm kiếm mua hàng).
+
+## Nút thắt ngoài code
+Deploy + domain + khóa AI/Stripe/Resend + 5–10 tiệm thử thật. Chưa deploy theo
+quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong một ngày.
