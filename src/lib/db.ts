@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { monthlyLimit, referralBonusFor } from "./plans.ts";
 import { isSessionIdle, shouldTouchSession } from "./session.ts";
 import type {
   ContentFeedback,
@@ -1004,6 +1005,43 @@ export function referralCount(userId: number): number {
     .prepare("SELECT COUNT(*) n FROM users WHERE referred_by = ? AND is_guest = 0")
     .get(userId) as Row;
   return Number(row.n);
+}
+
+/**
+ * Extra monthly generations earned through referrals. A referred salon only
+ * counts once its email is verified — mirroring aiRequiresVerification, the
+ * check is skipped when email sending is not configured, otherwise nobody
+ * could ever earn the bonus. Guests never earn or grant it.
+ */
+export function referralBonus(userId: number): number {
+  const db = getDb();
+  const requireVerified = Boolean(
+    process.env.RESEND_API_KEY && process.env.EMAIL_FROM,
+  );
+  const verified = requireVerified ? "AND email_verified_at != ''" : "";
+  const referrals = db
+    .prepare(
+      `SELECT COUNT(*) n FROM users
+       WHERE referred_by = ? AND is_guest = 0 ${verified}`,
+    )
+    .get(userId) as Row;
+  const self = db
+    .prepare(
+      `SELECT COUNT(*) n FROM users me
+       JOIN users referrer ON referrer.id = me.referred_by
+       WHERE me.id = ? AND me.is_guest = 0 AND referrer.is_guest = 0
+         ${requireVerified ? "AND me.email_verified_at != ''" : ""}`,
+    )
+    .get(userId) as Row;
+  return referralBonusFor({
+    eligibleReferrals: Number(referrals.n),
+    wasReferred: Number(self.n) > 0,
+  });
+}
+
+/** Plan limit plus earned referral bonus — the one limit every screen shows. */
+export function effectiveMonthlyLimit(userId: number, plan: string): number {
+  return monthlyLimit(plan) + referralBonus(userId);
 }
 
 export function listWaitlist(limit = 500): { email: string; salonName: string; city: string; createdAt: string }[] {

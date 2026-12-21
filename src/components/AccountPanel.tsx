@@ -17,6 +17,7 @@ export default function AccountPanel({
   isDemo,
   userId,
   referrals,
+  referralBonus,
 }: {
   email: string;
   plan: string;
@@ -26,6 +27,7 @@ export default function AccountPanel({
   isDemo: boolean;
   userId: number;
   referrals: number;
+  referralBonus: number;
 }) {
   const [deleting, setDeleting] = useState(false);
   const [billingPending, setBillingPending] = useState("");
@@ -233,8 +235,8 @@ export default function AccountPanel({
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             {locale === "vi"
-              ? `Chia sẻ link này với chủ tiệm quen. Đã có ${referrals} tiệm đăng ký qua link của bạn.`
-              : `Share this link with a salon owner you know. ${referrals} salon${referrals === 1 ? "" : "s"} joined through your link so far.`}
+              ? `Chia sẻ link này với chủ tiệm quen: tiệm bạn được +5 lượt tạo nội dung mỗi tháng, bạn cũng +5 cho mỗi tiệm xác minh email (tối đa +20). Đã có ${referrals} tiệm đăng ký qua link của bạn${referralBonus > 0 ? ` — bạn đang được cộng +${referralBonus} lượt/tháng` : ""}.`
+              : `Share this link with a salon owner you know: they get +5 generations a month, and you get +5 for each salon that verifies its email (up to +20). ${referrals} salon${referrals === 1 ? "" : "s"} joined through your link so far${referralBonus > 0 ? ` — you are earning +${referralBonus}/month` : ""}.`}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <code className="rounded-lg bg-sand px-3 py-2 text-sm">

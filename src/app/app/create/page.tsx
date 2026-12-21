@@ -4,10 +4,10 @@ import ModeTabs from "@/components/ModeTabs";
 import PhotoCaptionStudio from "@/components/PhotoCaptionStudio";
 import SeasonalStrip from "@/components/SeasonalStrip";
 import { getCurrentUser } from "@/lib/auth";
-import { getProfile, getUsage } from "@/lib/db";
+import { getProfile, getUsage, effectiveMonthlyLimit } from "@/lib/db";
 import { todayIso } from "@/lib/dates";
 import { isTone } from "@/lib/options";
-import { monthKey, monthlyLimit, planName } from "@/lib/plans";
+import { monthKey, planName } from "@/lib/plans";
 import { getRequestLocale } from "@/lib/locale.server";
 import { getMetaDictionary } from "@/lib/messages/meta";
 import { hasSalonCore } from "@/lib/profile";
@@ -28,7 +28,7 @@ export default async function CreatePage({
 
   const profile = getProfile(user.id);
   const used = getUsage(user.id, monthKey());
-  const limit = monthlyLimit(user.plan);
+  const limit = effectiveMonthlyLimit(user.id, user.plan);
 
   return (
     <ModeTabs

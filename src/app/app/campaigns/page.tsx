@@ -3,10 +3,10 @@ import CampaignStudio from "@/components/CampaignStudio";
 import ModeTabs from "@/components/ModeTabs";
 import RescueStudio from "@/components/RescueStudio";
 import { getCurrentUser } from "@/lib/auth";
-import { getProfile, getUsage } from "@/lib/db";
+import { getProfile, getUsage, effectiveMonthlyLimit } from "@/lib/db";
 import { getRequestLocale } from "@/lib/locale.server";
 import { getMetaDictionary } from "@/lib/messages/meta";
-import { monthKey, monthlyLimit, planName } from "@/lib/plans";
+import { monthKey, planName } from "@/lib/plans";
 import { hasSalonCore } from "@/lib/profile";
 import { isCampaignType } from "@/lib/options";
 
@@ -27,7 +27,7 @@ export default async function CampaignsPage({
 
   const profile = getProfile(user.id);
   const used = getUsage(user.id, monthKey());
-  const limit = monthlyLimit(user.plan);
+  const limit = effectiveMonthlyLimit(user.id, user.plan);
 
   return (
     <ModeTabs

@@ -17,9 +17,11 @@ import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/password";
 export default function AuthForm({
   mode,
   justReset = false,
+  invited = false,
 }: {
   mode: "login" | "signup";
   justReset?: boolean;
+  invited?: boolean;
 }) {
   const isSignup = mode === "signup";
   const router = useRouter();
@@ -148,6 +150,16 @@ export default function AuthForm({
             </p>
           )}
 
+          {invited && (
+            <p
+              role="status"
+              className="mt-6 rounded-xl border border-plum/20 bg-blush/60 px-3.5 py-2.5 text-sm text-plum"
+            >
+              {locale === "vi"
+                ? "Bạn được một tiệm bạn mời: đăng ký xong và xác minh email, cả hai tiệm đều được +5 lượt tạo nội dung mỗi tháng."
+                : "A fellow salon invited you: sign up and verify your email and both salons get +5 generations a month."}
+            </p>
+          )}
           <form onSubmit={handleSubmit} className="mt-8 space-y-4">
             {isSignup && (
               <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">

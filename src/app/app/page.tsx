@@ -8,10 +8,10 @@ import {
 } from "@/components/icons";
 import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
-import { countContentByKind, getProfile, getUsage, listClients, listContent } from "@/lib/db";
+import { countContentByKind, getProfile, getUsage, listClients, listContent, effectiveMonthlyLimit } from "@/lib/db";
 import { todayIso } from "@/lib/dates";
 import { captionWithTags, contentToText } from "@/lib/format";
-import { monthKey, monthlyLimit, planName } from "@/lib/plans";
+import { monthKey, planName } from "@/lib/plans";
 import { hasSalonCore } from "@/lib/profile";
 import { getRequestLocale } from "@/lib/locale.server";
 import { getOverviewDictionary } from "@/lib/messages/overview";
@@ -41,7 +41,7 @@ export default async function DashboardPage() {
   const items = listContent(user.id, { limit: 60 });
   const counts = countContentByKind(user.id);
   const used = getUsage(user.id, monthKey());
-  const limit = monthlyLimit(user.plan);
+  const limit = effectiveMonthlyLimit(user.id, user.plan);
   const aiOn = isAiConfigured();
 
   const locale = await getRequestLocale();

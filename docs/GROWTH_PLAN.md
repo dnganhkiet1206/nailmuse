@@ -21,7 +21,7 @@
 - Google Business Profile: đã có trong lịch tuần + free tool công khai
   `/free-google-business-profile-post-generator` (21/12/2026) bắt tìm kiếm
   chủ tiệm muốn lên Google Maps, dẫn về waitlist/trial.
-- Referral: mời tiệm bạn, cả hai thêm lượt/tuần trial.
+- Referral give-get (21/12/2026): mời tiệm bạn, cả hai +5 lượt tạo nội dung/tháng (người mời tối đa +20, chỉ tính tiệm đã xác minh email khi Resend bật; khách demo không được).
 - Email chào mừng + nhắc kích hoạt khi có Resend thật.
 - Trang so sánh trung thực vs GlossGenius/Fresha/Vagaro (bắt tìm kiếm mua hàng).
 
