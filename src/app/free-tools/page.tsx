@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Free Tools for Nail Salon Owners — Polisha AI",
   description:
-    "Free caption generator, Google review reply generator and empty-chair cost calculator for nail salons. No signup.",
+    "Free caption generator, Google review replies, Google Business Profile posts and empty-chair calculator for nail salons. No signup.",
   alternates: { canonical: "/free-tools" },
   openGraph: { title: "Free Tools for Nail Salon Owners — Polisha AI", description: "Free caption generator, Google review reply generator and empty-chair cost calculator for nail salons. No signup.", url: "/free-tools", type: "website" },
   twitter: { card: "summary_large_image", title: "Free Tools for Nail Salon Owners — Polisha AI", description: "Free caption generator, Google review reply generator and empty-chair cost calculator for nail salons. No signup." },
@@ -20,6 +20,11 @@ const TOOLS = [
     href: "/free-google-review-reply-generator",
     title: "Google review replies",
     body: "Calm, professional answers for 1–5 star reviews that protect your name.",
+  },
+  {
+    href: "/free-google-business-profile-post-generator",
+    title: "Google Business Profile posts",
+    body: "Weekly Google Maps posts that fill weekday chairs and welcome new clients.",
   },
   {
     href: "/empty-chair-calculator",

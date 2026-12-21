@@ -23,6 +23,7 @@ export function GET() {
 - [Free nail caption generator](${base}/free-nail-caption-generator)
 - [Free Google review reply generator](${base}/free-google-review-reply-generator)
 - [Empty chair calculator](${base}/empty-chair-calculator)
+- [Free Google Business Profile post generator](${base}/free-google-business-profile-post-generator)
 `;
   return new Response(body, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
