@@ -139,6 +139,11 @@ function openDb(): DatabaseSync {
       "ALTER TABLE users ADD COLUMN stripe_subscription_id TEXT NOT NULL DEFAULT '';",
     );
   }
+  if (!userColumns.some((col) => col.name === "referred_by")) {
+    db.exec(
+      "ALTER TABLE users ADD COLUMN referred_by INTEGER NOT NULL DEFAULT 0;",
+    );
+  }
   if (!userColumns.some((col) => col.name === "email_verified_at")) {
     db.exec(
       "ALTER TABLE users ADD COLUMN email_verified_at TEXT NOT NULL DEFAULT '';",
@@ -224,14 +229,15 @@ export function createUser(
   passwordHash: string,
   plan = "free",
   isGuest = false,
+  referredBy = 0,
 ): User {
   const db = getDb();
   const now = new Date().toISOString();
   const info = db
     .prepare(
-      "INSERT INTO users (email, password_hash, plan, is_guest, email_verified_at, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      "INSERT INTO users (email, password_hash, plan, is_guest, email_verified_at, created_at, referred_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
     )
-    .run(email, passwordHash, plan, isGuest ? 1 : 0, isGuest ? now : "", now);
+    .run(email, passwordHash, plan, isGuest ? 1 : 0, isGuest ? now : "", now, referredBy);
   const id = Number(info.lastInsertRowid);
   ensureProfile(id);
   return { id, email, plan, isGuest, emailVerified: isGuest, createdAt: now };
@@ -990,4 +996,12 @@ export function addToWaitlist(email: string, salonName: string, city: string): b
     )
     .run(email.toLowerCase(), salonName.slice(0, 80), city.slice(0, 80), new Date().toISOString());
   return Number(info.changes) > 0;
+}
+
+export function referralCount(userId: number): number {
+  const db = getDb();
+  const row = db
+    .prepare("SELECT COUNT(*) n FROM users WHERE referred_by = ? AND is_guest = 0")
+    .get(userId) as Row;
+  return Number(row.n);
 }

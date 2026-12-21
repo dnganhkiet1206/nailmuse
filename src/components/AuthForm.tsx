@@ -47,7 +47,7 @@ export default function AuthForm({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(
             isSignup
-              ? { salonName, email, password, companyWebsite, locale }
+              ? { salonName, email, password, companyWebsite, locale, ref: new URLSearchParams(window.location.search).get("ref") ?? "" }
               : { email, password },
           ),
         },

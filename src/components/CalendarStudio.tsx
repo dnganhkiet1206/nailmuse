@@ -169,7 +169,8 @@ export default function CalendarStudio({
   const [goal, setGoal] = useState<GoalValue>("more_bookings");
   const [platforms, setPlatforms] = useState<Platform[]>([
     "Instagram",
-    "TikTok",
+    "Facebook",
+    "Google Business Profile",
   ]);
   const [days, setDays] = useState(7);
   const [tone, setTone] = useState<ToneValue>(defaultTone);

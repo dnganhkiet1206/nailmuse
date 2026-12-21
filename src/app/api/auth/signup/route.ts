@@ -73,7 +73,10 @@ export async function POST(req: Request) {
 
   let user;
   try {
-    user = createUser(email, await hashPassword(password), "free");
+    const refRaw = Number(getStr(body, "ref", 20));
+    const referredBy =
+      Number.isInteger(refRaw) && refRaw > 0 && refRaw < 1_000_000_000 ? refRaw : 0;
+    user = createUser(email, await hashPassword(password), "free", false, referredBy);
   } catch {
     return NextResponse.json(
       {
