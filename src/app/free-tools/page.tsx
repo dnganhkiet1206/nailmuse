@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Free Tools for Nail Salon Owners — Polisha AI",
+  description:
+    "Free caption generator, Google review reply generator and empty-chair cost calculator for nail salons. No signup.",
+  alternates: { canonical: "/free-tools" },
+};
+
+const TOOLS = [
+  {
+    href: "/free-nail-caption-generator",
+    title: "Caption generator",
+    body: "Fill chairs, showcase sets, remind rebooks — copy-ready captions in seconds.",
+  },
+  {
+    href: "/free-google-review-reply-generator",
+    title: "Google review replies",
+    body: "Calm, professional answers for 1–5 star reviews that protect your name.",
+  },
+  {
+    href: "/empty-chair-calculator",
+    title: "Empty chair calculator",
+    body: "See what slow days really cost your salon every month.",
+  },
+];
+
+export default function Page() {
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <p className="eyebrow">Free tools · no signup</p>
+      <h1 className="page-title mt-3">Free tools for nail salon owners</h1>
+      <p className="mt-4 text-muted">
+        Built by Polisha AI for busy owners. Use them free, share them with a
+        salon friend, and when you want the whole week written for you, start a
+        14-day free trial.
+      </p>
+      <div className="mt-8 grid gap-4">
+        {TOOLS.map((tool) => (
+          <Link key={tool.href} href={tool.href}
+            className="card block p-6 transition hover:border-rose active:scale-[0.99]">
+            <h2 className="font-display text-2xl font-semibold">{tool.title}</h2>
+            <p className="mt-1 text-sm text-muted">{tool.body}</p>
+            <p className="mt-3 text-sm font-bold text-rose-dark">Open free tool →</p>
+          </Link>
+        ))}
+      </div>
+      <Link href="/signup" className="btn-primary min-h-14 mt-8 w-full text-base sm:w-auto">
+        Start 14-day free trial
+      </Link>
+    </main>
+  );
+}
