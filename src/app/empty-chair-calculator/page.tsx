@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import EmptyChairCalculator from "@/components/EmptyChairCalculator";
 import WaitlistForm from "@/components/WaitlistForm";
+import MoreFreeTools from "@/components/MoreFreeTools";
 import ShareButton from "@/components/ShareButton";
 
 export const metadata: Metadata = {
@@ -30,6 +31,7 @@ export default function Page() {
           <WaitlistForm vi={false} />
         </div>
       </div>
+      <MoreFreeTools current="/empty-chair-calculator" />
     </main>
   );
 }

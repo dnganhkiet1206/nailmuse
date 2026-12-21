@@ -1,0 +1,23 @@
+import Link from "next/link";
+
+const TOOLS = [
+  { href: "/free-nail-caption-generator", label: "Free caption generator" },
+  { href: "/free-google-review-reply-generator", label: "Free review replies" },
+  { href: "/empty-chair-calculator", label: "Empty chair calculator" },
+];
+
+/** Cross-links between free tools so one visit can become three. */
+export default function MoreFreeTools({ current }: { current: string }) {
+  return (
+    <nav aria-label="More free tools" className="mt-6 flex flex-wrap gap-2">
+      {TOOLS.filter((tool) => tool.href !== current).map((tool) => (
+        <Link key={tool.href} href={tool.href} className="btn-secondary btn-sm">
+          {tool.label}
+        </Link>
+      ))}
+      <Link href="/free-tools" className="btn-secondary btn-sm">
+        All free tools
+      </Link>
+    </nav>
+  );
+}

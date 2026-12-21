@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import FreeReviewTool from "@/components/FreeReviewTool";
 import ShareButton from "@/components/ShareButton";
 import WaitlistForm from "@/components/WaitlistForm";
+import MoreFreeTools from "@/components/MoreFreeTools";
 
 export const metadata: Metadata = {
   title: "Free Google Review Reply Generator for Nail Salons — Polisha AI",
@@ -32,6 +33,7 @@ export default function Page() {
           <WaitlistForm vi={false} />
         </div>
       </div>
+      <MoreFreeTools current="/free-google-review-reply-generator" />
     </main>
   );
 }
