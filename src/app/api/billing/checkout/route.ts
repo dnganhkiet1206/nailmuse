@@ -43,7 +43,8 @@ export async function POST(req: Request) {
 
   const body = await readJsonObject(req);
   const plan = body ? getStr(body, "plan", 20) : "";
-  const priceId = priceIdForPlan(plan);
+  const interval = body && getStr(body, "interval", 10) === "year" ? "year" : "month";
+  const priceId = priceIdForPlan(plan, interval);
   if (!priceId) {
     return NextResponse.json(
       { error: "invalid_plan", message: "Choose the Starter or Pro plan." },
