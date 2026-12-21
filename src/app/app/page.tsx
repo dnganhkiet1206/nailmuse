@@ -369,6 +369,9 @@ export default async function DashboardPage() {
           { href: "/app/create?mode=photo", en: "Photo to post", vi: "Ảnh thành bài" },
           { href: "/app/reviews?mode=kit", en: "Get Google reviews", vi: "Xin review Google" },
           { href: "/app/campaigns?type=gift_card", en: "Sell gift cards", vi: "Bán thẻ quà tặng" },
+          { href: "/app/campaigns?type=first_visit_followup", en: "Keep first-time clients", vi: "Giữ khách lần đầu" },
+          { href: "/app/campaigns?type=membership_package", en: "Sell packages", vi: "Bán gói dịch vụ" },
+          { href: "/app/campaigns?type=price_increase", en: "Announce new prices", vi: "Thông báo giá mới" },
         ].map((a) => (
           <Link
             key={a.en}

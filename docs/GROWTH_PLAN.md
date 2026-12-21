@@ -39,3 +39,9 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   tháng 1, Galentine's đặt 2 ghế, gift card bán tháng 2 thành khách tháng 3).
   Đã thêm campaign `valentine_prebook` trong app + free tool công khai
   `/free-valentine-nail-booking-text-generator`, dẫn về waitlist/trial.
+
+- Năm chiến dịch tiền mới (21/12/2026): thông báo tăng giá (giữ biên lợi
+  nhuận), chính sách no-show/đặt cọc (bảo vệ ghế), chăm khách lần đầu
+  (lần 2 biến khách lạ thành khách quen), bán gói/membership (tiền trả trước,
+  lấp tuần vắng), giới thiệu thợ mới (lấp sổ lịch thợ). Template + luật AI
+  chống bịa giá/chính sách/gói/tên thợ; nút nhanh trên dashboard.

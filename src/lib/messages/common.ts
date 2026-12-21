@@ -50,6 +50,11 @@ const en = {
       birthday: "Birthday treat",
       january_prebook: "Fill January (pre-book now)",
       valentine_prebook: "Fill Valentine's week (pre-book)",
+      price_increase: "Announce a price update",
+      no_show_policy: "No-show / deposit policy",
+      first_visit_followup: "First-visit follow-up",
+      membership_package: "Sell a package / membership",
+      tech_spotlight: "Introduce a new tech",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -114,6 +119,11 @@ const vi: CommonDictionary = {
       birthday: "Quà sinh nhật cho khách",
       january_prebook: "Lấp lịch tháng 1 (đặt trước)",
       valentine_prebook: "Lấp lịch tuần Valentine (đặt trước)",
+      price_increase: "Thông báo cập nhật giá",
+      no_show_policy: "Chính sách huỷ / đặt cọc",
+      first_visit_followup: "Chăm khách lần đầu",
+      membership_package: "Bán gói / thẻ thành viên",
+      tech_spotlight: "Giới thiệu thợ mới",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",
