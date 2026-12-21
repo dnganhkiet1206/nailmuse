@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { deleteClient, updateClient } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
-
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+import { isIsoDate, todayIso } from "@/lib/dates";
 
 export async function PATCH(
   req: Request,
@@ -29,7 +28,7 @@ export async function PATCH(
     fields.lastContactedAt = "";
   }
   const lastVisit = getStr(body, "lastVisit", 10).trim();
-  if (lastVisit && DATE_RE.test(lastVisit)) fields.lastVisit = lastVisit;
+  if (lastVisit && isIsoDate(lastVisit) && lastVisit <= todayIso()) fields.lastVisit = lastVisit;
   const client = updateClient(user.id, clientId, fields);
   if (!client) {
     return NextResponse.json({ error: "not_found", message: "Client not found." }, { status: 404 });
