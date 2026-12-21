@@ -26,6 +26,14 @@ export function buildLandingJsonLd(
     operatingSystem: "Web",
     inLanguage: locale === "vi" ? "vi" : "en",
     description,
+    featureList: [
+      "Weekly nail salon post calendar",
+      "Fill empty chairs same-day promos",
+      "Rebook reminders for regular clients",
+      "Google review requests and replies",
+      "Photo to caption",
+      "English and Vietnamese interface",
+    ],
     offers: PLANS.map((plan) => ({
       "@type": "Offer",
       name: plan.name,
