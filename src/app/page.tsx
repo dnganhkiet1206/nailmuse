@@ -136,12 +136,11 @@ export default async function LandingPage({
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
       {/* Hero */}
       <section className="noir-rays relative overflow-hidden text-white">
-        <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10 lg:pb-28 lg:pt-24">
-          <div>
-            <p className="text-sm font-semibold text-gold">{t.hero.eyebrow}</p>
-            <h1 className="mt-5 font-display text-5xl font-semibold leading-[0.98] tracking-[-0.02em] sm:text-6xl lg:text-7xl">
+        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pb-16 pt-10 sm:px-6 lg:min-h-[88dvh] lg:grid-cols-12 lg:items-center lg:pb-24 lg:pt-16">
+          <div className="relative z-10 lg:col-span-7">
+            <h1 className="font-display text-6xl font-semibold leading-[0.92] tracking-[-0.03em] sm:text-7xl lg:text-[6rem]">
               {t.hero.titleLead}{" "}
-              <span className="italic text-gold">{t.hero.titleAccent}</span>.
+              <span className="text-gold">{t.hero.titleAccent}</span>.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
               {t.hero.body}
@@ -163,7 +162,7 @@ export default async function LandingPage({
           </div>
 
           {/* Hero visual: salon photo with this week's posts card */}
-          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+          <div className="relative mx-auto w-full max-w-md lg:col-span-5 lg:-ml-24 lg:max-w-none">
             <span aria-hidden="true" className="absolute -left-10 top-24 hidden -rotate-90 font-display text-sm italic tracking-[0.35em] text-gold/80 lg:block">
               LACQUER · LIGHT · CLIENTS
             </span>
@@ -223,12 +222,12 @@ export default async function LandingPage({
       </section>
 
       <div className="overflow-hidden border-y border-gold/30 bg-plum py-3 text-white" aria-hidden="true">
-        <div className="marquee-track flex w-max gap-8 whitespace-nowrap font-display text-lg italic">
+        <div className="marquee-track flex w-max gap-8 whitespace-nowrap font-display text-lg">
           {Array.from({ length: 2 }).map((_, half) => (
             <span key={half} className="flex gap-8">
               {["Fill empty chairs", "Bring clients back", "Photo → caption", "Google reviews", "Gift cards", "Seasonal posts"].map((word) => (
                 <span key={word} className="flex items-center gap-8">
-                  {word} <span className="text-gold">✦</span>
+                  {word} <span className="h-1.5 w-1.5 rounded-full bg-gold" />
                 </span>
               ))}
             </span>
@@ -250,8 +249,7 @@ export default async function LandingPage({
       <section id="features" className="border-b border-line bg-white/60">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <div className="max-w-2xl">
-            <p className="eyebrow">{t.features.eyebrow}</p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h2 className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
               {t.features.title}
             </h2>
             <p className="mt-4 text-muted">
@@ -287,16 +285,15 @@ export default async function LandingPage({
       {/* How it works */}
       <section id="how" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <div className="max-w-2xl">
-          <p className="eyebrow">{t.how.eyebrow}</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h2 className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
             {t.how.title}
           </h2>
         </div>
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
+        <div className="-mx-4 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 md:grid md:grid-cols-3 md:overflow-visible">
           {t.how.steps.map((step, i) => (
             <div
               key={step.title}
-              className="relative rounded-2xl border border-line bg-white p-6"
+              className="relative w-[82%] shrink-0 snap-start rounded-3xl border border-line bg-white p-7 md:w-auto md:[&:nth-child(2)]:translate-y-8"
             >
               <h3 className="text-lg font-semibold">
                 {step.title}
@@ -311,9 +308,6 @@ export default async function LandingPage({
         <div className="mt-16 rounded-3xl bg-plum p-6 text-white sm:p-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-blush">
-                {t.sample.eyebrow}
-              </p>
               <h3 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">
                 {t.sample.title}
               </h3>
@@ -373,8 +367,7 @@ export default async function LandingPage({
       <section id="pricing" className="border-y border-line bg-white/60">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow">{t.pricing.eyebrow}</p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h2 className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
               {t.pricing.title}
             </h2>
             <p className="mt-4 text-muted">
@@ -480,8 +473,7 @@ export default async function LandingPage({
       {/* FAQ */}
       <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
         <div className="text-center">
-          <p className="eyebrow">{t.faq.eyebrow}</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h2 className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
             {t.faq.title}
           </h2>
         </div>
@@ -539,8 +531,11 @@ export default async function LandingPage({
         </Link>
       </div>
 
-      <footer className="border-t border-line bg-white/60 pb-24 sm:pb-0">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:px-6">
+      <footer className="noir-rays overflow-hidden pb-24 text-white sm:pb-0">
+        <p aria-hidden="true" className="select-none whitespace-nowrap px-4 pt-10 font-display text-[18vw] font-semibold leading-[0.8] tracking-[-0.03em] text-white/10">
+          Polisha
+        </p>
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-sm text-white/70 sm:flex-row sm:items-center sm:px-6">
           <Logo />
           <div className="flex flex-col gap-3 sm:items-end">
             <nav className="flex items-center gap-5 text-sm">
