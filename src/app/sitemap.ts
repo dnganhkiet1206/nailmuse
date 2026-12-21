@@ -1,9 +1,22 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site";
 
+const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }[] = [
+  { path: "/nail-salon-marketing", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/vietnamese-nail-salon-marketing", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-tools", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-nail-caption-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-google-review-reply-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/empty-chair-calculator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/polisha-vs-booking-software", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/signup", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/privacy", priority: 0.2, changeFrequency: "yearly" },
+  { path: "/terms", priority: 0.2, changeFrequency: "yearly" },
+];
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
-  const lastModified = new Date("2026-12-18");
+  const lastModified = new Date("2026-12-21");
   const landingLanguages = {
     en: `${base}/`,
     vi: `${base}/?lang=vi`,
@@ -24,65 +37,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
       alternates: { languages: landingLanguages },
     },
-    {
-      url: `${base}/nail-salon-marketing`,
+    ...PAGES.map((page) => ({
+      url: `${base}${page.path}`,
       lastModified,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${base}/vietnamese-nail-salon-marketing`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${base}/free-nail-caption-generator`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${base}/empty-chair-calculator`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${base}/polisha-vs-booking-software`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${base}/free-google-review-reply-generator`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${base}/free-tools`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${base}/signup`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${base}/privacy`,
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.2,
-    },
-    {
-      url: `${base}/terms`,
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.2,
-    },
+      changeFrequency: page.changeFrequency,
+      priority: page.priority,
+    })),
   ];
 }
