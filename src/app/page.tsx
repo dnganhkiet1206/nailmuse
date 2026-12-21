@@ -19,6 +19,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getLandingDictionary } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/locale.server";
 import { PLANS } from "@/lib/plans";
+import WaitlistForm from "@/components/WaitlistForm";
 import { buildLandingJsonLd, jsonLdScript } from "@/lib/structured-data";
 
 const FEATURE_ICONS = [
@@ -420,6 +421,25 @@ export default async function LandingPage({
           <p className="mt-6 text-center text-xs text-muted">
             {t.pricing.footnote}
           </p>
+        </div>
+      </section>
+
+      {/* Waitlist: capture trial demand before launch */}
+      <section className="mx-auto max-w-3xl px-4 pb-4 sm:px-6">
+        <div className="card p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-semibold tracking-tight">
+            {locale === "vi"
+              ? "Đợt dùng thử cho tiệm nail sắp mở"
+              : "Trial spots for nail salons are opening soon"}
+          </h2>
+          <p className="mt-2 text-sm text-muted">
+            {locale === "vi"
+              ? "Để lại email, tụi mình mời theo thứ tự ghi danh. Dùng thử 14 ngày, không trừ tiền trước."
+              : "Leave your email and we invite salons in order. 14-day free trial, no charge up front."}
+          </p>
+          <div className="mt-5">
+            <WaitlistForm vi={locale === "vi"} />
+          </div>
         </div>
       </section>
 
