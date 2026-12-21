@@ -175,3 +175,12 @@ test("trial days default 14, clamp 0..30", async () => {
   assert.equal(trialDays(), 30);
   delete process.env.STRIPE_TRIAL_DAYS;
 });
+
+test("every campaign type has EN and VI labels", async () => {
+  const { CAMPAIGN_TYPES } = await import("../src/lib/options.ts");
+  const { campaignTypeText } = await import("../src/lib/messages/common.ts");
+  for (const type of CAMPAIGN_TYPES) {
+    assert.notEqual(campaignTypeText("en", type.value), type.value, `EN label missing: ${type.value}`);
+    assert.notEqual(campaignTypeText("vi", type.value), type.value, `VI label missing: ${type.value}`);
+  }
+});
