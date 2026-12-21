@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import EmptyChairCalculator from "@/components/EmptyChairCalculator";
+import WaitlistForm from "@/components/WaitlistForm";
+
+export const metadata: Metadata = {
+  title: "Empty Chair Cost Calculator for Nail Salons — Polisha AI",
+  description:
+    "How much do empty chairs cost your nail salon each month? Slide your chairs, slow hours and ticket size to see the real number.",
+  alternates: { canonical: "/empty-chair-calculator" },
+};
+
+export default function Page() {
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <p className="eyebrow">Free calculator · no signup</p>
+      <h1 className="page-title mt-3">What do empty chairs cost your salon?</h1>
+      <p className="mt-4 text-muted">
+        Slow Mondays and Tuesdays quietly eat more profit than rent. Put your real
+        numbers in — most owners are shocked.
+      </p>
+      <div className="mt-8">
+        <EmptyChairCalculator />
+      </div>
+      <div className="card mt-10 p-6">
+        <h2 className="font-display text-xl font-semibold">Start filling them</h2>
+        <p className="mt-2 text-sm text-muted">Reserve a 14-day free trial spot.</p>
+        <div className="mt-4">
+          <WaitlistForm vi={false} />
+        </div>
+      </div>
+    </main>
+  );
+}
