@@ -3,8 +3,8 @@ import ModeTabs from "@/components/ModeTabs";
 import ReviewBoosterStudio from "@/components/ReviewBoosterStudio";
 import ReviewReplyStudio from "@/components/ReviewReplyStudio";
 import { getCurrentUser } from "@/lib/auth";
-import { getProfile, getUsage } from "@/lib/db";
-import { monthKey, monthlyLimit, planName } from "@/lib/plans";
+import { getProfile, getUsage, effectiveMonthlyLimit } from "@/lib/db";
+import { monthKey, planName } from "@/lib/plans";
 import { getRequestLocale } from "@/lib/locale.server";
 import { getMetaDictionary } from "@/lib/messages/meta";
 import { hasSalonIdentity } from "@/lib/profile";
@@ -25,7 +25,7 @@ export default async function ReviewsPage({
 
   const profile = getProfile(user.id);
   const used = getUsage(user.id, monthKey());
-  const limit = monthlyLimit(user.plan);
+  const limit = effectiveMonthlyLimit(user.id, user.plan);
 
   return (
     <ModeTabs

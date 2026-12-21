@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getUsage } from "@/lib/db";
-import { monthKey, monthlyLimit, planName } from "@/lib/plans";
+import { getUsage, effectiveMonthlyLimit } from "@/lib/db";
+import { monthKey, planName } from "@/lib/plans";
 import {
   acquireGenerationLock,
   checkRateLimit,
@@ -43,7 +43,7 @@ export function checkGenerationBudget(user: User):
   | { response: Response } {
   const month = monthKey();
   const used = getUsage(user.id, month);
-  const limit = monthlyLimit(user.plan);
+  const limit = effectiveMonthlyLimit(user.id, user.plan);
   if (used >= limit) {
     return {
       response: NextResponse.json(

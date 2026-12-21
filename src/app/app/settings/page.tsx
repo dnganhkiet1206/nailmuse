@@ -4,9 +4,9 @@ import PasswordForm from "@/components/PasswordForm";
 import SettingsForm from "@/components/SettingsForm";
 import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
-import { getProfile, getUsage, referralCount } from "@/lib/db";
+import { getProfile, getUsage, referralBonus, referralCount, effectiveMonthlyLimit } from "@/lib/db";
 import { isDemoEmail } from "@/lib/demo";
-import { monthKey, monthlyLimit, planName } from "@/lib/plans";
+import { monthKey, planName } from "@/lib/plans";
 import { getRequestLocale } from "@/lib/locale.server";
 import { getSettingsDictionary } from "@/lib/messages/settings";
 import { getMetaDictionary } from "@/lib/messages/meta";
@@ -27,7 +27,7 @@ export default async function SettingsPage({
 
   const profile = getProfile(user.id);
   const used = getUsage(user.id, monthKey());
-  const limit = monthlyLimit(user.plan);
+  const limit = effectiveMonthlyLimit(user.id, user.plan);
   const aiOn = isAiConfigured();
   const isDemo = isDemoEmail(user.email);
   const locale = await getRequestLocale();
@@ -93,6 +93,7 @@ export default async function SettingsPage({
         isDemo={isDemo}
         userId={user.id}
         referrals={referralCount(user.id)}
+        referralBonus={referralBonus(user.id)}
       />
       </section>
     </div>
