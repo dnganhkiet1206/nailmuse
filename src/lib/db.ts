@@ -104,6 +104,13 @@ function openDb(): DatabaseSync {
       expires_at TEXT NOT NULL,
       used_at TEXT NOT NULL DEFAULT ''
     );
+    CREATE TABLE IF NOT EXISTS waitlist (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL UNIQUE,
+      salon_name TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS password_resets (
       token TEXT PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -836,6 +843,7 @@ export interface AdminStats {
   users: { total: number; guests: number; verified: number; byPlan: Record<string, number>; new7d: number; new30d: number };
   content: { total: number; used: number; byKind: Record<string, number>; feedback: Record<string, number>; created7d: number };
   usageThisMonth: number;
+  waitlist: number;
 }
 
 export function adminStats(): AdminStats {
@@ -884,6 +892,7 @@ export function adminStats(): AdminStats {
       "SELECT COALESCE(SUM(count),0) n FROM usage WHERE month = ?",
       month,
     ),
+    waitlist: one("SELECT COUNT(*) n FROM waitlist"),
   };
 }
 
@@ -970,5 +979,15 @@ export function deleteClient(userId: number, id: number): boolean {
   const info = getDb()
     .prepare("DELETE FROM clients WHERE id = ? AND user_id = ?")
     .run(id, userId);
+  return Number(info.changes) > 0;
+}
+
+export function addToWaitlist(email: string, salonName: string, city: string): boolean {
+  const db = getDb();
+  const info = db
+    .prepare(
+      "INSERT OR IGNORE INTO waitlist (email, salon_name, city, created_at) VALUES (?, ?, ?, ?)",
+    )
+    .run(email.toLowerCase(), salonName.slice(0, 80), city.slice(0, 80), new Date().toISOString());
   return Number(info.changes) > 0;
 }
