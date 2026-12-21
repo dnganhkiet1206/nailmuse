@@ -198,6 +198,7 @@ export default function CampaignStudio({
 
   const DEFAULT_CHANNEL: Record<CampaignTypeValue, CampaignChannel> = {
     slow_day: "SMS",
+    cancellation_fill: "SMS",
     win_back: "SMS",
     rebook: "SMS",
     review_request: "SMS",

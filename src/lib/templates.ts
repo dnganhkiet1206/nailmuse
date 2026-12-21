@@ -52,6 +52,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   new_service: "a new service we think you'll love",
   referral: "a thank-you perk for you and your friend",
   gift_card: "a gift card for someone who deserves a nail day",
+  cancellation_fill: "one open chair today — first to reply gets it",
   default: "a little something special",
 };
 
@@ -575,6 +576,22 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Replace the placeholder offer with your real referral perk.",
       "Ask happy clients right after they compliment their set.",
       "Track referrals with a simple 'How did you hear about us?' field at booking.",
+    ],
+  },
+  cancellation_fill: {
+    title: "Cancelled-slot filler",
+    subject: "A chair just opened up at {salon} 💅",
+    smsHeadline: "Opening today",
+    sms: "{salon}: a spot just opened up — {offer}. Want it? Reply or book: {link}",
+    email:
+      "Hi there,\n\nGood news for someone quick: an appointment at {salon} just opened up — {offer}.\n\nIt's first come, first served, and once it's taken it's gone. If you've been meaning to book, this is your sign.\n\nGrab it here: {link}\n\nSee you soon,\n{salon}",
+    dmHeadline: "A spot just opened 💅",
+    dm: "Hi! A spot just opened up at {salon} — {offer}. Want me to hold it for you?",
+    cta: "Claim the open spot",
+    tips: [
+      "Put the exact day, time and service in the offer field (for example: 'today 2:30 PM, gel fill') — specific slots get claimed, vague ones don't.",
+      "Send to a short list first (regulars and waitlisted clients), not your whole list, so you don't get more replies than chairs.",
+      "Once the slot is taken, reply to everyone else with the next opening instead of leaving them hanging.",
     ],
   },
   gift_card: {

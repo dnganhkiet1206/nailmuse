@@ -45,6 +45,8 @@ const en = {
       holiday: "Holiday / seasonal promo",
       new_service: "Announce a new service",
       referral: "Refer-a-friend offer",
+      gift_card: "Sell gift cards",
+      cancellation_fill: "Fill a cancelled slot",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -104,6 +106,8 @@ const vi: CommonDictionary = {
       holiday: "Khuyến mãi lễ / theo mùa",
       new_service: "Giới thiệu dịch vụ mới",
       referral: "Ưu đãi giới thiệu bạn bè",
+      gift_card: "Bán thẻ quà tặng",
+      cancellation_fill: "Lấp lịch bị huỷ",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

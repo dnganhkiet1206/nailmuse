@@ -329,7 +329,7 @@ RULES:
 - Do not repeat any hook, opening line, or angle from RECENT CONTENT.
 - Do not invent prices, discounts, awards, or claims.
 - Be inclusive and friendly; never comment negatively on clients' bodies, appearance, or nails.
-${input.campaignType === "review_request" ? "- Review request rule: never offer or mention any discount, gift, or incentive in exchange for a review, and never ask only happy clients (no review gating).\n" : ""}${input.campaignType === "rebook" ? "- Rebook rule: never guess or state how many weeks it has been since the client's last visit; keep it warm and low-pressure, never guilt the client, and do not invent a discount.\n" : ""}- Return JSON only.
+${input.campaignType === "review_request" ? "- Review request rule: never offer or mention any discount, gift, or incentive in exchange for a review, and never ask only happy clients (no review gating).\n" : ""}${input.campaignType === "cancellation_fill" ? "- Cancellation-fill rule: only state a day, time, service, tech or discount if the owner wrote it in the offer or notes; never invent a slot. Urgency must be honest (one real opening, first come first served), never fake scarcity.\n" : ""}${input.campaignType === "rebook" ? "- Rebook rule: never guess or state how many weeks it has been since the client's last visit; keep it warm and low-pressure, never guilt the client, and do not invent a discount.\n" : ""}- Return JSON only.
 
 OUTPUT JSON SCHEMA:
 {"title":"short campaign name","headline":"...","body":"...","cta":"...","tips":["...","...","..."]}`;
