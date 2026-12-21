@@ -4,7 +4,7 @@ import PasswordForm from "@/components/PasswordForm";
 import SettingsForm from "@/components/SettingsForm";
 import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
-import { getProfile, getUsage } from "@/lib/db";
+import { getProfile, getUsage, referralCount } from "@/lib/db";
 import { isDemoEmail } from "@/lib/demo";
 import { monthKey, monthlyLimit, planName } from "@/lib/plans";
 import { getRequestLocale } from "@/lib/locale.server";
@@ -91,6 +91,8 @@ export default async function SettingsPage({
         limit={limit}
         used={used}
         isDemo={isDemo}
+        userId={user.id}
+        referrals={referralCount(user.id)}
       />
       </section>
     </div>

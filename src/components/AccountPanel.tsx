@@ -15,6 +15,8 @@ export default function AccountPanel({
   limit,
   used,
   isDemo,
+  userId,
+  referrals,
 }: {
   email: string;
   plan: string;
@@ -22,6 +24,8 @@ export default function AccountPanel({
   limit: number;
   used: number;
   isDemo: boolean;
+  userId: number;
+  referrals: number;
 }) {
   const [deleting, setDeleting] = useState(false);
   const [billingPending, setBillingPending] = useState("");
@@ -221,6 +225,28 @@ export default function AccountPanel({
           )}
         </div>
       </section>
+
+      {!isDemo && (
+        <section className="card p-6 sm:p-7">
+          <h2 className="text-2xl font-semibold">
+            {locale === "vi" ? "Mời tiệm bạn" : "Invite another salon"}
+          </h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted">
+            {locale === "vi"
+              ? `Chia sẻ link này với chủ tiệm quen. Đã có ${referrals} tiệm đăng ký qua link của bạn.`
+              : `Share this link with a salon owner you know. ${referrals} salon${referrals === 1 ? "" : "s"} joined through your link so far.`}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <code className="rounded-lg bg-sand px-3 py-2 text-sm">
+              {typeof window !== "undefined" ? window.location.origin : ""}/signup?ref={userId}
+            </code>
+            <button type="button" className="btn-secondary btn-sm"
+              onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/signup?ref=${userId}`)}>
+              {locale === "vi" ? "Copy link mời" : "Copy invite link"}
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* Data & account */}
       <section className="card p-6 sm:p-7">
