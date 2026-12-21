@@ -143,7 +143,7 @@ const en = {
     startFree: "Start free",
     upgradeAnytime: (name: string) => `Start free, upgrade to ${name} anytime`,
     footnote:
-      "Every account starts free — no card required. Paid plans bill monthly through Stripe and can be cancelled anytime from Settings; access continues until the end of the paid period. One use is one content calendar (1–14 posts) or one campaign message.",
+      "Every account starts free — no card required. Paid plans start with a 14-day free trial, bill monthly or yearly (2 months free) through Stripe, and can be cancelled anytime from Settings; access continues until the end of the paid period. One use is one content calendar (1–14 posts) or one campaign message. Rebook reminders never count against your limit.",
     plans: {
       free: {
         blurb: "Try Polisha AI with a few weeks of content on us.",
@@ -327,7 +327,7 @@ const vi: LandingDictionary = {
     upgradeAnytime: (name: string) =>
       `Dùng thử miễn phí, nâng cấp lên ${name} bất cứ lúc nào`,
     footnote:
-      "Mọi tài khoản đều bắt đầu miễn phí — không cần thẻ. Gói trả phí thanh toán hàng tháng qua Stripe và có thể hủy bất cứ lúc nào trong Cài đặt; quyền truy cập vẫn tiếp tục đến hết kỳ đã trả. Một lượt dùng là một lịch nội dung (1–14 bài) hoặc một tin nhắn chiến dịch.",
+      "Mọi tài khoản đều bắt đầu miễn phí — không cần thẻ. Gói trả phí dùng thử miễn phí 14 ngày, thanh toán theo tháng hoặc năm (tặng 2 tháng) qua Stripe, hủy bất cứ lúc nào trong Cài đặt; quyền truy cập vẫn tiếp tục đến hết kỳ đã trả. Một lượt dùng là một lịch nội dung (1–14 bài) hoặc một tin nhắn chiến dịch. Tin nhắn nhắc khách quay lại không tính vào hạn mức.",
     plans: {
       free: {
         blurb: "Dùng thử Polisha AI với vài tuần nội dung miễn phí.",
