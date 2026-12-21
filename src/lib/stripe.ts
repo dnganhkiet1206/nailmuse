@@ -18,15 +18,33 @@ export function isBillingConfigured(): boolean {
   );
 }
 
-export function priceIdForPlan(plan: string): string | null {
+export function priceIdForPlan(
+  plan: string,
+  interval: string = "month",
+): string | null {
+  if (interval === "year") {
+    if (plan === "starter") return process.env.STRIPE_PRICE_STARTER_YEAR || null;
+    if (plan === "pro") return process.env.STRIPE_PRICE_PRO_YEAR || null;
+    return null;
+  }
   if (plan === "starter") return process.env.STRIPE_PRICE_STARTER || null;
   if (plan === "pro") return process.env.STRIPE_PRICE_PRO || null;
   return null;
 }
 
 export function planForPriceId(priceId: string): string | null {
-  if (priceId && priceId === process.env.STRIPE_PRICE_STARTER) return "starter";
-  if (priceId && priceId === process.env.STRIPE_PRICE_PRO) return "pro";
+  if (
+    priceId &&
+    (priceId === process.env.STRIPE_PRICE_STARTER ||
+      priceId === process.env.STRIPE_PRICE_STARTER_YEAR)
+  )
+    return "starter";
+  if (
+    priceId &&
+    (priceId === process.env.STRIPE_PRICE_PRO ||
+      priceId === process.env.STRIPE_PRICE_PRO_YEAR)
+  )
+    return "pro";
   return null;
 }
 

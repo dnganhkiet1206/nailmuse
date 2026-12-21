@@ -28,6 +28,7 @@ export default function AccountPanel({
   const [deletePassword, setDeletePassword] = useState("");
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [interval, setBillingInterval] = useState<"month" | "year">("month");
   const cancelDeleteRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   const { locale } = useLocale();
@@ -143,7 +144,18 @@ export default function AccountPanel({
           </div>
         </div>
 
-        <div className="mt-7 grid gap-4 md:grid-cols-3">
+        <div className="mt-6 flex items-center gap-2" role="group" aria-label="Billing period">
+          {(["month", "year"] as const).map((i) => (
+            <button key={i} type="button" aria-pressed={interval === i}
+              onClick={() => setBillingInterval(i)}
+              className={`btn-sm rounded-full px-4 ${interval === i ? "btn-primary" : "btn-secondary"}`}>
+              {i === "month"
+                ? locale === "vi" ? "Theo tháng" : "Monthly"
+                : locale === "vi" ? "Theo năm · tặng 2 tháng" : "Yearly · 2 months free"}
+            </button>
+          ))}
+        </div>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
           {PLANS.map((p) => {
             const current = p.id === plan;
             return (
@@ -162,9 +174,11 @@ export default function AccountPanel({
                   )}
                 </div>
                 <p className="mt-2 text-3xl font-semibold">
-                  ${p.price}
+                  ${interval === "year" && p.price > 0 ? p.price * 10 : p.price}
                   <span className="ml-1 text-xs font-normal text-muted">
-                    {t.account.perMonth}
+                    {interval === "year" && p.price > 0
+                      ? locale === "vi" ? "/năm" : "/year"
+                      : t.account.perMonth}
                   </span>
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted">
@@ -177,7 +191,7 @@ export default function AccountPanel({
                   onClick={() =>
                     p.id === "free"
                       ? goToBilling("/api/billing/portal")
-                      : goToBilling("/api/billing/checkout", { plan: p.id })
+                      : goToBilling("/api/billing/checkout", { plan: p.id, interval })
                   }
                   className="btn-secondary btn-sm mt-4 w-full"
                 >
