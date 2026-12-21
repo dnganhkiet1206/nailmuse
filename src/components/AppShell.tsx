@@ -203,7 +203,7 @@ export default function AppShell({
   }
 
   return (
-    <div className="min-h-dvh bg-cream lg:flex">
+    <div className="app-dark min-h-dvh lg:flex">
       <aside className="print:hidden fixed inset-y-0 left-0 z-30 hidden w-64 overflow-y-auto border-r border-white/10 bg-plum text-white lg:block">
         <SidebarContent
           pathname={pathname}
@@ -216,9 +216,9 @@ export default function AppShell({
         />
       </aside>
 
-      <div className="print:hidden sticky top-0 z-20 flex items-center justify-between border-b border-line bg-cream/90 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="print:hidden sticky top-0 z-20 flex items-center justify-between border-b border-line bg-plum/90 px-4 py-3 backdrop-blur lg:hidden">
         <Link href="/app" className="inline-flex">
-          <BrandMark />
+          <BrandMark light />
         </Link>
         <div className="flex items-center gap-3">
           <LocaleSwitch />

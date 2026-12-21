@@ -200,3 +200,45 @@ body {
   from { transform: scale(1); }
   to { transform: scale(1.08) translateY(24px); }
 }
+
+/* App dark world: same lacquer night as landing */
+.app-dark {
+  --color-cream: #160d12;
+  --color-sand: #2a1a22;
+  --color-blush: #33202a;
+  --color-ink: #faf6ef;
+  --color-muted: #c9b8ad;
+  --color-line: #3d2a34;
+  --color-rose-dark: #e0a3b4;
+  color: var(--color-ink);
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(201, 164, 92, 0.14), transparent 60%),
+    radial-gradient(50rem 26rem at -10% 0%, rgba(176, 74, 99, 0.16), transparent 60%),
+    #160d12;
+}
+.app-dark .bg-white { background-color: #24161e; }
+.app-dark .bg-white\/60, .app-dark .bg-white\/70 { background-color: rgba(36, 22, 30, 0.7); }
+.app-dark .card, .app-dark .input, .app-dark .chip, .app-dark .btn-secondary {
+  background-color: #24161e;
+}
+.app-dark .btn-primary { background-color: var(--color-gold); color: #160d12; }
+.app-dark .btn-primary:hover { background-color: #fff; }
+.app-dark .chip-active { background-color: var(--color-gold); border-color: var(--color-gold); color: #160d12; }
+.app-dark .pill-plum { color: var(--color-gold); }
+@media print {
+  .app-dark { background: #fff; color: #000; }
+  .app-dark .bg-white, .app-dark .card { background-color: #fff; }
+}
+.app-dark .text-ink { color: #faf6ef; }
+.app-dark .text-muted { color: #c9b8ad; }
+.app-dark .text-plum { color: #faf6ef; }
+.app-dark .text-rose-dark { color: #e0a3b4; }
+.app-dark .border-line { border-color: #3d2a34; }
+.app-dark .bg-sand { background-color: #2a1a22; }
+.app-dark .bg-blush { background-color: #33202a; }
+.app-dark .bg-cream { background-color: #160d12; }
+.app-dark .bg-plum { background-color: #24161e; }
+.app-dark .page-title, .app-dark h1, .app-dark h2, .app-dark h3 { color: #faf6ef; }
+.app-dark .bg-blush\/60, .app-dark .bg-sand\/60 { background-color: rgba(42, 26, 34, 0.85); }
+.app-dark .bg-blush\/50 { background-color: rgba(51, 32, 42, 0.85); }
+.app-dark .bg-sand\/70 { background-color: rgba(42, 26, 34, 0.85); }
