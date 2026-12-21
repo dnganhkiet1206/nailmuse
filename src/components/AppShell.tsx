@@ -93,9 +93,9 @@ function SidebarContent({
     <div className="flex h-full flex-col">
       <div className="px-5 pb-6 pt-6">
         <Link href="/app" onClick={onNavigate} className="inline-flex">
-          <BrandMark />
+          <BrandMark light />
         </Link>
-        <p className="mt-4 truncate text-sm font-semibold text-ink">
+        <p className="mt-4 truncate text-sm font-semibold text-white">
           {salonName || t.yourSalon}
         </p>
         <p className="meta-line mt-1">
@@ -122,8 +122,8 @@ function SidebarContent({
               aria-current={active ? "page" : undefined}
               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                 active
-                  ? "bg-plum text-white shadow-sm"
-                  : "text-muted hover:bg-sand hover:text-ink"
+                  ? "bg-gold text-plum shadow-sm"
+                  : "text-white/65 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -133,15 +133,15 @@ function SidebarContent({
         })}
       </nav>
 
-      <div className="border-t border-line px-5 py-4">
-        <p className="truncate text-xs text-muted" title={email}>
+      <div className="border-t border-white/10 px-5 py-4">
+        <p className="truncate text-xs text-white/60" title={email}>
           {email}
         </p>
         <button
           type="button"
           onClick={onLogout}
           disabled={loggingOut}
-          className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-muted transition hover:text-rose-dark disabled:opacity-50"
+          className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-white/65 transition hover:text-gold disabled:opacity-50"
         >
           <LogOutIcon className="h-4 w-4" />
           {loggingOut ? t.loggingOut : t.logOut}
@@ -204,7 +204,7 @@ export default function AppShell({
 
   return (
     <div className="min-h-dvh bg-cream lg:flex">
-      <aside className="print:hidden fixed inset-y-0 left-0 z-30 hidden w-64 overflow-y-auto border-r border-line bg-white/80 backdrop-blur lg:block">
+      <aside className="print:hidden fixed inset-y-0 left-0 z-30 hidden w-64 overflow-y-auto border-r border-white/10 bg-plum text-white lg:block">
         <SidebarContent
           pathname={pathname}
           salonName={salonName}
@@ -249,13 +249,13 @@ export default function AppShell({
             role="dialog"
             aria-modal="true"
             aria-label={t.navigationMenu}
-            className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-2xl"
+            className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-plum text-white shadow-2xl"
           >
             <button
               type="button"
               onClick={() => setMenuOpen(false)}
               autoFocus
-              className="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-sand"
+              className="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-full text-white/70 hover:bg-white/10"
               aria-label={t.closeMenu}
             >
               <CloseIcon className="h-5 w-5" />
