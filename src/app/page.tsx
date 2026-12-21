@@ -516,7 +516,7 @@ export default async function LandingPage({
               <Link href="/terms" className="transition hover:text-ink">
                 {t.footer.terms}
               </Link>
-              <Link href="/free-nail-caption-generator" className="transition hover:text-ink">
+              <Link href="/free-tools" className="transition hover:text-ink">
                 {locale === "vi" ? "Công cụ miễn phí" : "Free tools"}
               </Link>
               <Link href="/login" className="transition hover:text-ink">
