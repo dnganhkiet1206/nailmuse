@@ -27,6 +27,11 @@ const TOOLS = [
     body: "Weekly Google Maps posts that fill weekday chairs and welcome new clients.",
   },
   {
+    href: "/free-january-rebooking-text-generator",
+    title: "January rebooking texts",
+    body: "Fill slow January chairs: texts for December clients, overdue regulars and gift-card holders.",
+  },
+  {
     href: "/empty-chair-calculator",
     title: "Empty chair calculator",
     body: "See what slow days really cost your salon every month.",

@@ -28,3 +28,9 @@
 ## Nút thắt ngoài code
 Deploy + domain + khóa AI/Stripe/Resend + 5–10 tiệm thử thật. Chưa deploy theo
 quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong một ngày.
+- January pre-book kit (21/12/2026): nghiên cứu web/social cùng ngày cho thấy
+  tháng 1 là mùa vắng thắng ở tháng 12 (pre-book khách Noel, nhắn khách quá
+  hạn + người giữ gift card, 2 giờ cụ thể, không giảm giá đại trà). Đã thêm
+  campaign `january_prebook` trong app + free tool công khai
+  `/free-january-rebooking-text-generator` bắt chủ tiệm đang lo tháng 1,
+  dẫn về waitlist/trial; mùa "January refresh" vào lịch mùa vụ.

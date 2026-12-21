@@ -189,6 +189,7 @@ test("next seasons wrap around the year", async () => {
   const { nextSeasons } = await import("../src/lib/seasons.ts");
   const dec = nextSeasons(new Date(2026, 11, 21), 3);
   assert.equal(dec[0].key, "christmas");
-  assert.equal(dec[1].key, "valentines");
+  assert.equal(dec[1].key, "januaryRefresh");
   assert.equal(dec[1].date.getFullYear(), 2027);
+  assert.equal(dec[2].key, "valentines");
 });
