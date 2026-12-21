@@ -498,7 +498,14 @@ export default async function LandingPage({
       </section>
       </main>
 
-      <footer className="border-t border-line bg-white/60">
+      {/* Sticky mobile CTA: one thumb, one tap, always reachable */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-cream/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
+        <Link href="/signup" className="btn-primary min-h-14 w-full text-base">
+          {locale === "vi" ? "Dùng thử miễn phí 14 ngày" : "Start 14-day free trial"}
+        </Link>
+      </div>
+
+      <footer className="border-t border-line bg-white/60 pb-24 sm:pb-0">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:px-6">
           <Logo />
           <div className="flex flex-col gap-3 sm:items-end">
@@ -508,6 +515,9 @@ export default async function LandingPage({
               </Link>
               <Link href="/terms" className="transition hover:text-ink">
                 {t.footer.terms}
+              </Link>
+              <Link href="/free-nail-caption-generator" className="transition hover:text-ink">
+                {locale === "vi" ? "Công cụ miễn phí" : "Free tools"}
               </Link>
               <Link href="/login" className="transition hover:text-ink">
                 {t.nav.logIn}
