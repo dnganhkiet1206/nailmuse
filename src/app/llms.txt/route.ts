@@ -1,0 +1,30 @@
+import { siteUrl } from "@/lib/site";
+
+export const dynamic = "force-static";
+
+/** Plain-text summary for AI assistants that read llms.txt. */
+export function GET() {
+  const base = siteUrl();
+  const body = `# Polisha AI
+
+> AI marketing for US nail salons. Polisha AI writes a week of ready-to-post captions, fills empty chairs with same-day promos, reminds regulars to rebook, and helps salons get more Google reviews. It works alongside existing booking/POS software — no migration. Interface in English and Vietnamese; client-facing content in natural English.
+
+## Pricing
+- Free: 7 generations/month
+- Starter: $19/month or $190/year, 14-day free trial
+- Pro: $39/month or $390/year, 14-day free trial
+
+## Key pages
+- [Home](${base}/)
+- [Nail salon marketing](${base}/nail-salon-marketing)
+- [Marketing cho tiệm nail Việt ở Mỹ](${base}/vietnamese-nail-salon-marketing)
+- [Polisha vs booking software](${base}/polisha-vs-booking-software)
+- [Free tools](${base}/free-tools)
+- [Free nail caption generator](${base}/free-nail-caption-generator)
+- [Free Google review reply generator](${base}/free-google-review-reply-generator)
+- [Empty chair calculator](${base}/empty-chair-calculator)
+`;
+  return new Response(body, {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+}
