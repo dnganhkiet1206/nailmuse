@@ -113,8 +113,8 @@ export default async function DashboardPage() {
             body: vi
               ? `${readyPosts.length} bài đang chờ bên dưới — copy một bài và đăng.`
               : `${readyPosts.length} post${readyPosts.length === 1 ? "" : "s"} waiting below — copy one and post it.`,
-            href: "/app/library",
-            cta: vi ? "Mở thư viện" : "Open library",
+            href: "#ready-to-post",
+            cta: vi ? "Copy bài bên dưới" : "Copy a post below",
           }
         : {
             title: vi ? "Viết bài cho tuần này" : "Create my week",
@@ -231,7 +231,7 @@ export default async function DashboardPage() {
         </section>
       )}
 
-      <section aria-label={t.readyToPost}>
+      <section id="ready-to-post" aria-label={t.readyToPost} className="scroll-mt-24">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold tracking-tight">{t.readyToPost}</h2>
           <div className="flex items-center gap-3">
