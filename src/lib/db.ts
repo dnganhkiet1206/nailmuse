@@ -1005,3 +1005,16 @@ export function referralCount(userId: number): number {
     .get(userId) as Row;
   return Number(row.n);
 }
+
+export function listWaitlist(limit = 500): { email: string; salonName: string; city: string; createdAt: string }[] {
+  const db = getDb();
+  const rows = db
+    .prepare("SELECT email, salon_name, city, created_at FROM waitlist ORDER BY id ASC LIMIT ?")
+    .all(Math.min(2000, Math.max(1, limit))) as Row[];
+  return rows.map((r) => ({
+    email: String(r.email),
+    salonName: String(r.salon_name),
+    city: String(r.city),
+    createdAt: String(r.created_at),
+  }));
+}
