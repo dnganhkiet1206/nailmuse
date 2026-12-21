@@ -52,3 +52,21 @@ export async function sendEmail(input: {
     return false;
   }
 }
+
+/** Welcome email: one job — get the owner to create their first week. */
+export async function sendWelcomeEmail(
+  to: string,
+  locale: string,
+  appUrl: string,
+): Promise<boolean> {
+  const vi = locale === "vi";
+  return sendEmail({
+    to,
+    subject: vi
+      ? "Chào mừng đến Polisha AI — tạo tuần bài đầu tiên trong 1 phút"
+      : "Welcome to Polisha AI — create your first week in 1 minute",
+    text: vi
+      ? `Chào bạn,\n\nViệc duy nhất cần làm bây giờ: bấm "Tạo tuần của tôi" và Polisha viết sẵn 7 bài đăng cho tiệm.\n\n${appUrl}/app/create\n\nSau đó thử "Lấp ghế trống" khi có ngày vắng, và "Nhắc khách quay lại" để kéo khách cũ về.\n\n— Polisha AI`
+      : `Hi there,\n\nOne thing to do now: tap "Create my week" and Polisha writes 7 ready-to-post captions for your salon.\n\n${appUrl}/app/create\n\nThen try "Fill an open chair" on slow days and "Bring clients back" for regulars due for a fill.\n\n— Polisha AI`,
+  });
+}
