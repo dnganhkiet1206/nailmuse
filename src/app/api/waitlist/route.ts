@@ -3,6 +3,8 @@ import { addToWaitlist } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, clientIp, rateLimitResponse } from "@/lib/ratelimit";
 import { isDisposableEmail } from "@/lib/abuse";
+import { sendEmail } from "@/lib/email";
+import { siteUrl } from "@/lib/site";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -23,10 +25,14 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
-  const added = addToWaitlist(
-    email,
-    getStr(body, "salonName", 80),
-    getStr(body, "city", 80),
-  );
+  const salonName = getStr(body, "salonName", 80);
+  const added = addToWaitlist(email, salonName, getStr(body, "city", 80));
+  if (added) {
+    void sendEmail({
+      to: email,
+      subject: "You're on the Polisha AI trial list 💅",
+      text: `Hi${salonName ? ` ${salonName}` : ""},\n\nYou're on the list for a 14-day free trial of Polisha AI — marketing that fills chairs for nail salons.\n\nWhile you wait, try the free tools: ${siteUrl()}/free-tools\n\nWe'll email you when your spot opens.\n\n— Polisha AI`,
+    });
+  }
   return NextResponse.json({ ok: true, added });
 }
