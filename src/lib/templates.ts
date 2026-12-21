@@ -54,6 +54,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   gift_card: "a gift card for someone who deserves a nail day",
   birthday: "a little birthday treat from us",
   cancellation_fill: "one open chair today — first to reply gets it",
+  january_prebook: "first pick of January times for regulars",
   default: "a little something special",
 };
 
@@ -625,6 +626,22 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Send at the start of the client's birthday month, not on the day itself.",
       "Keep the treat small and specific so it feels personal, not like a sale.",
       "Birthday clients often bring a friend — mention plus-ones are welcome.",
+    ],
+  },
+  january_prebook: {
+    title: "January pre-book",
+    subject: "Your January refresh at {salon} 💅",
+    smsHeadline: "First pick of January",
+    sms: "{salon}: January refresh times are open and regulars get first pick — {offer}. Want me to hold one? Book: {link}",
+    email:
+      "Hi there,\n\nThank you for making December at {salon} so special.\n\nYour nails will be ready for a refresh in January, and our quiet weekday chairs are the calmest of the year — no holiday crowds, just your time. Regulars get first pick: {offer}.\n\nWant me to hold a January time for you? Book here: {link}\n\nWith love,\n{salon}",
+    dmHeadline: "First pick of January 💅",
+    dm: "Hi! Loved seeing you at {salon} this month. Your next refresh lands in January — want first pick of times before I post them? {offer}.",
+    cta: "Hold my January time",
+    tips: [
+      "January is filled in December: ask every holiday client before they leave the chair, with two specific January times to choose from.",
+      "Put the two real times in the offer field (for example: 'Thu Jan 8, 10am or Fri Jan 9, 2pm') — a choice of two gets replies, an open question gets ignored.",
+      "Skip the blanket January discount: regulars who already love you need a personal nudge, not a coupon. Text gift-card holders in week 3–4 too.",
     ],
   },
 };

@@ -13,6 +13,7 @@ const en = {
   libraryLink: "Library",
   doneSuffix: ".",
   seasons: {
+    januaryRefresh: "January refresh",
     valentines: "Valentine's Day",
     springBreak: "Spring break",
     mothersDay: "Mother's Day",
@@ -41,6 +42,7 @@ const vi: SeasonalDictionary = {
   libraryLink: "Thư viện",
   doneSuffix: ".",
   seasons: {
+    januaryRefresh: "Tháng 1 vắng khách",
     valentines: "Valentine",
     springBreak: "Nghỉ xuân",
     mothersDay: "Ngày của Mẹ",

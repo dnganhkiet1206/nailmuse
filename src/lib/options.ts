@@ -37,6 +37,7 @@ export const CAMPAIGN_TYPES = [
   { value: "referral", label: "Refer-a-friend offer" },
   { value: "gift_card", label: "Sell gift cards" },
   { value: "birthday", label: "Birthday treat" },
+  { value: "january_prebook", label: "Fill January (pre-book now)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

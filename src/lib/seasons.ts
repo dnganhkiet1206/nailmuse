@@ -1,5 +1,6 @@
 /** US nail-season moments salons actually book around. */
 export const SEASONS = [
+  { key: "januaryRefresh", name: "January refresh (slow season)", month: 1, day: 10, theme: "pre-book December clients, overdue regulars, gift-card holders, quiet weekday chairs" },
   { key: "valentines", name: "Valentine's Day", month: 2, day: 14, theme: "pink/red sets, couples' pedicures, gift cards" },
   { key: "springBreak", name: "Spring break", month: 3, day: 20, theme: "bright colors, vacation-ready sets, pedicure season opening" },
   { key: "mothersDay", name: "Mother's Day", month: 5, day: 10, theme: "mom-and-me appointments, gift cards, soft elegant sets" },
