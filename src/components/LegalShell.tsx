@@ -17,7 +17,7 @@ export default async function LegalShell({
   const t = getLegalDictionary(locale);
   const updatedText = updated ?? t.updatedDefault;
   return (
-    <div className="min-h-screen bg-cream text-ink">
+    <div className="min-h-dvh bg-cream text-ink">
       <header className="border-b border-line bg-cream/85">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="inline-flex">
