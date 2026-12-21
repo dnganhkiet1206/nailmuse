@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import EmptyChairCalculator from "@/components/EmptyChairCalculator";
 import WaitlistForm from "@/components/WaitlistForm";
+import ShareButton from "@/components/ShareButton";
 
 export const metadata: Metadata = {
   title: "Empty Chair Cost Calculator for Nail Salons — Polisha AI",
@@ -21,7 +22,8 @@ export default function Page() {
       <div className="mt-8">
         <EmptyChairCalculator />
       </div>
-      <div className="card mt-10 p-6">
+      <div className="mt-8"><ShareButton /></div>
+      <div className="card mt-6 p-6">
         <h2 className="font-display text-xl font-semibold">Start filling them</h2>
         <p className="mt-2 text-sm text-muted">Reserve a 14-day free trial spot.</p>
         <div className="mt-4">
