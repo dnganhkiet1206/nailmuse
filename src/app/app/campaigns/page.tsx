@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import CampaignStudio from "@/components/CampaignStudio";
+import ModeTabs from "@/components/ModeTabs";
 import RescueStudio from "@/components/RescueStudio";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage } from "@/lib/db";
@@ -22,14 +23,30 @@ export default async function CampaignsPage() {
   const limit = monthlyLimit(user.plan);
 
   return (
-    <>
-      <RescueStudio />
-      <CampaignStudio
-        profileIncomplete={!hasSalonCore(profile)}
-        defaultOffer={profile.offer}
-        initialUsage={{ used, limit }}
-        planLabel={planName(user.plan)}
-      />
-    </>
+    <ModeTabs
+      labelEn="Campaign tasks"
+      labelVi="Việc cần làm"
+      modes={[
+        {
+          id: "fill",
+          en: "Fill open appointments",
+          vi: "Lấp ghế trống",
+          content: <RescueStudio />,
+        },
+        {
+          id: "campaign",
+          en: "Bring clients back & more",
+          vi: "Kéo khách quay lại & hơn nữa",
+          content: (
+            <CampaignStudio
+              profileIncomplete={!hasSalonCore(profile)}
+              defaultOffer={profile.offer}
+              initialUsage={{ used, limit }}
+              planLabel={planName(user.plan)}
+            />
+          ),
+        },
+      ]}
+    />
   );
 }

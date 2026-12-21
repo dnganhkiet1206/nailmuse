@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import CalendarStudio from "@/components/CalendarStudio";
+import ModeTabs from "@/components/ModeTabs";
 import PhotoCaptionStudio from "@/components/PhotoCaptionStudio";
 import SeasonalStrip from "@/components/SeasonalStrip";
 import { getCurrentUser } from "@/lib/auth";
@@ -16,7 +17,12 @@ export async function generateMetadata() {
   return { title: getMetaDictionary(locale).contentCalendar };
 }
 
-export default async function CreatePage() {
+export default async function CreatePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mode?: string }>;
+}) {
+  const { mode } = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
@@ -25,16 +31,38 @@ export default async function CreatePage() {
   const limit = monthlyLimit(user.plan);
 
   return (
-    <>
-      <PhotoCaptionStudio />
-      <SeasonalStrip />
-      <CalendarStudio
-        profileIncomplete={!hasSalonCore(profile)}
-        defaultTone={isTone(profile.tone) ? profile.tone : "friendly"}
-        defaultStartDate={todayIso()}
-        initialUsage={{ used, limit }}
-        planLabel={planName(user.plan)}
-      />
-    </>
+    <ModeTabs
+      initialMode={mode}
+      labelEn="Create modes"
+      labelVi="Chế độ tạo bài"
+      modes={[
+        {
+          id: "week",
+          en: "Plan my week",
+          vi: "Lên lịch tuần",
+          content: (
+            <CalendarStudio
+              profileIncomplete={!hasSalonCore(profile)}
+              defaultTone={isTone(profile.tone) ? profile.tone : "friendly"}
+              defaultStartDate={todayIso()}
+              initialUsage={{ used, limit }}
+              planLabel={planName(user.plan)}
+            />
+          ),
+        },
+        {
+          id: "photo",
+          en: "Create from photo",
+          vi: "Từ ảnh",
+          content: <PhotoCaptionStudio />,
+        },
+        {
+          id: "seasonal",
+          en: "Seasonal content",
+          vi: "Theo mùa",
+          content: <SeasonalStrip />,
+        },
+      ]}
+    />
   );
 }

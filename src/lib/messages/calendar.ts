@@ -7,7 +7,7 @@ const en = {
   header: {
     eyebrow: "Content calendar",
     title: "Plan your next week of posts",
-    body: "Pick a goal and the platforms you post on. Polisha AI writes hooks, captions, hashtags, visual ideas and posting times you can copy straight into your apps.",
+    body: "One tap and Polisha AI writes your week — hooks, captions, hashtags, visual ideas and posting times, ready to copy into your apps. Customize only if you want to.",
     usageLine: (used: number, limit: number, plan: string) =>
       `${used}/${limit} used this month · ${plan}`,
   },
@@ -80,7 +80,7 @@ const vi: CalendarDictionary = {
   header: {
     eyebrow: "Lịch nội dung",
     title: "Lên kế hoạch bài đăng cho tuần tới",
-    body: "Chọn mục tiêu và những nền tảng bạn đăng bài. Polisha AI viết hook, caption, hashtag, ý tưởng hình ảnh và giờ đăng để bạn sao chép thẳng vào ứng dụng của mình.",
+    body: "Một chạm là Polisha AI viết xong cả tuần — hook, caption, hashtag, ý tưởng hình ảnh và giờ đăng, sẵn sàng sao chép vào ứng dụng của bạn. Chỉ tùy chỉnh khi bạn muốn.",
     usageLine: (used, limit, plan) =>
       `Đã dùng ${used}/${limit} trong tháng này · ${plan}`,
   },
