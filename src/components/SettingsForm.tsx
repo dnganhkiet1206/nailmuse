@@ -217,6 +217,16 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             value={bookingLink}
             onChange={(e) => setBookingLink(e.target.value)}
           />
+          {bookingLink.trim().startsWith("http") && (
+            <a
+              href={bookingLink.trim()}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-1.5 inline-flex min-h-11 items-center text-sm font-semibold text-rose-dark underline underline-offset-4"
+            >
+              {locale === "vi" ? "Mở thử link đặt lịch" : "Open booking link to test"}
+            </a>
+          )}
           {/^https?:\/\/[^\s]+\.[^\s]+$/.test(bookingLink.trim()) && (
             <a href={bookingLink.trim()} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs font-semibold text-rose-dark hover:underline">
               {locale === "vi" ? "Mở thử link đặt lịch ↗" : "Open booking link to test ↗"}

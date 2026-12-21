@@ -392,8 +392,9 @@ export default function CampaignStudio({
               value={offer}
               onChange={(e) => setOffer(e.target.value)}
             />
-            <p className="mt-1.5 text-xs text-muted">
-              {t.form.offerHint}
+            <p className="mt-1.5 flex justify-between text-xs text-muted">
+              <span>{t.form.offerHint}</span>
+              <span className="tabular-nums">{offer.length}/200</span>
             </p>
           </div>
           <div>
@@ -409,6 +410,9 @@ export default function CampaignStudio({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
+            <p className="mt-1.5 text-right text-xs tabular-nums text-muted">
+              {notes.length}/400
+            </p>
           </div>
         </div>
 

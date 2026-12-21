@@ -560,7 +560,14 @@ export default async function LandingPage({
               </Link>
             </nav>
             <p>
-              © {new Date().getFullYear()} Polisha AI. {t.footer.note}
+              © {new Date().getFullYear()} Polisha AI. {t.footer.note}{" "}
+              <a href="#main-content" className="underline underline-offset-4 hover:text-white">
+                {locale === "vi" ? "Lên đầu trang" : "Back to top"}
+              </a>{" "}
+              ·{" "}
+              <Link href="/?lang=vi" className="underline underline-offset-4 hover:text-white">
+                Bản tiếng Việt
+              </Link>
             </p>
           </div>
         </div>
