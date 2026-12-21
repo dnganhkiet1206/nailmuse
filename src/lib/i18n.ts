@@ -199,6 +199,14 @@ const en = {
         a: "No. Polisha AI focuses on writing great content fast, so you stay in control of what goes out. There is no auto-posting or scheduling — you copy each draft and post it yourself.",
       },
       {
+        q: "How does the 14-day free trial work?",
+        a: "Paid plans start with 14 free days. You get the full plan right away, and you can cancel anytime before the trial ends — no charge if you cancel in time. The free plan stays free with 7 generations a month.",
+      },
+      {
+        q: "I run my salon in Vietnamese. Can I use Polisha in Vietnamese?",
+        a: "Yes. The whole interface switches between English and Vietnamese with one tap, while captions and client messages stay in natural English your US clients expect.",
+      },
+      {
         q: "What happens to my data?",
         a: "Your salon profile and saved content stay in your account. You can export everything as a JSON file or delete your account and data at any time from Settings.",
       },
@@ -373,6 +381,14 @@ const vi: LandingDictionary = {
       {
         q: "Nó có tự đăng lên Instagram hay TikTok không?",
         a: "Không. Polisha AI tập trung viết nội dung hay thật nhanh để bạn luôn kiểm soát những gì được đăng. Hiện công cụ chưa tự động đăng hay lên lịch — bạn tự sao chép và đăng từng bài.",
+      },
+      {
+        q: "Dùng thử miễn phí 14 ngày hoạt động thế nào?",
+        a: "Gói trả phí bắt đầu bằng 14 ngày miễn phí. Bạn dùng đầy đủ tính năng ngay, hủy bất cứ lúc nào trước khi hết hạn dùng thử — hủy kịp thì không bị tính tiền. Gói miễn phí vẫn miễn phí với 7 lượt tạo mỗi tháng.",
+      },
+      {
+        q: "Tôi điều hành tiệm bằng tiếng Việt. Dùng Polisha bằng tiếng Việt được không?",
+        a: "Được. Toàn bộ giao diện chuyển Anh/Việt chỉ một chạm, còn caption và tin nhắn gửi khách vẫn là tiếng Anh tự nhiên như khách Mỹ mong đợi.",
       },
       {
         q: "Dữ liệu của tôi thì sao?",
