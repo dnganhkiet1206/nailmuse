@@ -1,16 +1,13 @@
 import { NextResponse } from "next/server";
+import { planName } from "@/lib/plans";
+import {
+  checkGenerationBudget,
+  requireGenerateUser,
+} from "@/lib/generateGuard";
 import { generatePhotoCaption } from "@/lib/ai";
-import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage, insertContentBatchWithUsage } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
-import { monthKey, monthlyLimit, planName } from "@/lib/plans";
-import {
-  acquireGenerationLock,
-  checkRateLimit,
-  rateLimitResponse,
-} from "@/lib/ratelimit";
 import type { NewContent } from "@/lib/types";
-import { aiRequiresVerification } from "@/lib/verification";
 
 // Client resizes to max 1024px JPEG before upload; cap the data URL so a
 // photo request cannot become a storage/bandwidth abuse vector. The image
@@ -20,16 +17,9 @@ const IMAGE_DATA_URL_RE =
   /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 
 export async function POST(req: Request) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json(
-      { error: "unauthorized", message: "Please log in." },
-      { status: 401 },
-    );
-  }
-
-  const burst = checkRateLimit(`gen:${user.id}`, 25, 5 * 60 * 1000);
-  if (!burst.ok) return rateLimitResponse(burst.retryAfterSec);
+  const auth = await requireGenerateUser();
+  if (auth.response) return auth.response;
+  const user = auth.user;
 
   const body = await readJsonObject(req, 1_100_000);
   if (!body) {
@@ -55,36 +45,15 @@ export async function POST(req: Request) {
   }
   const note = getStr(body, "note", 300);
 
-  const month = monthKey();
-  const used = getUsage(user.id, month);
-  const limit = monthlyLimit(user.plan);
-  if (used >= limit) {
-    return NextResponse.json(
-      {
-        error: "limit_reached",
-        message: `You've used all ${limit} generations this month on the ${planName(user.plan)} plan. Upgrade to keep creating.`,
-        usage: { used, limit },
-      },
-      { status: 402 },
-    );
-  }
-
-  const releaseLock = acquireGenerationLock(user.id);
-  if (!releaseLock) {
-    return NextResponse.json(
-      {
-        error: "generation_in_progress",
-        message: "A generation is already running. Wait for it to finish.",
-      },
-      { status: 409 },
-    );
-  }
+  const budget = checkGenerationBudget(user);
+  if (budget.response) return budget.response;
+  const { month, limit, allowAi, releaseLock } = budget;
   let result;
   try {
     result = await generatePhotoCaption(
       getProfile(user.id),
       { imageDataUrl, note },
-      { allowAi: !user.isGuest && !aiRequiresVerification(user.emailVerified) },
+      { allowAi },
     );
   } finally {
     releaseLock();
