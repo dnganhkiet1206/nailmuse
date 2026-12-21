@@ -5,8 +5,6 @@ import {
   ArrowRightIcon,
   CalendarIcon,
   CheckIcon,
-  MegaphoneIcon,
-  StarIcon,
 } from "@/components/icons";
 import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";

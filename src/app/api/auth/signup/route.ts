@@ -6,7 +6,7 @@ import {
   isValidEmail,
   normalizeEmail,
 } from "@/lib/auth";
-import { createUser, getUserWithHash, updateProfile } from "@/lib/db";
+import { createUser, getUserById, getUserWithHash, updateProfile } from "@/lib/db";
 import { honeypotTripped, isDisposableEmail } from "@/lib/abuse";
 import { getStr, readJsonObject } from "@/lib/http";
 import { isLocale } from "@/lib/i18n";
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
   try {
     const refRaw = Number(getStr(body, "ref", 20));
     const referredBy =
-      Number.isInteger(refRaw) && refRaw > 0 && refRaw < 1_000_000_000 ? refRaw : 0;
+      Number.isInteger(refRaw) && refRaw > 0 && getUserById(refRaw) && !getUserById(refRaw)?.isGuest ? refRaw : 0;
     user = createUser(email, await hashPassword(password), "free", false, referredBy);
   } catch {
     return NextResponse.json(
