@@ -18,7 +18,7 @@ const playfair = Playfair_Display({
 });
 
 const siteDescription =
-  "Polisha AI writes your social posts, promos, review requests and client win-backs in seconds — built for US nail salons. Works alongside your booking software.";
+  "Polisha AI fills empty chairs for US nail salons: a week of posts, same-day promos, rebook reminders and Google review requests in seconds. English & Vietnamese interface, works alongside your booking software.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
