@@ -38,6 +38,7 @@ button {
 }
 
 body {
+  overflow-x: clip;
   /* Editorial luxury: flat warm white. No glows, no gradients — hierarchy
      comes from type and spacing, not decoration. */
   background: var(--color-cream);
@@ -119,6 +120,7 @@ body {
    content only, no chrome, no controls, cards never split across pages. */
 @media print {
   body {
+  overflow-x: clip;
     background: #fff;
   }
   button,
