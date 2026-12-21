@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   description:
     "Booking software runs your calendar. Polisha AI fills it: weekly posts, empty-chair campaigns, rebook reminders and Google reviews for $19/month.",
   alternates: { canonical: "/polisha-vs-booking-software" },
+  openGraph: { title: "Polisha AI vs GlossGenius, Fresha & Vagaro — Honest Comparison", description: "Booking software runs your calendar. Polisha AI fills it: weekly posts, empty-chair campaigns, rebook reminders and Google reviews for $19/month.", url: "/polisha-vs-booking-software", type: "website" },
+  twitter: { card: "summary_large_image", title: "Polisha AI vs GlossGenius, Fresha & Vagaro — Honest Comparison", description: "Booking software runs your calendar. Polisha AI fills it: weekly posts, empty-chair campaigns, rebook reminders and Google reviews for $19/month." },
 };
 
 const ROWS: [string, string, string][] = [

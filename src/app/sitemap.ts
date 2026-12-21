@@ -29,6 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
       alternates: { languages: landingLanguages },
+      images: [`${base}/images/salon-hero.webp`, `${base}/images/manicure.webp`],
     },
     {
       url: `${base}/?lang=vi`,

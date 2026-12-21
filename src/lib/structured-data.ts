@@ -52,7 +52,22 @@ export function buildLandingJsonLd(
       acceptedAnswer: { "@type": "Answer", text: item.a },
     })),
   };
-  return [app, faq];
+  const org = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Polisha AI",
+    url,
+    logo: `${url}/icon.svg`,
+    description,
+  };
+  const site = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Polisha AI",
+    url,
+    inLanguage: ["en", "vi"],
+  };
+  return [app, faq, org, site];
 }
 
 /** JSON safe to inline in a <script> tag (no </script> breakout). */

@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description:
     "Free caption generator, Google review reply generator and empty-chair cost calculator for nail salons. No signup.",
   alternates: { canonical: "/free-tools" },
+  openGraph: { title: "Free Tools for Nail Salon Owners — Polisha AI", description: "Free caption generator, Google review reply generator and empty-chair cost calculator for nail salons. No signup.", url: "/free-tools", type: "website" },
+  twitter: { card: "summary_large_image", title: "Free Tools for Nail Salon Owners — Polisha AI", description: "Free caption generator, Google review reply generator and empty-chair cost calculator for nail salons. No signup." },
 };
 
 const TOOLS = [
