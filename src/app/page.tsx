@@ -83,7 +83,7 @@ export default async function LandingPage({
   const t = getLandingDictionary(locale);
 
   return (
-    <div className="min-h-screen bg-cream text-ink">
+    <div className="min-h-dvh bg-cream text-ink">
       <HtmlLang lang={locale} />
       <script
         type="application/ld+json"

@@ -16,7 +16,7 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="flex min-h-screen items-center justify-center bg-cream px-4 text-center text-ink antialiased">
+      <body className="flex min-h-dvh items-center justify-center bg-cream px-4 text-center text-ink antialiased">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rose-dark">
             Polisha AI

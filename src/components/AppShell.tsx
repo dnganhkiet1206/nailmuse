@@ -203,7 +203,7 @@ export default function AppShell({
   }
 
   return (
-    <div className="min-h-screen bg-cream lg:flex">
+    <div className="min-h-dvh bg-cream lg:flex">
       <aside className="print:hidden fixed inset-y-0 left-0 z-30 hidden w-64 overflow-y-auto border-r border-line bg-white/80 backdrop-blur lg:block">
         <SidebarContent
           pathname={pathname}

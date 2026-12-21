@@ -20,7 +20,7 @@ export default function RootError({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-cream px-4 text-center text-ink">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-cream px-4 text-center text-ink">
       <Link href="/" className="inline-flex">
         <BrandMark />
       </Link>

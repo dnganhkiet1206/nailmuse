@@ -9,7 +9,7 @@ export default async function NotFound() {
   const locale = await getRequestLocale();
   const t = getErrorsDictionary(locale);
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-cream px-4 text-center">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-cream px-4 text-center">
       <Link href="/" className="inline-flex">
         <BrandMark />
       </Link>
