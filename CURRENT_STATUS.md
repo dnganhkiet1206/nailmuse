@@ -1,8 +1,11 @@
 # CURRENT_STATUS — Trạng thái Polisha AI
 
-Cập nhật lần cuối: 18/12/2026.
+Cập nhật lần cuối: 21/12/2026 (main `ccd1adf`, PR #52).
 
 ## Tình trạng hiện tại
+
+Đợt 20–21/12/2026 (PR #25–#52, CI xanh, smoke 23/23, pentest 35/35): redesign một màn hình một nhiệm vụ; trial 14 ngày + gói năm tặng 2 tháng; waitlist + email xác nhận + xuất CSV admin; SEO EN/VI; free tools (caption, review reply, empty-chair calculator) + hub; referral invite; trang so sánh booking software; sticky CTA mobile; share buttons; welcome email; chiến dịch gift card / lấp lịch huỷ / sinh nhật; gộp guard tạo nội dung dùng chung (xóa 293 dòng lặp); fix ngày khách tương lai/không tồn tại, link profile, nhãn EN/VI. Định hướng: lớp marketing cộng thêm $19 cho chủ tiệm Việt ở Mỹ (`docs/GROWTH_PLAN.md`). Chưa deploy, chưa khóa thật, chưa khách trả tiền — quyết định deploy thuộc chủ dự án.
+
 
 MVP đã qua đợt production hardening (bảo mật tiền/AI, webhook idempotent, CSP, backup script, UX/trust) — sẵn sàng đưa tiệm thật dùng thử, còn thiếu khóa dịch vụ + deploy: thanh toán Stripe (Checkout/Portal/webhook kiểm chữ ký), quên mật khẩu qua email Resend, Docker + health check + security headers, CI + smoke test trong repo, checklist ra mắt ở `docs/LAUNCH_CHECKLIST.md`. Các mục này chạy ở chế độ "chưa cấu hình" một cách trung thực khi thiếu khóa. Nền prototype trước đó: landing + bảng giá + FAQ, đăng ký/đăng nhập/demo workspace riêng, tạo lịch nội dung 1–14 ngày (có ngày bắt đầu), tạo chiến dịch SMS/Email/Instagram DM, thư viện nội dung, sửa nội dung sau khi tạo, hồ sơ tiệm, đổi mật khẩu, xuất/xoá dữ liệu, trang pháp lý mẫu, robots/sitemap, trang lỗi thân thiện, rate limit cơ bản, DB tự nâng cấp cho DB cũ.
 
