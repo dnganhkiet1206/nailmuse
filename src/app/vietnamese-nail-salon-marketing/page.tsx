@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description:
     "Polisha AI: giao diện tiếng Việt, caption tiếng Anh chuẩn cho khách Mỹ. Lên lịch bài cả tuần một chạm, lấp ghế trống, nhắc khách quay lại, xin review Google.",
   alternates: { canonical: "/vietnamese-nail-salon-marketing" },
+  openGraph: { title: "Marketing cho tiệm nail người Việt ở Mỹ — Polisha AI", description: "Polisha AI: giao diện tiếng Việt, caption tiếng Anh chuẩn cho khách Mỹ. Lên lịch bài cả tuần một chạm, lấp ghế trống, nhắc khách quay lại, xin review Google.", url: "/vietnamese-nail-salon-marketing", type: "website" },
+  twitter: { card: "summary_large_image", title: "Marketing cho tiệm nail người Việt ở Mỹ — Polisha AI", description: "Polisha AI: giao diện tiếng Việt, caption tiếng Anh chuẩn cho khách Mỹ. Lên lịch bài cả tuần một chạm, lấp ghế trống, nhắc khách quay lại, xin review Google." },
 };
 
 export default function Page() {

@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description:
     "AI marketing for US nail salons: a week of posts in one click, fill empty appointments, bring clients back, and get more Google reviews.",
   alternates: { canonical: "/nail-salon-marketing" },
+  openGraph: { title: "Nail Salon Marketing That Fills Chairs — Polisha AI", description: "AI marketing for US nail salons: a week of posts in one click, fill empty appointments, bring clients back, and get more Google reviews.", url: "/nail-salon-marketing", type: "website" },
+  twitter: { card: "summary_large_image", title: "Nail Salon Marketing That Fills Chairs — Polisha AI", description: "AI marketing for US nail salons: a week of posts in one click, fill empty appointments, bring clients back, and get more Google reviews." },
 };
 
 export default function Page() {

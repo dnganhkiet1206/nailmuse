@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   description:
     "Calm, professional replies to 1–5 star Google reviews for nail salons. Free, no signup, copy in one tap.",
   alternates: { canonical: "/free-google-review-reply-generator" },
+  openGraph: { title: "Free Google Review Reply Generator for Nail Salons — Polisha AI", description: "Calm, professional replies to 1–5 star Google reviews for nail salons. Free, no signup, copy in one tap.", url: "/free-google-review-reply-generator", type: "website" },
+  twitter: { card: "summary_large_image", title: "Free Google Review Reply Generator for Nail Salons — Polisha AI", description: "Calm, professional replies to 1–5 star Google reviews for nail salons. Free, no signup, copy in one tap." },
 };
 
 export default function Page() {
