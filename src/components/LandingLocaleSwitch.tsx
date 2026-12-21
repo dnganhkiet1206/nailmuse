@@ -20,12 +20,12 @@ export default function LandingLocaleSwitch({ locale }: { locale: Locale }) {
         onClick={() => persistLocaleCookie("en")}
         aria-current={locale === "en" ? "true" : undefined}
         className={
-          locale === "en" ? "text-ink" : "text-muted transition hover:text-ink"
+          locale === "en" ? "text-gold" : "text-white/60 transition hover:text-white"
         }
       >
         EN
       </Link>
-      <span aria-hidden="true" className="text-muted">
+      <span aria-hidden="true" className="text-white/30">
         |
       </span>
       <Link
@@ -33,7 +33,7 @@ export default function LandingLocaleSwitch({ locale }: { locale: Locale }) {
         onClick={() => persistLocaleCookie("vi")}
         aria-current={locale === "vi" ? "true" : undefined}
         className={
-          locale === "vi" ? "text-ink" : "text-muted transition hover:text-ink"
+          locale === "vi" ? "text-gold" : "text-white/60 transition hover:text-white"
         }
       >
         VI
