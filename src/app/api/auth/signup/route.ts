@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   }
   const email = normalizeEmail(getStr(body, "email", 200));
   const password = typeof body.password === "string" ? body.password : "";
-  const salonName = getStr(body, "salonName", 120);
+  const salonName = getStr(body, "salonName", 120).trim();
 
   if (!isValidEmail(email)) {
     return NextResponse.json(
@@ -76,8 +76,9 @@ export async function POST(req: Request) {
   let user;
   try {
     const refRaw = Number(getStr(body, "ref", 20));
-    const referredBy =
-      Number.isInteger(refRaw) && refRaw > 0 && getUserById(refRaw) && !getUserById(refRaw)?.isGuest ? refRaw : 0;
+    const referrer =
+      Number.isInteger(refRaw) && refRaw > 0 ? getUserById(refRaw) : null;
+    const referredBy = referrer && !referrer.isGuest ? refRaw : 0;
     user = createUser(email, await hashPassword(password), "free", false, referredBy);
   } catch {
     return NextResponse.json(
