@@ -13,6 +13,8 @@ import { isLocale } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/locale.server";
 import { passwordPolicyError } from "@/lib/password";
 import { sendVerificationEmail } from "@/lib/verification";
+import { sendWelcomeEmail } from "@/lib/email";
+import { siteUrl } from "@/lib/site";
 import { checkRateLimit, clientIp, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function POST(req: Request) {
@@ -91,6 +93,7 @@ export async function POST(req: Request) {
     ? body.locale
     : await getRequestLocale();
   void sendVerificationEmail(user.id, email, locale);
+  void sendWelcomeEmail(email, locale, siteUrl());
 
   if (salonName) {
     updateProfile(user.id, {
