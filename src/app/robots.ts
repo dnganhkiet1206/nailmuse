@@ -3,11 +3,20 @@ import { siteUrl } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: ["/app", "/api"],
-    },
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: ["/app", "/api"],
+      },
+      // AI assistants recommending tools is a real discovery channel for
+      // salon owners now; let them read the public marketing pages.
+      {
+        userAgent: ["GPTBot", "ChatGPT-User", "ClaudeBot", "PerplexityBot", "Google-Extended"],
+        allow: "/",
+        disallow: ["/app", "/api"],
+      },
+    ],
     sitemap: `${siteUrl()}/sitemap.xml`,
   };
 }
