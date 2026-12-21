@@ -38,3 +38,12 @@ test("handles POS-style rows with phone numbers", () => {
   assert.equal(clients[0].service, "Gel-X fill");
   assert.equal(clients[1].service, "acrylic");
 });
+
+test("future or impossible import dates fall back to today", () => {
+  const { clients } = parseClientLines(
+    "Future Fran, gel, 2099-01-01\nBad Date Beth, acrylic, 2026-02-31",
+    "2026-12-21",
+  );
+  assert.equal(clients[0].lastVisit, "2026-12-21");
+  assert.equal(clients[1].lastVisit, "2026-12-21");
+});

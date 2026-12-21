@@ -3,8 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { createClient, listClients } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
-
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+import { isIsoDate, todayIso } from "@/lib/dates";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -28,7 +27,7 @@ export async function POST(req: Request) {
   }
   const name = getStr(body, "name", 80).trim();
   const lastVisit = getStr(body, "lastVisit", 10).trim();
-  if (!name || !DATE_RE.test(lastVisit) || Number.isNaN(Date.parse(lastVisit))) {
+  if (!name || !isIsoDate(lastVisit) || lastVisit > todayIso()) {
     return NextResponse.json(
       { error: "invalid_client", message: "Add the client's name and last visit date." },
       { status: 400 },

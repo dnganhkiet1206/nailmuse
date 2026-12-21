@@ -1,3 +1,5 @@
+import { isIsoDate } from "./dates.ts";
+
 export interface ImportedClient {
   name: string;
   service: string;
@@ -68,7 +70,7 @@ export function parseClientLines(
     clients.push({
       name,
       service: (cleaned[1] ?? "").slice(0, 80),
-      lastVisit: date ?? fallbackDate,
+      lastVisit: date && isIsoDate(date) && date <= fallbackDate ? date : fallbackDate,
       cycleDays: [14, 21, 28].includes(defaultCycleDays) ? defaultCycleDays : 21,
     });
     if (clients.length >= 500) break;
