@@ -6,6 +6,7 @@ const TOOLS = [
   { href: "/empty-chair-calculator", label: "Empty chair calculator" },
   { href: "/free-google-business-profile-post-generator", label: "Free Google posts" },
   { href: "/free-january-rebooking-text-generator", label: "Free January rebooking texts" },
+  { href: "/free-valentine-nail-booking-text-generator", label: "Free Valentine's booking texts" },
 ];
 
 /** Cross-links between free tools so one visit can become three. */

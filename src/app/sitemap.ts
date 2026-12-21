@@ -10,6 +10,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/empty-chair-calculator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-google-business-profile-post-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-january-rebooking-text-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-valentine-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/polisha-vs-booking-software", priority: 0.9, changeFrequency: "monthly" },
   { path: "/signup", priority: 0.8, changeFrequency: "monthly" },
   { path: "/privacy", priority: 0.2, changeFrequency: "yearly" },

@@ -32,6 +32,11 @@ const TOOLS = [
     body: "Fill slow January chairs: texts for December clients, overdue regulars and gift-card holders.",
   },
   {
+    href: "/free-valentine-nail-booking-text-generator",
+    title: "Valentine's booking texts",
+    body: "Fill Valentine's week: first-pick texts for regulars, Galentine's friend bookings and gift-card buyers.",
+  },
+  {
     href: "/empty-chair-calculator",
     title: "Empty chair calculator",
     body: "See what slow days really cost your salon every month.",
