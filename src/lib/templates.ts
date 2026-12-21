@@ -56,6 +56,11 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   cancellation_fill: "one open chair today — first to reply gets it",
   january_prebook: "first pick of January times for regulars",
   valentine_prebook: "first pick of Valentine's week times for regulars",
+  price_increase: "a small menu update so we can keep the quality you love",
+  no_show_policy: "a friendly heads-up on our booking policy",
+  first_visit_followup: "a thank-you for your first visit",
+  membership_package: "a package that makes regular nail days easier",
+  tech_spotlight: "a new face on our team we'd love you to meet",
   default: "a little something special",
 };
 
@@ -659,6 +664,86 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Start in late January: offer regulars first pick of Valentine's week with two specific times, before the Feb 14 deadline does the selling for you.",
       "Put the two real times in the offer field (for example: 'Tue Feb 10, 10am or Wed Feb 11, 2pm') and mention two chairs side by side for Galentine's friend bookings.",
       "Sell gift cards again for Valentine's: February buyers become March first visits, filling the next slow stretch without a blanket discount.",
+    ],
+  },
+  price_increase: {
+    title: "Price update announcement",
+    subject: "A small menu update at {salon}",
+    smsHeadline: "A small menu update",
+    sms: "{salon}: a quick heads-up — {offer}. Thank you for supporting our team. Book: {link}",
+    email:
+      "Hi there,\n\nThank you for trusting {salon} with your nails — it means everything to our team.\n\nWe wanted you to hear it from us first: {offer}. This helps us keep the quality, products, and time per appointment that you deserve.\n\nAppointments already booked keep their original price. Questions? Just reply — we're happy to help.\n\nWith gratitude,\n{salon}",
+    dmHeadline: "A small menu update",
+    dm: "Hi! Quick heads-up from {salon}: {offer}. Appointments already booked keep their original price. Thank you for supporting us!",
+    cta: "Book at the current menu",
+    tips: [
+      "Put the exact change and start date in the offer field (for example: 'gel fills move to $55 starting Feb 1') — vague price news worries clients more than clear news.",
+      "Announce 3–4 weeks ahead and honor the old price for appointments already booked; that one promise prevents most pushback.",
+      "Lead with gratitude and quality, never apologize at length or blame clients. Post it once, pin it, and train the front desk on one calm sentence.",
+    ],
+  },
+  no_show_policy: {
+    title: "No-show / deposit policy",
+    subject: "Our booking policy at {salon} (the friendly version)",
+    smsHeadline: "A friendly booking heads-up",
+    sms: "{salon}: {offer}. Life happens — just let us know early and we'll happily move your appointment. Book: {link}",
+    email:
+      "Hi there,\n\nWe love reserving chair time just for you at {salon}. To keep appointments fair for everyone: {offer}.\n\nLife happens — if you need to move your appointment, tell us as early as you can and we'll do our best to find you a new time.\n\nThank you for understanding and for supporting our small team.\n\nWarmly,\n{salon}",
+    dmHeadline: "A friendly booking heads-up",
+    dm: "Hi! Friendly heads-up from {salon}: {offer}. Need to move an appointment? Message us early and we'll happily help you reschedule.",
+    cta: "Book with confidence",
+    tips: [
+      "Write the exact policy in the offer field (for example: 'appointments cancelled under 24 hours may be charged 50%') — only state a fee or deposit you actually enforce.",
+      "Send it before you enforce it, and repeat it in booking confirmations. A policy clients heard about feels fair; a surprise fee feels like a trap.",
+      "Keep one grace exception for real emergencies and say so — regulars forgive a policy, not rigidity.",
+    ],
+  },
+  first_visit_followup: {
+    title: "First-visit follow-up",
+    subject: "Thanks for your first visit to {salon} 💅",
+    smsHeadline: "Thanks for coming in!",
+    sms: "{salon}: thanks for your first visit! Hope you're loving your nails — {offer}. Ready for your next set? Book: {link}",
+    email:
+      "Hi there,\n\nThank you for choosing {salon} for your first visit — we loved having you.\n\nA little care tip: cuticle oil daily keeps your set glossy longer. And when you're ready for a refresh, {offer}.\n\nBook your next appointment here: {link}\n\nSee you soon,\n{salon}",
+    dmHeadline: "Thanks for coming in! 💅",
+    dm: "Hi! Thanks for your first visit to {salon} — hope you're loving your nails. {offer}. Want me to save you a chair for your next set?",
+    cta: "Book my next set",
+    tips: [
+      "Send within 48 hours of the first visit, while the experience is fresh — the second visit is where a guest becomes a regular.",
+      "Ask one easy question (how the shape/length feels) instead of only selling; replies tell you what to fix before they quietly leave.",
+      "Offer two specific times for the refresh in the offer field so rebooking takes one reply, not a search.",
+    ],
+  },
+  membership_package: {
+    title: "Package / membership push",
+    subject: "Your nail days, sorted: packages at {salon}",
+    smsHeadline: "Packages are here",
+    sms: "{salon}: {offer}. Lock in your regular nail days and save the hassle. Details: {link}",
+    email:
+      "Hi there,\n\nIf nail day is already part of your routine, this one's for you.\n\n{offer} at {salon} — your regular appointments, sorted in advance, with the same team you love.\n\nWant the details? Book or ask us here: {link}\n\nSee you in the chair,\n{salon}",
+    dmHeadline: "Packages are here",
+    dm: "Hi! Quick one from {salon}: {offer}. Want me to send the details so your regular nail days are sorted?",
+    cta: "Get package details",
+    tips: [
+      "Put the real math in the offer field (for example: 'buy 5 gel fills, get the 6th free') — packages sell on clear savings, not adjectives.",
+      "Pitch it to regulars at checkout first; prepaid packages smooth slow weeks and turn one visit into six.",
+      "State expiry and transfer rules up front in one line. Surprises kill renewals; clarity sells the second package.",
+    ],
+  },
+  tech_spotlight: {
+    title: "New tech spotlight",
+    subject: "Meet the newest hands at {salon} 💅",
+    smsHeadline: "Meet our new tech",
+    sms: "{salon}: {offer}. Their book is open — grab a chair and say hi. Book: {link}",
+    email:
+      "Hi there,\n\nWe have a new face at {salon}, and we can't wait for you to meet them.\n\n{offer}. Their book is open now, including some of our most-requested times.\n\nBook a chair here: {link}\n\nSee you soon,\n{salon}",
+    dmHeadline: "Meet our new tech 💅",
+    dm: "Hi! {offer} at {salon} — their book just opened. Want me to send their available times?",
+    cta: "Book with our new tech",
+    tips: [
+      "Name the tech and their specialty in the offer field (for example: 'meet Mia — chrome and hand-painted art') so clients book a person, not a slot.",
+      "A new tech's first two weeks decide their book: give them overflow and walk-ins first, and post their best set daily.",
+      "Pair this with a photo of the tech's work (with permission) — faces plus finished nails fill chairs faster than text alone.",
     ],
   },
 };

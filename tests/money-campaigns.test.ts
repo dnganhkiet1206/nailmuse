@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { CAMPAIGN_TYPES, isCampaignType } from "../src/lib/options.ts";
+import { buildTemplateCampaign } from "../src/lib/templates.ts";
+
+const NEW_TYPES = [
+  "price_increase",
+  "no_show_policy",
+  "first_visit_followup",
+  "membership_package",
+  "tech_spotlight",
+] as const;
+
+const profile = {
+  salonName: "Luxe Nails",
+  city: "Austin, TX",
+  services: "gel fill",
+  offer: "",
+  bookingLink: "https://book.example.com/luxe",
+  specialties: "chrome",
+} as never;
+
+test("five money campaigns are registered and build on every channel", () => {
+  for (const type of NEW_TYPES) {
+    assert.ok(isCampaignType(type), type);
+    assert.ok(CAMPAIGN_TYPES.some((t) => t.value === type), type);
+    for (const channel of ["SMS", "Email", "Instagram DM"] as const) {
+      const out = buildTemplateCampaign(profile, {
+        campaignType: type,
+        channel,
+        offer: "",
+      } as never);
+      assert.ok(out.headline.length > 0, `${type}/${channel}`);
+      assert.ok(out.body.includes("Luxe Nails"), out.body);
+      assert.ok(!/undefined|NaN|\{salon\}|\{offer\}|\{link\}/.test(out.body), out.body);
+      assert.ok(out.tips.length >= 4, `${type} tips`);
+      if (channel === "SMS") assert.ok(out.body.endsWith("Reply STOP to opt out."), out.body);
+    }
+  }
+});
+
+test("owner-written specifics pass through verbatim", () => {
+  const out = buildTemplateCampaign(profile, {
+    campaignType: "price_increase",
+    channel: "Email",
+    offer: "gel fills move to $55 starting Feb 1",
+  } as never);
+  assert.ok(out.body.includes("gel fills move to $55 starting Feb 1"), out.body);
+});
