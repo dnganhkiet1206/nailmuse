@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Polisha AI",
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
   },
   keywords: [
     "nail salon marketing",
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
 /** Plum browser chrome on mobile; the app is light-only by design. */
 export const viewport: Viewport = {
   themeColor: "#171310",
-  colorScheme: "light",
+  colorScheme: "dark",
 };
 
 export default async function RootLayout({

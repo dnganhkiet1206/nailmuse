@@ -320,6 +320,7 @@ export default async function LandingPage({
             <div className="relative min-h-64 overflow-hidden rounded-2xl">
               <Image
                 src="/images/manicure.webp"
+                loading="lazy"
                 alt={t.sample.imageAlt}
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
