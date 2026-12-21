@@ -258,3 +258,9 @@ html { scrollbar-color: #8c2f47 #160d12; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Batch 4: print — hide chrome, expand FAQ */
+@media print {
+  header, footer, .marquee-track { display: none !important; }
+  details > *:not(summary) { display: block !important; }
+}

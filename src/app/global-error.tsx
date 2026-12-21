@@ -16,7 +16,7 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="flex min-h-dvh items-center justify-center bg-cream px-4 text-center text-ink antialiased">
+      <body className="flex min-h-dvh items-center justify-center bg-[#160d12] px-4 text-center text-white antialiased">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rose-dark">
             Polisha AI
@@ -24,7 +24,7 @@ export default function GlobalError({
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
             Something went wrong
           </h1>
-          <p className="mx-auto mt-3 max-w-md text-sm text-muted">
+          <p className="mx-auto mt-3 max-w-md text-sm text-white/70">
             Polisha AI ran into an unexpected problem. Your data is safe — please
             try again.
           </p>
