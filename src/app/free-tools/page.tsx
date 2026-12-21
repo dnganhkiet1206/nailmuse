@@ -37,6 +37,11 @@ const TOOLS = [
     body: "Fill Valentine's week: first-pick texts for regulars, Galentine's friend bookings and gift-card buyers.",
   },
   {
+    href: "/free-win-back-client-text-generator",
+    title: "Win-back client texts",
+    body: "Bring lapsed clients back: warm texts matched to how long she has been away, no blanket discount.",
+  },
+  {
     href: "/empty-chair-calculator",
     title: "Empty chair calculator",
     body: "See what slow days really cost your salon every month.",

@@ -40,6 +40,14 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   Đã thêm campaign `valentine_prebook` trong app + free tool công khai
   `/free-valentine-nail-booking-text-generator`, dẫn về waitlist/trial.
 
+- Win-back free tool (21/12/2026): nghiên cứu web/social cùng ngày — tiền
+  mất thầm lặng nhất là khách trôi qua chu kỳ 2–3 tuần rồi biến mất; thắng
+  bằng đúng lúc (nhắc nhẹ khi vừa quá chu kỳ, hỏi thăm ấm khi trôi 6–8
+  tuần, chào lại không áp lực khi mất 3+ tháng) + 2 giờ thật, không giảm
+  giá đại trà, không guilt. Đã thêm free tool evergreen
+  `/free-win-back-client-text-generator` (bắt tìm kiếm quanh năm, khác
+  Jan/Valentine theo mùa), phô diễn lõi trả phí rebook/win-back trong app,
+  dẫn về waitlist/trial.
 - Năm chiến dịch tiền mới (21/12/2026): thông báo tăng giá (giữ biên lợi
   nhuận), chính sách no-show/đặt cọc (bảo vệ ghế), chăm khách lần đầu
   (lần 2 biến khách lạ thành khách quen), bán gói/membership (tiền trả trước,
