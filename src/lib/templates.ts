@@ -52,6 +52,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   new_service: "a new service we think you'll love",
   referral: "a thank-you perk for you and your friend",
   gift_card: "a gift card for someone who deserves a nail day",
+  birthday: "a little birthday treat from us",
   cancellation_fill: "one open chair today — first to reply gets it",
   default: "a little something special",
 };
@@ -608,6 +609,22 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Push gift cards 2–3 weeks before Mother's Day, Christmas and Valentine's.",
       "Offer a weekday bonus card to pull redemptions into slow days.",
       "Remind buyers gift cards make easy last-minute gifts — no wrapping needed.",
+    ],
+  },
+  birthday: {
+    title: "Birthday treat",
+    subject: "Happy birthday from {salon} 🎂",
+    smsHeadline: "Happy birthday!",
+    sms: "{salon}: happy birthday! {offer} this month — come celebrate with fresh nails. Book: {link}",
+    email:
+      "Hi there,\n\nHappy birthday from all of us at {salon}! 🎂\n\nTo celebrate, {offer} during your birthday month. Pick your favorite set and let us pamper you.\n\nBook here: {link}\n\nWith love,\n{salon}",
+    dmHeadline: "Happy birthday! 🎂",
+    dm: "Happy birthday! Everyone at {salon} hopes your day is as pretty as your nails. {offer} this month — want us to save you a chair?",
+    cta: "Book my birthday set",
+    tips: [
+      "Send at the start of the client's birthday month, not on the day itself.",
+      "Keep the treat small and specific so it feels personal, not like a sale.",
+      "Birthday clients often bring a friend — mention plus-ones are welcome.",
     ],
   },
 };
