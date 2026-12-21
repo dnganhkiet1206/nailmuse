@@ -1,34 +1,25 @@
 import { NextResponse } from "next/server";
+import { planName } from "@/lib/plans";
+import {
+  checkGenerationBudget,
+  requireGenerateUser,
+} from "@/lib/generateGuard";
 import { generateVariation } from "@/lib/ai";
-import { getCurrentUser } from "@/lib/auth";
 import {
   getContent,
   getProfile,
   getUsage,
   insertContentBatchWithUsage,
 } from "@/lib/db";
-import { monthKey, monthlyLimit, planName } from "@/lib/plans";
-import {
-  acquireGenerationLock,
-  checkRateLimit,
-  rateLimitResponse,
-} from "@/lib/ratelimit";
 import type { NewContent } from "@/lib/types";
-import { aiRequiresVerification } from "@/lib/verification";
 
 export async function POST(
   _req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json(
-      { error: "unauthorized", message: "Please log in." },
-      { status: 401 },
-    );
-  }
-  const burst = checkRateLimit(`gen:${user.id}`, 25, 5 * 60 * 1000);
-  if (!burst.ok) return rateLimitResponse(burst.retryAfterSec);
+  const auth = await requireGenerateUser();
+  if (auth.response) return auth.response;
+  const user = auth.user;
 
   const { id } = await params;
   const contentId = Number(id);
@@ -46,30 +37,9 @@ export async function POST(
     );
   }
 
-  const month = monthKey();
-  const used = getUsage(user.id, month);
-  const limit = monthlyLimit(user.plan);
-  if (used >= limit) {
-    return NextResponse.json(
-      {
-        error: "limit_reached",
-        message: `You've used all ${limit} generations this month on the ${planName(user.plan)} plan. Upgrade to keep creating.`,
-        usage: { used, limit },
-      },
-      { status: 402 },
-    );
-  }
-
-  const releaseLock = acquireGenerationLock(user.id);
-  if (!releaseLock) {
-    return NextResponse.json(
-      {
-        error: "generation_in_progress",
-        message: "A generation is already running. Wait for it to finish.",
-      },
-      { status: 409 },
-    );
-  }
+  const budget = checkGenerationBudget(user);
+  if (budget.response) return budget.response;
+  const { month, limit, allowAi, releaseLock } = budget;
   let result;
   try {
     result = await generateVariation(
@@ -80,7 +50,7 @@ export async function POST(
         body: original.body,
         hashtags: original.hashtags,
       },
-      { allowAi: !user.isGuest && !aiRequiresVerification(user.emailVerified) },
+      { allowAi },
     );
   } finally {
     releaseLock();
