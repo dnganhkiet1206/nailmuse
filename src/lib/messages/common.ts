@@ -47,6 +47,7 @@ const en = {
       referral: "Refer-a-friend offer",
       gift_card: "Sell gift cards",
       cancellation_fill: "Fill a cancelled slot",
+      birthday: "Birthday treat",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -108,6 +109,7 @@ const vi: CommonDictionary = {
       referral: "Ưu đãi giới thiệu bạn bè",
       gift_card: "Bán thẻ quà tặng",
       cancellation_fill: "Lấp lịch bị huỷ",
+      birthday: "Quà sinh nhật cho khách",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",
