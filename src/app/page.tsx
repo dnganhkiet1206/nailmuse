@@ -174,7 +174,7 @@ export default async function LandingPage({
                 height={1344}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 priority
-                className="aspect-[4/5] w-full object-cover sm:aspect-[4/3]"
+                className="hero-photo aspect-[4/5] w-full object-cover sm:aspect-[4/3]"
               />
             </div>
             <div className="relative mx-4 -mt-20 -rotate-1 rounded-2xl border border-gold/50 bg-white p-5 text-ink shadow-[0_32px_56px_-24px_rgba(0,0,0,0.65)] transition duration-300 ease-[var(--ease-out)] hover:rotate-0 sm:mx-8">
@@ -246,13 +246,13 @@ export default async function LandingPage({
       </section>
 
       {/* Features */}
-      <section id="features" className="border-b border-line bg-white/60">
+      <section id="features" className="noir-rays text-white">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <div className="max-w-2xl">
             <h2 className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
               {t.features.title}
             </h2>
-            <p className="mt-4 text-muted">
+            <p className="mt-4 text-white/70">
               {t.features.body}
             </p>
           </div>
@@ -262,16 +262,16 @@ export default async function LandingPage({
               return (
                 <div
                   key={feature.title}
-                  className="flex gap-4 border-t border-line py-6"
+                  className="reveal flex gap-4 border-t border-white/15 py-7"
                 >
-                  <span className="mt-0.5 shrink-0 text-rose-dark">
+                  <span className="mt-0.5 shrink-0 text-gold">
                     <Icon className="h-5 w-5" />
                   </span>
                   <div>
                     <h3 className="font-display text-xl font-semibold">
                       {feature.title}
                     </h3>
-                    <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted">
+                    <p className="mt-1.5 max-w-md text-sm leading-relaxed text-white/70">
                       {feature.body}
                     </p>
                   </div>
@@ -293,7 +293,7 @@ export default async function LandingPage({
           {t.how.steps.map((step, i) => (
             <div
               key={step.title}
-              className="relative w-[82%] shrink-0 snap-start rounded-3xl border border-line bg-white p-7 md:w-auto md:[&:nth-child(2)]:translate-y-8"
+              className="reveal relative w-[82%] shrink-0 snap-start rounded-3xl border border-line bg-white p-7 md:w-auto md:[&:nth-child(2)]:translate-y-8"
             >
               <h3 className="text-lg font-semibold">
                 {step.title}
@@ -305,7 +305,7 @@ export default async function LandingPage({
           ))}
         </div>
 
-        <div className="mt-16 rounded-3xl bg-plum p-6 text-white sm:p-10">
+        <div className="reveal mt-16 rounded-[2rem] bg-plum p-6 text-white sm:p-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h3 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">
