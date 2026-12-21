@@ -68,7 +68,7 @@ const en = {
     demo: "Try the live demo",
     bullets: [
       "7 free calendars or campaigns every month",
-      "Made for US nail salons",
+      "English & Vietnamese interface",
       "Setup in 2 minutes",
     ],
     cardMeta: "This week at",
@@ -251,7 +251,7 @@ const vi: LandingDictionary = {
     demo: "Xem bản demo",
     bullets: [
       "7 lịch nội dung hoặc chiến dịch miễn phí mỗi tháng",
-      "Làm riêng cho tiệm nail ở Mỹ",
+      "Giao diện tiếng Việt & tiếng Anh",
       "Thiết lập trong 2 phút",
     ],
     cardMeta: "Tuần này tại",
