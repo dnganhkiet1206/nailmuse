@@ -34,6 +34,7 @@ export function GET() {
 - [Free win-back client text generator](${base}/free-win-back-client-text-generator)
 - [Free cancellation & waitlist text generator](${base}/free-cancellation-waitlist-text-generator)
 - [Free missed-call text-back generator](${base}/free-missed-call-text-back-generator)
+- [Free appointment confirmation text generator](${base}/free-appointment-confirmation-text-generator)
 `;
   return new Response(body, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },

@@ -45,6 +45,7 @@ export const CAMPAIGN_TYPES = [
   { value: "hours_update", label: "Hours update / closure & reopening" },
   { value: "group_party", label: "Group & party bookings" },
   { value: "mothers_day_prebook", label: "Fill Mother's Day week (pre-book)" },
+  { value: "appointment_confirmation", label: "Confirm appointments (cut no-shows)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

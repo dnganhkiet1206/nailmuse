@@ -62,6 +62,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   hours_update: "a quick update to our hours",
   group_party: "bring your favorite people — group chairs are open",
   mothers_day_prebook: "first pick of Mother's Day week times for regulars",
+  appointment_confirmation: "a friendly confirmation so your chair stays held for you",
   default: "a little something special",
 };
 
@@ -761,6 +762,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Start two to three weeks ahead: offer regulars first pick with two specific times before the Mother's Day deadline does the selling.",
       "Mother-daughter pairs are the money: two chairs side by side, one booking, and a photo both of them post for you.",
       "Book the late-May refresh before they leave — a Mother's Day set needs a fill in 2–3 weeks, right into prom and graduation season.",
+    ],
+  },
+  appointment_confirmation: {
+    title: "Appointment confirmation",
+    subject: "See you soon at {salon} — please confirm 💅",
+    smsHeadline: "Confirm your chair",
+    sms: "{salon}: {offer}. Reply YES to confirm, or reply here to move your time — easy either way. Book: {link}",
+    email:
+      "Hi there,\n\nWe're looking forward to seeing you at {salon} — {offer}.\n\nStill good for you? Reply YES and we'll have everything ready. If life changed, just reply and we'll find you another chair — no hard feelings, and no money asked up front, ever.\n\nCheck or move your time here: {link}\n\nSee you soon,\n{salon}",
+    dmHeadline: "Confirm your chair 💅",
+    dm: "Hi! You're on our book at {salon} — {offer}. Still good for you? Reply YES to confirm, or tell me a better time and I'll move you.",
+    cta: "Confirm my appointment",
+    tips: [
+      "Put the real day, time and service in the offer field (for example: 'your gel fill tomorrow Tue at 10am') — a specific text gets a YES, a vague one gets ignored.",
+      "Confirm the day before, while a moved chair can still be refilled from your waitlist; nudge gently the morning of.",
+      "Make rescheduling one reply, never a phone call and an apology — clients skip silently when moving feels hard. No deposit, no no-show fee: the warm text protects the chair and the relationship.",
+      "If she still misses, text the same day with warmth, not guilt — a client won back is worth far more than a fee.",
     ],
   },
 };

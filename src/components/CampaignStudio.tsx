@@ -217,6 +217,7 @@ export default function CampaignStudio({
     hours_update: "SMS",
     group_party: "Instagram DM",
     mothers_day_prebook: "SMS",
+    appointment_confirmation: "SMS",
   };
 
   async function generate(

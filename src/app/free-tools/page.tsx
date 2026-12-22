@@ -60,6 +60,12 @@ const TOOLS = [
     body: "Save the booking when nobody can answer: text-backs for missed, after-hours and next-morning calls.",
   },
   {
+    href: "/free-appointment-confirmation-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Appointment confirmation texts",
+    body: "Cut no-shows without deposits: confirm the day before, nudge the morning of, win her back warmly if she misses.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",
