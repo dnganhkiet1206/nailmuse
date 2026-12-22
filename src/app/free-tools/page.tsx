@@ -78,6 +78,12 @@ const TOOLS = [
     body: "Fill empty Tuesday chairs: a small perk inside the quiet window and two real times — no discount that trains regulars to wait.",
   },
   {
+    href: "/free-referral-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Referral texts",
+    body: "Turn happy clients into new bookings: ask the day after her visit, thank both sides, track by name — no ad spend.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",

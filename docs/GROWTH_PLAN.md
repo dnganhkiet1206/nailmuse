@@ -132,3 +132,15 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   giữ còn gánh rent/supplies/phí thẻ; giảm tối đa ở sàn 30% là 20/10/8%).
   Dưới sàn: cảnh báo đỏ + bấm xác nhận lần 2 mới lưu, không chặn cứng quyền
   chủ. Mặc định giảm lần đầu hạ 15% → 10%; placeholder offer là perk.
+
+- Referral free tool (22/12/2026): nghiên cứu web/social cùng ngày —
+  khách được giới thiệu là kênh khách mới rẻ nhất và ở lại lâu nhất
+  (hỏi có hệ thống thắng truyền miệng tự phát 2–3 lần; social đầy bài
+  "bring a friend, both get $10 off"), thắng bằng hỏi đúng cửa sổ khen
+  ngợi 24–48 giờ sau buổi làm + quà cảm ơn hai phía + bạn nhắc tên
+  người giới thiệu khi đặt lịch (hệ thống theo dõi không cần app) +
+  nhắn cảm ơn ngay khi bạn đặt lịch để khép vòng. Đã thêm free tool
+  evergreen `/free-referral-text-generator` (3 khoảnh khắc: hỏi ngày
+  hôm sau, rủ bạn đi cùng hai ghế, cảm ơn khi bạn đã đặt; quà do chủ
+  tiệm tự ghi, không bịa số tiền, không gói trả trước/gift card), phô
+  diễn campaign referral trả phí trong app, dẫn về waitlist/trial.

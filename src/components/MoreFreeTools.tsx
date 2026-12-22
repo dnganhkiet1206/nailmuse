@@ -13,6 +13,7 @@ const TOOLS = [
   { href: "/free-appointment-confirmation-text-generator", label: "Free appointment confirmations" },
   { href: "/free-birthday-text-generator", label: "Free birthday texts" },
   { href: "/free-slow-day-text-generator", label: "Free slow-day texts" },
+  { href: "/free-referral-text-generator", label: "Free referral texts" },
 ];
 
 /** Cross-links between free tools so one visit can become three. */
