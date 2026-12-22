@@ -78,3 +78,12 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   trả tại tiệm), đổi giờ/đóng cửa & mở lại, đặt nhóm/tiệc (trả tại tiệm,
   không cọc), Mother's Day pre-book; UI landing mobile gọn header, ảnh hero
   vào màn đầu, bullet dạng chip, CTA dính chỉ hiện sau khi cuộn qua hero.
+- Missed-call text-back free tool (21/12/2026): nghiên cứu web/social cùng
+  ngày — lỗ hổng riêng của ngành nail là điện thoại: thợ đang làm cho khách
+  nên không ai nghe máy, khách gọi không được thì đặt tiệm kế tiếp trên
+  Google (khảo sát Zenoti 10/2025: 64% khách quen nail salon nói gọi điện là
+  cách dễ nhất để quản lý lịch). Thắng bằng text-back trong vài phút: xin lỗi
+  một câu + lý do đang phục vụ khách + một giờ trống thật + đặt bằng một
+  reply/một chạm, không cọc. Đã thêm free tool evergreen
+  `/free-missed-call-text-back-generator` (3 khoảnh khắc: vừa lỡ cuộc gọi,
+  ngoài giờ, sáng hôm sau), dẫn về waitlist/trial.
