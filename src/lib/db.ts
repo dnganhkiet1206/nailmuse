@@ -112,6 +112,38 @@ function openDb(): DatabaseSync {
       city TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS connected_accounts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      provider TEXT NOT NULL,
+      channel TEXT NOT NULL,
+      external_id TEXT NOT NULL,
+      display_name TEXT NOT NULL DEFAULT '',
+      token_encrypted TEXT NOT NULL,
+      scopes TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'connected',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE(user_id, channel, external_id)
+    );
+    CREATE TABLE IF NOT EXISTS publish_jobs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      content_item_id INTEGER REFERENCES content_items(id) ON DELETE SET NULL,
+      account_id INTEGER NOT NULL REFERENCES connected_accounts(id) ON DELETE CASCADE,
+      channel TEXT NOT NULL,
+      body TEXT NOT NULL,
+      media_url TEXT NOT NULL DEFAULT '',
+      scheduled_at TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending_approval',
+      external_post_id TEXT NOT NULL DEFAULT '',
+      error TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      published_at TEXT NOT NULL DEFAULT ''
+    );
+    CREATE INDEX IF NOT EXISTS idx_publish_jobs_user ON publish_jobs(user_id, id DESC);
+    CREATE INDEX IF NOT EXISTS idx_publish_jobs_due ON publish_jobs(status, scheduled_at);
     CREATE TABLE IF NOT EXISTS password_resets (
       token TEXT PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1055,4 +1087,210 @@ export function listWaitlist(limit = 500): { email: string; salonName: string; c
     city: String(r.city),
     createdAt: String(r.created_at),
   }));
+}
+
+// ---------------------------------------------------------------------------
+// Direct publishing: connected accounts + approval-gated publish jobs.
+// Tokens are stored encrypted (see publishing.ts) and the public mappers
+// below never include them.
+// ---------------------------------------------------------------------------
+
+import type {
+  ConnectedAccount,
+  PublishChannel,
+  PublishJob,
+  PublishJobStatus,
+  PublishProvider,
+} from "./publishing.ts";
+
+function mapConnectedAccount(row: Row): ConnectedAccount {
+  return {
+    id: Number(row.id),
+    provider: String(row.provider) === "google" ? "google" : "meta",
+    channel: String(row.channel) as PublishChannel,
+    externalId: String(row.external_id),
+    displayName: String(row.display_name),
+    scopes: String(row.scopes),
+    status:
+      String(row.status) === "revoked" || String(row.status) === "error"
+        ? (String(row.status) as "revoked" | "error")
+        : "connected",
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+  };
+}
+
+export function upsertConnectedAccount(
+  userId: number,
+  input: {
+    provider: PublishProvider;
+    channel: PublishChannel;
+    externalId: string;
+    displayName: string;
+    tokenEncrypted: string;
+    scopes: string;
+  },
+): ConnectedAccount {
+  const now = new Date().toISOString();
+  getDb()
+    .prepare(
+      `INSERT INTO connected_accounts
+         (user_id, provider, channel, external_id, display_name, token_encrypted, scopes, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'connected', ?, ?)
+       ON CONFLICT(user_id, channel, external_id) DO UPDATE SET
+         provider = excluded.provider,
+         display_name = excluded.display_name,
+         token_encrypted = excluded.token_encrypted,
+         scopes = excluded.scopes,
+         status = 'connected',
+         updated_at = excluded.updated_at`,
+    )
+    .run(
+      userId,
+      input.provider,
+      input.channel,
+      input.externalId,
+      input.displayName,
+      input.tokenEncrypted,
+      input.scopes,
+      now,
+      now,
+    );
+  const row = getDb()
+    .prepare(
+      "SELECT * FROM connected_accounts WHERE user_id = ? AND channel = ? AND external_id = ?",
+    )
+    .get(userId, input.channel, input.externalId) as Row;
+  return mapConnectedAccount(row);
+}
+
+export function listConnectedAccounts(userId: number): ConnectedAccount[] {
+  const rows = getDb()
+    .prepare("SELECT * FROM connected_accounts WHERE user_id = ? ORDER BY id ASC")
+    .all(userId) as Row[];
+  return rows.map(mapConnectedAccount);
+}
+
+/** Internal only: returns the encrypted token for the publish runner. */
+export function getConnectedAccountSecret(
+  userId: number,
+  accountId: number,
+): { account: ConnectedAccount; tokenEncrypted: string } | null {
+  const row = getDb()
+    .prepare("SELECT * FROM connected_accounts WHERE id = ? AND user_id = ?")
+    .get(accountId, userId) as Row | undefined;
+  if (!row) return null;
+  return { account: mapConnectedAccount(row), tokenEncrypted: String(row.token_encrypted) };
+}
+
+export function deleteConnectedAccount(userId: number, accountId: number): boolean {
+  const info = getDb()
+    .prepare("DELETE FROM connected_accounts WHERE id = ? AND user_id = ?")
+    .run(accountId, userId);
+  return Number(info.changes) > 0;
+}
+
+function mapPublishJob(row: Row): PublishJob {
+  return {
+    id: Number(row.id),
+    contentItemId: row.content_item_id == null ? null : Number(row.content_item_id),
+    accountId: Number(row.account_id),
+    channel: String(row.channel) as PublishChannel,
+    body: String(row.body),
+    mediaUrl: String(row.media_url),
+    scheduledAt: String(row.scheduled_at),
+    status: String(row.status) as PublishJobStatus,
+    externalPostId: String(row.external_post_id),
+    error: String(row.error),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+    publishedAt: String(row.published_at),
+  };
+}
+
+export function createPublishJob(
+  userId: number,
+  input: {
+    contentItemId: number | null;
+    accountId: number;
+    channel: PublishChannel;
+    body: string;
+    mediaUrl: string;
+    scheduledAt: string;
+  },
+): PublishJob {
+  const now = new Date().toISOString();
+  const info = getDb()
+    .prepare(
+      `INSERT INTO publish_jobs
+         (user_id, content_item_id, account_id, channel, body, media_url, scheduled_at, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending_approval', ?, ?)`,
+    )
+    .run(
+      userId,
+      input.contentItemId,
+      input.accountId,
+      input.channel,
+      input.body,
+      input.mediaUrl,
+      input.scheduledAt,
+      now,
+      now,
+    );
+  return getPublishJob(userId, Number(info.lastInsertRowid)) as PublishJob;
+}
+
+export function getPublishJob(userId: number, jobId: number): PublishJob | null {
+  const row = getDb()
+    .prepare("SELECT * FROM publish_jobs WHERE id = ? AND user_id = ?")
+    .get(jobId, userId) as Row | undefined;
+  return row ? mapPublishJob(row) : null;
+}
+
+export function listPublishJobs(userId: number, limit = 50): PublishJob[] {
+  const rows = getDb()
+    .prepare("SELECT * FROM publish_jobs WHERE user_id = ? ORDER BY id DESC LIMIT ?")
+    .all(userId, Math.min(200, Math.max(1, limit))) as Row[];
+  return rows.map(mapPublishJob);
+}
+
+/** Approved jobs whose time has come, across owners (runner use). */
+export function listDuePublishJobs(nowIso: string, limit = 20): (PublishJob & { userId: number })[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT * FROM publish_jobs
+       WHERE status = 'approved' AND (scheduled_at = '' OR scheduled_at <= ?)
+       ORDER BY id ASC LIMIT ?`,
+    )
+    .all(nowIso, limit) as Row[];
+  return rows.map((row) => ({ ...mapPublishJob(row), userId: Number(row.user_id) }));
+}
+
+export function updatePublishJob(
+  jobId: number,
+  patch: Partial<{
+    status: PublishJobStatus;
+    externalPostId: string;
+    error: string;
+    publishedAt: string;
+  }>,
+): void {
+  const sets: string[] = ["updated_at = ?"];
+  const values: unknown[] = [new Date().toISOString()];
+  if (patch.status !== undefined) { sets.push("status = ?"); values.push(patch.status); }
+  if (patch.externalPostId !== undefined) { sets.push("external_post_id = ?"); values.push(patch.externalPostId); }
+  if (patch.error !== undefined) { sets.push("error = ?"); values.push(patch.error); }
+  if (patch.publishedAt !== undefined) { sets.push("published_at = ?"); values.push(patch.publishedAt); }
+  values.push(jobId);
+  getDb().prepare(`UPDATE publish_jobs SET ${sets.join(", ")} WHERE id = ?`).run(...(values as never[]));
+}
+
+/** Atomically claim a job so two runners cannot post it twice. */
+export function claimPublishJob(jobId: number): boolean {
+  const info = getDb()
+    .prepare(
+      "UPDATE publish_jobs SET status = 'publishing', updated_at = ? WHERE id = ? AND status = 'approved'",
+    )
+    .run(new Date().toISOString(), jobId);
+  return Number(info.changes) > 0;
 }

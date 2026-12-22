@@ -1,0 +1,221 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useLocale } from "./LocaleProvider";
+import { captionWithTags } from "@/lib/format";
+import { getPublishingDictionary } from "@/lib/messages/publishing";
+import type { ConnectedAccount } from "@/lib/publishing";
+import type { ContentItem } from "@/lib/types";
+
+export default function PublishDialog({
+  item,
+  onClose,
+}: {
+  item: ContentItem;
+  onClose: () => void;
+}) {
+  const { locale } = useLocale();
+  const t = getPublishingDictionary(locale);
+  const [accounts, setAccounts] = useState<ConnectedAccount[] | null>(null);
+  const [accountId, setAccountId] = useState<number | null>(null);
+  const [schedule, setSchedule] = useState(false);
+  const [when, setWhen] = useState("");
+  const [mediaUrl, setMediaUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
+
+  const preview =
+    item.kind === "post"
+      ? [item.hook, captionWithTags(item.body, item.hashtags)].filter(Boolean).join("\n\n")
+      : item.body;
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/publish/accounts")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        const list = (data.accounts ?? []) as ConnectedAccount[];
+        setAccounts(list);
+        if (list.length) setAccountId(list[0].id);
+      })
+      .catch(() => {
+        if (!cancelled) setAccounts([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const selected = accounts?.find((a) => a.id === accountId);
+
+  async function submit() {
+    if (!accountId || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/publish/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          accountId,
+          contentItemId: item.id,
+          mediaUrl: mediaUrl.trim(),
+          scheduledAt: schedule && when ? new Date(when).toISOString() : "",
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setError(data?.message || t.dialog.failed);
+        return;
+      }
+      setDone(true);
+    } catch {
+      setError(t.dialog.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-plum/60 p-3 sm:items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.dialog.title}
+      onClick={onClose}
+    >
+      <div
+        className="card max-h-[90dvh] w-full max-w-lg overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 className="text-xl font-semibold">{t.dialog.title}</h2>
+        <p className="mt-1 text-sm text-muted">{t.dialog.body}</p>
+
+        {done ? (
+          <div className="mt-5 space-y-4">
+            <p role="status" className="rounded-2xl border border-line bg-cream px-4 py-3 text-sm">
+              {t.dialog.queued}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/app/settings#publishing" className="btn-primary btn-sm">
+                {t.queueTitle}
+              </Link>
+              <button type="button" onClick={onClose} className="btn-ghost btn-sm">
+                {t.dialog.close}
+              </button>
+            </div>
+          </div>
+        ) : accounts !== null && accounts.length === 0 ? (
+          <div className="mt-5 space-y-4">
+            <p className="text-sm text-muted">{t.dialog.noAccounts}</p>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/app/settings#publishing" className="btn-primary btn-sm">
+                {t.dialog.goSettings}
+              </Link>
+              <button type="button" onClick={onClose} className="btn-ghost btn-sm">
+                {t.dialog.close}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-5 space-y-4">
+            <div>
+              <label htmlFor="publish-account" className="label">
+                {t.dialog.account}
+              </label>
+              <select
+                id="publish-account"
+                className="input"
+                value={accountId ?? ""}
+                onChange={(e) => setAccountId(Number(e.target.value))}
+              >
+                {(accounts ?? []).map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {t.channels[account.channel]} — {account.displayName}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <fieldset>
+              <legend className="label">{t.dialog.when}</legend>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  aria-pressed={!schedule}
+                  onClick={() => setSchedule(false)}
+                  className={`chip ${!schedule ? "chip-active" : ""}`}
+                >
+                  {t.dialog.now}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={schedule}
+                  onClick={() => setSchedule(true)}
+                  className={`chip ${schedule ? "chip-active" : ""}`}
+                >
+                  {t.dialog.schedule}
+                </button>
+              </div>
+              {schedule && (
+                <input
+                  type="datetime-local"
+                  className="input mt-2"
+                  value={when}
+                  onChange={(e) => setWhen(e.target.value)}
+                  aria-label={t.dialog.schedule}
+                />
+              )}
+            </fieldset>
+
+            {selected?.channel === "instagram" && (
+              <div>
+                <label htmlFor="publish-media" className="label">
+                  {t.dialog.mediaUrl}
+                </label>
+                <input
+                  id="publish-media"
+                  type="url"
+                  className="input"
+                  placeholder={t.dialog.mediaPlaceholder}
+                  value={mediaUrl}
+                  onChange={(e) => setMediaUrl(e.target.value)}
+                />
+              </div>
+            )}
+
+            <div>
+              <p className="label">{t.dialog.preview}</p>
+              <p className="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-line bg-cream px-4 py-3 text-sm text-muted">
+                {preview}
+              </p>
+            </div>
+
+            {error && (
+              <p className="text-sm text-rose-dark" role="alert">
+                {error}
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={busy || !accountId || (schedule && !when)}
+                onClick={() => void submit()}
+                className="btn-primary btn-sm"
+              >
+                {busy ? t.dialog.sending : t.dialog.sendToQueue}
+              </button>
+              <button type="button" onClick={onClose} className="btn-ghost btn-sm">
+                {t.dialog.close}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,141 @@
+import type { Locale } from "../i18n";
+
+const en = {
+  title: "Direct publishing",
+  body: "Connect your salon accounts once. Polisha AI drafts the post, you approve it, and only then does it publish — nothing ever posts without your approval.",
+  notConfigured:
+    "Direct publishing is not switched on yet for this workspace. Copy-and-post still works as before; connecting opens once the salon accounts integration is configured.",
+  connectMeta: "Connect Facebook & Instagram",
+  connectGoogle: "Connect Google Business Profile",
+  connected: "Connected",
+  disconnect: "Disconnect",
+  disconnecting: "Disconnecting…",
+  demoNote:
+    "Demo workspaces cannot connect real accounts. Create a free account to connect your salon.",
+  channels: {
+    facebook_page: "Facebook Page",
+    instagram: "Instagram",
+    google_business: "Google Business Profile",
+  } as Record<string, string>,
+  queueTitle: "Publishing queue",
+  queueEmpty: "No posts waiting. Use “Post” on any saved item to add one here.",
+  approve: "Approve & post",
+  approveScheduled: "Approve & schedule",
+  cancel: "Cancel",
+  retry: "Approve & retry",
+  status: {
+    pending_approval: "Waiting for your approval",
+    approved: "Approved — scheduled",
+    publishing: "Posting…",
+    published: "Posted",
+    failed: "Failed",
+    cancelled: "Cancelled",
+  } as Record<string, string>,
+  scheduledFor: (when: string) => `Scheduled: ${when}`,
+  postedAt: (when: string) => `Posted: ${when}`,
+  connectResult: {
+    ok: "Account connected. You can now approve posts to publish directly.",
+    not_configured:
+      "That connection is not configured yet — no account was connected.",
+    demo: "Demo workspaces cannot connect real accounts.",
+    state_mismatch: "That connection link expired. Please try connecting again.",
+    no_accounts:
+      "No Page or location you manage was found on that account.",
+    auth_expired: "The provider did not grant access. Please try again.",
+    rate_limited: "Too many attempts. Wait a few minutes and try again.",
+    invalid: "Unknown connection.",
+    failed: "Connecting failed. Please try again.",
+  } as Record<string, string>,
+  dialog: {
+    post: "Post",
+    title: "Post this for me",
+    body: "Pick where it goes and when. It lands in your queue first — nothing publishes until you approve it there.",
+    account: "Post to",
+    noAccounts:
+      "No connected accounts yet. Connect Facebook, Instagram or Google in Settings first — or keep copy-and-posting as before.",
+    goSettings: "Connect in Settings",
+    when: "When",
+    now: "As soon as I approve",
+    schedule: "Schedule for…",
+    mediaUrl: "Photo URL (https, required for Instagram)",
+    mediaPlaceholder: "https://…/photo.jpg",
+    preview: "Preview",
+    sendToQueue: "Send to approval queue",
+    sending: "Sending…",
+    queued: "Added to your queue. Approve it in Settings to publish.",
+    close: "Close",
+    failed: "Could not queue this post. Please try again.",
+  },
+};
+
+export type PublishingDictionary = typeof en;
+
+const vi: PublishingDictionary = {
+  title: "Đăng bài trực tiếp",
+  body: "Kết nối tài khoản tiệm một lần. Polisha AI soạn bài, bạn duyệt, rồi mới đăng — không bao giờ tự đăng khi chưa có duyệt của bạn.",
+  notConfigured:
+    "Đăng bài trực tiếp chưa được bật cho không gian này. Cách sao chép rồi tự đăng vẫn dùng như trước; kết nối sẽ mở khi tích hợp tài khoản tiệm được cấu hình xong.",
+  connectMeta: "Kết nối Facebook & Instagram",
+  connectGoogle: "Kết nối Google Business Profile",
+  connected: "Đã kết nối",
+  disconnect: "Ngắt kết nối",
+  disconnecting: "Đang ngắt…",
+  demoNote:
+    "Không gian demo không kết nối được tài khoản thật. Hãy tạo tài khoản miễn phí để kết nối tiệm của bạn.",
+  channels: {
+    facebook_page: "Trang Facebook",
+    instagram: "Instagram",
+    google_business: "Google Business Profile",
+  },
+  queueTitle: "Hàng đợi đăng bài",
+  queueEmpty: "Chưa có bài nào chờ. Bấm “Đăng” ở nội dung đã lưu để thêm vào đây.",
+  approve: "Duyệt & đăng",
+  approveScheduled: "Duyệt & hẹn giờ",
+  cancel: "Huỷ",
+  retry: "Duyệt & thử lại",
+  status: {
+    pending_approval: "Chờ bạn duyệt",
+    approved: "Đã duyệt — đã hẹn giờ",
+    publishing: "Đang đăng…",
+    published: "Đã đăng",
+    failed: "Đăng lỗi",
+    cancelled: "Đã huỷ",
+  },
+  scheduledFor: (when: string) => `Hẹn đăng: ${when}`,
+  postedAt: (when: string) => `Đã đăng: ${when}`,
+  connectResult: {
+    ok: "Đã kết nối tài khoản. Giờ bạn có thể duyệt bài để đăng trực tiếp.",
+    not_configured: "Kết nối đó chưa được cấu hình — chưa có tài khoản nào được kết nối.",
+    demo: "Không gian demo không kết nối được tài khoản thật.",
+    state_mismatch: "Liên kết kết nối đã hết hạn. Vui lòng kết nối lại.",
+    no_accounts: "Không tìm thấy Trang hoặc địa điểm nào bạn quản lý trên tài khoản đó.",
+    auth_expired: "Nhà cung cấp chưa cấp quyền. Vui lòng thử lại.",
+    rate_limited: "Thử quá nhiều lần. Đợi vài phút rồi thử lại.",
+    invalid: "Kết nối không xác định.",
+    failed: "Kết nối thất bại. Vui lòng thử lại.",
+  },
+  dialog: {
+    post: "Đăng",
+    title: "Đăng bài này giúp tôi",
+    body: "Chọn nơi đăng và thời gian. Bài vào hàng đợi trước — chưa đăng gì cho tới khi bạn duyệt ở đó.",
+    account: "Đăng lên",
+    noAccounts:
+      "Chưa có tài khoản nào được kết nối. Hãy kết nối Facebook, Instagram hoặc Google trong Cài đặt trước — hoặc tiếp tục sao chép rồi tự đăng như trước.",
+    goSettings: "Kết nối trong Cài đặt",
+    when: "Thời gian",
+    now: "Ngay khi tôi duyệt",
+    schedule: "Hẹn giờ…",
+    mediaUrl: "Link ảnh (https, bắt buộc cho Instagram)",
+    mediaPlaceholder: "https://…/photo.jpg",
+    preview: "Xem trước",
+    sendToQueue: "Gửi vào hàng đợi duyệt",
+    sending: "Đang gửi…",
+    queued: "Đã thêm vào hàng đợi. Duyệt trong Cài đặt để đăng.",
+    close: "Đóng",
+    failed: "Chưa gửi được bài này. Vui lòng thử lại.",
+  },
+};
+
+export function getPublishingDictionary(locale: Locale): PublishingDictionary {
+  return locale === "vi" ? vi : en;
+}

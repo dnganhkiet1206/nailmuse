@@ -1,0 +1,81 @@
+# PUBLISHING — Đăng bài trực tiếp khi chủ tiệm cấp quyền
+
+Hướng Kiệt chốt 21/12/2026: thay vì chủ tiệm copy bài rồi tự đăng, AI hỗ trợ
+đăng trực tiếp **nếu chủ tiệm cấp quyền**. Nguyên tắc an toàn không đổi:
+
+- AI soạn bài, **chủ tiệm duyệt mới đăng** (mặc định). Tạo job không đăng gì;
+  chỉ nút "Duyệt & đăng / Duyệt & hẹn giờ" trong hàng đợi mới kích hoạt.
+- Không tự cấp quyền thay chủ tiệm: kết nối chỉ qua OAuth chính thức của
+  Meta/Google, chủ tiệm tự đăng nhập và đồng ý trên trang của họ.
+- Ngắt kết nối một chạm trong Settings: thu hồi ở nhà cung cấp (best effort)
+  rồi xoá token khỏi DB.
+- Token mã hoá at-rest (AES-256-GCM), không bao giờ trả về client hay ghi log.
+- Giữ nguyên tắc không lấy tiền khách tiệm trước: tính năng này chỉ đăng bài,
+  không cọc/gói trả trước/gift card.
+
+## Trạng thái trong code (chưa deploy, chưa khóa thật)
+
+- Bảng `connected_accounts` (provider meta/google, kênh facebook_page /
+  instagram / google_business, external id, tên hiển thị, token mã hoá,
+  scopes, trạng thái) và `publish_jobs` (nội dung, kênh, lịch, trạng thái
+  chờ duyệt/đã duyệt/đang đăng/đã đăng/lỗi/đã huỷ, id bài đăng).
+- OAuth start/callback: `/api/publish/connect/{meta,google}/start|callback`,
+  state ký HMAC + cookie httpOnly chống CSRF, gắn với tài khoản chủ tiệm,
+  hết hạn 10 phút. Scope tối thiểu đăng bài (Meta: `pages_show_list`,
+  `pages_manage_posts`, `pages_read_engagement`, `instagram_basic`,
+  `instagram_content_publish`; Google: `business.manage`).
+- Env-gated: chưa có client id/secret + khóa mã hoá thì Settings báo rõ
+  "chưa bật", nút kết nối không hiện, copy-and-post vẫn chạy như trước.
+- Adapter thật theo API chính thức: Meta Graph (Page feed; Instagram
+  container → media_publish, bắt buộc ảnh https công khai), Google Business
+  Profile localPosts (refresh token tự làm mới access token). Đã test bằng
+  mock trong `tests/publishing.test.ts`.
+- Hàng đợi: job đã duyệt tới giờ sẽ đăng khi chủ tiệm mở Settings/hàng đợi
+  (runner cơ hội). Khi deploy thật nên thêm cron gọi runner định kỳ để bài
+  hẹn giờ đăng đúng lúc kể cả khi không ai mở app.
+- Tài khoản demo/guest không kết nối được tài khoản thật.
+
+## Biến môi trường cần khi deploy
+
+```bash
+# Khóa mã hoá token: 32 byte base64 (openssl rand -base64 32) hoặc hex 64 ký tự.
+# Đổi khóa này = token cũ không giải mã được, chủ tiệm phải kết nối lại.
+PUBLISHING_TOKEN_KEY=
+META_APP_ID=
+META_APP_SECRET=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+NEXT_PUBLIC_APP_URL=https://your-domain.com
+```
+
+Redirect URI đăng ký với nhà cung cấp:
+
+- Meta: `https://your-domain.com/api/publish/connect/meta/callback`
+- Google: `https://your-domain.com/api/publish/connect/google/callback`
+
+## Việc chờ khóa thật / app review (ngoài code)
+
+1. **Meta**: tạo app tại developers.facebook.com, thêm Facebook Login +
+   Instagram Graph API, khai redirect URI, xin App Review cho
+   `pages_manage_posts` và `instagram_content_publish` (cần video demo luồng
+   duyệt bài, Privacy Policy/Terms thật, xác minh doanh nghiệp). Trước khi
+   được duyệt, chỉ tài khoản test/role trong app kết nối được.
+2. **Google**: tạo OAuth client trong Google Cloud, bật Business Profile APIs,
+   xin quota/access cho My Business Account Management + Business Information
+   + Google My Business API (localPosts), qua OAuth consent screen review cho
+   scope `business.manage` (scope nhạy cảm, cần video demo + domain verified).
+3. Điền env ở trên trên VPS, deploy HTTPS, rồi test thật với Page/IG/GBP của
+   tiệm Kiệt trước: kết nối → tạo job → duyệt → bài lên đúng kênh → ngắt
+   kết nối → kiểm tra token đã bị thu hồi.
+4. Thêm cron runner (mỗi phút) gọi `processDuePublishJobs` qua endpoint nội
+   bộ có khóa, và cảnh báo khi job failed nhiều lần.
+5. Ảnh Instagram: hiện nhận URL ảnh https công khai. Bước sau: upload ảnh từ
+   điện thoại chủ tiệm lên storage của mình rồi dùng URL đó.
+
+## Luồng người dùng
+
+1. Settings → Đăng bài trực tiếp → Kết nối Facebook & Instagram / Google.
+2. Library → nút "Đăng" ở bài đã lưu → chọn kênh + giờ (ngay khi duyệt hoặc
+   hẹn giờ) → Gửi vào hàng đợi duyệt.
+3. Settings → Hàng đợi đăng bài → "Duyệt & đăng" (hoặc duyệt & hẹn giờ).
+   Bài hẹn giờ tự đăng khi tới giờ; lỗi hiện rõ lý do, duyệt lại để thử lại.
