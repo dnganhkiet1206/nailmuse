@@ -1,8 +1,10 @@
+import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { monthlyLimit, referralBonusFor } from "./plans.ts";
 import { isSessionIdle, shouldTouchSession } from "./session.ts";
+import { trialEmailHash } from "./trial.ts";
 import type {
   ContentFeedback,
   ContentItem,
@@ -34,6 +36,7 @@ function openDb(): DatabaseSync {
       stripe_customer_id TEXT NOT NULL DEFAULT '',
       stripe_subscription_id TEXT NOT NULL DEFAULT '',
       email_verified_at TEXT NOT NULL DEFAULT '',
+      trial_used_at TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS sessions (
@@ -169,6 +172,23 @@ function openDb(): DatabaseSync {
       expires_at TEXT NOT NULL,
       used_at TEXT NOT NULL DEFAULT ''
     );
+    CREATE TABLE IF NOT EXISTS email_changes (
+      token_hash TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      new_email TEXT NOT NULL,
+      locale TEXT NOT NULL DEFAULT 'en',
+      expires_at TEXT NOT NULL,
+      used_at TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS trial_history (
+      email_hash TEXT PRIMARY KEY,
+      first_used_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS app_secrets (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
   `);
 
   const jobColumns = db.prepare("PRAGMA table_info(publish_jobs)").all() as Row[];
@@ -227,6 +247,34 @@ function openDb(): DatabaseSync {
       "UPDATE users SET email_verified_at = created_at WHERE email_verified_at = '';",
     );
   }
+  if (!userColumns.some((col) => col.name === "trial_used_at")) {
+    db.exec(
+      "ALTER TABLE users ADD COLUMN trial_used_at TEXT NOT NULL DEFAULT '';",
+    );
+    // Backfill: every paid subscription before this column existed started
+    // with the trial attached at checkout, so anyone currently on a paid
+    // plan (or holding a subscription id) has already used theirs. Users
+    // who trialled and fully cancelled before this migration cannot be
+    // told apart from never-subscribed users and keep eligibility once.
+    const trialled = db
+      .prepare(
+        `SELECT email, created_at FROM users
+         WHERE is_guest = 0 AND (plan IN ('starter', 'pro')
+           OR stripe_subscription_id != '')`,
+      )
+      .all() as Row[];
+    db.exec(
+      `UPDATE users SET trial_used_at = created_at
+       WHERE is_guest = 0 AND (plan IN ('starter', 'pro')
+         OR stripe_subscription_id != '');`,
+    );
+    const insertHistory = db.prepare(
+      "INSERT OR IGNORE INTO trial_history (email_hash, first_used_at) VALUES (?, ?)",
+    );
+    for (const row of trialled) {
+      insertHistory.run(trialEmailHash(String(row.email)), String(row.created_at));
+    }
+  }
   const sessionColumns = db.prepare("PRAGMA table_info(sessions)").all() as Row[];
   if (!sessionColumns.some((col) => col.name === "last_seen_at")) {
     db.exec(
@@ -250,6 +298,7 @@ function openDb(): DatabaseSync {
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_resets_user ON password_resets(user_id);
+    CREATE INDEX IF NOT EXISTS idx_email_changes_user ON email_changes(user_id);
     CREATE UNIQUE INDEX IF NOT EXISTS idx_users_stripe_customer
       ON users(stripe_customer_id) WHERE stripe_customer_id != '';
     CREATE UNIQUE INDEX IF NOT EXISTS idx_users_stripe_subscription
@@ -260,6 +309,9 @@ function openDb(): DatabaseSync {
   db.prepare("DELETE FROM sessions WHERE expires_at <= ?").run(nowIso);
   db.prepare(
     "DELETE FROM password_resets WHERE expires_at <= ? OR used_at != ''",
+  ).run(nowIso);
+  db.prepare(
+    "DELETE FROM email_changes WHERE expires_at <= ? OR used_at != ''",
   ).run(nowIso);
   return db;
 }
@@ -829,18 +881,209 @@ export function consumeEmailVerification(tokenHash: string): number | null {
   return userId;
 }
 
+// ---------- App secrets (signing keys generated per install) ----------
+
+/** Returns a stable per-install secret, generating and storing it once. */
+export function getOrCreateAppSecret(key: string): string {
+  const db = getDb();
+  db.prepare("INSERT OR IGNORE INTO app_secrets (key, value) VALUES (?, ?)").run(
+    key,
+    randomBytes(32).toString("hex"),
+  );
+  const row = db
+    .prepare("SELECT value FROM app_secrets WHERE key = ?")
+    .get(key) as Row;
+  return String(row.value);
+}
+
+// ---------- Email change ----------
+
+/**
+ * Stores a pending email change. Requesting a new link revokes every
+ * earlier unused link for the account (the request already required the
+ * current password, so only the latest link should ever work).
+ */
+export function saveEmailChange(
+  tokenHash: string,
+  userId: number,
+  newEmail: string,
+  locale: string,
+  expiresAt: string,
+): void {
+  const db = getDb();
+  db.prepare("DELETE FROM email_changes WHERE user_id = ? AND used_at = ''").run(
+    userId,
+  );
+  db.prepare(
+    `INSERT INTO email_changes
+       (token_hash, user_id, new_email, locale, expires_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+  ).run(tokenHash, userId, newEmail, locale, expiresAt, new Date().toISOString());
+}
+
+export function deleteEmailChange(tokenHash: string): void {
+  getDb().prepare("DELETE FROM email_changes WHERE token_hash = ?").run(tokenHash);
+}
+
+export type EmailChangeResult =
+  | {
+      ok: true;
+      userId: number;
+      oldEmail: string;
+      newEmail: string;
+      locale: string;
+      stripeCustomerId: string;
+    }
+  | { ok: false; reason: "invalid" | "email_taken" };
+
+/**
+ * Atomically consumes an email-change link and swaps the account email.
+ * The signed token's account/email must match the stored row; the new
+ * email is re-checked for duplicates inside the transaction (another
+ * account may have claimed it after the link was sent). On success the
+ * new email counts as verified, every session and outstanding auth token
+ * for the account is revoked, and a used trial follows the account to
+ * the new email so changing email never resets trial eligibility.
+ */
+export function consumeEmailChange(
+  tokenHash: string,
+  expectedUserId: number,
+  expectedNewEmail: string,
+): EmailChangeResult {
+  const db = getDb();
+  const now = new Date().toISOString();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const pending = db
+      .prepare(
+        `SELECT * FROM email_changes
+         WHERE token_hash = ? AND used_at = '' AND expires_at > ?`,
+      )
+      .get(tokenHash, now) as Row | undefined;
+    if (
+      !pending ||
+      Number(pending.user_id) !== expectedUserId ||
+      String(pending.new_email) !== expectedNewEmail
+    ) {
+      db.exec("ROLLBACK");
+      return { ok: false, reason: "invalid" };
+    }
+    const user = db
+      .prepare("SELECT * FROM users WHERE id = ?")
+      .get(expectedUserId) as Row | undefined;
+    if (!user || Number(user.is_guest) === 1) {
+      db.exec("ROLLBACK");
+      return { ok: false, reason: "invalid" };
+    }
+    const oldEmail = String(user.email);
+    const duplicate = db
+      .prepare(
+        "SELECT id FROM users WHERE email = ? COLLATE NOCASE AND id != ?",
+      )
+      .get(expectedNewEmail, expectedUserId) as Row | undefined;
+    if (duplicate) {
+      // Kill the link: it can never succeed while the email is taken.
+      db.prepare("DELETE FROM email_changes WHERE token_hash = ?").run(tokenHash);
+      db.exec("COMMIT");
+      return { ok: false, reason: "email_taken" };
+    }
+    db.prepare(
+      "UPDATE users SET email = ?, email_verified_at = ? WHERE id = ?",
+    ).run(expectedNewEmail, now, expectedUserId);
+    db.prepare("UPDATE email_changes SET used_at = ? WHERE token_hash = ?").run(
+      now,
+      tokenHash,
+    );
+    db.prepare("DELETE FROM email_changes WHERE user_id = ? AND used_at = ''").run(
+      expectedUserId,
+    );
+    // Identity changed: old sessions, reset links and verification links
+    // must not survive into the new email.
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").run(expectedUserId);
+    db.prepare("DELETE FROM password_resets WHERE user_id = ?").run(expectedUserId);
+    db.prepare("DELETE FROM email_verifications WHERE user_id = ?").run(
+      expectedUserId,
+    );
+    if (String(user.trial_used_at || "")) {
+      db.prepare(
+        "INSERT OR IGNORE INTO trial_history (email_hash, first_used_at) VALUES (?, ?)",
+      ).run(trialEmailHash(expectedNewEmail), String(user.trial_used_at));
+    }
+    db.exec("COMMIT");
+    return {
+      ok: true,
+      userId: expectedUserId,
+      oldEmail,
+      newEmail: expectedNewEmail,
+      locale: String(pending.locale || "en"),
+      stripeCustomerId: String(user.stripe_customer_id || ""),
+    };
+  } catch (error) {
+    try {
+      db.exec("ROLLBACK");
+    } catch {
+      // ignore rollback errors
+    }
+    throw error;
+  }
+}
+
+// ---------- Trial (once per account and per email) ----------
+
+/**
+ * True when this account — or this email identity, including aliases —
+ * has already had the free trial. Checked at checkout so a cancelled
+ * subscription that subscribes again is billed immediately.
+ */
+export function hasUsedTrial(userId: number, email: string): boolean {
+  const db = getDb();
+  const user = db
+    .prepare("SELECT trial_used_at FROM users WHERE id = ?")
+    .get(userId) as Row | undefined;
+  if (user && String(user.trial_used_at || "")) return true;
+  const history = db
+    .prepare("SELECT email_hash FROM trial_history WHERE email_hash = ?")
+    .get(trialEmailHash(email));
+  return Boolean(history);
+}
+
+/**
+ * Records that the account's trial has started (called from the Stripe
+ * webhook, the source of truth). Stamps the account and the canonical
+ * email hash; both survive cancellation, and the hash survives account
+ * deletion. Idempotent: the first stamp wins.
+ */
+export function markTrialUsed(userId: number): void {
+  const db = getDb();
+  const user = db
+    .prepare("SELECT email, trial_used_at FROM users WHERE id = ?")
+    .get(userId) as Row | undefined;
+  if (!user) return;
+  const now = new Date().toISOString();
+  const firstUsedAt = String(user.trial_used_at || "") || now;
+  if (!String(user.trial_used_at || "")) {
+    db.prepare(
+      "UPDATE users SET trial_used_at = ? WHERE id = ? AND trial_used_at = ''",
+    ).run(now, userId);
+  }
+  db.prepare(
+    "INSERT OR IGNORE INTO trial_history (email_hash, first_used_at) VALUES (?, ?)",
+  ).run(trialEmailHash(String(user.email)), firstUsedAt);
+}
+
 // ---------- Billing ----------
 
 export interface BillingInfo {
   plan: string;
   stripeCustomerId: string;
   stripeSubscriptionId: string;
+  trialUsedAt: string;
 }
 
 export function getBillingInfo(userId: number): BillingInfo | null {
   const row = getDb()
     .prepare(
-      "SELECT plan, stripe_customer_id, stripe_subscription_id FROM users WHERE id = ?",
+      "SELECT plan, stripe_customer_id, stripe_subscription_id, trial_used_at FROM users WHERE id = ?",
     )
     .get(userId) as Row | undefined;
   if (!row) return null;
@@ -848,6 +1091,7 @@ export function getBillingInfo(userId: number): BillingInfo | null {
     plan: String(row.plan),
     stripeCustomerId: String(row.stripe_customer_id || ""),
     stripeSubscriptionId: String(row.stripe_subscription_id || ""),
+    trialUsedAt: String(row.trial_used_at || ""),
   };
 }
 

@@ -18,6 +18,7 @@ export default function AccountPanel({
   userId,
   referrals,
   referralBonus,
+  trialUsed,
 }: {
   email: string;
   plan: string;
@@ -28,6 +29,7 @@ export default function AccountPanel({
   userId: number;
   referrals: number;
   referralBonus: number;
+  trialUsed: boolean;
 }) {
   const [deleting, setDeleting] = useState(false);
   const [billingPending, setBillingPending] = useState("");
@@ -214,7 +216,10 @@ export default function AccountPanel({
           })}
         </div>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted">{t.account.billingNote}</p>
+          <p className="text-xs text-muted">
+            {trialUsed ? t.account.trialNoteUsed : t.account.trialNoteEligible}{" "}
+            {t.account.billingNote}
+          </p>
           {!isDemo && plan !== "free" && (
             <button
               type="button"

@@ -18,6 +18,7 @@ const en = {
     nav: {
       profile: "Salon profile",
       password: "Password",
+      email: "Email",
       plan: "Plan & billing",
       publishing: "Direct publishing",
     },
@@ -81,6 +82,21 @@ const en = {
     updating: "Updating…",
     change: "Change password",
   },
+  email: {
+    title: "Account email",
+    demo:
+      "You’re in a temporary demo workspace, so the account email can’t be changed here. Create a free account to use your own email.",
+    current: (email: string) => `Current email: ${email}`,
+    body: "Enter a new email and your current password. We’ll send a confirmation link to the new address — your email only changes when you click it, and you’ll need to log in again with the new address.",
+    newEmail: "New email",
+    newEmailPlaceholder: "you@yoursalon.com",
+    currentPassword: "Current password",
+    sending: "Sending link…",
+    send: "Send confirmation link",
+    sent: (email: string, minutes: number) =>
+      `Confirmation link sent to ${email}. It expires in ${minutes} minutes — your email stays the same until you click it. We also notified your current address.`,
+    changeFailed: "Could not start the email change. Please try again.",
+  },
   account: {
     planUsage: "Plan & usage",
     planSuffix: (plan: string) => `${plan} plan`,
@@ -103,6 +119,10 @@ const en = {
     upgradeTo: (name: string) => `Upgrade to ${name}`,
     billingNote:
       "Paid plans are billed through Stripe. You can change or cancel anytime; access continues until the end of the paid period.",
+    trialNoteEligible:
+      "Paid plans start with a 14-day free trial — once per account. Cancel anytime during the trial and you won’t be charged; if you subscribe again later, billing starts right away, with no second trial.",
+    trialNoteUsed:
+      "Your 14-day free trial is once per account and has already been used, so a new paid plan bills immediately — cancelling and subscribing again doesn’t start a second trial.",
     manageBilling: "Manage billing",
     yourData: "Your data",
     dataBody:
@@ -148,6 +168,7 @@ const vi: SettingsDictionary = {
     nav: {
       profile: "Hồ sơ tiệm",
       password: "Mật khẩu",
+      email: "Email",
       plan: "Gói & thanh toán",
       publishing: "Đăng bài trực tiếp",
     },
@@ -211,6 +232,21 @@ const vi: SettingsDictionary = {
     updating: "Đang cập nhật…",
     change: "Đổi mật khẩu",
   },
+  email: {
+    title: "Email tài khoản",
+    demo:
+      "Bạn đang ở không gian demo tạm thời nên không đổi được email tài khoản tại đây. Hãy tạo tài khoản miễn phí để dùng email của riêng bạn.",
+    current: (email: string) => `Email hiện tại: ${email}`,
+    body: "Nhập email mới và mật khẩu hiện tại. Chúng tôi sẽ gửi liên kết xác nhận tới địa chỉ mới — email chỉ đổi khi bạn bấm vào liên kết, và bạn sẽ cần đăng nhập lại bằng địa chỉ mới.",
+    newEmail: "Email mới",
+    newEmailPlaceholder: "you@yoursalon.com",
+    currentPassword: "Mật khẩu hiện tại",
+    sending: "Đang gửi liên kết…",
+    send: "Gửi liên kết xác nhận",
+    sent: (email: string, minutes: number) =>
+      `Đã gửi liên kết xác nhận tới ${email}. Liên kết hết hạn sau ${minutes} phút — email của bạn giữ nguyên cho đến khi bạn bấm vào. Chúng tôi cũng đã thông báo tới địa chỉ hiện tại.`,
+    changeFailed: "Không bắt đầu được việc đổi email. Vui lòng thử lại.",
+  },
   account: {
     planUsage: "Gói & mức sử dụng",
     planSuffix: (plan: string) => `Gói ${plan}`,
@@ -233,6 +269,10 @@ const vi: SettingsDictionary = {
     upgradeTo: (name: string) => `Nâng cấp lên ${name}`,
     billingNote:
       "Gói trả phí được thanh toán qua Stripe. Bạn có thể đổi hoặc huỷ bất cứ lúc nào; quyền truy cập vẫn kéo dài đến hết kỳ đã trả.",
+    trialNoteEligible:
+      "Gói trả phí bắt đầu bằng 14 ngày dùng thử miễn phí — chỉ một lần cho mỗi tài khoản. Huỷ bất cứ lúc nào trong thời gian dùng thử sẽ không bị tính tiền; nếu đăng ký lại sau này, bạn sẽ bị tính tiền ngay, không có lần dùng thử thứ hai.",
+    trialNoteUsed:
+      "14 ngày dùng thử miễn phí chỉ có một lần cho mỗi tài khoản và bạn đã dùng rồi, nên gói trả phí mới sẽ tính tiền ngay — huỷ rồi đăng ký lại không bắt đầu lần dùng thử thứ hai.",
     manageBilling: "Quản lý thanh toán",
     yourData: "Dữ liệu của bạn",
     dataBody:

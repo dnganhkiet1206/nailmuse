@@ -289,6 +289,39 @@ try {
   });
   check("account deletion requires correct password", badDelete.res.status === 403);
 
+  const emailChangeAnon = await call("POST", "/api/account/email", {
+    body: { newEmail: "new@example.com", currentPassword: "smoke-password-123" },
+  });
+  check("email change requires login", emailChangeAnon.res.status === 401);
+
+  const emailChange = await call("POST", "/api/account/email", {
+    cookie,
+    body: { newEmail: "new@example.com", currentPassword: "smoke-password-123" },
+  });
+  check(
+    "email change reports unconfigured email honestly",
+    emailChange.res.status === 503 &&
+      emailChange.data?.error === "email_not_configured",
+    JSON.stringify(emailChange.data),
+  );
+
+  const demo = await call("POST", "/api/auth/demo", { body: {} });
+  const demoCookie = cookieFrom(demo.res);
+  const demoEmailChange = await call("POST", "/api/account/email", {
+    cookie: demoCookie,
+    body: { newEmail: "new@example.com", currentPassword: "whatever-123" },
+  });
+  check(
+    "demo workspace cannot change email",
+    demo.res.status === 200 && demoEmailChange.res.status === 403,
+    JSON.stringify([demo.res.status, demoEmailChange.res.status]),
+  );
+
+  const badConfirm = await call("POST", "/api/account/email/confirm", {
+    body: { token: "v1.forged.signature" },
+  });
+  check("forged email-change link rejected", badConfirm.res.status === 400);
+
   const login = await call("POST", "/api/auth/login", {
     body: { email, password: "smoke-password-123" },
   });

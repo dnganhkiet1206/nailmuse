@@ -181,6 +181,16 @@ const VI_MESSAGES: Record<string, string> = {
   "Current password is incorrect.": "Mật khẩu hiện tại không đúng.",
   "Password changes are turned off in the demo workspace.":
     "Không thể đổi mật khẩu trong không gian demo.",
+  "Email changes are turned off in the demo workspace.":
+    "Không thể đổi email trong không gian demo.",
+  "Email sending is not set up yet, so your account email can't be changed right now.":
+    "Tính năng gửi email chưa được thiết lập nên hiện chưa đổi được email tài khoản.",
+  "That is already your account email.":
+    "Đó đã là email tài khoản của bạn rồi.",
+  "This email change link is invalid or expired. Request a new one from Settings.":
+    "Liên kết đổi email này không hợp lệ hoặc đã hết hạn. Hãy yêu cầu liên kết mới trong Cài đặt.",
+  "That email now belongs to another account, so your email was not changed.":
+    "Email đó giờ thuộc về tài khoản khác nên email của bạn chưa được đổi.",
   "Enter your current password.": "Vui lòng nhập mật khẩu hiện tại.",
   "New password must be different from your current password.":
     "Mật khẩu mới phải khác mật khẩu hiện tại.",

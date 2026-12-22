@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getBillingInfo, setStripeCustomer } from "@/lib/db";
+import { getBillingInfo, hasUsedTrial, setStripeCustomer } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import { siteUrl } from "@/lib/site";
@@ -9,6 +9,7 @@ import {
   createStripeCustomer,
   isBillingConfigured,
   priceIdForPlan,
+  trialDays,
 } from "@/lib/stripe";
 
 export async function POST(req: Request) {
@@ -85,6 +86,9 @@ export async function POST(req: Request) {
     setStripeCustomer(user.id, customerId);
   }
 
+  // The 14-day trial is once per account and once per email identity:
+  // after cancelling, subscribing again bills immediately.
+  const trialPeriodDays = hasUsedTrial(user.id, user.email) ? 0 : trialDays();
   const url = await createCheckoutSession({
     customerId,
     priceId,
@@ -92,6 +96,7 @@ export async function POST(req: Request) {
     plan,
     successUrl: `${siteUrl()}/app/settings?billing=success`,
     cancelUrl: `${siteUrl()}/app/settings?billing=cancelled`,
+    trialPeriodDays,
   });
   if (!url) {
     return NextResponse.json(
@@ -99,5 +104,5 @@ export async function POST(req: Request) {
       { status: 502 },
     );
   }
-  return NextResponse.json({ ok: true, url });
+  return NextResponse.json({ ok: true, url, trialDays: trialPeriodDays });
 }
