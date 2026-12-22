@@ -7,7 +7,7 @@ import FeedbackPrompt from "./FeedbackPrompt";
 import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
-import { MegaphoneIcon, SparklesIcon } from "./icons";
+import { MegaphoneIcon, LoaderIcon, SparklesIcon } from "./icons";
 import { useLocale } from "./LocaleProvider";
 import { contentToText } from "@/lib/format";
 import { apiErrorText, noticeText, campaignTypeText } from "@/lib/messages/common";
@@ -450,7 +450,7 @@ export default function CampaignStudio({
               disabled={loading}
               className="btn-primary px-6 py-3 text-base"
             >
-              <SparklesIcon className="h-4 w-4" />
+              {loading ? <LoaderIcon className="h-4 w-4 animate-spin" /> : <SparklesIcon className="h-4 w-4" />}
               {loading ? t.actions.writing : t.actions.write}
             </button>
           )}

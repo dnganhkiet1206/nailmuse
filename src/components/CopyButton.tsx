@@ -64,7 +64,7 @@ export default function CopyButton({
   return (
     <button type="button" onClick={handleCopy} className={className} aria-live="polite">
       {copied ? (
-        <CheckIcon className="h-3.5 w-3.5" />
+        <span className="anim-pop"><CheckIcon className="h-3.5 w-3.5" /></span>
       ) : (
         <CopyIcon className="h-3.5 w-3.5" />
       )}

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { CheckIcon } from "@/components/icons";
 import { GBP_GOALS, buildGbpPosts, gbpCta, type GbpGoal } from "@/lib/gbpPosts";
 
 export default function FreeGbpTool() {
@@ -58,7 +59,7 @@ export default function FreeGbpTool() {
             </p>
             <button type="button" className="btn-primary min-h-12 mt-4 w-full sm:w-auto"
               onClick={() => copy(text, i)}>
-              {copied === i ? "Copied ✓" : "Copy post"}
+              {copied === i ? (<><CheckIcon className="h-4 w-4" /> Copied</>) : "Copy post"}
             </button>
           </div>
         ))}

@@ -15,6 +15,7 @@ import {
   HomeIcon,
   LogoMark,
   StarIcon,
+  UsersIcon,
 } from "./icons";
 import { useFocusTrap } from "./useFocusTrap";
 import LocaleSwitch from "./LocaleSwitch";
@@ -33,7 +34,7 @@ const NAV: NavItem[] = [
   { href: "/app/create", key: "contentCalendar", shortKey: "posts", icon: CalendarIcon },
   { href: "/app/campaigns", key: "campaigns", shortKey: "campaigns", icon: MegaphoneIcon },
   { href: "/app/reviews", key: "reviewReplies", shortKey: "reviews", icon: StarIcon },
-  { href: "/app/rebook", key: "rebook", shortKey: "rebook", icon: FolderIcon },
+  { href: "/app/rebook", key: "rebook", shortKey: "rebook", icon: UsersIcon },
   { href: "/app/library", key: "library", shortKey: "library", icon: FolderIcon },
   { href: "/app/settings", key: "salonSettings", shortKey: "settings", icon: SettingsIcon },
 ];
@@ -331,7 +332,9 @@ export default function AppShell({
             </button>
             </div>
           )}
-          {children}
+          <div key={pathname} className="anim-panel">
+            {children}
+          </div>
         </main>
       </div>
 

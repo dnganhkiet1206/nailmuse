@@ -27,13 +27,22 @@ export default function ModeTabs({
     modes.some((m) => m.id === initialMode) ? initialMode : modes[0]?.id,
   );
   const current = modes.find((m) => m.id === active) ?? modes[0];
+  const activeIndex = Math.max(0, modes.indexOf(current));
   return (
     <div className="space-y-6">
       <div
         role="tablist"
         aria-label={locale === "vi" ? labelVi : labelEn}
-        className="flex flex-wrap gap-1 rounded-2xl border border-line bg-white p-1.5"
+        className="relative flex gap-1 rounded-2xl border border-line bg-white p-1.5"
       >
+        <span
+          aria-hidden="true"
+          className="absolute bottom-1.5 left-1.5 top-1.5 rounded-xl bg-gold transition-transform duration-300 ease-[var(--ease-spring)]"
+          style={{
+            width: `calc((100% - 0.75rem - ${(modes.length - 1) * 0.25}rem) / ${modes.length})`,
+            transform: `translateX(calc(${activeIndex * 100}% + ${activeIndex * 0.25}rem))`,
+          }}
+        />
         {modes.map((mode) => (
           <button
             key={mode.id}
@@ -41,17 +50,17 @@ export default function ModeTabs({
             role="tab"
             aria-selected={mode.id === current.id}
             onClick={() => setActive(mode.id)}
-            className={`min-h-11 flex-1 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-150 active:scale-[0.98] ${
+            className={`relative z-10 min-h-11 min-w-0 flex-1 truncate whitespace-nowrap rounded-xl px-2 sm:px-4 py-2.5 text-sm font-semibold transition-colors duration-300 active:scale-[0.98] ${
               mode.id === current.id
-                ? "bg-plum text-white"
-                : "text-muted hover:bg-sand hover:text-ink"
+                ? "bg-gold text-plum"
+                : "text-muted hover:text-ink"
             }`}
           >
             {locale === "vi" ? mode.vi : mode.en}
           </button>
         ))}
       </div>
-      <div role="tabpanel">{current.content}</div>
+      <div key={current.id} role="tabpanel" className="anim-panel">{current.content}</div>
     </div>
   );
 }

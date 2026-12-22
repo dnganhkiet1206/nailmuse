@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BrandMark } from "@/components/AppShell";
+import CountUp from "@/components/CountUp";
 import DemoButton from "@/components/DemoButton";
 import HtmlLang from "@/components/HtmlLang";
 import LandingLocaleSwitch from "@/components/LandingLocaleSwitch";
@@ -9,10 +10,11 @@ import {
   ArrowRightIcon,
   CalendarIcon,
   CheckIcon,
-  FolderIcon,
+  ClockIcon,
   HeartIcon,
+  ImageIcon,
   MegaphoneIcon,
-  SparklesIcon,
+  PlusIcon,
   StarIcon,
 } from "@/components/icons";
 import { getCurrentUser } from "@/lib/auth";
@@ -27,8 +29,8 @@ const FEATURE_ICONS = [
   MegaphoneIcon,
   StarIcon,
   HeartIcon,
-  SparklesIcon,
-  FolderIcon,
+  ClockIcon,
+  ImageIcon,
 ];
 
 function Logo() {
@@ -83,7 +85,7 @@ export default async function LandingPage({
   const t = getLandingDictionary(locale);
 
   return (
-    <div className="min-h-dvh bg-plum text-ink">
+    <div className="landing-flow min-h-dvh text-ink">
       <HtmlLang lang={locale} />
       <script
         type="application/ld+json"
@@ -103,13 +105,13 @@ export default async function LandingPage({
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full border border-white/10 bg-plum/80 py-2 pl-4 pr-2 shadow-[0_24px_48px_-24px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:pl-5">
           <Logo />
           <nav className="hidden items-center gap-8 text-sm font-medium text-white/70 md:flex">
-            <a href="#features" className="transition hover:text-white">
+            <a href="#features" className="nav-link transition hover:text-white">
               {t.nav.features}
             </a>
-            <a href="#how" className="transition hover:text-white">
+            <a href="#how" className="nav-link transition hover:text-white">
               {t.nav.how}
             </a>
-            <a href="#pricing" className="transition hover:text-white">
+            <a href="#pricing" className="nav-link transition hover:text-white">
               {t.nav.pricing}
             </a>
           </nav>
@@ -135,8 +137,8 @@ export default async function LandingPage({
 
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
       {/* Hero */}
-      <section className="noir-rays relative overflow-hidden text-white">
-        <div className="relative mx-auto grid max-w-7xl gap-8 px-4 pb-14 pt-8 sm:px-6 lg:min-h-[88dvh] lg:grid-cols-12 lg:items-center lg:pb-24 lg:pt-16">
+      <section className="relative overflow-hidden text-white">
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 pb-14 pt-8 sm:px-6 lg:min-h-[88dvh] lg:grid-cols-12 lg:items-center lg:pb-24 lg:pt-16">
           <div className="relative z-10 lg:col-span-7">
             <h1 className="font-display text-[3.35rem] font-semibold leading-[0.95] tracking-[-0.03em] sm:text-7xl lg:text-[6rem]">
               {t.hero.titleLead}{" "}
@@ -163,8 +165,8 @@ export default async function LandingPage({
               <Image
                 src="/images/salon-hero.webp"
                 alt={t.hero.heroAlt}
-                width={1792}
-                height={1344}
+                width={1280}
+                height={960}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 priority
                 className="hero-photo aspect-[16/11] w-full object-cover sm:aspect-[4/3]"
@@ -199,7 +201,7 @@ export default async function LandingPage({
       </section>
 
       {/* Positioning strip */}
-      <section className="border-t border-line bg-white/70">
+      <section className="flow-strip">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-2.5 px-4 py-5 text-center sm:flex-row sm:justify-center sm:gap-3 sm:px-6 sm:text-left">
           <span className="pill-rose shrink-0">{t.strip.pill}</span>
           <p className="text-sm text-muted">
@@ -209,10 +211,10 @@ export default async function LandingPage({
       </section>
 
       {/* Features */}
-      <section id="features" className="noir-rays text-white">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="max-w-2xl">
-            <h2 className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
+      <section id="features" className="text-white">
+        <div className="flow-section mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="reveal max-w-2xl">
+            <h2 className="flow-heading font-display text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
               {t.features.title}
             </h2>
             <p className="mt-4 text-white/70">
@@ -227,8 +229,8 @@ export default async function LandingPage({
                   key={feature.title}
                   className="reveal flex gap-4 border-t border-white/15 py-7"
                 >
-                  <span className="mt-0.5 shrink-0 text-gold">
-                    <Icon className="h-5 w-5" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/25 bg-gold/10 text-gold">
+                    <Icon className="h-[18px] w-[18px]" />
                   </span>
                   <div>
                     <h3 className="font-display text-xl font-semibold">
@@ -246,17 +248,17 @@ export default async function LandingPage({
       </section>
 
       {/* How it works */}
-      <section id="how" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
+      <section id="how" className="flow-section mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="reveal max-w-2xl">
+          <h2 className="flow-heading font-display text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
             {t.how.title}
           </h2>
         </div>
         <div className="-mx-4 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 md:grid md:grid-cols-3 md:overflow-visible">
-          {t.how.steps.map((step, i) => (
+          {t.how.steps.map((step) => (
             <div
               key={step.title}
-              className="reveal relative w-[82%] shrink-0 snap-start rounded-3xl border border-line bg-white p-7 md:w-auto md:[&:nth-child(2)]:translate-y-8"
+              className="reveal flow-panel relative w-[82%] shrink-0 snap-start rounded-3xl p-7 md:w-auto md:[&:nth-child(2)]:translate-y-8"
             >
               <h3 className="text-lg font-semibold">
                 {step.title}
@@ -268,7 +270,7 @@ export default async function LandingPage({
           ))}
         </div>
 
-        <div className="reveal mt-16 rounded-[2rem] bg-plum p-6 text-white sm:p-10">
+        <div className="reveal flow-panel mt-16 rounded-[2rem] p-6 text-white sm:p-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h3 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">
@@ -291,7 +293,7 @@ export default async function LandingPage({
               />
             </div>
             <div className="grid gap-4">
-            <div className="rounded-2xl bg-white p-5 text-ink">
+            <div className="rounded-2xl border border-white/10 bg-plum/70 p-5 text-ink">
               <p className="meta-line">Day 2 · Tuesday · Instagram · Carousel</p>
               <p className="mt-2 font-semibold">
                 Before vs. after: the reset your hands deserve
@@ -313,10 +315,10 @@ export default async function LandingPage({
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="border-y border-line bg-white/60">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
+      <section id="pricing">
+        <div className="flow-section mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="reveal mx-auto max-w-2xl text-center">
+            <h2 className="flow-heading flow-heading-center font-display text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
               {t.pricing.title}
             </h2>
             <p className="mt-4 text-muted">
@@ -343,7 +345,7 @@ export default async function LandingPage({
                 </h3>
                 <p className={`mt-1 text-sm ${plan.popular ? "text-blush" : "text-muted"}`}>{t.pricing.plans[plan.id]?.blurb ?? plan.blurb}</p>
                 <p className="mt-5 font-display text-4xl font-semibold">
-                  ${plan.price}
+                  <CountUp value={plan.price} prefix="$" />
                   <span className={`ml-1 text-sm font-normal ${plan.popular ? "text-blush" : "text-muted"}`}>
                     {t.pricing.perMonth}
                   </span>
@@ -387,8 +389,8 @@ export default async function LandingPage({
       </section>
 
       {/* Free tools: internal links + lead magnets */}
-      <section className="mx-auto max-w-3xl px-4 pb-4 sm:px-6">
-        <div className="grid gap-3 sm:grid-cols-3">
+      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="reveal grid gap-3 sm:grid-cols-3">
           {[
             { href: "/free-nail-caption-generator", en: "Free caption generator", vi: "Tạo caption miễn phí" },
             { href: "/free-google-review-reply-generator", en: "Free review replies", vi: "Trả lời review miễn phí" },
@@ -403,8 +405,8 @@ export default async function LandingPage({
       </section>
 
       {/* Waitlist: capture trial demand before launch */}
-      <section className="mx-auto max-w-3xl px-4 pb-4 sm:px-6">
-        <div className="card p-6 sm:p-8">
+      <section className="mx-auto mt-6 max-w-3xl px-4 sm:px-6">
+        <div className="card reveal p-6 sm:p-8">
           <h2 className="font-display text-2xl font-semibold tracking-tight">
             {locale === "vi"
               ? "Đợt dùng thử cho tiệm nail sắp mở"
@@ -422,9 +424,9 @@ export default async function LandingPage({
       </section>
 
       {/* FAQ */}
-      <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
-        <div className="text-center">
-          <h2 className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
+      <section className="flow-section mx-auto max-w-3xl px-4 sm:px-6">
+        <div className="reveal text-center">
+          <h2 className="flow-heading flow-heading-center font-display text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
             {t.faq.title}
           </h2>
         </div>
@@ -436,9 +438,7 @@ export default async function LandingPage({
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left font-semibold">
                 {faq.q}
-                <span className="text-lg leading-none text-rose-dark transition group-open:rotate-45">
-                  +
-                </span>
+                <PlusIcon className="h-5 w-5 shrink-0 text-gold transition duration-300 ease-[var(--ease-out)] group-open:rotate-45" />
               </summary>
               <p className="mt-3 text-sm leading-relaxed text-muted">
                 {faq.a}
@@ -450,7 +450,7 @@ export default async function LandingPage({
 
       {/* Final CTA */}
       <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-        <div className="noir-rays rounded-[2rem] px-6 py-20 text-center text-white sm:px-10">
+        <div className="flow-cta reveal rounded-[2rem] px-6 py-20 text-center text-white sm:px-10">
           <h2 className="mx-auto max-w-2xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">
             {t.finalCta.title}
           </h2>
@@ -482,7 +482,7 @@ export default async function LandingPage({
         </Link>
       </div>
 
-      <footer className="noir-rays overflow-hidden pb-24 text-white sm:pb-0">
+      <footer className="relative overflow-hidden border-t border-white/5 pb-24 text-white sm:pb-0">
         <p aria-hidden="true" className="select-none whitespace-nowrap px-4 pt-10 font-display text-[18vw] font-semibold leading-[0.8] tracking-[-0.03em] text-white/10">
           Polisha
         </p>
@@ -490,22 +490,22 @@ export default async function LandingPage({
           <Logo />
           <div className="flex flex-col gap-3 sm:items-end">
             <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
-              <Link href="/privacy" className="transition hover:text-white">
+              <Link href="/privacy" className="nav-link transition hover:text-white">
                 {t.footer.privacy}
               </Link>
-              <Link href="/terms" className="transition hover:text-white">
+              <Link href="/terms" className="nav-link transition hover:text-white">
                 {t.footer.terms}
               </Link>
-              <Link href="/free-tools" className="transition hover:text-white">
+              <Link href="/free-tools" className="nav-link transition hover:text-white">
                 {locale === "vi" ? "Công cụ miễn phí" : "Free tools"}
               </Link>
-              <Link href="/free-nail-caption-generator" className="transition hover:text-white">
+              <Link href="/free-nail-caption-generator" className="nav-link transition hover:text-white">
                 {locale === "vi" ? "Caption miễn phí" : "Free captions"}
               </Link>
-              <Link href="/empty-chair-calculator" className="transition hover:text-white">
+              <Link href="/empty-chair-calculator" className="nav-link transition hover:text-white">
                 {locale === "vi" ? "Tính ghế trống" : "Chair calculator"}
               </Link>
-              <Link href="/login" className="transition hover:text-white">
+              <Link href="/login" className="nav-link transition hover:text-white">
                 {t.nav.logIn}
               </Link>
             </nav>

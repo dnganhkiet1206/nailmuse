@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { CheckIcon } from "@/components/icons";
 
 const SERVICES = ["Gel-X set", "acrylic fill", "spa pedicure", "chrome nails", "French manicure", "dip powder set"];
 const GOALS = [
@@ -84,7 +85,7 @@ export default function FreeCaptionTool() {
           <div key={`${seed}-${i}`} className="card p-5">
             <p className="whitespace-pre-line text-sm leading-relaxed">{text}</p>
             <button type="button" className="btn-primary btn-sm mt-4" onClick={() => copy(text, i)}>
-              {copied === i ? "Copied ✓" : "Copy caption"}
+              {copied === i ? (<><CheckIcon className="h-4 w-4" /> Copied</>) : "Copy caption"}
             </button>
           </div>
         ))}

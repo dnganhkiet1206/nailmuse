@@ -1,5 +1,6 @@
 import Link from "next/link";
 import WaitlistForm from "@/components/WaitlistForm";
+import { CheckIcon } from "@/components/icons";
 import {
   COMPARISONS,
   comparisonTotal,
@@ -39,7 +40,7 @@ export default function ComparisonPage({ comparison }: { comparison: Comparison 
           </h2>
           <ul className="mt-3 space-y-2 text-sm text-muted">
             {comparison.goodAt.map((item) => (
-              <li key={item}>✓ {item}</li>
+              <li key={item} className="flex items-start gap-2"><CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-gold" /><span>{item}</span></li>
             ))}
           </ul>
         </div>

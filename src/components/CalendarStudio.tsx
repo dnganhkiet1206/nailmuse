@@ -7,7 +7,7 @@ import FeedbackPrompt from "./FeedbackPrompt";
 import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
-import { ArrowRightIcon, SparklesIcon } from "./icons";
+import { ArrowRightIcon, LoaderIcon, SparklesIcon } from "./icons";
 import { useLocale } from "./LocaleProvider";
 import { captionWithTags, contentToText } from "@/lib/format";
 import { apiErrorText, noticeText, goalText, toneText } from "@/lib/messages/common";
@@ -343,7 +343,7 @@ export default function CalendarStudio({
         ) : (
           <button type="button" onClick={() => void generate()} disabled={loading}
             className="btn-primary shrink-0 px-6 py-3 text-base">
-            <SparklesIcon className="h-4 w-4" />
+            {loading ? <LoaderIcon className="h-4 w-4 animate-spin" /> : <SparklesIcon className="h-4 w-4" />}
             {loading ? t.actions.writing : locale === "vi" ? "Tạo tuần của tôi" : "Create my week"}
           </button>
         )}
@@ -476,7 +476,7 @@ export default function CalendarStudio({
                 disabled={loading}
                 className="btn-primary px-6 py-3 text-base"
               >
-                <SparklesIcon className="h-4 w-4" />
+                {loading ? <LoaderIcon className="h-4 w-4 animate-spin" /> : <SparklesIcon className="h-4 w-4" />}
                 {loading ? t.actions.writing : t.actions.write}
               </button>
             )}

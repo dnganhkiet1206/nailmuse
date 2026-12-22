@@ -88,14 +88,14 @@ export default function PublishDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-plum/60 p-3 sm:items-center"
+      className="anim-backdrop fixed inset-0 z-50 flex items-end justify-center bg-plum/60 p-3 sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-label={t.dialog.title}
       onClick={onClose}
     >
       <div
-        className="card max-h-[90dvh] w-full max-w-lg overflow-y-auto"
+        className="card anim-dialog max-h-[90dvh] w-full max-w-lg overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="text-xl font-semibold">{t.dialog.title}</h2>

@@ -108,7 +108,7 @@ export function UndoDeleteToast({
   return (
     <div
       role="status"
-      className="fixed bottom-24 left-1/2 z-30 flex -translate-x-1/2 items-center gap-4 rounded-full bg-plum py-2.5 pl-5 pr-2.5 text-sm text-white shadow-[0_20px_44px_-18px_rgba(71,35,58,0.7)] lg:bottom-8"
+      className="anim-toast fixed bottom-24 left-1/2 z-30 flex items-center gap-4 rounded-full bg-plum py-2.5 pl-5 pr-2.5 text-sm text-white shadow-[0_20px_44px_-18px_rgba(71,35,58,0.7)] lg:bottom-8"
     >
       <span>{message}</span>
       <button
