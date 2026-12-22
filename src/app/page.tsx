@@ -118,7 +118,7 @@ export default async function LandingPage({
           <div className="flex items-center gap-2">
             <LandingLocaleSwitch locale={locale} />
             {user ? (
-              <Link href="/app" className="btn-primary btn-sm bg-gold text-plum hover:bg-white">
+              <Link href="/app" className="btn-primary btn-sm hidden bg-gold text-plum hover:bg-white min-[480px]:inline-flex">
                 {t.nav.openApp}
               </Link>
             ) : (
@@ -126,7 +126,7 @@ export default async function LandingPage({
                 <Link href="/login" className="btn-ghost btn-sm hidden text-white/70 hover:bg-white/10 hover:text-white sm:inline-flex">
                   {t.nav.logIn}
                 </Link>
-                <Link href="/signup" className="btn-primary btn-sm bg-gold text-plum hover:bg-white">
+                <Link href="/signup" className="btn-primary btn-sm hidden bg-gold text-plum hover:bg-white min-[480px]:inline-flex">
                   {t.nav.startFree}
                 </Link>
               </>
@@ -138,13 +138,13 @@ export default async function LandingPage({
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
       {/* Hero */}
       <section className="relative overflow-hidden text-white">
-        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 pb-14 pt-8 sm:px-6 lg:min-h-[88dvh] lg:grid-cols-12 lg:items-center lg:pb-24 lg:pt-16">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:pb-20 lg:pt-14">
           <div className="relative z-10 lg:col-span-7">
-            <h1 className="font-display text-[3.35rem] font-semibold leading-[0.95] tracking-[-0.03em] sm:text-7xl lg:text-[6rem]">
+            <h1 className="max-w-[13ch] font-display text-[clamp(2.75rem,4.8vw+1rem,4.75rem)] font-semibold leading-[1.02] tracking-[-0.02em]">
               {t.hero.titleLead}{" "}
               <span className="text-gold">{t.hero.titleAccent}</span>.
             </h1>
-            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/75 sm:mt-6 sm:text-lg">
+            <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-white/75 sm:mt-6 sm:text-lg">
               {t.hero.body}
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
@@ -157,10 +157,7 @@ export default async function LandingPage({
           </div>
 
           {/* Hero visual: salon photo with this week's posts card */}
-          <div className="relative mx-auto w-full max-w-md lg:col-span-5 lg:-ml-24 lg:max-w-none">
-            <span aria-hidden="true" className="absolute -left-10 top-24 hidden -rotate-90 font-display text-sm italic tracking-[0.35em] text-gold/80 lg:block">
-              LACQUER · LIGHT · CLIENTS
-            </span>
+          <div className="relative mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
             <div className="overflow-hidden rounded-t-[10rem] rounded-b-2xl border border-gold/40 shadow-[0_32px_64px_-32px_rgba(23,19,16,0.55)]">
               <Image
                 src="/images/salon-hero.webp"
@@ -169,10 +166,10 @@ export default async function LandingPage({
                 height={960}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 priority
-                className="hero-photo aspect-[16/11] w-full object-cover sm:aspect-[4/3]"
+                className="hero-photo aspect-[4/3] w-full object-cover"
               />
             </div>
-            <div className="relative mx-4 -mt-20 -rotate-1 rounded-2xl border border-gold/50 bg-white p-5 text-ink shadow-[0_32px_56px_-24px_rgba(0,0,0,0.65)] transition duration-300 ease-[var(--ease-out)] hover:rotate-0 sm:mx-8">
+            <div className="relative mx-4 -mt-14 -rotate-1 rounded-2xl border border-gold/50 bg-white p-5 text-ink shadow-[0_32px_56px_-24px_rgba(0,0,0,0.65)] transition duration-300 ease-[var(--ease-out)] hover:rotate-0 sm:mx-6">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="meta-line">{t.hero.cardMeta}</p>
