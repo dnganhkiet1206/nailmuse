@@ -1,10 +1,12 @@
 import { generateCalendar } from "./ai.ts";
+import { joinOfferLine } from "./consent.ts";
 import {
   claimWeeklyGeneration,
   createPublishJob,
   effectiveMonthlyLimit,
   extendPublishMediaExpiry,
   getAutomationRule,
+  getOrCreateJoinOffer,
   getProfile,
   getUsage,
   getUserById,
@@ -21,6 +23,7 @@ import { aiRequiresVerification, sendEmail } from "./email.ts";
 import { captionWithTags } from "./format.ts";
 import type { Platform } from "./options.ts";
 import { monthKey } from "./plans.ts";
+import { siteUrl } from "./site.ts";
 import type { ConnectedAccount } from "./publishing.ts";
 import type { ContentItem, NewContent } from "./types";
 
@@ -227,11 +230,20 @@ export function queuePostsForAccounts(
     .map((m) => m.id);
   const { assignments, igSkipped } = assignWeeklyQueue(combos, mediaIds);
   const autoApproved = rule.enabled && Boolean(rule.consentAt) && rule.autoApprove;
+  // Attach the salon's consent-capture offer to auto posts when enabled, so
+  // every published post can collect opted-in clients (Shopify-style loop).
+  const joinOffer = getOrCreateJoinOffer(userId);
+  const joinLine = joinOffer.enabled
+    ? joinOfferLine(
+        joinOffer.discountPercent,
+        `${siteUrl()}/join/${joinOffer.slug}?src=post`,
+      )
+    : "";
   let queued = 0;
   let captionSkipped = 0;
   for (const { postIndex, account, mediaId } of assignments) {
     const post = posts[postIndex];
-    const body = [post.hook, captionWithTags(post.body, post.hashtags)]
+    const body = [post.hook, captionWithTags(post.body, post.hashtags), joinLine]
       .filter(Boolean)
       .join("\n\n");
     // Never queue a caption the channel will reject or silently truncate.

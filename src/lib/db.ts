@@ -1,4 +1,5 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
+import { clampDiscountPercent, discountCodeFor, slugifySalon } from "./consent.ts";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -322,6 +323,41 @@ function openDb(): DatabaseSync {
       "ALTER TABLE profiles ADD COLUMN avg_ticket_cents INTEGER NOT NULL DEFAULT 0;",
     );
   }
+  // Client-consent join offer: public per-salon page + consent record.
+  const joinProfileColumns: [string, string][] = [
+    ["join_slug", "TEXT NOT NULL DEFAULT ''"],
+    ["join_discount_percent", "INTEGER NOT NULL DEFAULT 15"],
+    ["join_enabled", "INTEGER NOT NULL DEFAULT 0"],
+  ];
+  for (const [name, decl] of joinProfileColumns) {
+    if (!profileColumns.some((col) => col.name === name)) {
+      db.exec(`ALTER TABLE profiles ADD COLUMN ${name} ${decl};`);
+    }
+  }
+  const clientColumns = db.prepare("PRAGMA table_info(clients)").all() as Row[];
+  const consentClientColumns: [string, string][] = [
+    ["email", "TEXT NOT NULL DEFAULT ''"],
+    ["consent_status", "TEXT NOT NULL DEFAULT 'unknown'"],
+    ["consent_source", "TEXT NOT NULL DEFAULT ''"],
+    ["consent_at", "TEXT NOT NULL DEFAULT ''"],
+    ["consent_confirmed_at", "TEXT NOT NULL DEFAULT ''"],
+    ["discount_code", "TEXT NOT NULL DEFAULT ''"],
+    ["confirm_token_hash", "TEXT NOT NULL DEFAULT ''"],
+    ["confirm_expires_at", "TEXT NOT NULL DEFAULT ''"],
+    ["unsubscribe_token", "TEXT NOT NULL DEFAULT ''"],
+    ["consent_sms", "TEXT NOT NULL DEFAULT 'unknown'"],
+    ["consent_email", "TEXT NOT NULL DEFAULT 'unknown'"],
+  ];
+  for (const [name, decl] of consentClientColumns) {
+    if (!clientColumns.some((col) => col.name === name)) {
+      db.exec(`ALTER TABLE clients ADD COLUMN ${name} ${decl};`);
+    }
+  }
+  db.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_profiles_join_slug
+      ON profiles(join_slug) WHERE join_slug != '';
+    CREATE INDEX IF NOT EXISTS idx_clients_consent ON clients(user_id, consent_status);
+  `);
   const contentColumns = db
     .prepare("PRAGMA table_info(content_items)")
     .all() as Row[];
@@ -1421,11 +1457,18 @@ export interface Client {
   id: number;
   name: string;
   phone: string;
+  email: string;
   service: string;
   lastVisit: string;
   cycleDays: number;
   lastContactedAt: string;
   createdAt: string;
+  consentStatus: string;
+  consentSms: string;
+  consentEmail: string;
+  consentSource: string;
+  consentAt: string;
+  discountCode: string;
 }
 
 function mapClient(row: Row): Client {
@@ -1433,11 +1476,18 @@ function mapClient(row: Row): Client {
     id: Number(row.id),
     name: String(row.name),
     phone: String(row.phone),
+    email: String(row.email ?? ""),
     service: String(row.service),
     lastVisit: String(row.last_visit),
     cycleDays: Number(row.cycle_days),
     lastContactedAt: String(row.last_contacted_at),
     createdAt: String(row.created_at),
+    consentStatus: String(row.consent_status ?? "unknown"),
+    consentSms: String(row.consent_sms ?? "unknown"),
+    consentEmail: String(row.consent_email ?? "unknown"),
+    consentSource: String(row.consent_source ?? ""),
+    consentAt: String(row.consent_at ?? ""),
+    discountCode: String(row.discount_code ?? ""),
   };
 }
 
@@ -1533,6 +1583,231 @@ export function deleteClient(userId: number, id: number): boolean {
   const info = getDb()
     .prepare("DELETE FROM clients WHERE id = ? AND user_id = ?")
     .run(id, userId);
+  return Number(info.changes) > 0;
+}
+
+// ---------- Client consent join offer ----------
+
+export interface JoinOffer {
+  userId: number;
+  salonName: string;
+  city: string;
+  slug: string;
+  discountPercent: number;
+  enabled: boolean;
+}
+
+function mapJoinOffer(row: Row): JoinOffer {
+  return {
+    userId: Number(row.user_id),
+    salonName: String(row.salon_name),
+    city: String(row.city),
+    slug: String(row.join_slug ?? ""),
+    discountPercent: clampDiscountPercent(Number(row.join_discount_percent ?? 15)),
+    enabled: Number(row.join_enabled ?? 0) === 1,
+  };
+}
+
+/** Owner's join offer, minting a unique public slug on first access. */
+export function getOrCreateJoinOffer(userId: number): JoinOffer {
+  const db = getDb();
+  ensureProfile(userId);
+  let row = db.prepare("SELECT * FROM profiles WHERE user_id = ?").get(userId) as Row;
+  if (!String(row.join_slug ?? "")) {
+    const base = slugifySalon(String(row.salon_name));
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const slug = `${base}-${randomBytes(3).toString("hex")}`;
+      try {
+        db.prepare("UPDATE profiles SET join_slug = ? WHERE user_id = ?").run(slug, userId);
+        break;
+      } catch {
+        // slug collision: retry with a fresh suffix
+      }
+    }
+    row = db.prepare("SELECT * FROM profiles WHERE user_id = ?").get(userId) as Row;
+  }
+  return mapJoinOffer(row);
+}
+
+export function updateJoinOffer(
+  userId: number,
+  fields: { enabled?: boolean; discountPercent?: number },
+): JoinOffer {
+  const current = getOrCreateJoinOffer(userId);
+  getDb()
+    .prepare(
+      "UPDATE profiles SET join_enabled = ?, join_discount_percent = ? WHERE user_id = ?",
+    )
+    .run(
+      (fields.enabled ?? current.enabled) ? 1 : 0,
+      clampDiscountPercent(fields.discountPercent ?? current.discountPercent),
+      userId,
+    );
+  return getOrCreateJoinOffer(userId);
+}
+
+export function getJoinOfferBySlug(slug: string): JoinOffer | null {
+  if (!/^[a-z0-9-]{3,60}$/.test(slug)) return null;
+  const row = getDb()
+    .prepare("SELECT * FROM profiles WHERE join_slug = ?")
+    .get(slug) as Row | undefined;
+  return row ? mapJoinOffer(row) : null;
+}
+
+export function consentCounts(userId: number): { confirmed: number; pending: number } {
+  const rows = getDb()
+    .prepare(
+      "SELECT consent_status AS s, COUNT(*) AS n FROM clients WHERE user_id = ? GROUP BY consent_status",
+    )
+    .all(userId) as Row[];
+  const by = new Map(rows.map((r) => [String(r.s), Number(r.n)]));
+  return { confirmed: by.get("confirmed") ?? 0, pending: by.get("pending") ?? 0 };
+}
+
+export interface ConsentSignupResult {
+  status: "confirmed" | "pending" | "pending_sms" | "already";
+  discountCode: string;
+  confirmToken: string;
+  unsubscribeToken: string;
+  clientId: number;
+}
+
+/**
+ * Record a public join signup. Dedupes by phone/email within the salon,
+ * stores source + consent timestamp, and either confirms immediately
+ * (phone-only, or email when no email channel is configured) or parks the
+ * client as pending until the double-opt-in link is clicked.
+ */
+export function recordConsentSignup(input: {
+  salonUserId: number;
+  name: string;
+  phone: string;
+  email: string;
+  discountPercent: number;
+  source: string;
+  doubleOptIn: boolean;
+  smsConsent?: boolean;
+  emailConsent?: boolean;
+}): ConsentSignupResult {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const existing = db
+    .prepare(
+      `SELECT * FROM clients WHERE user_id = ? AND (
+         (? != '' AND phone = ?) OR (? != '' AND email = ? COLLATE NOCASE)
+       ) ORDER BY id ASC LIMIT 1`,
+    )
+    .get(input.salonUserId, input.phone, input.phone, input.email, input.email) as
+    | Row
+    | undefined;
+  if (existing && String(existing.consent_status) === "confirmed") {
+    return {
+      status: "already",
+      discountCode: String(existing.discount_code ?? ""),
+      confirmToken: "",
+      unsubscribeToken: String(existing.unsubscribe_token ?? ""),
+      clientId: Number(existing.id),
+    };
+  }
+  const confirmToken = input.doubleOptIn ? randomBytes(24).toString("base64url") : "";
+  const unsubscribeToken =
+    String(existing?.unsubscribe_token ?? "") || randomBytes(24).toString("base64url");
+  const discountCode =
+    String(existing?.discount_code ?? "") ||
+    discountCodeFor(input.discountPercent, randomBytes(4).toString("hex"));
+  // Channel-split consent (Klaviyo/Attentive standard): SMS and email are
+  // separate permissions. SMS stays pending until a provider double opt-in
+  // (reply YES) exists; email confirms via link when a channel is configured.
+  const prevSms = String(existing?.consent_sms ?? "unknown");
+  const prevEmail = String(existing?.consent_email ?? "unknown");
+  const smsStatus = !input.phone || !input.smsConsent
+    ? prevSms
+    : prevSms === "confirmed" ? "confirmed" : "pending";
+  const emailStatus = !input.email || !input.emailConsent
+    ? prevEmail
+    : input.doubleOptIn ? "pending" : "confirmed";
+  const status =
+    smsStatus === "confirmed" || emailStatus === "confirmed" ? "confirmed" : "pending";
+  const fields = [
+    input.name || String(existing?.name ?? "") || "Guest",
+    input.phone || String(existing?.phone ?? ""),
+    input.email || String(existing?.email ?? ""),
+    status,
+    input.source.slice(0, 60),
+    now,
+    status === "confirmed" ? now : "",
+    discountCode,
+    confirmToken ? createHash("sha256").update(confirmToken).digest("hex") : "",
+    confirmToken ? new Date(Date.now() + 48 * 3600_000).toISOString() : "",
+    unsubscribeToken,
+    smsStatus,
+    emailStatus,
+  ];
+  let clientId: number;
+  if (existing) {
+    db.prepare(
+      `UPDATE clients SET name = ?, phone = ?, email = ?, consent_status = ?,
+         consent_source = ?, consent_at = ?, consent_confirmed_at = ?,
+         discount_code = ?, confirm_token_hash = ?, confirm_expires_at = ?,
+         unsubscribe_token = ?, consent_sms = ?, consent_email = ? WHERE id = ?`,
+    ).run(...fields, Number(existing.id));
+    clientId = Number(existing.id);
+  } else {
+    const info = db
+      .prepare(
+        `INSERT INTO clients (user_id, name, phone, email, service, last_visit,
+           cycle_days, created_at, consent_status, consent_source, consent_at,
+           consent_confirmed_at, discount_code, confirm_token_hash,
+           confirm_expires_at, unsubscribe_token, consent_sms, consent_email)
+         VALUES (?, ?, ?, ?, '', ?, 21, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        input.salonUserId,
+        fields[0], fields[1], fields[2],
+        now.slice(0, 10), now,
+        fields[3], fields[4], fields[5], fields[6], fields[7], fields[8], fields[9], fields[10], fields[11], fields[12],
+      );
+    clientId = Number(info.lastInsertRowid);
+  }
+  return {
+    status: status === "pending" && emailStatus !== "pending" ? "pending_sms" : status,
+    discountCode, confirmToken, unsubscribeToken, clientId,
+  };
+}
+
+export function confirmConsentByToken(
+  token: string,
+): { discountCode: string; discountPercent: number; salonName: string } | null {
+  if (!token || token.length > 200) return null;
+  const hash = createHash("sha256").update(token).digest("hex");
+  const db = getDb();
+  const row = db
+    .prepare(
+      `SELECT c.*, p.salon_name, p.join_discount_percent FROM clients c
+       JOIN profiles p ON p.user_id = c.user_id
+       WHERE c.confirm_token_hash = ? AND c.consent_status = 'pending'`,
+    )
+    .get(hash) as Row | undefined;
+  if (!row || String(row.confirm_expires_at) < new Date().toISOString()) return null;
+  db.prepare(
+    `UPDATE clients SET consent_status = 'confirmed', consent_email = 'confirmed', consent_confirmed_at = ?,
+       confirm_token_hash = '', confirm_expires_at = '' WHERE id = ?`,
+  ).run(new Date().toISOString(), Number(row.id));
+  return {
+    discountCode: String(row.discount_code ?? ""),
+    discountPercent: clampDiscountPercent(Number(row.join_discount_percent ?? 15)),
+    salonName: String(row.salon_name),
+  };
+}
+
+export function unsubscribeByToken(token: string): boolean {
+  if (!token || token.length > 200) return false;
+  const info = getDb()
+    .prepare(
+      `UPDATE clients SET consent_status = 'opted_out', consent_sms = 'opted_out', consent_email = 'opted_out', confirm_token_hash = ''
+       WHERE unsubscribe_token = ? AND consent_status != 'opted_out'`,
+    )
+    .run(token);
   return Number(info.changes) > 0;
 }
 
