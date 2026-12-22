@@ -72,6 +72,12 @@ const TOOLS = [
     body: "Book her birthday set: text the week before with a small treat and two real times — plus a warm belated note.",
   },
   {
+    href: "/free-slow-day-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Slow-day texts",
+    body: "Fill empty Tuesday chairs: a small perk inside the quiet window and two real times — no discount that trains regulars to wait.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",

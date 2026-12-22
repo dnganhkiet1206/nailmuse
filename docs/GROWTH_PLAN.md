@@ -105,3 +105,13 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   chốt ghế; quà do chủ tiệm tự ghi, không bịa giảm giá, không gift card/
   trả trước), phô diễn campaign birthday trả phí trong app, dẫn về
   waitlist/trial.
+- Slow-day free tool (22/12/2026): nghiên cứu web/social cùng ngày —
+  ghế trống lặp lại đúng một khối Tue–Thu trưa–chiều (bài Facebook nghề
+  nails than tiệm vắng chiều thứ Ba); giảm % dạy khách cuối tuần chờ giá
+  ngày vắng, thắng bằng perk giá trị thêm chỉ trong khung giờ vắng
+  (accent nail, paraffin, massage tay dài hơn) + nhắn đúng khách đến
+  được giờ trưa + 2 giờ thật. Đã thêm free tool evergreen
+  `/free-slow-day-text-generator` (3 khoảnh khắc: khung giờ vắng, giờ
+  nghỉ trưa, rủ bạn lấp 2 ghế; perk chủ tiệm tự ghi, không bịa giảm giá,
+  không gói trả trước/gift card), phô diễn campaign slow_day trả phí
+  trong app, dẫn về waitlist/trial.
