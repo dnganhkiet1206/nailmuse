@@ -1,12 +1,12 @@
 # Mission State
-- Phase: P1-2 (Daily Growth Brief + shortened onboarding)
-- Current task: autonomous/p1-2-growth-brief-onboarding — implemented, verifying, PR + CI + merge
-- Last completed: P1 merged at 4945cfc (PR #125)
-- Last verified commit: 4945cfc baseline; p1-2 branch on top
-- Working branch: autonomous/p1-2-growth-brief-onboarding
-- Tests: 183 tests (10 new: tests/growth-brief-onboarding.test.ts), smoke 36/36, pentest-extra 17/17 (prod build, port 3200, tmp DB), contrast 0 violations / 0 light surfaces (incl. /app/welcome)
+- Phase: P1-3 (Visual regression + AI quality evals) — last P1 slice
+- Current task: autonomous/p1-3-visual-ai-evals — implemented, verifying, PR + CI + merge
+- Last completed: P1-2 merged at cb11eac (PR #126)
+- Last verified commit: cb11eac baseline; p1-3 branch on top
+- Working branch: autonomous/p1-3-visual-ai-evals
+- Tests: 195 tests (12 new: tests/ai-evals.test.ts), smoke 36/36, pentest 35/35 (prod build, port 3200, tmp DB), contrast 0 violations / 0 light surfaces, visual regression 40 shots layout=0 diff≈0 vs tests/visual/baseline.json
 - Known failures: none
-- Unfinished: see NEXT_ACTIONS.md (SMS provider/10DLC + app review external)
+- Unfinished: see NEXT_ACTIONS.md (SMS provider/10DLC + Meta/Google app review external; competitor intelligence)
 - Blockers: no deploy/spend/live keys (owner boundary); Meta/Google app review, SMS provider + 10DLC external
-- App reachable: localhost:3001 is owner's Mac; local prod check on 3200
+- App reachable: localhost:3001 is owner's Mac; local prod check on 3200, visual script boots 3300
 - Lock: single coordinator execution; no concurrent repo writers

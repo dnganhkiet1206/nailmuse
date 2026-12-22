@@ -561,12 +561,12 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
     smsHeadline: "Something new at {salon}",
     sms: "{salon}: we just added {service} to the menu! {offer}. Book: {link}",
     email:
-      "Hi there,\n\nWe're excited to share something new at {salon}: {service}.\n\n[Add 2–3 sentences about what makes it special, who it's for, and how long it takes.]\n\nAs one of the first to try it, {offer}.\n\nBook your appointment here: {link}\n\nSee you soon,\n{salon}",
+      "Hi there,\n\nWe're excited to share something new at {salon}: {service}.\n\nOur team has been practicing it, testing it, and falling in love with the results — and we think you will too. Ask us about it at your next visit and we'll match it to your nails and your style.\n\nAs one of the first to try it, {offer}.\n\nBook your appointment here: {link}\n\nSee you soon,\n{salon}",
     dmHeadline: "Something new at {salon}",
     dm: "Hi! We just added {service} to our menu at {salon} — {offer}. Want to be one of the first to try it?",
     cta: "Try the new service",
     tips: [
-      "Fill in the short bracket with the details of your new service before sending.",
+      "Add one sentence with what makes your new service special before sending — specific beats generic.",
       "Pair the announcement with a photo or Reel of the finished result.",
       "Feature a client reaction or before/after to make it tangible.",
     ],
@@ -574,7 +574,7 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
   referral: {
     title: "Refer-a-friend",
     subject: "Share the good nails 💅",
-    smsHeadline: "Give $10, get $10 (edit to fit)",
+    smsHeadline: "Share the good nails",
     sms: "{salon}: love your nails? Share us with a friend! {offer}. Book: {link}",
     email:
       "Hi there,\n\nA fresh set is even better when you get to share it.\n\nKnow a friend, coworker, or sister who's been looking for a nail home? Send them our way — {offer}.\n\nJust have them mention your name when they book at {link}\n\nThank you for spreading the word,\n{salon}",
@@ -657,9 +657,9 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
     smsHeadline: "A small menu update",
     sms: "{salon}: a quick heads-up — {offer}. Thank you for supporting our team. Book: {link}",
     email:
-      "Hi there,\n\nThank you for trusting {salon} with your nails — it means everything to our team.\n\nWe wanted you to hear it from us first: {offer}. This helps us keep the quality, products, and time per appointment that you deserve.\n\nAppointments already booked keep their original price. Questions? Just reply — we're happy to help.\n\nWith gratitude,\n{salon}",
+      "Hi there,\n\nThank you for trusting {salon} with your nails — it means everything to our team.\n\nWe wanted you to hear it from us first: {offer}. This helps us keep the quality, products, and time per appointment that you deserve.\n\nIf you already have an appointment booked, just ask us and we'll confirm your price before your visit. Questions? Just reply — we're happy to help.\n\nWith gratitude,\n{salon}",
     dmHeadline: "A small menu update",
-    dm: "Hi! Quick heads-up from {salon}: {offer}. Appointments already booked keep their original price. Thank you for supporting us!",
+    dm: "Hi! Quick heads-up from {salon}: {offer}. Already booked? Ask us and we'll confirm your price before your visit. Thank you for supporting us!",
     cta: "Book at the current menu",
     tips: [
       "Put the exact change and start date in the offer field (for example: 'gel fills move to $55 starting Feb 1') — vague price news worries clients more than clear news.",
@@ -781,6 +781,10 @@ export function buildTemplateCampaign(
   } else if (input.channel === "Email") {
     headline = fill(tpl.subject, vars);
     body = fill(tpl.email, vars);
+    // Cùng sàn tuân thủ với đường AI: email luôn nhắc unsubscribe.
+    if (!/unsubscribe/i.test(body)) {
+      body = `${body}\n\nDon't want these emails? Unsubscribe anytime — your email tool adds the link and our postal address.`;
+    }
   } else {
     headline = fill(tpl.dmHeadline, vars);
     body = fill(tpl.dm, vars);
@@ -803,11 +807,16 @@ export function buildTemplateCampaign(
 }
 
 function cleanReviewerName(name: string): string {
-  return name
+  const cleaned = name
     .replace(/[\r\n\t]+/g, " ")
     .replace(/[^\p{L}\p{N} .'-]/gu, "")
     .trim()
     .slice(0, 40);
+  // Tên reviewer là dữ liệu không tin cậy: câu lệnh injection hoặc chuỗi
+  // dài bất thường không được echo vào lời chào công khai.
+  if (/ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions?|system\s+prompt/i.test(cleaned)) return "";
+  if (cleaned.split(/\s+/).filter(Boolean).length > 4) return "";
+  return cleaned;
 }
 
 /**

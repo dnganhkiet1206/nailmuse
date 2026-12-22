@@ -6,5 +6,5 @@
 5. ~~P1 HEIC full conversion + CSV import preview~~ — done p1 (heic-decode/libheif-js WASM in isolated worker, jpeg-js encode; preview/confirm import). SMS provider + 10DLC still external
 6. ~~P1-2 Daily Growth Brief + shortened onboarding~~ — done p1-2
 7. Meta/Google app review + live-key end-to-end test on owner's salon (owner boundary: no deploy/spend yet)
-8. Visual audit before/after; competitor intelligence with sources
+8. ~~Visual regression baseline + AI quality evals~~ — done p1-3 (scripts/visual-regression.mjs, tests/visual/baseline.json, src/lib/contentGuard.ts, tests/ai-evals.test.ts). Competitor intelligence with sources still open
 9. Legacy rows: connected_accounts without grant_id/token_fp and clients without unsubscribe_token_hash are handled by fallbacks; backfill opportunistically on reconnect/unsubscribe
