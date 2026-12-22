@@ -419,7 +419,7 @@ export default async function LandingPage({
                   href="/signup"
                   className={`mt-7 w-full ${
                     plan.popular
-                      ? "btn bg-white text-plum hover:bg-blush"
+                      ? "btn bg-gold text-plum hover:bg-white"
                       : "btn-secondary"
                   }`}
                 >

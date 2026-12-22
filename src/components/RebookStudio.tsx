@@ -241,7 +241,7 @@ export default function RebookStudio({
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
             <button type="button" onClick={() => void prepareBatch()} disabled={batchBusy}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-plum transition duration-150 hover:bg-blush active:scale-[0.98] disabled:opacity-50">
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gold px-5 py-2.5 text-sm font-semibold text-plum transition duration-150 hover:bg-white active:scale-[0.98] disabled:opacity-50">
               {batchBusy
                 ? locale === "vi" ? "Đang chuẩn bị…" : "Preparing…"
                 : locale === "vi" ? "Chuẩn bị tất cả tin nhắn" : "Prepare reminders"}
