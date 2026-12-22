@@ -29,12 +29,12 @@ const TOOLS = [
   {
     href: "/free-january-rebooking-text-generator",
     title: "January rebooking texts",
-    body: "Fill slow January chairs: texts for December clients, overdue regulars and gift-card holders.",
+    body: "Fill slow January chairs: texts for December clients, overdue regulars and quiet-weekday regulars.",
   },
   {
     href: "/free-valentine-nail-booking-text-generator",
     title: "Valentine's booking texts",
-    body: "Fill Valentine's week: first-pick texts for regulars, Galentine's friend bookings and gift-card buyers.",
+    body: "Fill Valentine's week: first-pick texts for regulars, Galentine's friend bookings and treat-yourself sets.",
   },
   {
     href: "/free-win-back-client-text-generator",

@@ -25,14 +25,9 @@ test("every segment yields three distinct, specific, opt-out-safe texts", () => 
       assert.ok(text.length <= 440, `${text.length}: ${text}`);
       assert.ok(!/undefined|NaN|\[object|% off|discount/i.test(text), text);
     }
-    // Booking segments must carry both real times; gift-card texts sell the card.
-    if (segment.value !== "gift-card-buyer") {
-      for (const text of texts) {
-        assert.ok(text.includes("Tue Feb 10, 10am"), text);
-        assert.ok(text.includes("Wed Feb 11, 2pm"), text);
-      }
-    } else {
-      for (const text of texts) assert.ok(/gift card/i.test(text), text);
+    for (const text of texts) {
+      assert.ok(text.includes("Tue Feb 10, 10am"), text);
+      assert.ok(text.includes("Wed Feb 11, 2pm"), text);
     }
     assert.ok(isValentineSegment(segment.value));
   }

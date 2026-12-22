@@ -7,7 +7,7 @@ import MoreFreeTools from "@/components/MoreFreeTools";
 export const metadata: Metadata = {
   title: "Free Valentine's Nail Booking Text Generator — Polisha AI",
   description:
-    "Fill Valentine's week chairs: copy-ready pre-book texts for regulars, Galentine's friend bookings and gift-card buyers. Free, no signup.",
+    "Fill Valentine's week chairs: copy-ready pre-book texts for regulars, Galentine's friend bookings and treat-yourself sets. Free, no signup.",
   alternates: { canonical: "/free-valentine-nail-booking-text-generator" },
   openGraph: { title: "Free Valentine's Nail Booking Text Generator — Polisha AI", description: "Copy-ready Valentine's pre-book texts that fill slow-season February chairs. Free, no signup, copy in one tap.", url: "/free-valentine-nail-booking-text-generator", type: "website" },
   twitter: { card: "summary_large_image", title: "Free Valentine's Nail Booking Text Generator — Polisha AI", description: "Copy-ready Valentine's pre-book texts that fill slow-season February chairs. Free, no signup, copy in one tap." },
@@ -21,7 +21,7 @@ export default function Page() {
       <p className="mt-4 text-muted">
         February is slow — except the week of Feb 14. Offer regulars first
         pick in late January, invite friends to book two chairs together, and
-        sell gift cards that turn into March visits. Two real times and an
+        book the March refresh at the chair. Two real times and an
         honest deadline, not a blanket discount.
       </p>
       <div className="mt-8">

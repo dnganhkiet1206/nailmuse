@@ -83,7 +83,7 @@ export default function FreeJanuaryTool() {
       <p className="mt-6 text-sm text-muted">
         How January gets filled: pre-book every December client before they
         leave the chair, text overdue regulars personally in the first two
-        weeks of January, then remind gift-card holders. Two real times beat
+        weeks of January, then invite quiet-weekday regulars. Two real times beat
         a blanket discount — and only text clients who opted in.
       </p>
       <p className="mt-4 text-sm text-muted">

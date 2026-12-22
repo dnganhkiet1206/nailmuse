@@ -1,15 +1,15 @@
 /**
  * Free Valentine's pre-book text generator (public funnel tool).
  * February is still slow-season, but Valentine's week is a real deadline:
- * regulars book first, friends book together (Galentine's), and gift cards
- * sold now become March first visits. Two specific times and an honest
+ * regulars book first, friends book together (Galentine's), and a
+ * March refresh booked at the chair fills the next slow stretch. Two specific times and an honest
  * deadline beat a blanket discount. Pure templates: no AI cost, no signup.
  */
 
 export const VALENTINE_SEGMENTS = [
   { value: "regular-first-pick", label: "Regular — first pick before Feb 14" },
   { value: "bring-a-friend", label: "Bring a friend / Galentine's" },
-  { value: "gift-card-buyer", label: "Gift-card buyer" },
+  { value: "treat-yourself", label: "Treat yourself" },
 ] as const;
 
 export type ValentineSegment = (typeof VALENTINE_SEGMENTS)[number]["value"];
@@ -59,10 +59,10 @@ export function buildValentineTexts(input: ValentineTextInput): string[] {
       `Hello from ${salon}! Valentine's doesn't need a Valentine — bring a friend, pick your ${service} sets together. ${times} are open if you two want them.`,
       `Hi there, ${salon} here. Two chairs, two fresh ${service} appointments, one good catch-up: ${times} are open this Valentine's season. Want me to hold both?${book}`,
     ],
-    "gift-card-buyer": [
-      `Hi! ${salon} here 🎁 Stuck on a Valentine's gift? A ${service} gift card is the one they'll actually use. I can have one ready for pickup, or send it digitally.${book}`,
-      `Hello from ${salon}! For the person who has everything: a nail day. Our gift cards cover a ${service} and they pick the time that suits them — easy, thoughtful, done.`,
-      `Hi! Quick Valentine's idea from ${salon}: gift a ${service}, skip the guesswork. Grab a gift card this week and they'll book their perfect time in March.${book}`,
+    "treat-yourself": [
+      `Hi! ${salon} here 💅 Valentine's week is not only for couples — a fresh ${service} just for you counts. I have ${times} open.${book}`,
+      `Hello from ${salon}! Treat yourself before Feb 14: quiet chairs, pretty sets, no occasion needed. Want ${times} for your ${service}?`,
+      `Hi there, ${salon} here. Self-love looks good on you — shall I hold ${times} for a ${service} this Valentine's season?${book}`,
     ],
   };
 
