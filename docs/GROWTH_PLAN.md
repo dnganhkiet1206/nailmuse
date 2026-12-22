@@ -30,13 +30,13 @@ Deploy + domain + khóa AI/Stripe/Resend + 5–10 tiệm thử thật. Chưa dep
 quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong một ngày.
 - January pre-book kit (21/12/2026): nghiên cứu web/social cùng ngày cho thấy
   tháng 1 là mùa vắng thắng ở tháng 12 (pre-book khách Noel, nhắn khách quá
-  hạn + người giữ gift card, 2 giờ cụ thể, không giảm giá đại trà). Đã thêm
+  hạn + khách thích giờ vắng ngày thường, 2 giờ cụ thể, không giảm giá đại trà). Đã thêm
   campaign `january_prebook` trong app + free tool công khai
   `/free-january-rebooking-text-generator` bắt chủ tiệm đang lo tháng 1,
   dẫn về waitlist/trial; mùa "January refresh" vào lịch mùa vụ.
 - Valentine pre-book kit (21/12/2026): nghiên cứu web/social cùng ngày —
   tháng 2 vẫn vắng nhưng tuần 14/2 là deadline thật (regular đặt trước cuối
-  tháng 1, Galentine's đặt 2 ghế, gift card bán tháng 2 thành khách tháng 3).
+  tháng 1, Galentine's đặt 2 ghế, chốt lịch refresh tháng 3 tại ghế).
   Đã thêm campaign `valentine_prebook` trong app + free tool công khai
   `/free-valentine-nail-booking-text-generator`, dẫn về waitlist/trial.
 
@@ -57,6 +57,11 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   phí trong app, dẫn về waitlist/trial.
 - Năm chiến dịch tiền mới (21/12/2026): thông báo tăng giá (giữ biên lợi
   nhuận), chăm khách lần đầu
-  (lần 2 biến khách lạ thành khách quen), bán gói/membership (tiền trả trước,
-  lấp tuần vắng), giới thiệu thợ mới (lấp sổ lịch thợ). Template + luật AI
-  chống bịa giá/chính sách/gói/tên thợ; nút nhanh trên dashboard.
+  (lần 2 biến khách lạ thành khách quen), giới thiệu thợ mới (lấp sổ lịch
+  thợ). Template + luật AI chống bịa giá/tên thợ; nút nhanh trên dashboard.
+- Nguyên tắc của Kiệt (21/12/2026): **không lấy tiền của khách tiệm nail
+  trước** — không đặt cọc, không bán gói/membership trả trước, không bán
+  gift card cho khách của tiệm. Đã gỡ campaign đặt cọc (PR #95), gói trả
+  trước và gift card khỏi app/free tools. Phạm vi này chỉ áp cho khách của
+  tiệm nail; khách của web (chủ tiệm trả tiền Polisha: subscription, trial
+  14 ngày không trừ tiền trước, Stripe) giữ nguyên, không đụng billing web.

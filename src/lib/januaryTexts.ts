@@ -2,7 +2,7 @@
  * Free January rebooking text generator (public funnel tool).
  * January is the slow month salons win or lose in December: pre-book
  * holiday clients before they leave the chair, message overdue regulars
- * personally, and remind gift-card holders to book. Two specific times
+ * personally, and invite quiet-weekday regulars. Two specific times
  * beat a blanket discount every time. Pure templates: no AI cost,
  * no signup, copy-ready in one tap.
  */
@@ -10,7 +10,7 @@
 export const JANUARY_SEGMENTS = [
   { value: "december-client", label: "December client — pre-book January" },
   { value: "overdue-regular", label: "Regular who is overdue" },
-  { value: "gift-card", label: "Gift-card holder" },
+  { value: "quiet-weekday", label: "Quiet weekday regular" },
 ] as const;
 
 export type JanuarySegment = (typeof JANUARY_SEGMENTS)[number]["value"];
@@ -60,10 +60,10 @@ export function buildJanuaryTexts(input: JanuaryTextInput): string[] {
       `Hello from ${salon}! No rush at all, but if your nails are ready for a refresh, I saved ${times} for regulars' ${service} appointments. Want me to put your name on one?`,
       `Hi there, ${salon} here. January is perfect for a quiet, unhurried ${service} — no holiday crowds. ${times} are open if you'd like one.${book}`,
     ],
-    "gift-card": [
-      `Hi! ${salon} here 🎁 Someone who loves you gave you a gift card with us — January is a lovely, quiet time to use it. I have ${times} open for a ${service}.${book}`,
-      `Hello from ${salon}! Just a friendly nudge that your gift card is waiting whenever you are. Want to start the year with a fresh ${service}? ${times} are open.`,
-      `Hi! Your ${salon} gift card doesn't expire on our watch, but January chairs are the calmest of the year. Shall I hold ${times} for your ${service}?${book}`,
+    "quiet-weekday": [
+      `Hi! ${salon} here 💅 January weekdays are our calmest chairs of the year — perfect for an unhurried ${service}. I have ${times} open.${book}`,
+      `Hello from ${salon}! If you love a quiet salon, January weekday mornings are made for you. Want ${times} for your ${service}?`,
+      `Hi there, ${salon} here. No holiday crowds, just a relaxed ${service} and a warm drink. Shall I hold ${times} for you?${book}`,
     ],
   };
 

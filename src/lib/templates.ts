@@ -51,14 +51,12 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   rebook: "ask about a little thank-you when you rebook",
   new_service: "a new service we think you'll love",
   referral: "a thank-you perk for you and your friend",
-  gift_card: "a gift card for someone who deserves a nail day",
   birthday: "a little birthday treat from us",
   cancellation_fill: "one open chair today — first to reply gets it",
   january_prebook: "first pick of January times for regulars",
   valentine_prebook: "first pick of Valentine's week times for regulars",
   price_increase: "a small menu update so we can keep the quality you love",
   first_visit_followup: "a thank-you for your first visit",
-  membership_package: "a package that makes regular nail days easier",
   tech_spotlight: "a new face on our team we'd love you to meet",
   default: "a little something special",
 };
@@ -399,7 +397,7 @@ const POST_TEMPLATES: PostTemplate[] = [
     goals: ["holiday"],
     hook: "Last-minute gift idea: self-care",
     caption:
-      "Gift card? Check. Pretty nails? Double check. Treat yourself (or someone you love) at {salon} and book at {link}.",
+      "Pretty nails? Double check. Treat yourself (or someone you love) at {salon} and book at {link}.",
     visual:
       "Single photo: gift-card-style graphic next to a fresh set.",
     cta: "Book or gift",
@@ -601,22 +599,6 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Once the slot is taken, reply to everyone else with the next opening instead of leaving them hanging.",
     ],
   },
-  gift_card: {
-    title: "Gift card push",
-    subject: "The easiest gift they'll actually love 🎁",
-    smsHeadline: "Gift cards are here",
-    sms: "{salon}: gift cards are in! {offer}. Perfect for birthdays & holidays. Grab one: {link}",
-    email:
-      "Hi there,\n\nStuck on a gift? Give them a nail day.\n\n{salon} gift cards are available now — {offer}. They pick the service and time that works for them.\n\nGet yours here: {link}\n\nWith love,\n{salon}",
-    dmHeadline: "Gift cards are here 🎁",
-    dm: "Hi! Quick heads-up: {salon} gift cards are available — {offer}. Want us to set one aside for you?",
-    cta: "Get a gift card",
-    tips: [
-      "Push gift cards 2–3 weeks before Mother's Day, Christmas and Valentine's.",
-      "Offer a weekday bonus card to pull redemptions into slow days.",
-      "Remind buyers gift cards make easy last-minute gifts — no wrapping needed.",
-    ],
-  },
   birthday: {
     title: "Birthday treat",
     subject: "Happy birthday from {salon} 🎂",
@@ -655,14 +637,14 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
     smsHeadline: "First pick of Valentine's week",
     sms: "{salon}: Valentine's week times are open and regulars get first pick — {offer}. Want me to hold one before Feb 14 fills up? Book: {link}",
     email:
-      "Hi there,\n\nFebruary is quiet — except the week of Valentine's Day, and that week always fills first.\n\nRegulars get first pick at {salon}: {offer}. Bring a friend and make it a Galentine's date, or grab a gift card for someone who deserves a nail day.\n\nWant me to hold your time? Book here: {link}\n\nWith love,\n{salon}",
+      "Hi there,\n\nFebruary is quiet — except the week of Valentine's Day, and that week always fills first.\n\nRegulars get first pick at {salon}: {offer}. Bring a friend and make it a Galentine's date, or treat yourself to a set that is just for you.\n\nWant me to hold your time? Book here: {link}\n\nWith love,\n{salon}",
     dmHeadline: "First pick of Valentine's week 💅",
     dm: "Hi! Valentine's week at {salon} fills first every year, so I'm offering regulars first pick before I post times: {offer}. Want me to hold one?",
     cta: "Hold my Valentine's time",
     tips: [
       "Start in late January: offer regulars first pick of Valentine's week with two specific times, before the Feb 14 deadline does the selling for you.",
       "Put the two real times in the offer field (for example: 'Tue Feb 10, 10am or Wed Feb 11, 2pm') and mention two chairs side by side for Galentine's friend bookings.",
-      "Sell gift cards again for Valentine's: February buyers become March first visits, filling the next slow stretch without a blanket discount.",
+      "Book the March refresh before they leave: a Valentine's set needs a fill in 2–3 weeks, filling the next slow stretch without a blanket discount.",
     ],
   },
   price_increase: {
@@ -695,22 +677,6 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Send within 48 hours of the first visit, while the experience is fresh — the second visit is where a guest becomes a regular.",
       "Ask one easy question (how the shape/length feels) instead of only selling; replies tell you what to fix before they quietly leave.",
       "Offer two specific times for the refresh in the offer field so rebooking takes one reply, not a search.",
-    ],
-  },
-  membership_package: {
-    title: "Package / membership push",
-    subject: "Your nail days, sorted: packages at {salon}",
-    smsHeadline: "Packages are here",
-    sms: "{salon}: {offer}. Lock in your regular nail days and save the hassle. Details: {link}",
-    email:
-      "Hi there,\n\nIf nail day is already part of your routine, this one's for you.\n\n{offer} at {salon} — your regular appointments, sorted in advance, with the same team you love.\n\nWant the details? Book or ask us here: {link}\n\nSee you in the chair,\n{salon}",
-    dmHeadline: "Packages are here",
-    dm: "Hi! Quick one from {salon}: {offer}. Want me to send the details so your regular nail days are sorted?",
-    cta: "Get package details",
-    tips: [
-      "Put the real math in the offer field (for example: 'buy 5 gel fills, get the 6th free') — packages sell on clear savings, not adjectives.",
-      "Pitch it to regulars at checkout first; prepaid packages smooth slow weeks and turn one visit into six.",
-      "State expiry and transfer rules up front in one line. Surprises kill renewals; clarity sells the second package.",
     ],
   },
   tech_spotlight: {

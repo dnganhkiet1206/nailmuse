@@ -7,7 +7,7 @@ import MoreFreeTools from "@/components/MoreFreeTools";
 export const metadata: Metadata = {
   title: "Free January Rebooking Text Generator for Nail Salons — Polisha AI",
   description:
-    "Fill slow January chairs: copy-ready rebooking texts for December clients, overdue regulars and gift-card holders. Free, no signup.",
+    "Fill slow January chairs: copy-ready rebooking texts for December clients, overdue regulars and quiet-weekday regulars. Free, no signup.",
   alternates: { canonical: "/free-january-rebooking-text-generator" },
   openGraph: { title: "Free January Rebooking Text Generator for Nail Salons — Polisha AI", description: "Copy-ready January rebooking texts that fill slow-season chairs. Free, no signup, copy in one tap.", url: "/free-january-rebooking-text-generator", type: "website" },
   twitter: { card: "summary_large_image", title: "Free January Rebooking Text Generator for Nail Salons — Polisha AI", description: "Copy-ready January rebooking texts that fill slow-season chairs. Free, no signup, copy in one tap." },
@@ -21,7 +21,7 @@ export default function Page() {
       <p className="mt-4 text-muted">
         January is the slow month salons win in December. Pre-book holiday
         clients before they leave the chair, text overdue regulars, and
-        remind gift-card holders — with two real times, not a blanket
+        invite quiet-weekday regulars — with two real times, not a blanket
         discount.
       </p>
       <div className="mt-8">

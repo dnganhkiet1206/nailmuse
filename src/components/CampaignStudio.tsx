@@ -207,13 +207,11 @@ export default function CampaignStudio({
     holiday: "Instagram DM",
     new_service: "Instagram DM",
     referral: "Instagram DM",
-    gift_card: "Instagram DM",
     birthday: "SMS",
     january_prebook: "SMS",
     valentine_prebook: "SMS",
     price_increase: "Email",
     first_visit_followup: "SMS",
-    membership_package: "Instagram DM",
     tech_spotlight: "Instagram DM",
   };
 

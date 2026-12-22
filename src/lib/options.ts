@@ -35,13 +35,11 @@ export const CAMPAIGN_TYPES = [
   { value: "holiday", label: "Holiday / seasonal promo" },
   { value: "new_service", label: "Announce a new service" },
   { value: "referral", label: "Refer-a-friend offer" },
-  { value: "gift_card", label: "Sell gift cards" },
   { value: "birthday", label: "Birthday treat" },
   { value: "january_prebook", label: "Fill January (pre-book now)" },
   { value: "valentine_prebook", label: "Fill Valentine's week (pre-book)" },
   { value: "price_increase", label: "Announce a price update" },
   { value: "first_visit_followup", label: "First-visit follow-up" },
-  { value: "membership_package", label: "Sell a package / membership" },
   { value: "tech_spotlight", label: "Introduce a new tech" },
 ] as const;
 

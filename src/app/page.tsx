@@ -225,7 +225,7 @@ export default async function LandingPage({
         <div className="marquee-track flex w-max gap-8 whitespace-nowrap font-display text-lg">
           {Array.from({ length: 2 }).map((_, half) => (
             <span key={half} className="flex gap-8">
-              {["Fill empty chairs", "Bring clients back", "Photo → caption", "Google reviews", "Gift cards", "Seasonal posts"].map((word) => (
+              {["Fill empty chairs", "Bring clients back", "Photo → caption", "Google reviews", "First-visit follow-up", "Seasonal posts"].map((word) => (
                 <span key={word} className="flex items-center gap-8">
                   {word} <span className="h-1.5 w-1.5 rounded-full bg-gold" />
                 </span>
