@@ -76,14 +76,19 @@ export async function runPublishJob(userId: number, job: PublishJob): Promise<vo
       mediaUrl,
       linkUrl: profile.bookingLink || undefined,
     });
+    if (!result.externalPostId) {
+      throw new PublishError("provider_error", "Provider accepted the request without a post id; outcome uncertain.");
+    }
     updatePublishJob(job.id, {
       status: "published",
       externalPostId: result.externalPostId,
       error: "",
       publishedAt: new Date().toISOString(),
     });
-    if (job.mediaId) deletePublishMedia(job.mediaId);
-    const owner = getUserById(userId);
+    // Side effects after the publish commit are best-effort: their failure
+    // must never flip a live post back into a retry (duplicate risk).
+    try { if (job.mediaId) deletePublishMedia(job.mediaId); } catch { /* keep media */ }
+    const owner = (() => { try { return getUserById(userId); } catch { return null; } })();
     if (owner?.email) {
       const base = process.env.NEXT_PUBLIC_APP_URL?.trim() ?? "";
       await sendEmail({
