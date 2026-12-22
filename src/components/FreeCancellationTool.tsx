@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { CheckIcon } from "@/components/icons";
 import {
   CANCELLATION_MOMENTS,
   buildCancellationTexts,
@@ -76,7 +77,7 @@ export default function FreeCancellationTool() {
             <p className="meta-line mt-3">{text.length} characters</p>
             <button type="button" className="btn-primary min-h-12 mt-4 w-full sm:w-auto"
               onClick={() => copy(text, i)}>
-              {copied === i ? "Copied ✓" : "Copy text"}
+              {copied === i ? (<><CheckIcon className="h-4 w-4" /> Copied</>) : "Copy text"}
             </button>
           </div>
         ))}

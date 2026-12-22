@@ -144,7 +144,7 @@ export default function AccountPanel({
             aria-valuetext={t.account.usageOf(used, limit)}
           >
             <div
-              className="h-full rounded-full bg-rose transition-all"
+              className="progress-fill h-full rounded-full bg-rose"
               style={{ width: `${pct}%` }}
             />
           </div>

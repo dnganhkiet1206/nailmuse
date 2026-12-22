@@ -189,7 +189,7 @@ export default async function DashboardPage() {
               className="h-1.5 w-24 overflow-hidden rounded-full bg-white/70"
             >
               <div
-                className="h-full rounded-full bg-rose"
+                className="progress-fill h-full rounded-full bg-rose"
                 style={{ width: `${(doneCount / steps.length) * 100}%` }}
               />
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CheckIcon, SendIcon } from "./icons";
 
 export default function ShareButton({ label = "Share with a salon owner" }: { label?: string }) {
   const [done, setDone] = useState(false);
@@ -19,7 +20,7 @@ export default function ShareButton({ label = "Share with a salon owner" }: { la
   }
   return (
     <button type="button" onClick={share} className="btn-secondary min-h-12">
-      {done ? "Link copied ✓" : label}
+      {done ? (<><CheckIcon className="h-4 w-4" /> Link copied</>) : (<><SendIcon className="h-4 w-4" /> {label}</>)}
     </button>
   );
 }

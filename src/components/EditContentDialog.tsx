@@ -100,7 +100,7 @@ export default function EditContentDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 p-4 py-8 backdrop-blur-sm sm:py-12">
+    <div className="anim-backdrop fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 p-4 py-8 backdrop-blur-sm sm:py-12">
       <button
         type="button"
         aria-label={t.edit.closeDialog}
@@ -113,7 +113,7 @@ export default function EditContentDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-dialog-title"
-        className="card relative z-10 w-full max-w-2xl space-y-5 p-6 shadow-2xl sm:p-7"
+        className="card anim-dialog relative z-10 w-full max-w-2xl space-y-5 p-6 shadow-2xl sm:p-7"
       >
         <div className="flex items-start justify-between gap-4">
           <div>

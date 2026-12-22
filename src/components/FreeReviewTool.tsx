@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { CheckIcon, StarIcon } from "@/components/icons";
 
 function replies(salon: string, stars: number, seed: number): string[] {
   const name = salon.trim() || "our salon";
@@ -54,7 +55,7 @@ export default function FreeReviewTool() {
               className={`min-h-12 flex-1 rounded-xl border text-lg font-bold transition active:scale-[0.97] ${
                 stars === n ? "border-plum bg-plum text-white" : "border-line bg-white"
               }`}>
-              {n}★
+              <span className="inline-flex items-center gap-1">{n}<StarIcon className="h-4 w-4" /></span>
             </button>
           ))}
         </div>
@@ -68,7 +69,7 @@ export default function FreeReviewTool() {
             <p className="text-sm leading-relaxed">{text}</p>
             <button type="button" className="btn-primary min-h-12 mt-4 w-full sm:w-auto"
               onClick={() => copy(text, i)}>
-              {copied === i ? "Copied ✓" : "Copy reply"}
+              {copied === i ? (<><CheckIcon className="h-4 w-4" /> Copied</>) : "Copy reply"}
             </button>
           </div>
         ))}
