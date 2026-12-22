@@ -37,6 +37,7 @@ export function GET() {
 - [Free appointment confirmation text generator](${base}/free-appointment-confirmation-text-generator)
 - [Free birthday text generator](${base}/free-birthday-text-generator)
 - [Free slow-day text generator](${base}/free-slow-day-text-generator)
+- [Free referral text generator](${base}/free-referral-text-generator)
 `;
   return new Response(body, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
