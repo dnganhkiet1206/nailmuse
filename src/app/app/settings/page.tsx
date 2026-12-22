@@ -1,10 +1,13 @@
 import { redirect } from "next/navigation";
 import AccountPanel from "@/components/AccountPanel";
 import PasswordForm from "@/components/PasswordForm";
+import PublishingPanel from "@/components/PublishingPanel";
 import SettingsForm from "@/components/SettingsForm";
 import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
-import { getProfile, getUsage, referralBonus, referralCount, effectiveMonthlyLimit } from "@/lib/db";
+import { getProfile, getUsage, referralBonus, referralCount, effectiveMonthlyLimit, listConnectedAccounts, listPublishJobs } from "@/lib/db";
+import { googleConfig, metaConfig } from "@/lib/publishing";
+import { processDuePublishJobs } from "@/lib/publishService";
 import { isDemoEmail } from "@/lib/demo";
 import { monthKey, planName } from "@/lib/plans";
 import { getRequestLocale } from "@/lib/locale.server";
@@ -19,9 +22,9 @@ export async function generateMetadata() {
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ billing?: string }>;
+  searchParams: Promise<{ billing?: string; connect?: string }>;
 }) {
-  const { billing } = await searchParams;
+  const { billing, connect } = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
@@ -32,6 +35,12 @@ export default async function SettingsPage({
   const isDemo = isDemoEmail(user.email);
   const locale = await getRequestLocale();
   const t = getSettingsDictionary(locale);
+  await processDuePublishJobs().catch(() => undefined);
+  const publishingState = {
+    configured: { meta: Boolean(metaConfig()), google: Boolean(googleConfig()) },
+    accounts: listConnectedAccounts(user.id),
+    jobs: listPublishJobs(user.id),
+  };
 
   return (
     <div className="space-y-8">
@@ -73,6 +82,7 @@ export default async function SettingsPage({
         <a href="#profile" className="chip">{t.page.nav.profile}</a>
         <a href="#password" className="chip">{t.page.nav.password}</a>
         <a href="#plan" className="chip">{t.page.nav.plan}</a>
+        <a href="#publishing" className="chip">{t.page.nav.publishing}</a>
       </nav>
 
       <section id="profile" className="scroll-mt-24">
@@ -81,6 +91,10 @@ export default async function SettingsPage({
 
       <section id="password" className="scroll-mt-24">
         <PasswordForm isDemo={isDemo} />
+      </section>
+
+      <section id="publishing" className="scroll-mt-24">
+        <PublishingPanel isDemo={isDemo} connectResult={connect} initialState={publishingState} />
       </section>
 
       <section id="plan" className="scroll-mt-24">

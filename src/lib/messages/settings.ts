@@ -19,6 +19,7 @@ const en = {
       profile: "Salon profile",
       password: "Password",
       plan: "Plan & billing",
+      publishing: "Direct publishing",
     },
   },
   profile: {
@@ -148,6 +149,7 @@ const vi: SettingsDictionary = {
       profile: "Hồ sơ tiệm",
       password: "Mật khẩu",
       plan: "Gói & thanh toán",
+      publishing: "Đăng bài trực tiếp",
     },
   },
   profile: {

@@ -6,11 +6,13 @@ import CopyButton from "./CopyButton";
 import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
+const PublishDialog = lazy(() => import("./PublishDialog"));
 import { useLocale } from "./LocaleProvider";
 import { FolderIcon, SparklesIcon } from "./icons";
 import { captionWithTags, contentToText } from "@/lib/format";
 import { apiErrorText, getCommonDictionary, kindText } from "@/lib/messages/common";
 import { getLibraryDictionary } from "@/lib/messages/library";
+import { getPublishingDictionary } from "@/lib/messages/publishing";
 import { matchesSearchQuery } from "@/lib/search";
 import { groupByTime } from "@/lib/timeGroups";
 import type { ContentItem } from "@/lib/types";
@@ -34,12 +36,14 @@ function LibraryCard({
   onToggle,
   onDelete,
   onRegenerated,
+  onPublish,
 }: {
   item: ContentItem;
   onEdit: (item: ContentItem) => void;
   onToggle: (item: ContentItem) => void;
   onDelete: (item: ContentItem) => void;
   onRegenerated: (item: ContentItem) => void;
+  onPublish: (item: ContentItem) => void;
 }) {
   const { locale } = useLocale();
   const t = getLibraryDictionary(locale);
@@ -161,6 +165,15 @@ function LibraryCard({
           }
           className="btn-primary btn-sm"
         />
+        {!isReply && (
+          <button
+            type="button"
+            onClick={() => onPublish(item)}
+            className="btn-secondary btn-sm"
+          >
+            {getPublishingDictionary(locale).dialog.post}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => onEdit(item)}
@@ -225,6 +238,7 @@ export default function LibraryView({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   const [editing, setEditing] = useState<ContentItem | null>(null);
+  const [publishing, setPublishing] = useState<ContentItem | null>(null);
   const { pendingItem, requestDelete, undo } = useUndoDelete(items, setItems);
 
   const counts = useMemo(
@@ -411,6 +425,7 @@ export default function LibraryView({
                         onRegenerated={(newItem) =>
                           setItems((prev) => [newItem, ...prev])
                         }
+                        onPublish={setPublishing}
                       />
                     ))}
                   </div>
@@ -423,6 +438,12 @@ export default function LibraryView({
 
       {pendingItem && (
         <UndoDeleteToast message={t.toastRemoved} onUndo={undo} />
+      )}
+
+      {publishing && (
+        <Suspense fallback={null}>
+          <PublishDialog item={publishing} onClose={() => setPublishing(null)} />
+        </Suspense>
       )}
 
       {editing && (

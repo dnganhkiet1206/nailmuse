@@ -1,0 +1,543 @@
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
+
+/**
+ * Direct publishing foundation: the owner grants access once (OAuth), AI
+ * drafts, and nothing posts until the owner approves the job.
+ *
+ * Safety rules baked in here:
+ * - Access tokens are encrypted at rest (AES-256-GCM, key from env) and
+ *   never returned to the client or written to logs.
+ * - OAuth is env-gated: without client id/secret + token key the feature
+ *   reports "not configured" instead of erroring.
+ * - Only the minimum scopes needed to publish are requested.
+ */
+
+export type PublishProvider = "meta" | "google";
+export type PublishChannel = "facebook_page" | "instagram" | "google_business";
+
+export type PublishJobStatus =
+  | "pending_approval"
+  | "approved"
+  | "publishing"
+  | "published"
+  | "failed"
+  | "cancelled";
+
+export interface ConnectedAccount {
+  id: number;
+  provider: PublishProvider;
+  channel: PublishChannel;
+  externalId: string;
+  displayName: string;
+  scopes: string;
+  status: "connected" | "revoked" | "error";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PublishJob {
+  id: number;
+  contentItemId: number | null;
+  accountId: number;
+  channel: PublishChannel;
+  body: string;
+  mediaUrl: string;
+  scheduledAt: string;
+  status: PublishJobStatus;
+  externalPostId: string;
+  error: string;
+  createdAt: string;
+  updatedAt: string;
+  publishedAt: string;
+}
+
+/** A job may only be sent to a provider after explicit owner approval. */
+export function canPublish(status: PublishJobStatus): boolean {
+  return status === "approved";
+}
+
+export function isDue(job: Pick<PublishJob, "status" | "scheduledAt">, now = new Date()): boolean {
+  if (!canPublish(job.status)) return false;
+  if (!job.scheduledAt) return true;
+  return new Date(job.scheduledAt).getTime() <= now.getTime();
+}
+
+// ---------------------------------------------------------------------------
+// Token encryption at rest
+// ---------------------------------------------------------------------------
+
+function tokenKey(): Buffer | null {
+  const raw = process.env.PUBLISHING_TOKEN_KEY?.trim();
+  if (!raw) return null;
+  // Accept a 32-byte key as base64 or hex; anything else is hashed so a
+  // long random passphrase also works (documented in docs/PUBLISHING.md).
+  const b64 = Buffer.from(raw, "base64");
+  if (b64.length === 32) return b64;
+  if (/^[0-9a-fA-F]{64}$/.test(raw)) return Buffer.from(raw, "hex");
+  return createHash("sha256").update(raw).digest();
+}
+
+export function isTokenEncryptionConfigured(): boolean {
+  return tokenKey() !== null;
+}
+
+export function encryptToken(plain: string): string {
+  const key = tokenKey();
+  if (!key) throw new Error("publishing_not_configured");
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const ct = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return ["v1", iv.toString("base64url"), tag.toString("base64url"), ct.toString("base64url")].join(".");
+}
+
+export function decryptToken(stored: string): string {
+  const key = tokenKey();
+  if (!key) throw new Error("publishing_not_configured");
+  const [version, iv, tag, ct] = stored.split(".");
+  if (version !== "v1" || !iv || !tag || !ct) throw new Error("token_invalid");
+  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64url"));
+  decipher.setAuthTag(Buffer.from(tag, "base64url"));
+  return Buffer.concat([
+    decipher.update(Buffer.from(ct, "base64url")),
+    decipher.final(),
+  ]).toString("utf8");
+}
+
+// ---------------------------------------------------------------------------
+// OAuth configuration (env-gated)
+// ---------------------------------------------------------------------------
+
+export interface ProviderConfig {
+  clientId: string;
+  clientSecret: string;
+}
+
+export function metaConfig(): ProviderConfig | null {
+  const clientId = process.env.META_APP_ID?.trim();
+  const clientSecret = process.env.META_APP_SECRET?.trim();
+  if (!clientId || !clientSecret || !isTokenEncryptionConfigured()) return null;
+  return { clientId, clientSecret };
+}
+
+export function googleConfig(): ProviderConfig | null {
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+  if (!clientId || !clientSecret || !isTokenEncryptionConfigured()) return null;
+  return { clientId, clientSecret };
+}
+
+export function providerConfig(provider: PublishProvider): ProviderConfig | null {
+  return provider === "meta" ? metaConfig() : googleConfig();
+}
+
+export const META_SCOPES = [
+  "pages_show_list",
+  "pages_manage_posts",
+  "pages_read_engagement",
+  "instagram_basic",
+  "instagram_content_publish",
+] as const;
+
+export const GOOGLE_SCOPES = [
+  "https://www.googleapis.com/auth/business.manage",
+] as const;
+
+const META_GRAPH = "https://graph.facebook.com/v21.0";
+
+// ---------------------------------------------------------------------------
+// Signed OAuth state (CSRF protection, bound to the signed-in owner)
+// ---------------------------------------------------------------------------
+
+function stateSecret(): string {
+  return (
+    process.env.PUBLISHING_TOKEN_KEY ||
+    process.env.META_APP_SECRET ||
+    process.env.GOOGLE_CLIENT_SECRET ||
+    ""
+  );
+}
+
+export function signOAuthState(userId: number, provider: PublishProvider): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      u: userId,
+      p: provider,
+      n: randomBytes(12).toString("base64url"),
+      exp: Date.now() + 10 * 60 * 1000,
+    }),
+  ).toString("base64url");
+  const sig = createHmac("sha256", stateSecret()).update(payload).digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+export function verifyOAuthState(
+  state: string,
+  userId: number,
+  provider: PublishProvider,
+): boolean {
+  const [payload, sig] = state.split(".");
+  if (!payload || !sig || !stateSecret()) return false;
+  const expected = createHmac("sha256", stateSecret()).update(payload).digest("base64url");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      u?: number;
+      p?: string;
+      exp?: number;
+    };
+    return data.u === userId && data.p === provider && (data.exp ?? 0) > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+export function buildMetaAuthUrl(state: string, redirectUri: string): string {
+  const cfg = metaConfig();
+  if (!cfg) throw new Error("publishing_not_configured");
+  const url = new URL("https://www.facebook.com/v21.0/dialog/oauth");
+  url.searchParams.set("client_id", cfg.clientId);
+  url.searchParams.set("redirect_uri", redirectUri);
+  url.searchParams.set("state", state);
+  url.searchParams.set("scope", META_SCOPES.join(","));
+  url.searchParams.set("response_type", "code");
+  return url.toString();
+}
+
+export function buildGoogleAuthUrl(state: string, redirectUri: string): string {
+  const cfg = googleConfig();
+  if (!cfg) throw new Error("publishing_not_configured");
+  const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  url.searchParams.set("client_id", cfg.clientId);
+  url.searchParams.set("redirect_uri", redirectUri);
+  url.searchParams.set("state", state);
+  url.searchParams.set("scope", GOOGLE_SCOPES.join(" "));
+  url.searchParams.set("response_type", "code");
+  url.searchParams.set("access_type", "offline");
+  url.searchParams.set("prompt", "consent");
+  return url.toString();
+}
+
+// ---------------------------------------------------------------------------
+// Provider adapters (fetch injectable for tests; tokens never logged)
+// ---------------------------------------------------------------------------
+
+export type FetchLike = typeof fetch;
+
+export class PublishError extends Error {
+  code: string;
+  constructor(code: string, message: string) {
+    super(message);
+    this.code = code;
+  }
+}
+
+async function providerJson(
+  fetchFn: FetchLike,
+  url: string,
+  init: RequestInit,
+): Promise<Record<string, unknown>> {
+  let res: Response;
+  try {
+    res = await fetchFn(url, init);
+  } catch {
+    throw new PublishError("network", "Could not reach the publishing provider.");
+  }
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok) {
+    // Deliberately generic: provider payloads can echo request details.
+    throw new PublishError(
+      res.status === 401 || res.status === 403 ? "auth_expired" : "provider_error",
+      res.status === 401 || res.status === 403
+        ? "The connection expired. Please reconnect the account."
+        : "The provider rejected the post. Please try again.",
+    );
+  }
+  return data;
+}
+
+export interface DiscoveredAccount {
+  channel: PublishChannel;
+  externalId: string;
+  displayName: string;
+  /** Page/location-scoped token to store (encrypted by caller). */
+  token: string;
+  scopes: string;
+}
+
+export async function exchangeMetaCode(
+  code: string,
+  redirectUri: string,
+  fetchFn: FetchLike = fetch,
+): Promise<DiscoveredAccount[]> {
+  const cfg = metaConfig();
+  if (!cfg) throw new PublishError("not_configured", "Meta publishing is not configured.");
+  const tokenUrl = new URL(`${META_GRAPH}/oauth/access_token`);
+  tokenUrl.searchParams.set("client_id", cfg.clientId);
+  tokenUrl.searchParams.set("client_secret", cfg.clientSecret);
+  tokenUrl.searchParams.set("redirect_uri", redirectUri);
+  tokenUrl.searchParams.set("code", code);
+  const short = await providerJson(fetchFn, tokenUrl.toString(), { method: "GET" });
+  const shortToken = String(short.access_token ?? "");
+  if (!shortToken) throw new PublishError("auth_expired", "Meta did not return a token.");
+
+  // Exchange for a long-lived user token, then read Pages + linked IG.
+  const longUrl = new URL(`${META_GRAPH}/oauth/access_token`);
+  longUrl.searchParams.set("grant_type", "fb_exchange_token");
+  longUrl.searchParams.set("client_id", cfg.clientId);
+  longUrl.searchParams.set("client_secret", cfg.clientSecret);
+  longUrl.searchParams.set("fb_exchange_token", shortToken);
+  const long = await providerJson(fetchFn, longUrl.toString(), { method: "GET" });
+  const userToken = String(long.access_token ?? shortToken);
+
+  const pages = await providerJson(
+    fetchFn,
+    `${META_GRAPH}/me/accounts?fields=id,name,access_token,instagram_business_account{id,username}&limit=50`,
+    { headers: { Authorization: `Bearer ${userToken}` } },
+  );
+  const rows = Array.isArray(pages.data) ? pages.data : [];
+  const found: DiscoveredAccount[] = [];
+  for (const row of rows as Record<string, unknown>[]) {
+    const pageId = String(row.id ?? "");
+    const pageToken = String(row.access_token ?? "");
+    if (!pageId || !pageToken) continue;
+    found.push({
+      channel: "facebook_page",
+      externalId: pageId,
+      displayName: String(row.name ?? "Facebook Page"),
+      token: pageToken,
+      scopes: META_SCOPES.join(","),
+    });
+    const ig = row.instagram_business_account as Record<string, unknown> | undefined;
+    if (ig?.id) {
+      found.push({
+        channel: "instagram",
+        externalId: String(ig.id),
+        displayName: ig.username ? `@${String(ig.username)}` : "Instagram",
+        // IG publishing uses the Page token of the linked Page.
+        token: pageToken,
+        scopes: META_SCOPES.join(","),
+      });
+    }
+  }
+  if (!found.length) {
+    throw new PublishError(
+      "no_accounts",
+      "No Facebook Page found. Connect a Page you manage, then try again.",
+    );
+  }
+  return found;
+}
+
+export async function exchangeGoogleCode(
+  code: string,
+  redirectUri: string,
+  fetchFn: FetchLike = fetch,
+): Promise<DiscoveredAccount[]> {
+  const cfg = googleConfig();
+  if (!cfg) throw new PublishError("not_configured", "Google publishing is not configured.");
+  const token = await providerJson(fetchFn, "https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code,
+      client_id: cfg.clientId,
+      client_secret: cfg.clientSecret,
+      redirect_uri: redirectUri,
+      grant_type: "authorization_code",
+    }).toString(),
+  });
+  const accessToken = String(token.access_token ?? "");
+  const refreshToken = String(token.refresh_token ?? "");
+  if (!accessToken) throw new PublishError("auth_expired", "Google did not return a token.");
+  // Store refresh token when present so posts keep working after expiry.
+  const stored = refreshToken ? `refresh:${refreshToken}` : accessToken;
+
+  const accounts = await providerJson(
+    fetchFn,
+    "https://mybusinessaccountmanagement.googleapis.com/v1/accounts",
+    { headers: { Authorization: `Bearer ${accessToken}` } },
+  );
+  const accountRows = Array.isArray(accounts.accounts) ? accounts.accounts : [];
+  const found: DiscoveredAccount[] = [];
+  for (const account of accountRows as Record<string, unknown>[]) {
+    const accountName = String(account.name ?? ""); // accounts/{id}
+    if (!accountName) continue;
+    const locations = await providerJson(
+      fetchFn,
+      `https://mybusinessbusinessinformation.googleapis.com/v1/${accountName}/locations?readMask=name,title&pageSize=50`,
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+    const locRows = Array.isArray(locations.locations) ? locations.locations : [];
+    for (const loc of locRows as Record<string, unknown>[]) {
+      const locName = String(loc.name ?? ""); // locations/{id}
+      if (!locName) continue;
+      found.push({
+        channel: "google_business",
+        // localPosts parent is accounts/{a}/locations/{l}
+        externalId: `${accountName}/${locName}`,
+        displayName: String(loc.title ?? "Google Business Profile"),
+        token: stored,
+        scopes: GOOGLE_SCOPES.join(" "),
+      });
+    }
+  }
+  if (!found.length) {
+    throw new PublishError(
+      "no_accounts",
+      "No Google Business Profile location found for this account.",
+    );
+  }
+  return found;
+}
+
+async function googleAccessToken(stored: string, fetchFn: FetchLike): Promise<string> {
+  if (!stored.startsWith("refresh:")) return stored;
+  const cfg = googleConfig();
+  if (!cfg) throw new PublishError("not_configured", "Google publishing is not configured.");
+  const data = await providerJson(fetchFn, "https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      refresh_token: stored.slice("refresh:".length),
+      client_id: cfg.clientId,
+      client_secret: cfg.clientSecret,
+      grant_type: "refresh_token",
+    }).toString(),
+  });
+  const access = String(data.access_token ?? "");
+  if (!access) throw new PublishError("auth_expired", "The connection expired. Please reconnect.");
+  return access;
+}
+
+export interface PublishInput {
+  channel: PublishChannel;
+  externalId: string;
+  token: string;
+  body: string;
+  mediaUrl?: string;
+  linkUrl?: string;
+}
+
+export async function publishToProvider(
+  input: PublishInput,
+  fetchFn: FetchLike = fetch,
+): Promise<{ externalPostId: string }> {
+  if (input.channel === "facebook_page") {
+    const form = new URLSearchParams({ message: input.body });
+    if (input.linkUrl) form.set("link", input.linkUrl);
+    const data = await providerJson(
+      fetchFn,
+      `${META_GRAPH}/${encodeURIComponent(input.externalId)}/feed`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${input.token}`,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: form.toString(),
+      },
+    );
+    return { externalPostId: String(data.id ?? "") };
+  }
+
+  if (input.channel === "instagram") {
+    if (!input.mediaUrl) {
+      throw new PublishError(
+        "media_required",
+        "Instagram needs a photo. Add a public image URL, or post to Facebook/Google instead.",
+      );
+    }
+    const container = await providerJson(
+      fetchFn,
+      `${META_GRAPH}/${encodeURIComponent(input.externalId)}/media`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${input.token}`,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          image_url: input.mediaUrl,
+          caption: input.body,
+        }).toString(),
+      },
+    );
+    const creationId = String(container.id ?? "");
+    if (!creationId) throw new PublishError("provider_error", "Instagram did not accept the photo.");
+    const published = await providerJson(
+      fetchFn,
+      `${META_GRAPH}/${encodeURIComponent(input.externalId)}/media_publish`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${input.token}`,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({ creation_id: creationId }).toString(),
+      },
+    );
+    return { externalPostId: String(published.id ?? "") };
+  }
+
+  // Google Business Profile local post.
+  const access = await googleAccessToken(input.token, fetchFn);
+  const payload: Record<string, unknown> = {
+    languageCode: "en",
+    summary: input.body.slice(0, 1500),
+    topicType: "STANDARD",
+  };
+  if (input.mediaUrl) {
+    payload.media = [{ mediaFormat: "PHOTO", sourceUrl: input.mediaUrl }];
+  }
+  if (input.linkUrl) {
+    payload.callToAction = { actionType: "BOOK", url: input.linkUrl };
+  }
+  const data = await providerJson(
+    fetchFn,
+    `https://mybusiness.googleapis.com/v4/${input.externalId}/localPosts`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${access}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    },
+  );
+  return { externalPostId: String(data.name ?? "") };
+}
+
+/** Best-effort provider-side revoke; local deletion always happens. */
+export async function revokeProviderToken(
+  provider: PublishProvider,
+  token: string,
+  fetchFn: FetchLike = fetch,
+): Promise<void> {
+  try {
+    if (provider === "meta") {
+      await fetchFn(`${META_GRAPH}/me/permissions`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } else {
+      const raw = token.startsWith("refresh:") ? token.slice(8) : token;
+      await fetchFn("https://oauth2.googleapis.com/revoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ token: raw }).toString(),
+      });
+    }
+  } catch {
+    // Local disconnect still proceeds; owner can also revoke in provider UI.
+  }
+}
