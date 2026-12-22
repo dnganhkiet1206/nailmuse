@@ -70,19 +70,19 @@ body {
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 min-h-12 rounded-xl bg-plum px-5 py-2.5 text-base font-bold text-white shadow-sm transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-2 min-h-12 rounded-full bg-plum px-5 py-2.5 text-base font-bold text-white shadow-sm transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-rose {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-rose-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-rose-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 min-h-11 rounded-xl border border-line bg-white px-5 py-2.5 text-sm font-semibold text-ink transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] hover:border-rose hover:text-rose-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-2 min-h-11 rounded-full border border-line bg-white px-5 py-2.5 text-sm font-semibold text-ink transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] hover:border-rose hover:text-rose-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-muted transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-sand hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-muted transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-sand hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-sm {
-    @apply min-h-10 rounded-lg px-3.5 py-2 text-xs;
+    @apply min-h-10 rounded-full px-4 py-2 text-xs;
   }
   .input {
     @apply min-h-11 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-muted outline-none transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] focus:border-rose focus:ring-2 focus:ring-rose/20 sm:text-sm;
