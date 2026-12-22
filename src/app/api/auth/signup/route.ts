@@ -7,7 +7,7 @@ import {
   isValidEmail,
   normalizeEmail,
 } from "@/lib/auth";
-import { convertGuestUser, createUser, getUserById, getUserWithHash, updateProfile } from "@/lib/db";
+import { convertGuestUser, createUser, getProfile, getUserById, getUserWithHash, updateProfile } from "@/lib/db";
 import { honeypotTripped, isDisposableEmail } from "@/lib/abuse";
 import { getStr, readJsonObject } from "@/lib/http";
 import { isLocale } from "@/lib/i18n";
@@ -101,17 +101,9 @@ export async function POST(req: Request) {
   void sendWelcomeEmail(email, locale, siteUrl());
 
   if (salonName) {
-    updateProfile(user.id, {
-      salonName,
-      city: "",
-      services: "",
-      specialties: "",
-      tone: "friendly",
-      bookingLink: "",
-      reviewLink: "",
-      audience: "",
-      offer: "",
-    });
+    // Merge, never wipe: a converted demo keeps city/services/links.
+    const existing = getProfile(user.id);
+    updateProfile(user.id, { ...existing, salonName });
   }
 
   const session = createSessionForUser(user.id);

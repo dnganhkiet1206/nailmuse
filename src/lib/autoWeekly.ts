@@ -190,8 +190,15 @@ export function assignWeeklyQueue(
 export interface QueueWeekResult {
   queued: number;
   igSkipped: number;
+  captionSkipped: number;
   autoApproved: boolean;
 }
+
+const CAPTION_LIMIT: Record<ConnectedAccount["channel"], number> = {
+  facebook_page: 5000,
+  instagram: 2200,
+  google_business: 1500,
+};
 
 /**
  * Queue saved posts onto the selected channels, one per day starting
@@ -215,20 +222,29 @@ export function queuePostsForAccounts(
       .filter((account) => !hasPublishJobFor(userId, post.id, account.id))
       .map((account) => ({ postIndex, account })),
   );
-  const mediaIds = listAvailablePublishMedia(userId, now.toISOString()).map((m) => m.id);
+  const mediaIds = listAvailablePublishMedia(userId, now.toISOString())
+    .filter((m) => m.mime === "image/jpeg")
+    .map((m) => m.id);
   const { assignments, igSkipped } = assignWeeklyQueue(combos, mediaIds);
   const autoApproved = rule.enabled && Boolean(rule.consentAt) && rule.autoApprove;
   let queued = 0;
+  let captionSkipped = 0;
   for (const { postIndex, account, mediaId } of assignments) {
     const post = posts[postIndex];
+    const body = [post.hook, captionWithTags(post.body, post.hashtags)]
+      .filter(Boolean)
+      .join("\n\n");
+    // Never queue a caption the channel will reject or silently truncate.
+    if (body.length > CAPTION_LIMIT[account.channel]) {
+      captionSkipped += 1;
+      continue;
+    }
     const when = zonedHourUtc(addDaysKey(startKey, postIndex), rule.hour, timeZone);
     createPublishJob(userId, {
       contentItemId: post.id,
       accountId: account.id,
       channel: account.channel,
-      body: [post.hook, captionWithTags(post.body, post.hashtags)]
-        .filter(Boolean)
-        .join("\n\n"),
+      body,
       mediaUrl: "",
       mediaId,
       scheduledAt: when.toISOString(),
@@ -242,7 +258,7 @@ export function queuePostsForAccounts(
     }
     queued += 1;
   }
-  return { queued, igSkipped, autoApproved };
+  return { queued, igSkipped, captionSkipped, autoApproved };
 }
 
 export interface WeeklyRunResult {
@@ -470,7 +486,8 @@ export async function processAutoWeekly(now: Date = new Date()): Promise<WeeklyC
     quotaReached: 0,
     noChannel: 0,
   };
-  for (const userId of listAutomationUserIds(5)) {
+  for (const userId of listAutomationUserIds(50)) {
+    if (summary.generated >= 5) break;
     summary.checked += 1;
     const result = await generateWeeklyForUser(userId, now).catch(
       (): WeeklyRunResult => ({ userId, status: "generation_failed", queued: 0, igSkipped: 0 }),

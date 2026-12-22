@@ -14,11 +14,11 @@ delete process.env.EMAIL_FROM;
 
 const db = await import("../src/lib/db.ts");
 
-test("give-get bonus math caps the referrer side", () => {
+test("give-get bonus math caps the total bonus as advertised", () => {
   assert.equal(referralBonusFor({ eligibleReferrals: 0, wasReferred: false }), 0);
   assert.equal(referralBonusFor({ eligibleReferrals: 1, wasReferred: false }), 5);
   assert.equal(referralBonusFor({ eligibleReferrals: 0, wasReferred: true }), 5);
-  assert.equal(referralBonusFor({ eligibleReferrals: 99, wasReferred: true }), 25);
+  assert.equal(referralBonusFor({ eligibleReferrals: 99, wasReferred: true }), 20);
   assert.equal(referralBonusFor({ eligibleReferrals: -3, wasReferred: false }), 0);
 });
 

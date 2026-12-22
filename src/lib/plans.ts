@@ -77,7 +77,11 @@ export function referralBonusFor(input: {
     Math.max(0, Math.trunc(input.eligibleReferrals)) *
       REFERRAL_BONUS_PER_SALON,
   );
-  return earned + (input.wasReferred ? REFERRAL_BONUS_PER_SALON : 0);
+  // The advertised cap is the total bonus, including the join bonus.
+  return Math.min(
+    REFERRAL_BONUS_CAP,
+    earned + (input.wasReferred ? REFERRAL_BONUS_PER_SALON : 0),
+  );
 }
 
 export function planName(plan: string): string {

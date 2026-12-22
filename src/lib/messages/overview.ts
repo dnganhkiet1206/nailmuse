@@ -19,7 +19,7 @@ const en = {
   openLibrary: "Open library",
   blank: {
     title: "Your week is a blank slate",
-    body: "Pick a goal — fill slow days, grow on Instagram, win clients back — and Polisha AI writes the posts around your services and prices.",
+    body: "Start with money: fill a slow day, win a client back, or ask for a Google review. Polisha writes it around your services and prices.",
     cta: "Write my posts",
   },
   copyCaption: "Copy caption",
@@ -84,7 +84,7 @@ const vi: OverviewDictionary = {
   openLibrary: "Mở thư viện",
   blank: {
     title: "Tuần này đang chờ bạn bắt đầu",
-    body: "Chọn một mục tiêu — lấp ngày vắng khách, phát triển Instagram, kéo khách cũ quay lại — Polisha AI sẽ viết bài dựa trên dịch vụ và giá của tiệm bạn.",
+    body: "Bắt đầu từ tiền: lấp ngày vắng, kéo khách cũ quay lại, hoặc xin đánh giá Google. Polisha viết theo dịch vụ và giá của tiệm bạn.",
     cta: "Viết bài đăng",
   },
   copyCaption: "Sao chép caption",

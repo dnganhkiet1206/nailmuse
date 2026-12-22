@@ -25,11 +25,11 @@ import WaitlistForm from "@/components/WaitlistForm";
 import { buildLandingJsonLd, jsonLdScript } from "@/lib/structured-data";
 
 const FEATURE_ICONS = [
-  CalendarIcon,
   MegaphoneIcon,
-  StarIcon,
   HeartIcon,
+  StarIcon,
   ClockIcon,
+  CalendarIcon,
   ImageIcon,
 ];
 
@@ -365,7 +365,7 @@ export default async function LandingPage({
                   ))}
                 </ul>
                 <Link
-                  href="/signup"
+                  href={plan.id === "free" ? "/signup" : `/signup?plan=${plan.id}`}
                   className={`mt-auto flex h-16 w-full items-center justify-center whitespace-normal rounded-full px-5 py-3 text-center text-sm font-bold leading-snug transition active:scale-[0.97] ${
                     plan.popular
                       ? "bg-gold text-plum hover:bg-white"

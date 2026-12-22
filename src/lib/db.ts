@@ -445,6 +445,10 @@ export function getUserById(id: number): User | null {
 export function convertGuestUser(userId: number, email: string, passwordHash: string, referredBy = 0): User {
   getDb().prepare("UPDATE users SET email=?, password_hash=?, plan='free', is_guest=0, email_verified_at='', referred_by=? WHERE id=? AND is_guest=1")
     .run(email, passwordHash, referredBy, userId);
+  // Demo limit (20) is higher than Free (7): never convert into a locked
+  // account. Reset this month's usage so the new owner starts fresh.
+  const month = new Date().toISOString().slice(0, 7);
+  getDb().prepare("DELETE FROM usage WHERE user_id = ? AND month = ?").run(userId, month);
   recordFunnelEvent(userId, "signup");
   return getUserById(userId)!;
 }
@@ -1336,6 +1340,16 @@ export function recordOutcome(userId: number, kind: OutcomeKind): void {
     .run(userId, kind, new Date().toISOString());
 }
 
+/** Undo the owner's most recent logged outcome (mistap protection). */
+export function undoLastOutcome(userId: number): boolean {
+  const row = getDb()
+    .prepare("SELECT id FROM outcome_events WHERE user_id = ? ORDER BY id DESC LIMIT 1")
+    .get(userId) as Row | undefined;
+  if (!row) return false;
+  getDb().prepare("DELETE FROM outcome_events WHERE id = ? AND user_id = ?").run(Number(row.id), userId);
+  return true;
+}
+
 export function getAvgTicketCents(userId: number): number {
   ensureProfile(userId);
   const row = getDb()
@@ -1882,9 +1896,9 @@ export function listAvailablePublishMedia(
   userId: number,
   nowIso: string,
   limit = 50,
-): { id: string; createdAt: string; expiresAt: string }[] {
+): { id: string; createdAt: string; expiresAt: string; mime: string }[] {
   const rows = getDb().prepare(
-    `SELECT id, created_at, expires_at FROM publish_media
+    `SELECT id, created_at, expires_at, mime FROM publish_media
      WHERE user_id = ? AND expires_at > ?
        AND NOT EXISTS (SELECT 1 FROM publish_jobs
          WHERE publish_jobs.media_id = publish_media.id
@@ -1895,6 +1909,7 @@ export function listAvailablePublishMedia(
     id: String(r.id),
     createdAt: String(r.created_at),
     expiresAt: String(r.expires_at),
+    mime: String(r.mime ?? ""),
   }));
 }
 
@@ -2007,7 +2022,7 @@ export function listAutomationUserIds(limit = 50): number[] {
     `SELECT r.user_id AS user_id FROM automation_rules r
      JOIN users u ON u.id = r.user_id
      WHERE r.enabled = 1 AND r.consent_at != '' AND u.is_guest = 0
-     ORDER BY r.user_id ASC LIMIT ?`,
+     ORDER BY COALESCE(r.last_weekly_at,'') ASC, r.user_id ASC LIMIT ?`,
   ).all(Math.min(200, Math.max(1, limit))) as Row[];
   return rows.map((r) => Number(r.user_id));
 }
@@ -2067,7 +2082,7 @@ export function hasPublishJobFor(userId: number, contentItemId: number, accountI
 export function listJobsNeedingConfirm(nowIso: string, horizonIso: string): (PublishJob & { userId: number })[] {
   const rows = getDb().prepare(
     `SELECT * FROM publish_jobs WHERE status='pending_approval' AND confirm_sent_at=''
-     AND scheduled_at != '' AND scheduled_at > ? AND scheduled_at <= ? ORDER BY id ASC LIMIT 20`,
+     AND scheduled_at != '' AND scheduled_at > ? AND scheduled_at <= ? ORDER BY scheduled_at ASC, id ASC LIMIT 100`,
   ).all(nowIso, horizonIso) as Row[];
   return rows.map((row) => ({ ...mapPublishJob(row), userId: Number(row.user_id) }));
 }

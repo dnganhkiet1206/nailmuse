@@ -36,7 +36,7 @@ export default async function SettingsPage({
   const isDemo = isDemoEmail(user.email);
   const locale = await getRequestLocale();
   const t = getSettingsDictionary(locale);
-  await processDuePublishJobs().catch(() => undefined);
+  await processDuePublishJobs(user.id).catch(() => undefined);
   const publishingState = {
     configured: { meta: Boolean(metaConfig()), google: Boolean(googleConfig()) },
     accounts: listConnectedAccounts(user.id),

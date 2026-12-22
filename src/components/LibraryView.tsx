@@ -67,6 +67,10 @@ function LibraryCard({
         setRegenError(apiErrorText(locale, data, t.card.regenerateFailed));
         return;
       }
+      if (data.unchanged) {
+        setRegenError(data.notice || t.card.regenerateFailed);
+        return;
+      }
       onRegenerated(data.item as ContentItem);
     } catch {
       setRegenError(c.errors.network);
