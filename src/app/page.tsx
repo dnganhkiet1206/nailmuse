@@ -6,6 +6,7 @@ import CountUp from "@/components/CountUp";
 import DemoButton from "@/components/DemoButton";
 import HtmlLang from "@/components/HtmlLang";
 import LandingLocaleSwitch from "@/components/LandingLocaleSwitch";
+import RevealObserver from "@/components/RevealObserver";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -87,6 +88,7 @@ export default async function LandingPage({
   return (
     <div className="landing-flow min-h-dvh text-ink">
       <HtmlLang lang={locale} />
+      <RevealObserver />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -140,14 +142,14 @@ export default async function LandingPage({
       <section className="relative overflow-hidden text-white">
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:pb-20 lg:pt-14">
           <div className="relative z-10 lg:col-span-7">
-            <h1 className="hero-title max-w-[13ch] font-display font-semibold">
+            <h1 className="hero-in hero-in-1 hero-title max-w-[13ch] font-display font-semibold">
               {t.hero.titleLead}{" "}
               <span className="text-gold">{t.hero.titleAccent}</span>.
             </h1>
-            <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-white/75 sm:mt-6 sm:text-lg">
+            <p className="hero-in hero-in-2 mt-5 max-w-lg text-[15px] leading-relaxed text-white/75 sm:mt-6 sm:text-lg">
               {t.hero.body}
             </p>
-            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
+            <div className="hero-in hero-in-3 mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
               <Link href="/signup" className="btn-primary btn-shine bg-gold px-6 py-3 text-base text-plum hover:bg-white">
                 {t.hero.cta}
                 <ArrowRightIcon className="h-4 w-4" />
@@ -157,7 +159,7 @@ export default async function LandingPage({
           </div>
 
           {/* Hero visual: salon photo with this week's posts card */}
-          <div className="relative mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
+          <div className="hero-in hero-in-4 relative mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
             <div className="overflow-hidden rounded-t-[10rem] rounded-b-2xl border border-gold/40 shadow-[0_32px_64px_-32px_rgba(23,19,16,0.55)]">
               <Image
                 src="/images/salon-hero.webp"
