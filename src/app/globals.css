@@ -364,7 +364,7 @@ input[type="datetime-local"], input[type="date"], input[type="time"] { color-sch
 .landing-flow {
   position: relative;
   isolation: isolate;
-  background: #160d12;
+  background: linear-gradient(180deg, #190e15 0%, #160d12 22%, #1c1118 48%, #160d12 72%, #1a0f16 100%);
 }
 .landing-flow::before {
   content: "";
@@ -372,14 +372,19 @@ input[type="datetime-local"], input[type="date"], input[type="time"] { color-sch
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  /* Aura tiles repeat every 150vh instead of spreading pools over the
+     whole page height: positioned by % of a ~6000px page, the pools sat
+     screens apart at low alpha, so a normal viewport looked flat (only
+     the compressed full-page screenshot showed them). A repeating tile
+     keeps a gold/rose pool in view at every scroll position, scrolls
+     naturally (no fixed layer, no Safari repaint cost), and the pools
+     fade to transparent before the tile seam. */
   background:
-    radial-gradient(72rem 34rem at 88% 1%, rgba(201, 164, 92, 0.20), transparent 62%),
-    radial-gradient(56rem 30rem at 4% 17%, rgba(176, 74, 99, 0.16), transparent 62%),
-    radial-gradient(64rem 32rem at 94% 37%, rgba(201, 164, 92, 0.12), transparent 62%),
-    radial-gradient(56rem 30rem at 6% 57%, rgba(176, 74, 99, 0.13), transparent 62%),
-    radial-gradient(64rem 32rem at 92% 77%, rgba(201, 164, 92, 0.11), transparent 62%),
-    radial-gradient(56rem 28rem at 10% 97%, rgba(176, 74, 99, 0.15), transparent 62%),
-    linear-gradient(180deg, #190e15 0%, #160d12 22%, #1c1118 48%, #160d12 72%, #1a0f16 100%);
+    radial-gradient(58rem 34rem at 92% 12%, rgba(201, 164, 92, 0.34), transparent 62%),
+    radial-gradient(50rem 30rem at 2% 52%, rgba(176, 74, 99, 0.30), transparent 62%),
+    radial-gradient(46rem 28rem at 98% 88%, rgba(201, 164, 92, 0.22), transparent 62%);
+  background-size: 100% 150vh;
+  background-repeat: repeat-y;
 }
 @media (min-width: 1024px) {
   .landing-flow::after {
