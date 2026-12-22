@@ -116,7 +116,7 @@ export default async function LandingPage({
           <div className="flex items-center gap-2">
             <LandingLocaleSwitch locale={locale} />
             {user ? (
-              <Link href="/app" className="btn-primary btn-sm">
+              <Link href="/app" className="btn-primary btn-sm bg-gold text-plum hover:bg-white">
                 {t.nav.openApp}
               </Link>
             ) : (
@@ -124,7 +124,7 @@ export default async function LandingPage({
                 <Link href="/login" className="btn-ghost btn-sm hidden text-white/70 hover:bg-white/10 hover:text-white sm:inline-flex">
                   {t.nav.logIn}
                 </Link>
-                <Link href="/signup" className="btn-primary btn-sm">
+                <Link href="/signup" className="btn-primary btn-sm bg-gold text-plum hover:bg-white">
                   {t.nav.startFree}
                 </Link>
               </>
@@ -527,7 +527,7 @@ export default async function LandingPage({
 
       {/* Sticky mobile CTA: one thumb, one tap, always reachable */}
       <div className="sticky-cta fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-[1.75rem] bg-plum/95 p-2 shadow-[0_20px_40px_-16px_rgba(22,13,18,0.65)] backdrop-blur sm:hidden">
-        <Link href="/signup" className="btn-primary min-h-14 w-full rounded-[1.35rem] bg-gold text-base text-plum hover:bg-white">
+        <Link href="/signup" className="btn-primary min-h-14 w-full rounded-full bg-gold text-base text-plum hover:bg-white">
           {locale === "vi" ? "Dùng thử miễn phí 14 ngày" : "Start 14-day free trial"}
         </Link>
       </div>

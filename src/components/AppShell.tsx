@@ -42,22 +42,22 @@ export function BrandMark({ light = false }: { light?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <span
-        className={`flex h-10 w-10 items-center justify-center rounded-xl shadow-sm ${
+        className={`flex h-11 w-11 items-center justify-center rounded-full shadow-[0_10px_24px_-10px_rgba(201,164,92,0.65)] ${
           light
-            ? "bg-white/15 text-white ring-1 ring-white/25"
-            : "bg-plum text-white ring-1 ring-gold/40"
+            ? "bg-gradient-to-b from-white/20 to-white/5 text-white ring-1 ring-gold/50"
+            : "bg-plum text-white ring-1 ring-gold/50"
         }`}
       >
         <LogoMark className="h-7 w-7" />
       </span>
       <span
-        className={`text-[21px] font-semibold leading-none tracking-tight ${
+        className={`font-display text-[26px] font-semibold leading-none tracking-[-0.01em] ${
           light ? "text-white" : "text-ink"
         }`}
       >
         Polisha
         <span
-          className={`ml-1.5 align-middle text-[13px] font-bold tracking-[0.18em] ${
+          className={`ml-2 align-middle font-sans text-[11px] font-bold tracking-[0.28em] ${
             light ? "text-gold" : "text-rose-dark"
           }`}
         >
