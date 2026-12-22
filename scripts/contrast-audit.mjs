@@ -17,7 +17,7 @@ const PUBLIC = [
   '/free-january-rebooking-text-generator', '/free-valentine-nail-booking-text-generator',
   '/free-win-back-client-text-generator', '/free-cancellation-waitlist-text-generator',
   '/free-missed-call-text-back-generator',
-  '/free-appointment-confirmation-text-generator',
+  '/free-appointment-confirmation-text-generator', '/free-birthday-text-generator',
   '/empty-chair-calculator', '/login', '/signup', '/forgot-password',
   '/privacy', '/terms', '/polisha-vs-booking-software', '/polisha-vs-fresha',
   '/polisha-vs-glossgenius', '/polisha-vs-vagaro', '/polisha-vs-benadep',

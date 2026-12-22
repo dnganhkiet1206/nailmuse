@@ -66,6 +66,12 @@ const TOOLS = [
     body: "Cut no-shows without deposits: confirm the day before, nudge the morning of, win her back warmly if she misses.",
   },
   {
+    href: "/free-birthday-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Birthday texts",
+    body: "Book her birthday set: text the week before with a small treat and two real times — plus a warm belated note.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",
