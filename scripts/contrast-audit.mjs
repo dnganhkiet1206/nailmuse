@@ -16,6 +16,7 @@ const PUBLIC = [
   '/free-google-review-reply-generator', '/free-google-business-profile-post-generator',
   '/free-january-rebooking-text-generator', '/free-valentine-nail-booking-text-generator',
   '/free-win-back-client-text-generator', '/free-cancellation-waitlist-text-generator',
+  '/free-missed-call-text-back-generator',
   '/empty-chair-calculator', '/login', '/signup', '/forgot-password',
   '/privacy', '/terms', '/polisha-vs-booking-software', '/polisha-vs-fresha',
   '/polisha-vs-glossgenius', '/polisha-vs-vagaro', '/nail-salon-marketing',
@@ -25,7 +26,8 @@ const APP = ['/app', '/app/create', '/app/campaigns', '/app/reviews', '/app/rebo
 
 const chrome = spawn(CHROME, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
-  '--remote-debugging-port=9231', '--window-size=1440,1000', 'about:blank',
+  '--remote-debugging-port=9231', '--window-size=1440,1000',
+  '--user-data-dir=/tmp/polisha-contrast-chrome', 'about:blank',
 ], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 await sleep(2500);

@@ -55,6 +55,11 @@ const TOOLS = [
     body: "Fill a cancelled chair fast: waitlist texts for the slot that just opened and the last call.",
   },
   {
+    href: "/free-missed-call-text-back-generator",
+    title: "Missed-call text-backs",
+    body: "Save the booking when nobody can answer: text-backs for missed, after-hours and next-morning calls.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",
