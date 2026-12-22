@@ -15,10 +15,9 @@ export function buildLandingJsonLd(
   locale: "en" | "vi",
   faqItems: FaqItem[],
   description = "AI marketing assistant for US nail salons: social posts, promos, review requests and client win-backs in seconds.",
-): Record<string, unknown>[] {
+): Record<string, unknown> {
   const url = siteUrl();
   const app = {
-    "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: "Polisha AI",
     url,
@@ -43,7 +42,6 @@ export function buildLandingJsonLd(
     })),
   };
   const faq = {
-    "@context": "https://schema.org",
     "@type": "FAQPage",
     inLanguage: locale === "vi" ? "vi" : "en",
     mainEntity: faqItems.map((item) => ({
@@ -53,7 +51,6 @@ export function buildLandingJsonLd(
     })),
   };
   const org = {
-    "@context": "https://schema.org",
     "@type": "Organization",
     name: "Polisha AI",
     url,
@@ -61,13 +58,16 @@ export function buildLandingJsonLd(
     description,
   };
   const site = {
-    "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Polisha AI",
     url,
     inLanguage: ["en", "vi"],
   };
-  return [app, faq, org, site];
+  // One @graph object, not a top-level array: some structured-data parsers
+  // (Safari extensions/dev overlays) walk every node and call
+  // node["@context"].toLowerCase(), crashing on array items / nested nodes
+  // without their own @context. A single root @context is canonical JSON-LD.
+  return { "@context": "https://schema.org", "@graph": [app, faq, org, site] };
 }
 
 /** JSON safe to inline in a <script> tag (no </script> breakout). */

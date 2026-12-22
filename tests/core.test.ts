@@ -129,10 +129,15 @@ import { buildLandingJsonLd, jsonLdScript } from "../src/lib/structured-data.ts"
 
 test("landing JSON-LD mirrors plan prices and FAQ, escapes script breakout", () => {
   const faq = [{ q: "Giá?</script>", a: "Rẻ <b>thật</b>" }];
-  const [app, faqPage] = buildLandingJsonLd("vi", faq) as [
-    { inLanguage: string; offers: { name: string; price: string }[] },
-    { mainEntity: { name: string; acceptedAnswer: { text: string } }[] },
-  ];
+  const graph = buildLandingJsonLd("vi", faq) as {
+    "@context": string;
+    "@graph": [
+      { inLanguage: string; offers: { name: string; price: string }[] },
+      { mainEntity: { name: string; acceptedAnswer: { text: string } }[] },
+    ];
+  };
+  assert.equal(graph["@context"], "https://schema.org");
+  const [app, faqPage] = graph["@graph"];
   assert.equal(app.inLanguage, "vi");
   assert.deepEqual(
     app.offers.map((o) => [o.name, o.price]),
