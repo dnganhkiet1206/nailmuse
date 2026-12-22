@@ -11,6 +11,7 @@ import {
   listJobsNeedingConfirm,
   markConfirmSent,
   reclaimStuckPublishJobs,
+  recordFunnelEvent,
   updatePublishJob,
 } from "./db";
 import { processAutoWeekly } from "./autoWeekly";
@@ -44,6 +45,7 @@ export async function approvePublishJob(
   if (!job) return null;
   if (job.status !== "pending_approval" && job.status !== "failed") return job;
   updatePublishJob(jobId, { status: "approved", error: "", attempts: 0 });
+  recordFunnelEvent(userId, "publish_approved");
   const approved = getPublishJob(userId, jobId) as PublishJob;
   if (isDue(approved)) {
     await runPublishJob(userId, approved);

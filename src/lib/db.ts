@@ -189,6 +189,20 @@ function openDb(): DatabaseSync {
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS outcome_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_outcomes_user ON outcome_events(user_id, created_at);
+    CREATE TABLE IF NOT EXISTS funnel_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      event TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_funnel_event ON funnel_events(event, user_id);
   `);
 
   const jobColumns = db.prepare("PRAGMA table_info(publish_jobs)").all() as Row[];
@@ -303,6 +317,11 @@ function openDb(): DatabaseSync {
       "ALTER TABLE profiles ADD COLUMN review_link TEXT NOT NULL DEFAULT '';",
     );
   }
+  if (!profileColumns.some((col) => col.name === "avg_ticket_cents")) {
+    db.exec(
+      "ALTER TABLE profiles ADD COLUMN avg_ticket_cents INTEGER NOT NULL DEFAULT 0;",
+    );
+  }
   const contentColumns = db
     .prepare("PRAGMA table_info(content_items)")
     .all() as Row[];
@@ -340,6 +359,25 @@ export function getDb(): DatabaseSync {
 }
 
 type Row = Record<string, unknown>;
+
+export type FunnelEvent =
+  | "signup"
+  | "activated"
+  | "content_created"
+  | "channel_connected"
+  | "publish_approved"
+  | "upgraded";
+
+/** Internal funnel analytics: event name + user id only, never leaves the server. */
+export function recordFunnelEvent(userId: number, event: FunnelEvent): void {
+  try {
+    getDb()
+      .prepare("INSERT INTO funnel_events (user_id, event, created_at) VALUES (?, ?, ?)")
+      .run(userId, event, new Date().toISOString());
+  } catch {
+    // Analytics must never break the user flow.
+  }
+}
 
 function mapUser(row: Row): User {
   return {
@@ -381,6 +419,7 @@ export function createUser(
     .run(email, passwordHash, plan, isGuest ? 1 : 0, isGuest ? now : "", now, referredBy);
   const id = Number(info.lastInsertRowid);
   ensureProfile(id);
+  if (!isGuest) recordFunnelEvent(id, "signup");
   return { id, email, plan, isGuest, emailVerified: isGuest, createdAt: now };
 }
 
@@ -406,6 +445,7 @@ export function getUserById(id: number): User | null {
 export function convertGuestUser(userId: number, email: string, passwordHash: string, referredBy = 0): User {
   getDb().prepare("UPDATE users SET email=?, password_hash=?, plan='free', is_guest=0, email_verified_at='', referred_by=? WHERE id=? AND is_guest=1")
     .run(email, passwordHash, referredBy, userId);
+  recordFunnelEvent(userId, "signup");
   return getUserById(userId)!;
 }
 export function updateUserPlan(userId: number, plan: string): void {
@@ -616,6 +656,11 @@ export function insertContent(userId: number, item: NewContent): ContentItem {
   const row = db
     .prepare("SELECT * FROM content_items WHERE id = ?")
     .get(id) as Row;
+  const total = Number(
+    (db.prepare("SELECT COUNT(*) n FROM content_items WHERE user_id = ?").get(userId) as Row).n,
+  );
+  recordFunnelEvent(userId, "content_created");
+  if (total === 1) recordFunnelEvent(userId, "activated");
   return mapContent(row);
 }
 
@@ -1153,6 +1198,7 @@ export function applySubscription(
        stripe_subscription_id = ? WHERE id = ?`,
     )
     .run(plan, customerId, subscriptionId, userId);
+  if (plan === "starter" || plan === "pro") recordFunnelEvent(userId, "upgraded");
 }
 
 export function findUserIdByStripeCustomer(customerId: string): number | null {
@@ -1213,6 +1259,7 @@ export interface AdminStats {
   content: { total: number; used: number; byKind: Record<string, number>; feedback: Record<string, number>; created7d: number };
   usageThisMonth: number;
   waitlist: number;
+  funnel: { step: string; users: number; conversionFromPrevious: number | null }[];
 }
 
 export function adminStats(): AdminStats {
@@ -1262,6 +1309,84 @@ export function adminStats(): AdminStats {
       month,
     ),
     waitlist: one("SELECT COUNT(*) n FROM waitlist"),
+    funnel: (() => {
+      const steps = ["signup", "activated", "content_created", "channel_connected", "publish_approved", "upgraded"];
+      let previous: number | null = null;
+      return steps.map((step) => {
+        const users = one(
+          "SELECT COUNT(DISTINCT user_id) n FROM funnel_events WHERE event = ?",
+          step,
+        );
+        const conversionFromPrevious =
+          previous === null || previous === 0 ? null : Math.round((users / previous) * 1000) / 10;
+        previous = users;
+        return { step, users, conversionFromPrevious };
+      });
+    })(),
+  };
+}
+
+// ---------- Money report (owner-facing results) ----------
+
+export type OutcomeKind = "chair_filled" | "client_returned" | "review_received";
+
+export function recordOutcome(userId: number, kind: OutcomeKind): void {
+  getDb()
+    .prepare("INSERT INTO outcome_events (user_id, kind, created_at) VALUES (?, ?, ?)")
+    .run(userId, kind, new Date().toISOString());
+}
+
+export function getAvgTicketCents(userId: number): number {
+  ensureProfile(userId);
+  const row = getDb()
+    .prepare("SELECT avg_ticket_cents FROM profiles WHERE user_id = ?")
+    .get(userId) as Row;
+  return Number(row.avg_ticket_cents ?? 0);
+}
+
+export function setAvgTicketCents(userId: number, cents: number): void {
+  ensureProfile(userId);
+  getDb()
+    .prepare("UPDATE profiles SET avg_ticket_cents = ? WHERE user_id = ?")
+    .run(Math.max(0, Math.min(cents, 100_000_00)), userId);
+}
+
+export interface MoneyReport {
+  days: number;
+  postsPublished: number;
+  chairsFilled: number;
+  clientsReturned: number;
+  reviewsReceived: number;
+  avgTicketCents: number;
+  estimatedKeptCents: number;
+}
+
+export function moneyReport(userId: number, days: number): MoneyReport {
+  const db = getDb();
+  const since = new Date(Date.now() - days * 86400_000).toISOString();
+  const one = (sql: string, ...args: (string | number)[]) =>
+    Number((db.prepare(sql).get(...args) as Row).n);
+  const postsPublished = one(
+    "SELECT COUNT(*) n FROM publish_jobs WHERE user_id = ? AND status = 'published' AND published_at >= ?",
+    userId, since,
+  );
+  const outcome = (kind: OutcomeKind) =>
+    one(
+      "SELECT COUNT(*) n FROM outcome_events WHERE user_id = ? AND kind = ? AND created_at >= ?",
+      userId, kind, since,
+    );
+  const chairsFilled = outcome("chair_filled");
+  const clientsReturned = outcome("client_returned");
+  const reviewsReceived = outcome("review_received");
+  const avgTicketCents = getAvgTicketCents(userId);
+  return {
+    days,
+    postsPublished,
+    chairsFilled,
+    clientsReturned,
+    reviewsReceived,
+    avgTicketCents,
+    estimatedKeptCents: (chairsFilled + clientsReturned) * avgTicketCents,
   };
 }
 
@@ -1566,6 +1691,7 @@ export function upsertConnectedAccount(
       "SELECT * FROM connected_accounts WHERE user_id = ? AND channel = ? AND external_id = ?",
     )
     .get(userId, input.channel, input.externalId) as Row;
+  recordFunnelEvent(userId, "channel_connected");
   return mapConnectedAccount(row);
 }
 
@@ -1928,6 +2054,7 @@ export function recordWeeklyResult(
 export function approveAllPendingJobs(userId: number): number {
   const info = getDb().prepare("UPDATE publish_jobs SET status='approved', updated_at=? WHERE user_id=? AND status='pending_approval'")
     .run(new Date().toISOString(), userId);
+  if (Number(info.changes) > 0) recordFunnelEvent(userId, "publish_approved");
   return Number(info.changes);
 }
 export function hasPublishJobFor(userId: number, contentItemId: number, accountId: number): boolean {
