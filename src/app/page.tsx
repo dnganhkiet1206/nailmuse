@@ -152,13 +152,6 @@ export default async function LandingPage({
               </Link>
               <DemoButton label={t.hero.demo} />
             </div>
-            <ul className="mt-5 flex flex-wrap gap-2 text-[13px] text-white/80">
-              {t.hero.bullets.map((bullet) => (
-                <li key={bullet} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5">
-                  <CheckIcon className="h-4 w-4 text-gold" /> {bullet}
-                </li>
-              ))}
-            </ul>
           </div>
 
           {/* Hero visual: salon photo with this week's posts card */}
@@ -200,40 +193,10 @@ export default async function LandingPage({
                   #nails #gelmanicure #nailinspo #austin
                 </p>
               </article>
-              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4">
-                <div>
-                  <p className="meta-line">SMS · Slow-day filler</p>
-                  <p className="mt-1 text-sm font-medium leading-snug">
-                    “Open chairs Tuesday &amp; Wednesday — 20% off your first
-                    visit.”
-                  </p>
-                </div>
-                <div>
-                  <p className="meta-line">Review request</p>
-                  <p className="mt-1 text-sm font-medium leading-snug">
-                    “Loved your nails? Would you leave us a quick Google
-                    review?”
-                  </p>
-                </div>
-              </div>
             </div>
           </div>
         </div>
       </section>
-
-      <div className="overflow-hidden border-y border-gold/30 bg-plum py-3 text-white" aria-hidden="true">
-        <div className="marquee-track flex w-max gap-8 whitespace-nowrap font-display text-lg">
-          {Array.from({ length: 2 }).map((_, half) => (
-            <span key={half} className="flex gap-8">
-              {["Fill empty chairs", "Bring clients back", "Photo → caption", "Google reviews", "First-visit follow-up", "Seasonal posts"].map((word) => (
-                <span key={word} className="flex items-center gap-8">
-                  {word} <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                </span>
-              ))}
-            </span>
-          ))}
-        </div>
-      </div>
 
       {/* Positioning strip */}
       <section className="border-t border-line bg-white/70">
@@ -344,21 +307,6 @@ export default async function LandingPage({
                 natural window light.
               </p>
             </div>
-            <div className="rounded-2xl bg-white p-5 text-ink">
-              <p className="meta-line">Campaign · SMS · Slow-day filler</p>
-              <p className="mt-2 font-semibold">
-                Midweek openings
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                Luxe Nails &amp; Spa: we have open chairs this Tuesday &amp;
-                Wednesday — 20% off your first visit. Book:
-                luxenails.example.com/book Reply STOP to opt out.
-              </p>
-              <p className="mt-3 text-xs font-medium text-rose-dark">
-                Tip: send Monday morning so clients can plan their week around
-                it.
-              </p>
-            </div>
             </div>
           </div>
         </div>
@@ -379,9 +327,9 @@ export default async function LandingPage({
             {PLANS.map((plan) => (
               <div
                 key={plan.id}
-                className={`relative rounded-2xl border p-6 ${
+                className={`reveal relative flex h-full flex-col rounded-2xl border p-6 transition duration-300 ease-[var(--ease-out)] hover:-translate-y-1 ${
                   plan.popular
-                    ? "border-plum bg-plum text-white shadow-[0_24px_48px_-24px_rgba(71,35,58,0.6)] md:-my-4 md:py-10"
+                    ? "border-gold bg-plum text-white shadow-[0_24px_48px_-24px_rgba(71,35,58,0.6)]"
                     : "border-line bg-white"
                 }`}
               >
@@ -400,14 +348,16 @@ export default async function LandingPage({
                     {t.pricing.perMonth}
                   </span>
                 </p>
-                {plan.price > 0 && (
-                  <p className={`mt-2 text-sm font-semibold ${plan.popular ? "text-gold" : "text-rose-dark"}`}>
-                    {locale === "vi"
+                <p className={`mt-2 min-h-10 text-sm font-semibold ${plan.popular ? "text-gold" : "text-rose-dark"}`}>
+                  {plan.price > 0
+                    ? locale === "vi"
                       ? "Dùng thử miễn phí 14 ngày · hủy bất cứ lúc nào"
-                      : "14-day free trial · cancel anytime"}
-                  </p>
-                )}
-                <ul className="mt-6 space-y-2.5 text-sm">
+                      : "14-day free trial · cancel anytime"
+                    : locale === "vi"
+                      ? "Miễn phí mãi mãi · không cần thẻ"
+                      : "Free forever · no card needed"}
+                </p>
+                <ul className="mb-7 mt-6 space-y-2.5 text-sm">
                   {(t.pricing.plans[plan.id]?.features ?? plan.features).map((feature) => (
                     <li key={feature} className="flex items-start gap-2">
                       <CheckIcon className={`mt-0.5 h-4 w-4 shrink-0 ${plan.popular ? "text-gold" : "text-rose-dark"}`} />
@@ -417,10 +367,10 @@ export default async function LandingPage({
                 </ul>
                 <Link
                   href="/signup"
-                  className={`mt-7 w-full ${
+                  className={`mt-auto flex h-16 w-full items-center justify-center whitespace-normal rounded-full px-5 py-3 text-center text-sm font-bold leading-snug transition active:scale-[0.97] ${
                     plan.popular
-                      ? "btn bg-gold text-plum hover:bg-white"
-                      : "btn-secondary"
+                      ? "bg-gold text-plum hover:bg-white"
+                      : "border border-line bg-white text-ink hover:border-gold"
                   }`}
                 >
                   {plan.id === "free"
