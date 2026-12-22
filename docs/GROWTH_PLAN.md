@@ -96,3 +96,12 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   xác nhận YES, sáng hôm đó nhắc nhẹ, lỡ hẹn thì kéo lại ấm áp không phí/
   không guilt) + campaign trong app `appointment_confirmation` (template +
   luật AI chống bịa giờ/dịch vụ, cấm cọc/phí no-show), dẫn về waitlist/trial.
+- Birthday text free tool (22/12/2026): nghiên cứu web/social cùng ngày —
+  tin sinh nhật là campaign salon được chuộc cao nhất, thắng bằng gửi
+  trước 5–7 ngày (không gửi đúng ngày khi lịch đã chốt) + quà nhỏ tại ghế
+  thay giảm giá đại trà + 2 giờ thật; khách sinh nhật hay rủ bạn đi cùng.
+  Đã thêm free tool evergreen `/free-birthday-text-generator` (3 khoảnh
+  khắc: tuần trước đặt set sinh nhật, tuần sinh nhật, chúc muộn ấm áp vẫn
+  chốt ghế; quà do chủ tiệm tự ghi, không bịa giảm giá, không gift card/
+  trả trước), phô diễn campaign birthday trả phí trong app, dẫn về
+  waitlist/trial.

@@ -15,6 +15,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/free-cancellation-waitlist-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-missed-call-text-back-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-appointment-confirmation-text-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-birthday-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/polisha-vs-booking-software", priority: 0.9, changeFrequency: "monthly" },
   { path: "/polisha-vs-glossgenius", priority: 0.9, changeFrequency: "monthly" },
   { path: "/polisha-vs-fresha", priority: 0.9, changeFrequency: "monthly" },
