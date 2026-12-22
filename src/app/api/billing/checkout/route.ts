@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getBillingInfo, hasUsedTrial, setStripeCustomer } from "@/lib/db";
+import { randomUUID } from "node:crypto";
+import {
+  attachCheckoutSession,
+  claimCheckoutReservation,
+  getBillingInfo,
+  hasUsedTrial,
+  releaseCheckoutReservation,
+  setStripeCustomer,
+} from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import { siteUrl } from "@/lib/site";
@@ -73,23 +81,50 @@ export async function POST(req: Request) {
       { status: 409 },
     );
   }
+  // Claim the single active checkout slot BEFORE calling Stripe, so two
+  // concurrent checkouts (double-tap, two tabs) cannot mint two sessions
+  // / two subscriptions. The reservation id is the Stripe idempotency
+  // key; an uncertain outcome keeps the slot until the session expires.
+  const trialPeriodDays = hasUsedTrial(user.id, user.email) ? 0 : trialDays();
+  const expiresAtSec = Math.floor(Date.now() / 1000) + 31 * 60;
+  const { reservation, conflict } = claimCheckoutReservation({
+    id: randomUUID(),
+    userId: user.id,
+    plan,
+    priceId,
+    trialDays: trialPeriodDays,
+    expiresAt: new Date(expiresAtSec * 1000).toISOString(),
+  });
+  if (conflict) {
+    return NextResponse.json(
+      {
+        error: "checkout_in_progress",
+        message:
+          "A checkout is already open for this account. Finish it or wait a few minutes and try again.",
+      },
+      { status: 409 },
+    );
+  }
+
   let customerId = billing?.stripeCustomerId || "";
   if (!customerId) {
-    const created = await createStripeCustomer(user.email, user.id);
-    if (!created) {
+    const created = await createStripeCustomer(user.email, user.id, reservation.id);
+    if (!created.customerId) {
+      if (created.outcome === "rejected") releaseCheckoutReservation(reservation.id);
       return NextResponse.json(
         { error: "billing_error", message: "Could not start checkout. Try again." },
         { status: 502 },
       );
     }
-    customerId = created;
-    setStripeCustomer(user.id, customerId);
+    customerId = created.customerId;
+    // CAS: if a concurrent flow already stored a customer, keep that one
+    // as canonical (this reservation still references its own below).
+    if (!setStripeCustomer(user.id, customerId)) {
+      customerId = getBillingInfo(user.id)?.stripeCustomerId || customerId;
+    }
   }
 
-  // The 14-day trial is once per account and once per email identity:
-  // after cancelling, subscribing again bills immediately.
-  const trialPeriodDays = hasUsedTrial(user.id, user.email) ? 0 : trialDays();
-  const url = await createCheckoutSession({
+  const session = await createCheckoutSession({
     customerId,
     priceId,
     userId: user.id,
@@ -97,12 +132,23 @@ export async function POST(req: Request) {
     successUrl: `${siteUrl()}/app/settings?billing=success`,
     cancelUrl: `${siteUrl()}/app/settings?billing=cancelled`,
     trialPeriodDays,
+    reservationId: reservation.id,
+    expiresAt: expiresAtSec,
   });
-  if (!url) {
+  if (!session.url || !session.sessionId) {
+    // Definitive rejection frees the slot; uncertain keeps it (the
+    // session may exist and be payable) until expiry/webhook.
+    if (session.outcome === "rejected") releaseCheckoutReservation(reservation.id);
     return NextResponse.json(
       { error: "billing_error", message: "Could not start checkout. Try again." },
       { status: 502 },
     );
   }
-  return NextResponse.json({ ok: true, url, trialDays: trialPeriodDays });
+  attachCheckoutSession(
+    reservation.id,
+    customerId,
+    session.sessionId,
+    new Date(session.expiresAt * 1000).toISOString(),
+  );
+  return NextResponse.json({ ok: true, url: session.url, trialDays: trialPeriodDays });
 }

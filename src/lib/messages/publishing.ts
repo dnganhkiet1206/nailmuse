@@ -38,6 +38,8 @@ const en = {
   postedAt: (when: string) => `Posted: ${when}`,
   connectResult: {
     ok: "Account connected. You can now approve posts to publish directly.",
+    select:
+      "Almost there — pick exactly which channels Polisha may post to below. Nothing is connected until you confirm.",
     not_configured:
       "That connection is not configured yet — no account was connected.",
     demo: "Demo workspaces cannot connect real accounts.",
@@ -114,6 +116,8 @@ const vi: PublishingDictionary = {
   postedAt: (when: string) => `Đã đăng: ${when}`,
   connectResult: {
     ok: "Đã kết nối tài khoản. Giờ bạn có thể duyệt bài để đăng trực tiếp.",
+    select:
+      "Sắp xong — chọn đúng kênh Polisha được đăng ở dưới. Chưa xác nhận thì chưa kênh nào được kết nối.",
     not_configured: "Kết nối đó chưa được cấu hình — chưa có tài khoản nào được kết nối.",
     demo: "Không gian demo không kết nối được tài khoản thật.",
     state_mismatch: "Liên kết kết nối đã hết hạn. Vui lòng kết nối lại.",

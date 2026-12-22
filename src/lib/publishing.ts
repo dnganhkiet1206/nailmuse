@@ -38,10 +38,21 @@ export interface ConnectedAccount {
   externalId: string;
   displayName: string;
   scopes: string;
-  status: "connected" | "revoked" | "error";
+  status: "connected" | "pending_selection" | "revoked" | "error";
+  /** OAuth grant this channel came from; channels of one grant share fate. */
+  grantId: string;
   createdAt: string;
   updatedAt: string;
+  /** Pending-selection expiry (ISO); "" once connected. */
+  selectionExpiresAt: string;
 }
+
+export type PublishPhase =
+  | ""
+  | "claimed"
+  | "container_created"
+  | "publish_requested"
+  | "done";
 
 export interface PublishJob {
   id: number;
@@ -59,6 +70,9 @@ export interface PublishJob {
   publishedAt: string;
   attempts: number;
   mediaId: string;
+  providerCreationId: string;
+  publishPhase: PublishPhase;
+  leaseExpiresAt: string;
 }
 
 /** Retry policy: transient failures retry with backoff, then fail visibly. */
@@ -74,6 +88,33 @@ export function isRetryableKind(kind: string): boolean {
 }
 export function isUncertainKind(kind: string): boolean {
   return kind === "network" || kind === "provider_error";
+}
+
+/**
+ * Failure taxonomy. Only "rejected" proves the provider did not post;
+ * "retryable" is an explicit rate-limit rejection; everything else that
+ * could have reached the provider is "uncertain" and never auto-retried.
+ */
+export type PublishOutcome = "rejected" | "retryable" | "uncertain";
+export function outcomeForKind(kind: string): PublishOutcome {
+  if (kind === "rate_limited" || kind === "container_pending") return "retryable";
+  if (
+    kind === "auth_expired" ||
+    kind === "media_required" ||
+    kind === "not_configured" ||
+    kind === "no_accounts" ||
+    kind === "container_error"
+  )
+    return "rejected";
+  return "uncertain";
+}
+
+/** HMAC fingerprint of a provider token: groups channels by grant token
+ * without storing/comparing ciphertext (IV makes ciphertexts differ). */
+export function tokenFingerprint(token: string): string {
+  return createHmac("sha256", stateSecret() || "polisha-token-fp")
+    .update(token)
+    .digest("hex");
 }
 
 /** Signed, expiring public media URL so Meta can fetch an uploaded photo. */
@@ -266,9 +307,23 @@ export type FetchLike = typeof fetch;
 
 export class PublishError extends Error {
   code: string;
-  constructor(code: string, message: string) {
+  /** Which step failed: token|discover|container|poll|publish|revoke. */
+  stage: string;
+  outcome: PublishOutcome;
+  constructor(code: string, message: string, stage = "publish") {
     super(message);
     this.code = code;
+    this.stage = stage;
+    // A failure before the publish request was sent (container creation,
+    // polling, token refresh) cannot have posted anything: a 5xx/network
+    // error there is a plain rejection, safe to retry. Only failures at
+    // the publish step itself are uncertain.
+    this.outcome =
+      stage !== "publish" && outcomeForKind(code) === "uncertain"
+        ? "rejected"
+        : outcomeForKind(code);
+    // Rate limiting is retryable at any stage (explicit rejection).
+    if (code === "rate_limited" || code === "container_pending") this.outcome = "retryable";
   }
 }
 
@@ -276,12 +331,13 @@ async function providerJson(
   fetchFn: FetchLike,
   url: string,
   init: RequestInit,
+  stage = "publish",
 ): Promise<Record<string, unknown>> {
   let res: Response;
   try {
     res = await fetchFn(url, { ...init, signal: init.signal ?? AbortSignal.timeout(30_000) });
   } catch {
-    throw new PublishError("network", "Could not reach the publishing provider.");
+    throw new PublishError("network", "Could not reach the publishing provider.", stage);
   }
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
@@ -297,6 +353,7 @@ async function providerJson(
         : res.status === 429
           ? "The provider is rate-limiting posts. We will retry shortly."
           : "The provider rejected the post. Please try again.",
+      stage,
     );
   }
   return data;
@@ -323,7 +380,7 @@ export async function exchangeMetaCode(
   tokenUrl.searchParams.set("client_secret", cfg.clientSecret);
   tokenUrl.searchParams.set("redirect_uri", redirectUri);
   tokenUrl.searchParams.set("code", code);
-  const short = await providerJson(fetchFn, tokenUrl.toString(), { method: "GET" });
+  const short = await providerJson(fetchFn, tokenUrl.toString(), { method: "GET" }, "token");
   const shortToken = String(short.access_token ?? "");
   if (!shortToken) throw new PublishError("auth_expired", "Meta did not return a token.");
 
@@ -333,13 +390,14 @@ export async function exchangeMetaCode(
   longUrl.searchParams.set("client_id", cfg.clientId);
   longUrl.searchParams.set("client_secret", cfg.clientSecret);
   longUrl.searchParams.set("fb_exchange_token", shortToken);
-  const long = await providerJson(fetchFn, longUrl.toString(), { method: "GET" });
+  const long = await providerJson(fetchFn, longUrl.toString(), { method: "GET" }, "token");
   const userToken = String(long.access_token ?? shortToken);
 
   const pages = await providerJson(
     fetchFn,
     `${META_GRAPH}/me/accounts?fields=id,name,access_token,instagram_business_account{id,username}&limit=50`,
     { headers: { Authorization: `Bearer ${userToken}` } },
+    "discover",
   );
   const rows = Array.isArray(pages.data) ? pages.data : [];
   const found: DiscoveredAccount[] = [];
@@ -403,6 +461,7 @@ export async function exchangeGoogleCode(
     fetchFn,
     "https://mybusinessaccountmanagement.googleapis.com/v1/accounts",
     { headers: { Authorization: `Bearer ${accessToken}` } },
+    "discover",
   );
   const accountRows = Array.isArray(accounts.accounts) ? accounts.accounts : [];
   const found: DiscoveredAccount[] = [];
@@ -450,7 +509,7 @@ async function googleAccessToken(stored: string, fetchFn: FetchLike): Promise<st
       client_secret: cfg.clientSecret,
       grant_type: "refresh_token",
     }).toString(),
-  });
+  }, "token");
   const access = String(data.access_token ?? "");
   if (!access) throw new PublishError("auth_expired", "The connection expired. Please reconnect.");
   return access;
@@ -463,6 +522,30 @@ export interface PublishInput {
   body: string;
   mediaUrl?: string;
   linkUrl?: string;
+  /** Persisted IG container from a previous attempt (resume, never dup). */
+  resumeCreationId?: string;
+  resumePhase?: PublishPhase;
+  /** Called as soon as a container exists / publish is about to be sent,
+   * so the runner can persist phase under its lease BEFORE the next call. */
+  onPhase?: (phase: PublishPhase, creationId: string) => void;
+  /** Lease heartbeat while polling a container. */
+  onHeartbeat?: () => void;
+  pollDelayMs?: number;
+}
+
+async function igContainerStatus(
+  input: PublishInput,
+  creationId: string,
+  fetchFn: FetchLike,
+): Promise<string> {
+  const status = await providerJson(
+    fetchFn,
+    `${META_GRAPH}/${encodeURIComponent(creationId)}?fields=status_code`,
+    { headers: { Authorization: `Bearer ${input.token}` } },
+    "poll",
+  );
+  // No status_code is NOT "finished": unknown state must never publish.
+  return typeof status.status_code === "string" ? status.status_code : "";
 }
 
 export async function publishToProvider(
@@ -475,6 +558,7 @@ export async function publishToProvider(
       ? new URLSearchParams({ url: input.mediaUrl, caption: input.body })
       : new URLSearchParams({ message: input.body });
     if (!input.mediaUrl && input.linkUrl) form.set("link", input.linkUrl);
+    input.onPhase?.("publish_requested", "");
     const data = await providerJson(
       fetchFn,
       `${META_GRAPH}/${encodeURIComponent(input.externalId)}/${input.mediaUrl ? "photos" : "feed"}`,
@@ -491,44 +575,75 @@ export async function publishToProvider(
   }
 
   if (input.channel === "instagram") {
-    if (!input.mediaUrl) {
+    let creationId = input.resumeCreationId ?? "";
+    if (creationId && input.resumePhase === "publish_requested") {
+      // A previous media_publish may already have landed. Reconcile only:
+      // PUBLISHED proves it is live; anything else stays uncertain and
+      // media_publish is NEVER called blindly again for this container.
+      const code = await igContainerStatus(input, creationId, fetchFn).catch(() => "");
+      if (code === "PUBLISHED") return { externalPostId: creationId };
       throw new PublishError(
-        "media_required",
-        "Instagram needs a photo. Add a public image URL, or post to Facebook/Google instead.",
+        "provider_error",
+        "The provider may have posted this, but the response was lost. Check the channel before retrying to avoid a duplicate.",
+        "publish",
       );
     }
-    const container = await providerJson(
-      fetchFn,
-      `${META_GRAPH}/${encodeURIComponent(input.externalId)}/media`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${input.token}`,
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({
-          image_url: input.mediaUrl,
-          caption: input.body,
-        }).toString(),
-      },
-    );
-    const creationId = String(container.id ?? "");
-    if (!creationId) throw new PublishError("provider_error", "Instagram did not accept the photo.");
-    // Meta processes the photo asynchronously; publish only when FINISHED.
-    for (let i = 0; i < 10; i++) {
-      const status = await providerJson(
-        fetchFn,
-        `${META_GRAPH}/${encodeURIComponent(creationId)}?fields=status_code`,
-        { headers: { Authorization: `Bearer ${input.token}` } },
-      );
-      const code = String(status.status_code ?? "FINISHED");
-      if (code === "FINISHED") break;
-      if (code === "ERROR" || code === "EXPIRED") {
-        throw new PublishError("provider_error", "Instagram could not process that photo. Try another photo.");
+    if (!creationId) {
+      if (!input.mediaUrl) {
+        throw new PublishError(
+          "media_required",
+          "Instagram needs a photo. Add a public image URL, or post to Facebook/Google instead.",
+          "container",
+        );
       }
-      if (i === 9) throw new PublishError("network", "Instagram is still processing the photo. We will retry.");
-      await new Promise((r) => setTimeout(r, 3000));
+      const container = await providerJson(
+        fetchFn,
+        `${META_GRAPH}/${encodeURIComponent(input.externalId)}/media`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${input.token}`,
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            image_url: input.mediaUrl,
+            caption: input.body,
+          }).toString(),
+        },
+        "container",
+      );
+      creationId = String(container.id ?? "");
+      if (!creationId)
+        throw new PublishError("provider_error", "Instagram did not accept the photo.", "container");
+      // Persist BEFORE polling/publishing: a crash after this point resumes
+      // this container instead of creating (and posting) a second one.
+      input.onPhase?.("container_created", creationId);
     }
+    // Meta processes the photo asynchronously; publish only when FINISHED.
+    // Resuming a container_created job re-enters here with the same id.
+    for (let i = 0; i < 10; i++) {
+      input.onHeartbeat?.();
+      const code = await igContainerStatus(input, creationId, fetchFn);
+      if (code === "FINISHED") break;
+      if (code === "PUBLISHED") return { externalPostId: creationId };
+      if (code === "ERROR" || code === "EXPIRED") {
+        throw new PublishError(
+          "container_error",
+          "Instagram could not process that photo. Try another photo.",
+          "poll",
+        );
+      }
+      if (i === 9)
+        throw new PublishError(
+          "container_pending",
+          "Instagram is still processing the photo. We will retry.",
+          "poll",
+        );
+      await new Promise((r) => setTimeout(r, input.pollDelayMs ?? 3000));
+    }
+    // Persist publish_requested BEFORE sending: if the response is lost,
+    // the next attempt reconciles via status_code instead of re-posting.
+    input.onPhase?.("publish_requested", creationId);
     const published = await providerJson(
       fetchFn,
       `${META_GRAPH}/${encodeURIComponent(input.externalId)}/media_publish`,
@@ -557,6 +672,7 @@ export async function publishToProvider(
   if (input.linkUrl) {
     payload.callToAction = { actionType: "BOOK", url: input.linkUrl };
   }
+  input.onPhase?.("publish_requested", "");
   const data = await providerJson(
     fetchFn,
     `https://mybusiness.googleapis.com/v4/${input.externalId}/localPosts`,
@@ -572,28 +688,32 @@ export async function publishToProvider(
   return { externalPostId: String(data.name ?? "") };
 }
 
-/** Best-effort provider-side revoke; local deletion always happens. */
+/** Provider-side revoke. True only when the provider confirmed (res.ok);
+ * callers must not claim revocation on a failed/unreachable revoke. */
 export async function revokeProviderToken(
   provider: PublishProvider,
   token: string,
   fetchFn: FetchLike = fetch,
-): Promise<void> {
+): Promise<boolean> {
   try {
     if (provider === "meta") {
-      await fetchFn(`${META_GRAPH}/me/permissions`, {
+      const res = await fetchFn(`${META_GRAPH}/me/permissions`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(15_000),
       });
-    } else {
-      const raw = token.startsWith("refresh:") ? token.slice(8) : token;
-      await fetchFn("https://oauth2.googleapis.com/revoke", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ token: raw }).toString(),
-      });
+      return res.ok;
     }
+    const raw = token.startsWith("refresh:") ? token.slice(8) : token;
+    const res = await fetchFn("https://oauth2.googleapis.com/revoke", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ token: raw }).toString(),
+      signal: AbortSignal.timeout(15_000),
+    });
+    return res.ok;
   } catch {
-    // Local disconnect still proceeds; owner can also revoke in provider UI.
+    return false;
   }
 }
 

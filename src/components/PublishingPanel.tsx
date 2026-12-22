@@ -71,11 +71,14 @@ export default function PublishingPanel({
       }).catch(() => undefined)
       .finally(() => setRuleLoaded(true));
   }, []);
-  async function saveRule(next: typeof rule, consent = false) {
+  async function saveRule(
+    next: typeof rule,
+    consent: { scheduled?: boolean; autonomous?: boolean } = {},
+  ) {
     const prev = rule;
     setRule(next);
     try {
-      const res = await fetch("/api/publish/automation", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...next, consent, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
+      const res = await fetch("/api/publish/automation", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...next, consentScheduled: consent.scheduled === true, consentAutonomous: consent.autonomous === true, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
       const d = await res.json().catch(() => null);
       if (!res.ok) { setRule(prev); setAutoMsg(d?.message || (vi ? "Chưa lưu được, thử lại nhé." : "Could not save — try again.")); return; }
       applyAutomation(d);
@@ -86,10 +89,37 @@ export default function PublishingPanel({
   function grantConsent() {
     const kind = consentFor; setConsentFor(null);
     if (kind === "meta" || kind === "google") { window.location.href = `/api/publish/connect/${kind}/start`; }
-    else if (kind === "automation") void saveRule({ ...rule, enabled: true }, true);
-    else if (kind === "autoApprove") void saveRule({ ...rule, enabled: true, autoApprove: true }, true);
+    else if (kind === "automation") void saveRule({ ...rule, enabled: true }, { scheduled: true });
+    else if (kind === "autoApprove") void saveRule({ ...rule, enabled: true, autoApprove: true }, { scheduled: true, autonomous: true });
   }
   const connectedAccounts = state.accounts.filter((a) => a.status === "connected");
+  const pendingAccounts = state.accounts.filter((a) => a.status === "pending_selection");
+  // Selection checkboxes start UNCHECKED: the owner picks explicitly.
+  const [pickedIds, setPickedIds] = useState<number[]>([]);
+  const [selectionBusy, setSelectionBusy] = useState(false);
+  async function submitSelection(action: "confirm" | "cancel") {
+    const grantId = pendingAccounts[0]?.grantId;
+    if (!grantId || selectionBusy) return;
+    setSelectionBusy(true);
+    try {
+      const res = await fetch("/api/publish/accounts/selection", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          grantId,
+          accountIds: action === "confirm" ? pickedIds : [],
+        }),
+      });
+      if (res.ok) {
+        setPickedIds([]);
+        await load();
+        await loadAutomation();
+      }
+    } finally {
+      setSelectionBusy(false);
+    }
+  }
   // Explicit selection only: empty means the owner has not picked yet.
   const selectedIds = connectedAccounts.filter((a) => rule.defaultAccountIds.includes(a.id)).map((a) => a.id);
   function toggleAccount(accountId: number) {
@@ -150,12 +180,22 @@ export default function PublishingPanel({
     }
   }
 
-  async function disconnect(accountId: number) {
+  async function disconnect(accountId: number, scope: "channel" | "grant" = "channel") {
     if (!window.confirm(t.confirmDisconnect)) return;
     setBusyId(accountId);
     try {
-      await fetch(`/api/publish/accounts/${accountId}`, { method: "DELETE" });
+      const res = await fetch(
+        `/api/publish/accounts/${accountId}${scope === "grant" ? "?scope=grant" : ""}`,
+        { method: "DELETE" },
+      );
+      const d = await res.json().catch(() => null);
+      if (!res.ok && d?.message) setAutoMsg(d.message);
+      else if (d?.revokeUnconfirmed)
+        setAutoMsg(vi
+          ? "Đã ngắt kết nối ở Polisha; chưa xác nhận được thu hồi phía Facebook/Google — bạn có thể gỡ quyền thêm trong cài đặt của họ."
+          : "Disconnected in Polisha; provider-side revoke was not confirmed — you can also remove access in Facebook/Google settings.");
       await load();
+      await loadAutomation();
     } finally {
       setBusyId(null);
     }
@@ -214,9 +254,63 @@ export default function PublishingPanel({
         </div>
       )}
 
-      {state.accounts.length > 0 && (
+      {pendingAccounts.length > 0 && (
+        <fieldset className="rounded-2xl border border-gold/60 bg-cream p-4">
+          <legend className="px-1 font-semibold">
+            {vi ? "Chọn kênh Polisha được đăng" : "Pick the channels Polisha may post to"}
+          </legend>
+          <p className="text-sm text-muted">
+            {vi
+              ? "Chỉ kênh bạn tick và xác nhận mới được kết nối. Kênh không chọn sẽ bị xoá, không lưu token. Lựa chọn hết hạn sau 30 phút."
+              : "Only channels you tick and confirm get connected. Unchosen channels are deleted and their tokens are not kept. This selection expires in 30 minutes."}
+          </p>
+          <div className="mt-3 space-y-2">
+            {pendingAccounts.map((account) => (
+              <label
+                key={account.id}
+                className="flex cursor-pointer items-center gap-2 rounded-2xl border border-line bg-cream px-4 py-3 text-sm text-ink"
+              >
+                <input
+                  type="checkbox"
+                  checked={pickedIds.includes(account.id)}
+                  onChange={() =>
+                    setPickedIds((prev) =>
+                      prev.includes(account.id)
+                        ? prev.filter((id) => id !== account.id)
+                        : [...prev, account.id],
+                    )
+                  }
+                  className="h-4 w-4 accent-current"
+                />
+                <span className="pill-rose">{t.channels[account.channel]}</span>
+                <span className="font-semibold">{account.displayName}</span>
+              </label>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={selectionBusy || pickedIds.length === 0}
+              onClick={() => void submitSelection("confirm")}
+              className="btn-primary btn-sm"
+            >
+              {vi ? "Kết nối kênh đã chọn" : "Connect selected channels"}
+            </button>
+            <button
+              type="button"
+              disabled={selectionBusy}
+              onClick={() => void submitSelection("cancel")}
+              className="btn-ghost btn-sm"
+            >
+              {vi ? "Huỷ, không kết nối kênh nào" : "Cancel — connect none"}
+            </button>
+          </div>
+        </fieldset>
+      )}
+
+      {connectedAccounts.length > 0 && (
         <ul className="space-y-2">
-          {state.accounts.map((account) => (
+          {connectedAccounts.map((account) => (
             <li
               key={account.id}
               className="flex flex-wrap items-center gap-2 rounded-2xl border border-line px-4 py-3"
@@ -224,14 +318,29 @@ export default function PublishingPanel({
               <span className="pill-rose">{t.channels[account.channel]}</span>
               <span className="font-semibold">{account.displayName}</span>
               <span className="text-xs text-muted">{t.connected}</span>
-              <button
-                type="button"
-                disabled={busyId === account.id}
-                onClick={() => void disconnect(account.id)}
-                className="btn-ghost btn-sm ml-auto text-rose-dark"
-              >
-                {busyId === account.id ? t.disconnecting : t.disconnect}
-              </button>
+              <span className="ml-auto flex flex-wrap gap-1">
+                <button
+                  type="button"
+                  disabled={busyId === account.id}
+                  onClick={() => void disconnect(account.id)}
+                  className="btn-ghost btn-sm text-rose-dark"
+                >
+                  {busyId === account.id ? t.disconnecting : t.disconnect}
+                </button>
+                {account.grantId &&
+                  connectedAccounts.some(
+                    (a) => a.grantId === account.grantId && a.id !== account.id,
+                  ) && (
+                    <button
+                      type="button"
+                      disabled={busyId === account.id}
+                      onClick={() => void disconnect(account.id, "grant")}
+                      className="btn-ghost btn-sm text-rose-dark"
+                    >
+                      {vi ? "Ngắt toàn bộ quyền này" : "Disconnect whole grant"}
+                    </button>
+                  )}
+              </span>
             </li>
           ))}
         </ul>
@@ -362,7 +471,7 @@ export default function PublishingPanel({
         </div>
       )}
 
-      {!isDemo && state.accounts.length === 0 && (
+      {!isDemo && connectedAccounts.length === 0 && pendingAccounts.length === 0 && (
         <p className="text-sm text-muted">{vi ? "Để tự đăng, còn thiếu: kết nối ít nhất một kênh ở trên. Instagram còn cần ảnh JPG cho mỗi bài." : "To auto-post, still missing: connect at least one channel above. Instagram also needs a JPG photo per post."}</p>
       )}
 

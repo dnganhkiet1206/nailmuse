@@ -204,6 +204,37 @@ function openDb(): DatabaseSync {
       created_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_funnel_event ON funnel_events(event, user_id);
+    CREATE TABLE IF NOT EXISTS consent_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      client_id INTEGER,
+      domain TEXT NOT NULL,
+      action TEXT NOT NULL,
+      channel TEXT NOT NULL DEFAULT '',
+      subject TEXT NOT NULL DEFAULT '',
+      source TEXT NOT NULL DEFAULT '',
+      detail TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_consent_events_user
+      ON consent_events(user_id, domain, id DESC);
+    CREATE TABLE IF NOT EXISTS checkout_reservations (
+      id TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      plan TEXT NOT NULL,
+      price_id TEXT NOT NULL,
+      trial_days INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'active',
+      stripe_customer_id TEXT NOT NULL DEFAULT '',
+      stripe_session_id TEXT NOT NULL DEFAULT '',
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_checkout_reservation_active
+      ON checkout_reservations(user_id) WHERE status = 'active';
+    CREATE INDEX IF NOT EXISTS idx_checkout_reservation_session
+      ON checkout_reservations(stripe_session_id) WHERE stripe_session_id != '';
   `);
 
   const jobColumns = db.prepare("PRAGMA table_info(publish_jobs)").all() as Row[];
@@ -216,6 +247,31 @@ function openDb(): DatabaseSync {
   if (!jobColumns.some((col) => col.name === "confirm_sent_at")) {
     db.exec("ALTER TABLE publish_jobs ADD COLUMN confirm_sent_at TEXT NOT NULL DEFAULT '';");
   }
+  // P0c: publish lease/fencing + IG container resume state.
+  for (const [name, decl] of [
+    ["provider_creation_id", "TEXT NOT NULL DEFAULT ''"],
+    ["publish_phase", "TEXT NOT NULL DEFAULT ''"],
+    ["lease_token", "TEXT NOT NULL DEFAULT ''"],
+    ["lease_expires_at", "TEXT NOT NULL DEFAULT ''"],
+  ] as [string, string][]) {
+    if (!jobColumns.some((col) => col.name === name)) {
+      db.exec(`ALTER TABLE publish_jobs ADD COLUMN ${name} ${decl};`);
+    }
+  }
+  // P0c: OAuth grant grouping + pending channel selection.
+  const accountColumns = db.prepare("PRAGMA table_info(connected_accounts)").all() as Row[];
+  for (const [name, decl] of [
+    ["grant_id", "TEXT NOT NULL DEFAULT ''"],
+    ["token_fp", "TEXT NOT NULL DEFAULT ''"],
+    ["selection_expires_at", "TEXT NOT NULL DEFAULT ''"],
+  ] as [string, string][]) {
+    if (!accountColumns.some((col) => col.name === name)) {
+      db.exec(`ALTER TABLE connected_accounts ADD COLUMN ${name} ${decl};`);
+    }
+  }
+  db.exec(
+    "CREATE INDEX IF NOT EXISTS idx_connected_accounts_grant ON connected_accounts(user_id, grant_id);",
+  );
 
   const ruleColumns = db.prepare("PRAGMA table_info(automation_rules)").all() as Row[];
   if (ruleColumns.length && !ruleColumns.some((col) => col.name === "confirm_lead_hours")) {
@@ -347,6 +403,9 @@ function openDb(): DatabaseSync {
     ["unsubscribe_token", "TEXT NOT NULL DEFAULT ''"],
     ["consent_sms", "TEXT NOT NULL DEFAULT 'unknown'"],
     ["consent_email", "TEXT NOT NULL DEFAULT 'unknown'"],
+    ["consent_sms_at", "TEXT NOT NULL DEFAULT ''"],
+    ["consent_email_at", "TEXT NOT NULL DEFAULT ''"],
+    ["unsubscribe_token_hash", "TEXT NOT NULL DEFAULT ''"],
   ];
   for (const [name, decl] of consentClientColumns) {
     if (!clientColumns.some((col) => col.name === name)) {
@@ -1220,10 +1279,190 @@ export function getBillingInfo(userId: number): BillingInfo | null {
   };
 }
 
-export function setStripeCustomer(userId: number, customerId: string): void {
-  getDb()
-    .prepare("UPDATE users SET stripe_customer_id = ? WHERE id = ?")
+/** CAS: only the first writer sets the customer; false if one exists. */
+export function setStripeCustomer(userId: number, customerId: string): boolean {
+  if (!customerId) return false;
+  const info = getDb()
+    .prepare(
+      "UPDATE users SET stripe_customer_id = ? WHERE id = ? AND stripe_customer_id = ''",
+    )
     .run(customerId, userId);
+  return Number(info.changes) > 0;
+}
+
+// ---------- Checkout reservations (one active per user) ----------
+
+export interface CheckoutReservation {
+  id: string;
+  userId: number;
+  plan: string;
+  priceId: string;
+  trialDays: number;
+  status: "active" | "completed" | "expired" | "released";
+  stripeCustomerId: string;
+  stripeSessionId: string;
+  expiresAt: string;
+  createdAt: string;
+}
+
+function mapReservation(row: Row): CheckoutReservation {
+  return {
+    id: String(row.id),
+    userId: Number(row.user_id),
+    plan: String(row.plan),
+    priceId: String(row.price_id),
+    trialDays: Number(row.trial_days ?? 0),
+    status: String(row.status) as CheckoutReservation["status"],
+    stripeCustomerId: String(row.stripe_customer_id ?? ""),
+    stripeSessionId: String(row.stripe_session_id ?? ""),
+    expiresAt: String(row.expires_at),
+    createdAt: String(row.created_at),
+  };
+}
+
+export function getActiveCheckoutReservation(
+  userId: number,
+): CheckoutReservation | null {
+  const row = getDb()
+    .prepare(
+      "SELECT * FROM checkout_reservations WHERE user_id = ? AND status = 'active' ORDER BY created_at DESC LIMIT 1",
+    )
+    .get(userId) as Row | undefined;
+  return row ? mapReservation(row) : null;
+}
+
+export function getCheckoutReservationBySession(
+  sessionId: string,
+): CheckoutReservation | null {
+  if (!sessionId) return null;
+  const row = getDb()
+    .prepare("SELECT * FROM checkout_reservations WHERE stripe_session_id = ?")
+    .get(sessionId) as Row | undefined;
+  return row ? mapReservation(row) : null;
+}
+
+export function getCheckoutReservation(
+  id: string,
+): CheckoutReservation | null {
+  if (!id) return null;
+  const row = getDb()
+    .prepare("SELECT * FROM checkout_reservations WHERE id = ?")
+    .get(id) as Row | undefined;
+  return row ? mapReservation(row) : null;
+}
+
+/**
+ * Claim the single active checkout slot BEFORE calling Stripe, inside
+ * BEGIN IMMEDIATE so two concurrent checkouts cannot both proceed.
+ * Expired reservations are released first. Returns the reservation, or
+ * the still-active one owned by an in-flight checkout (conflict=true).
+ */
+export function claimCheckoutReservation(input: {
+  id: string;
+  userId: number;
+  plan: string;
+  priceId: string;
+  trialDays: number;
+  expiresAt: string;
+}): { reservation: CheckoutReservation; conflict: boolean } {
+  const db = getDb();
+  const now = new Date().toISOString();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.prepare(
+      "UPDATE checkout_reservations SET status = 'expired', updated_at = ? WHERE user_id = ? AND status = 'active' AND expires_at <= ?",
+    ).run(now, input.userId, now);
+    const existing = db
+      .prepare(
+        "SELECT * FROM checkout_reservations WHERE user_id = ? AND status = 'active' LIMIT 1",
+      )
+      .get(input.userId) as Row | undefined;
+    if (existing) {
+      db.exec("COMMIT");
+      return { reservation: mapReservation(existing), conflict: true };
+    }
+    db.prepare(
+      `INSERT INTO checkout_reservations
+         (id, user_id, plan, price_id, trial_days, status, expires_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?)`,
+    ).run(
+      input.id, input.userId, input.plan, input.priceId,
+      input.trialDays, input.expiresAt, now, now,
+    );
+    const row = db
+      .prepare("SELECT * FROM checkout_reservations WHERE id = ?")
+      .get(input.id) as Row;
+    db.exec("COMMIT");
+    return { reservation: mapReservation(row), conflict: false };
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch { /* already closed */ }
+    throw error;
+  }
+}
+
+export function attachCheckoutSession(
+  reservationId: string,
+  customerId: string,
+  sessionId: string,
+  expiresAt: string,
+): boolean {
+  const info = getDb()
+    .prepare(
+      `UPDATE checkout_reservations
+       SET stripe_customer_id = ?, stripe_session_id = ?, expires_at = ?, updated_at = ?
+       WHERE id = ? AND status = 'active'`,
+    )
+    .run(customerId, sessionId, expiresAt, new Date().toISOString(), reservationId);
+  return Number(info.changes) > 0;
+}
+
+/** Release only when Stripe definitively rejected; uncertain keeps slot. */
+export function releaseCheckoutReservation(reservationId: string): void {
+  getDb()
+    .prepare(
+      "UPDATE checkout_reservations SET status = 'released', updated_at = ? WHERE id = ? AND status = 'active'",
+    )
+    .run(new Date().toISOString(), reservationId);
+}
+
+export function completeCheckoutReservation(reservationId: string): void {
+  getDb()
+    .prepare(
+      "UPDATE checkout_reservations SET status = 'completed', updated_at = ? WHERE id = ? AND status = 'active'",
+    )
+    .run(new Date().toISOString(), reservationId);
+}
+
+export function expireCheckoutReservationBySession(sessionId: string): boolean {
+  if (!sessionId) return false;
+  const info = getDb()
+    .prepare(
+      "UPDATE checkout_reservations SET status = 'expired', updated_at = ? WHERE stripe_session_id = ? AND status = 'active'",
+    )
+    .run(new Date().toISOString(), sessionId);
+  return Number(info.changes) > 0;
+}
+
+/**
+ * Run fn inside one BEGIN IMMEDIATE transaction (webhook dedup +
+ * identity checks + apply are atomic). Nested calls join the outer tx.
+ */
+let txDepth = 0;
+export function withImmediateTransaction<T>(fn: () => T): T {
+  const db = getDb();
+  if (txDepth > 0) return fn();
+  db.exec("BEGIN IMMEDIATE");
+  txDepth += 1;
+  try {
+    const result = fn();
+    db.exec("COMMIT");
+    return result;
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch { /* already closed */ }
+    throw error;
+  } finally {
+    txDepth -= 1;
+  }
 }
 
 export function applySubscription(
@@ -1468,6 +1707,8 @@ export interface Client {
   consentEmail: string;
   consentSource: string;
   consentAt: string;
+  consentSmsAt: string;
+  consentEmailAt: string;
   discountCode: string;
 }
 
@@ -1487,6 +1728,8 @@ function mapClient(row: Row): Client {
     consentEmail: String(row.consent_email ?? "unknown"),
     consentSource: String(row.consent_source ?? ""),
     consentAt: String(row.consent_at ?? ""),
+    consentSmsAt: String(row.consent_sms_at ?? ""),
+    consentEmailAt: String(row.consent_email_at ?? ""),
     discountCode: String(row.discount_code ?? ""),
   };
 }
@@ -1586,6 +1829,109 @@ export function deleteClient(userId: number, id: number): boolean {
   return Number(info.changes) > 0;
 }
 
+
+// ---------- Consent ledger (append-only, domain-separated) ----------
+
+export type ConsentDomain =
+  | "owner_connect"
+  | "owner_scheduled"
+  | "owner_autonomous"
+  | "customer_email"
+  | "customer_sms";
+
+export interface ConsentEvent {
+  id: number;
+  userId: number;
+  clientId: number | null;
+  domain: ConsentDomain;
+  action: string;
+  channel: string;
+  subject: string;
+  source: string;
+  detail: string;
+  createdAt: string;
+}
+
+/**
+ * Append-only consent ledger. Domains are strictly separate: granting
+ * owner_connect never implies owner_autonomous, customer_email never
+ * implies customer_sms. Rows are never updated or deleted by app code;
+ * revocation is a new event. No tokens/secrets in subject/detail.
+ */
+export function recordConsentEvent(input: {
+  userId: number;
+  clientId?: number | null;
+  domain: ConsentDomain;
+  action: "granted" | "confirmed" | "revoked" | "selected" | "declined";
+  channel?: string;
+  subject?: string;
+  source?: string;
+  detail?: string;
+}): void {
+  getDb()
+    .prepare(
+      `INSERT INTO consent_events
+         (user_id, client_id, domain, action, channel, subject, source, detail, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      input.userId,
+      input.clientId ?? null,
+      input.domain,
+      input.action,
+      (input.channel ?? "").slice(0, 40),
+      (input.subject ?? "").slice(0, 120),
+      (input.source ?? "").slice(0, 60),
+      (input.detail ?? "").slice(0, 200),
+      new Date().toISOString(),
+    );
+}
+
+export function listConsentEvents(
+  userId: number,
+  domain?: ConsentDomain,
+  limit = 100,
+): ConsentEvent[] {
+  const rows = (
+    domain
+      ? getDb()
+          .prepare(
+            "SELECT * FROM consent_events WHERE user_id = ? AND domain = ? ORDER BY id DESC LIMIT ?",
+          )
+          .all(userId, domain, Math.min(500, Math.max(1, limit)))
+      : getDb()
+          .prepare(
+            "SELECT * FROM consent_events WHERE user_id = ? ORDER BY id DESC LIMIT ?",
+          )
+          .all(userId, Math.min(500, Math.max(1, limit)))
+  ) as Row[];
+  return rows.map((row) => ({
+    id: Number(row.id),
+    userId: Number(row.user_id),
+    clientId: row.client_id == null ? null : Number(row.client_id),
+    domain: String(row.domain) as ConsentDomain,
+    action: String(row.action),
+    channel: String(row.channel),
+    subject: String(row.subject),
+    source: String(row.source),
+    detail: String(row.detail),
+    createdAt: String(row.created_at),
+  }));
+}
+
+/** Latest ledger action for a domain ("" when never recorded). */
+export function latestConsentAction(
+  userId: number,
+  domain: ConsentDomain,
+): string {
+  const row = getDb()
+    .prepare(
+      "SELECT action FROM consent_events WHERE user_id = ? AND domain = ? ORDER BY id DESC LIMIT 1",
+    )
+    .get(userId, domain) as Row | undefined;
+  return row ? String(row.action) : "";
+}
+
 // ---------- Client consent join offer ----------
 
 export interface JoinOffer {
@@ -1678,7 +2024,7 @@ export interface ConsentSignupResult {
  * (phone-only, or email when no email channel is configured) or parks the
  * client as pending until the double-opt-in link is clicked.
  */
-export function recordConsentSignup(input: {
+function recordConsentSignupInner(input: {
   salonUserId: number;
   name: string;
   phone: string;
@@ -1700,7 +2046,40 @@ export function recordConsentSignup(input: {
     .get(input.salonUserId, input.phone, input.phone, input.email, input.email) as
     | Row
     | undefined;
-  if (existing && String(existing.consent_status) === "confirmed") {
+  // Channel-split consent (Klaviyo/Attentive standard): SMS and email are
+  // separate permissions, each with its own timestamp + ledger event.
+  // SMS stays pending until a provider double opt-in (reply YES) exists;
+  // email confirms via link when a channel is configured.
+  const prevSms = String(existing?.consent_sms ?? "unknown");
+  const prevEmail = String(existing?.consent_email ?? "unknown");
+  const wantsSms = Boolean(input.phone && input.smsConsent);
+  const wantsEmail = Boolean(input.email && input.emailConsent);
+  const smsStatus = !wantsSms ? prevSms : prevSms === "confirmed" ? "confirmed" : "pending";
+  const emailStatus = !wantsEmail
+    ? prevEmail
+    : prevEmail === "confirmed"
+      ? "confirmed"
+      : input.doubleOptIn
+        ? "pending"
+        : "confirmed";
+  const status =
+    smsStatus === "confirmed" || emailStatus === "confirmed"
+      ? "confirmed"
+      : smsStatus === "pending" || emailStatus === "pending"
+        ? "pending"
+        : String(existing?.consent_status ?? "pending");
+  // A NEW channel consent (or re-consent after opt-out) is recorded even
+  // when the other channel was already confirmed — no early return.
+  const smsChanged = wantsSms && prevSms !== smsStatus;
+  const emailChanged = wantsEmail && prevEmail !== emailStatus;
+  const needsConfirmEmail = wantsEmail && emailStatus === "pending";
+  if (
+    existing &&
+    String(existing.consent_status) === "confirmed" &&
+    !smsChanged &&
+    !emailChanged &&
+    !needsConfirmEmail
+  ) {
     return {
       status: "already",
       discountCode: String(existing.discount_code ?? ""),
@@ -1709,25 +2088,14 @@ export function recordConsentSignup(input: {
       clientId: Number(existing.id),
     };
   }
-  const confirmToken = input.doubleOptIn ? randomBytes(24).toString("base64url") : "";
+  const confirmToken = needsConfirmEmail ? randomBytes(24).toString("base64url") : "";
   const unsubscribeToken =
     String(existing?.unsubscribe_token ?? "") || randomBytes(24).toString("base64url");
   const discountCode =
     String(existing?.discount_code ?? "") ||
     discountCodeFor(input.discountPercent, randomBytes(4).toString("hex"));
-  // Channel-split consent (Klaviyo/Attentive standard): SMS and email are
-  // separate permissions. SMS stays pending until a provider double opt-in
-  // (reply YES) exists; email confirms via link when a channel is configured.
-  const prevSms = String(existing?.consent_sms ?? "unknown");
-  const prevEmail = String(existing?.consent_email ?? "unknown");
-  const smsStatus = !input.phone || !input.smsConsent
-    ? prevSms
-    : prevSms === "confirmed" ? "confirmed" : "pending";
-  const emailStatus = !input.email || !input.emailConsent
-    ? prevEmail
-    : input.doubleOptIn ? "pending" : "confirmed";
-  const status =
-    smsStatus === "confirmed" || emailStatus === "confirmed" ? "confirmed" : "pending";
+  const smsAt = smsChanged ? now : String(existing?.consent_sms_at ?? "");
+  const emailAt = emailChanged ? now : String(existing?.consent_email_at ?? "");
   const fields = [
     input.name || String(existing?.name ?? "") || "Guest",
     input.phone || String(existing?.phone ?? ""),
@@ -1735,13 +2103,20 @@ export function recordConsentSignup(input: {
     status,
     input.source.slice(0, 60),
     now,
-    status === "confirmed" ? now : "",
+    status === "confirmed" ? now : String(existing?.consent_confirmed_at ?? ""),
     discountCode,
-    confirmToken ? createHash("sha256").update(confirmToken).digest("hex") : "",
-    confirmToken ? new Date(Date.now() + 48 * 3600_000).toISOString() : "",
+    confirmToken
+      ? createHash("sha256").update(confirmToken).digest("hex")
+      : String(existing?.confirm_token_hash ?? ""),
+    confirmToken
+      ? new Date(Date.now() + 48 * 3600_000).toISOString()
+      : String(existing?.confirm_expires_at ?? ""),
     unsubscribeToken,
     smsStatus,
     emailStatus,
+    smsAt,
+    emailAt,
+    createHash("sha256").update(unsubscribeToken).digest("hex"),
   ];
   let clientId: number;
   if (existing) {
@@ -1749,7 +2124,9 @@ export function recordConsentSignup(input: {
       `UPDATE clients SET name = ?, phone = ?, email = ?, consent_status = ?,
          consent_source = ?, consent_at = ?, consent_confirmed_at = ?,
          discount_code = ?, confirm_token_hash = ?, confirm_expires_at = ?,
-         unsubscribe_token = ?, consent_sms = ?, consent_email = ? WHERE id = ?`,
+         unsubscribe_token = ?, consent_sms = ?, consent_email = ?,
+         consent_sms_at = ?, consent_email_at = ?, unsubscribe_token_hash = ?
+       WHERE id = ?`,
     ).run(...fields, Number(existing.id));
     clientId = Number(existing.id);
   } else {
@@ -1758,24 +2135,46 @@ export function recordConsentSignup(input: {
         `INSERT INTO clients (user_id, name, phone, email, service, last_visit,
            cycle_days, created_at, consent_status, consent_source, consent_at,
            consent_confirmed_at, discount_code, confirm_token_hash,
-           confirm_expires_at, unsubscribe_token, consent_sms, consent_email)
-         VALUES (?, ?, ?, ?, '', ?, 21, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           confirm_expires_at, unsubscribe_token, consent_sms, consent_email,
+           consent_sms_at, consent_email_at, unsubscribe_token_hash)
+         VALUES (?, ?, ?, ?, '', ?, 21, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         input.salonUserId,
         fields[0], fields[1], fields[2],
         now.slice(0, 10), now,
-        fields[3], fields[4], fields[5], fields[6], fields[7], fields[8], fields[9], fields[10], fields[11], fields[12],
+        fields[3], fields[4], fields[5], fields[6], fields[7], fields[8],
+        fields[9], fields[10], fields[11], fields[12], fields[13], fields[14],
+        fields[15],
       );
     clientId = Number(info.lastInsertRowid);
   }
+  if (smsChanged) {
+    recordConsentEvent({
+      userId: input.salonUserId, clientId, domain: "customer_sms",
+      action: smsStatus === "confirmed" ? "confirmed" : "granted",
+      channel: "sms", source: input.source, detail: smsStatus,
+    });
+  }
+  if (emailChanged) {
+    recordConsentEvent({
+      userId: input.salonUserId, clientId, domain: "customer_email",
+      action: emailStatus === "confirmed" ? "confirmed" : "granted",
+      channel: "email", source: input.source, detail: emailStatus,
+    });
+  }
   return {
-    status: status === "pending" && emailStatus !== "pending" ? "pending_sms" : status,
+    status:
+      status === "confirmed"
+        ? "confirmed"
+        : emailStatus === "pending"
+          ? "pending"
+          : "pending_sms",
     discountCode, confirmToken, unsubscribeToken, clientId,
   };
 }
 
-export function confirmConsentByToken(
+function confirmConsentByTokenInner(
   token: string,
 ): { discountCode: string; discountPercent: number; salonName: string } | null {
   if (!token || token.length > 200) return null;
@@ -1785,14 +2184,24 @@ export function confirmConsentByToken(
     .prepare(
       `SELECT c.*, p.salon_name, p.join_discount_percent FROM clients c
        JOIN profiles p ON p.user_id = c.user_id
-       WHERE c.confirm_token_hash = ? AND c.consent_status = 'pending'`,
+       WHERE c.confirm_token_hash = ? AND c.consent_email = 'pending'`,
     )
     .get(hash) as Row | undefined;
   if (!row || String(row.confirm_expires_at) < new Date().toISOString()) return null;
-  db.prepare(
-    `UPDATE clients SET consent_status = 'confirmed', consent_email = 'confirmed', consent_confirmed_at = ?,
-       confirm_token_hash = '', confirm_expires_at = '' WHERE id = ?`,
-  ).run(new Date().toISOString(), Number(row.id));
+  const now = new Date().toISOString();
+  // CAS on the token hash: a double-click/scanner race confirms once.
+  const info = db.prepare(
+    `UPDATE clients SET consent_status = 'confirmed', consent_email = 'confirmed',
+       consent_email_at = ?, consent_confirmed_at = ?,
+       confirm_token_hash = '', confirm_expires_at = ''
+     WHERE id = ? AND confirm_token_hash = ? AND consent_email = 'pending'`,
+  ).run(now, now, Number(row.id), hash);
+  if (Number(info.changes) === 0) return null;
+  recordConsentEvent({
+    userId: Number(row.user_id), clientId: Number(row.id),
+    domain: "customer_email", action: "confirmed", channel: "email",
+    source: "double_opt_in",
+  });
   return {
     discountCode: String(row.discount_code ?? ""),
     discountPercent: clampDiscountPercent(Number(row.join_discount_percent ?? 15)),
@@ -1800,15 +2209,80 @@ export function confirmConsentByToken(
   };
 }
 
-export function unsubscribeByToken(token: string): boolean {
+export type UnsubscribeChannel = "email" | "sms" | "all";
+
+/**
+ * Unsubscribe one channel (or all). Lookup is by SHA-256 hash of the
+ * token (legacy plaintext column kept only as a fallback for rows minted
+ * before hashing, and backfilled on first use). The other channel's
+ * consent is untouched; overall status only opts out when no channel
+ * remains confirmed/pending.
+ */
+function unsubscribeByTokenInner(
+  token: string,
+  channel: UnsubscribeChannel = "all",
+): boolean {
   if (!token || token.length > 200) return false;
-  const info = getDb()
+  const db = getDb();
+  const hash = createHash("sha256").update(token).digest("hex");
+  const row = db
     .prepare(
-      `UPDATE clients SET consent_status = 'opted_out', consent_sms = 'opted_out', consent_email = 'opted_out', confirm_token_hash = ''
-       WHERE unsubscribe_token = ? AND consent_status != 'opted_out'`,
+      "SELECT * FROM clients WHERE unsubscribe_token_hash = ? OR unsubscribe_token = ? ORDER BY id ASC LIMIT 1",
     )
-    .run(token);
-  return Number(info.changes) > 0;
+    .get(hash, token) as Row | undefined;
+  if (!row) return false;
+  const now = new Date().toISOString();
+  const sms =
+    channel === "email" ? String(row.consent_sms ?? "unknown") : "opted_out";
+  const email =
+    channel === "sms" ? String(row.consent_email ?? "unknown") : "opted_out";
+  const status =
+    sms === "confirmed" || email === "confirmed"
+      ? "confirmed"
+      : sms === "pending" || email === "pending"
+        ? "pending"
+        : "opted_out";
+  db.prepare(
+    `UPDATE clients SET consent_status = ?, consent_sms = ?, consent_email = ?,
+       consent_sms_at = CASE WHEN ? != 'email' THEN ? ELSE consent_sms_at END,
+       consent_email_at = CASE WHEN ? != 'sms' THEN ? ELSE consent_email_at END,
+       confirm_token_hash = CASE WHEN ? != 'sms' THEN '' ELSE confirm_token_hash END,
+       unsubscribe_token_hash = ?
+     WHERE id = ?`,
+  ).run(status, sms, email, channel, now, channel, now, channel, hash, Number(row.id));
+  if (channel !== "email") {
+    recordConsentEvent({
+      userId: Number(row.user_id), clientId: Number(row.id),
+      domain: "customer_sms", action: "revoked", channel: "sms",
+      source: "unsubscribe_link",
+    });
+  }
+  if (channel !== "sms") {
+    recordConsentEvent({
+      userId: Number(row.user_id), clientId: Number(row.id),
+      domain: "customer_email", action: "revoked", channel: "email",
+      source: "unsubscribe_link",
+    });
+  }
+  return true;
+}
+
+/** Consent state + ledger event commit atomically. */
+export function recordConsentSignup(
+  input: Parameters<typeof recordConsentSignupInner>[0],
+): ConsentSignupResult {
+  return withImmediateTransaction(() => recordConsentSignupInner(input));
+}
+export function confirmConsentByToken(
+  token: string,
+): ReturnType<typeof confirmConsentByTokenInner> {
+  return withImmediateTransaction(() => confirmConsentByTokenInner(token));
+}
+export function unsubscribeByToken(
+  token: string,
+  channel: UnsubscribeChannel = "all",
+): boolean {
+  return withImmediateTransaction(() => unsubscribeByTokenInner(token, channel));
 }
 
 export function addToWaitlist(email: string, salonName: string, city: string): boolean {
@@ -1933,6 +2407,7 @@ import type {
 } from "./publishing.ts";
 
 function mapConnectedAccount(row: Row): ConnectedAccount {
+  const status = String(row.status);
   return {
     id: Number(row.id),
     provider: String(row.provider) === "google" ? "google" : "meta",
@@ -1941,37 +2416,61 @@ function mapConnectedAccount(row: Row): ConnectedAccount {
     displayName: String(row.display_name),
     scopes: String(row.scopes),
     status:
-      String(row.status) === "revoked" || String(row.status) === "error"
-        ? (String(row.status) as "revoked" | "error")
+      status === "revoked" || status === "error" || status === "pending_selection"
+        ? (status as ConnectedAccount["status"])
         : "connected",
+    grantId: String(row.grant_id ?? ""),
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
+    selectionExpiresAt: String(row.selection_expires_at ?? ""),
   };
 }
 
+export interface ConnectedAccountInput {
+  provider: PublishProvider;
+  channel: PublishChannel;
+  externalId: string;
+  displayName: string;
+  tokenEncrypted: string;
+  tokenFp: string;
+  grantId: string;
+  scopes: string;
+}
+
+/**
+ * Store a discovered channel. A channel the owner already connected stays
+ * connected (token refresh); a NEW channel lands as pending_selection and
+ * cannot publish until the owner explicitly picks it on the selection
+ * screen. Reconnecting never silently re-adds a channel they removed.
+ */
 export function upsertConnectedAccount(
   userId: number,
-  input: {
-    provider: PublishProvider;
-    channel: PublishChannel;
-    externalId: string;
-    displayName: string;
-    tokenEncrypted: string;
-    scopes: string;
-  },
+  input: ConnectedAccountInput & { selectionExpiresAt?: string },
 ): ConnectedAccount {
   const now = new Date().toISOString();
+  const existing = getDb()
+    .prepare(
+      "SELECT * FROM connected_accounts WHERE user_id = ? AND channel = ? AND external_id = ?",
+    )
+    .get(userId, input.channel, input.externalId) as Row | undefined;
+  const wasConnected = existing && String(existing.status) === "connected";
   getDb()
     .prepare(
       `INSERT INTO connected_accounts
-         (user_id, provider, channel, external_id, display_name, token_encrypted, scopes, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'connected', ?, ?)
+         (user_id, provider, channel, external_id, display_name, token_encrypted,
+          token_fp, grant_id, scopes, status, selection_expires_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(user_id, channel, external_id) DO UPDATE SET
          provider = excluded.provider,
          display_name = excluded.display_name,
          token_encrypted = excluded.token_encrypted,
+         token_fp = excluded.token_fp,
+         grant_id = excluded.grant_id,
          scopes = excluded.scopes,
-         status = 'connected',
+         status = CASE WHEN connected_accounts.status = 'connected'
+                       THEN 'connected' ELSE 'pending_selection' END,
+         selection_expires_at = CASE WHEN connected_accounts.status = 'connected'
+                       THEN '' ELSE excluded.selection_expires_at END,
          updated_at = excluded.updated_at`,
     )
     .run(
@@ -1981,7 +2480,11 @@ export function upsertConnectedAccount(
       input.externalId,
       input.displayName,
       input.tokenEncrypted,
+      input.tokenFp,
+      input.grantId,
       input.scopes,
+      wasConnected ? "connected" : "pending_selection",
+      wasConnected ? "" : (input.selectionExpiresAt ?? ""),
       now,
       now,
     );
@@ -1990,11 +2493,18 @@ export function upsertConnectedAccount(
       "SELECT * FROM connected_accounts WHERE user_id = ? AND channel = ? AND external_id = ?",
     )
     .get(userId, input.channel, input.externalId) as Row;
-  recordFunnelEvent(userId, "channel_connected");
   return mapConnectedAccount(row);
 }
 
 export function listConnectedAccounts(userId: number): ConnectedAccount[] {
+  // Expired pending selections are deleted, never silently connected.
+  getDb()
+    .prepare(
+      `DELETE FROM connected_accounts
+       WHERE user_id = ? AND status = 'pending_selection'
+         AND selection_expires_at != '' AND selection_expires_at <= ?`,
+    )
+    .run(userId, new Date().toISOString());
   const rows = getDb()
     .prepare("SELECT * FROM connected_accounts WHERE user_id = ? ORDER BY id ASC")
     .all(userId) as Row[];
@@ -2005,12 +2515,72 @@ export function listConnectedAccounts(userId: number): ConnectedAccount[] {
 export function getConnectedAccountSecret(
   userId: number,
   accountId: number,
-): { account: ConnectedAccount; tokenEncrypted: string } | null {
+): { account: ConnectedAccount; tokenEncrypted: string; tokenFp: string } | null {
   const row = getDb()
     .prepare("SELECT * FROM connected_accounts WHERE id = ? AND user_id = ?")
     .get(accountId, userId) as Row | undefined;
   if (!row) return null;
-  return { account: mapConnectedAccount(row), tokenEncrypted: String(row.token_encrypted) };
+  return {
+    account: mapConnectedAccount(row),
+    tokenEncrypted: String(row.token_encrypted),
+    tokenFp: String(row.token_fp ?? ""),
+  };
+}
+
+/**
+ * Confirm the owner's channel selection after OAuth: chosen pending
+ * channels become connected; unchosen pending channels of the same grant
+ * are deleted (their tokens are not kept). Returns connected ids.
+ */
+export function confirmChannelSelection(
+  userId: number,
+  grantId: string,
+  selectedIds: number[],
+): number[] {
+  const db = getDb();
+  const now = new Date().toISOString();
+  return withImmediateTransaction(() => {
+    const pending = db
+      .prepare(
+        `SELECT id FROM connected_accounts
+         WHERE user_id = ? AND grant_id = ? AND status = 'pending_selection'
+           AND (selection_expires_at = '' OR selection_expires_at > ?)`,
+      )
+      .all(userId, grantId, now) as Row[];
+    const pendingIds = pending.map((r) => Number(r.id));
+    const chosen = pendingIds.filter((id) => selectedIds.includes(id));
+    for (const id of chosen) {
+      db.prepare(
+        `UPDATE connected_accounts
+         SET status = 'connected', selection_expires_at = '', updated_at = ?
+         WHERE id = ? AND user_id = ? AND status = 'pending_selection'`,
+      ).run(now, id, userId);
+    }
+    for (const id of pendingIds) {
+      if (!chosen.includes(id)) {
+        db.prepare("DELETE FROM connected_accounts WHERE id = ? AND user_id = ?")
+          .run(id, userId);
+      }
+    }
+    // Expired pending rows of this grant go too.
+    db.prepare(
+      `DELETE FROM connected_accounts WHERE user_id = ? AND grant_id = ?
+         AND status = 'pending_selection'`,
+    ).run(userId, grantId);
+    if (chosen.length) recordFunnelEvent(userId, "channel_connected");
+    return chosen;
+  });
+}
+
+/** Cancel a pending selection: delete every pending channel of the grant. */
+export function cancelChannelSelection(userId: number, grantId: string): number {
+  const info = getDb()
+    .prepare(
+      `DELETE FROM connected_accounts WHERE user_id = ? AND grant_id = ?
+         AND status = 'pending_selection'`,
+    )
+    .run(userId, grantId);
+  return Number(info.changes);
 }
 
 export function deleteConnectedAccount(userId: number, accountId: number): boolean {
@@ -2020,13 +2590,67 @@ export function deleteConnectedAccount(userId: number, accountId: number): boole
   return Number(info.changes) > 0;
 }
 
-/** Accounts sharing one provider token (FB Page+IG, Google locations). */
+/** Channels of the same OAuth grant (exact grant_id match). */
+export function listGrantAccounts(
+  userId: number,
+  grantId: string,
+): ConnectedAccount[] {
+  if (!grantId) return [];
+  const rows = getDb()
+    .prepare(
+      "SELECT * FROM connected_accounts WHERE user_id = ? AND grant_id = ? ORDER BY id ASC",
+    )
+    .all(userId, grantId) as Row[];
+  return rows.map(mapConnectedAccount);
+}
+
+/**
+ * Channels sharing the exact provider token, by HMAC fingerprint (not
+ * ciphertext, whose IV differs per row). Legacy rows without a
+ * fingerprint fall back to ciphertext equality.
+ */
 export function listAccountIdsSharingToken(userId: number, accountId: number): number[] {
   const rows = getDb().prepare(
-    `SELECT id FROM connected_accounts WHERE user_id=? AND token_encrypted =
-       (SELECT token_encrypted FROM connected_accounts WHERE user_id=? AND id=?)`,
-  ).all(userId, userId, accountId) as Row[];
+    `SELECT id FROM connected_accounts WHERE user_id = ? AND (
+       (token_fp != '' AND token_fp = (
+         SELECT token_fp FROM connected_accounts WHERE user_id = ? AND id = ?))
+       OR (token_fp = '' AND token_encrypted = (
+         SELECT token_encrypted FROM connected_accounts WHERE user_id = ? AND id = ?))
+     )`,
+  ).all(userId, userId, accountId, userId, accountId) as Row[];
   return rows.map((r) => Number(r.id));
+}
+
+/** True while any of these accounts has a job mid-publish (lease held). */
+export function hasPublishingJobForAccounts(
+  userId: number,
+  accountIds: number[],
+): boolean {
+  if (!accountIds.length) return false;
+  const marks = accountIds.map(() => "?").join(",");
+  const row = getDb()
+    .prepare(
+      `SELECT id FROM publish_jobs WHERE user_id = ? AND account_id IN (${marks})
+         AND status = 'publishing' LIMIT 1`,
+    )
+    .get(userId, ...accountIds) as Row | undefined;
+  return Boolean(row);
+}
+
+/** Remove disconnected ids from automation defaults (never widen scope). */
+export function pruneAutomationAccountIds(
+  userId: number,
+  removedIds: number[],
+): void {
+  if (!removedIds.length) return;
+  const rule = getAutomationRule(userId);
+  const kept = rule.defaultAccountIds.filter((id) => !removedIds.includes(id));
+  if (kept.length === rule.defaultAccountIds.length) return;
+  getDb()
+    .prepare(
+      "UPDATE automation_rules SET default_account_ids = ?, updated_at = ? WHERE user_id = ?",
+    )
+    .run(JSON.stringify(kept), new Date().toISOString(), userId);
 }
 
 function mapPublishJob(row: Row): PublishJob {
@@ -2046,6 +2670,9 @@ function mapPublishJob(row: Row): PublishJob {
     publishedAt: String(row.published_at),
     attempts: Number(row.attempts ?? 0),
     mediaId: String(row.media_id ?? ""),
+    providerCreationId: String(row.provider_creation_id ?? ""),
+    publishPhase: String(row.publish_phase ?? "") as PublishJob["publishPhase"],
+    leaseExpiresAt: String(row.lease_expires_at ?? ""),
   };
 }
 
@@ -2111,36 +2738,133 @@ export function listDuePublishJobs(nowIso: string, limit = 20): (PublishJob & { 
   return rows.map((row) => ({ ...mapPublishJob(row), userId: Number(row.user_id) }));
 }
 
-export function updatePublishJob(
-  jobId: number,
-  patch: Partial<{
-    status: PublishJobStatus;
-    externalPostId: string;
-    error: string;
-    publishedAt: string;
-    attempts: number;
-    scheduledAt: string;
-  }>,
-): void {
+export type PublishJobPatch = Partial<{
+  status: PublishJobStatus;
+  externalPostId: string;
+  error: string;
+  publishedAt: string;
+  attempts: number;
+  scheduledAt: string;
+  providerCreationId: string;
+  publishPhase: string;
+  leaseToken: string;
+  leaseExpiresAt: string;
+}>;
+
+function jobPatchSets(patch: PublishJobPatch): { sets: string[]; values: unknown[] } {
   const sets: string[] = ["updated_at = ?"];
   const values: unknown[] = [new Date().toISOString()];
-  if (patch.status !== undefined) { sets.push("status = ?"); values.push(patch.status); }
-  if (patch.externalPostId !== undefined) { sets.push("external_post_id = ?"); values.push(patch.externalPostId); }
-  if (patch.error !== undefined) { sets.push("error = ?"); values.push(patch.error); }
-  if (patch.publishedAt !== undefined) { sets.push("published_at = ?"); values.push(patch.publishedAt); }
-  if (patch.attempts !== undefined) { sets.push("attempts = ?"); values.push(patch.attempts); }
-  if (patch.scheduledAt !== undefined) { sets.push("scheduled_at = ?"); values.push(patch.scheduledAt); }
+  const columns: [keyof PublishJobPatch, string][] = [
+    ["status", "status"], ["externalPostId", "external_post_id"],
+    ["error", "error"], ["publishedAt", "published_at"],
+    ["attempts", "attempts"], ["scheduledAt", "scheduled_at"],
+    ["providerCreationId", "provider_creation_id"],
+    ["publishPhase", "publish_phase"], ["leaseToken", "lease_token"],
+    ["leaseExpiresAt", "lease_expires_at"],
+  ];
+  for (const [key, column] of columns) {
+    if (patch[key] !== undefined) { sets.push(`${column} = ?`); values.push(patch[key]); }
+  }
+  return { sets, values };
+}
+
+/** Unconditional update: owner-initiated transitions use the CAS helpers. */
+export function updatePublishJob(jobId: number, patch: PublishJobPatch): void {
+  const { sets, values } = jobPatchSets(patch);
   values.push(jobId);
   getDb().prepare(`UPDATE publish_jobs SET ${sets.join(", ")} WHERE id = ?`).run(...(values as never[]));
 }
 
-/** Atomically claim a job so two runners cannot post it twice. */
-export function claimPublishJob(jobId: number): boolean {
+/**
+ * Runner write fenced by lease: only the lease holder may mutate a
+ * publishing job. A stale runner whose lease was reclaimed writes
+ * nothing and gets false.
+ */
+export function updatePublishJobWithLease(
+  jobId: number,
+  leaseToken: string,
+  patch: PublishJobPatch,
+): boolean {
+  if (!leaseToken) return false;
+  const { sets, values } = jobPatchSets(patch);
+  values.push(jobId, leaseToken);
   const info = getDb()
     .prepare(
-      "UPDATE publish_jobs SET status = 'publishing', updated_at = ? WHERE id = ? AND status = 'approved'",
+      `UPDATE publish_jobs SET ${sets.join(", ")}
+       WHERE id = ? AND status = 'publishing' AND lease_token = ?`,
     )
-    .run(new Date().toISOString(), jobId);
+    .run(...(values as never[]));
+  return Number(info.changes) > 0;
+}
+
+/** Extend the lease (heartbeat while polling); false when fenced out. */
+export function heartbeatPublishJob(
+  jobId: number,
+  leaseToken: string,
+  leaseExpiresAt: string,
+): boolean {
+  const info = getDb()
+    .prepare(
+      `UPDATE publish_jobs SET lease_expires_at = ?, updated_at = ?
+       WHERE id = ? AND status = 'publishing' AND lease_token = ?`,
+    )
+    .run(leaseExpiresAt, new Date().toISOString(), jobId, leaseToken);
+  return Number(info.changes) > 0;
+}
+
+/**
+ * Atomically claim a due approved job under a lease, incrementing
+ * attempts in the same UPDATE. Due time and the attempts cap are part
+ * of the CAS, so a stale listing can never claim early or past the cap.
+ * Returns the claimed job (attempts already incremented) or null.
+ */
+export function claimPublishJob(
+  jobId: number,
+  leaseToken: string,
+  leaseExpiresAt: string,
+  nowIso: string,
+  maxAttempts: number,
+): PublishJob | null {
+  const info = getDb()
+    .prepare(
+      `UPDATE publish_jobs
+       SET status = 'publishing', lease_token = ?, lease_expires_at = ?,
+           publish_phase = CASE WHEN publish_phase = '' THEN 'claimed'
+                                ELSE publish_phase END,
+           attempts = attempts + 1, updated_at = ?
+       WHERE id = ? AND status = 'approved' AND attempts < ?
+         AND (scheduled_at = '' OR scheduled_at <= ?)`,
+    )
+    .run(leaseToken, leaseExpiresAt, nowIso, jobId, maxAttempts, nowIso);
+  if (Number(info.changes) === 0) return null;
+  const row = getDb()
+    .prepare("SELECT * FROM publish_jobs WHERE id = ?")
+    .get(jobId) as Row;
+  return mapPublishJob(row);
+}
+
+/**
+ * Owner transition CAS: approve/retry only from the expected states,
+ * clearing any stale lease. False when another action won the race.
+ */
+export function transitionPublishJob(
+  userId: number,
+  jobId: number,
+  fromStatuses: PublishJobStatus[],
+  patch: PublishJobPatch,
+): boolean {
+  if (!fromStatuses.length) return false;
+  const { sets, values } = jobPatchSets({
+    leaseToken: "", leaseExpiresAt: "", ...patch,
+  });
+  const marks = fromStatuses.map(() => "?").join(",");
+  values.push(jobId, userId, ...fromStatuses);
+  const info = getDb()
+    .prepare(
+      `UPDATE publish_jobs SET ${sets.join(", ")}
+       WHERE id = ? AND user_id = ? AND status IN (${marks})`,
+    )
+    .run(...(values as never[]));
   return Number(info.changes) > 0;
 }
 
@@ -2163,11 +2887,12 @@ export function deletePublishMedia(id: string): void {
 }
 export function cleanupExpiredPublishMedia(nowIso: string): number {
   // Never delete a photo an active/failed job still needs (retry included).
+  // Uncertain jobs keep their media too: the owner may still retry them.
   const info = getDb().prepare(
     `DELETE FROM publish_media WHERE expires_at <= ?
      AND NOT EXISTS (SELECT 1 FROM publish_jobs
        WHERE publish_jobs.media_id = publish_media.id
-         AND publish_jobs.status IN ('pending_approval','approved','publishing','failed'))`,
+         AND publish_jobs.status IN ('pending_approval','approved','publishing','failed','uncertain'))`,
   ).run(nowIso);
   return Number(info.changes);
 }
@@ -2187,7 +2912,7 @@ export function listAvailablePublishMedia(
      WHERE user_id = ? AND expires_at > ?
        AND NOT EXISTS (SELECT 1 FROM publish_jobs
          WHERE publish_jobs.media_id = publish_media.id
-           AND publish_jobs.status IN ('pending_approval','approved','publishing','failed'))
+           AND publish_jobs.status IN ('pending_approval','approved','publishing','failed','uncertain'))
      ORDER BY created_at ASC LIMIT ?`,
   ).all(userId, nowIso, Math.min(200, Math.max(1, limit))) as Row[];
   return rows.map((r) => ({
@@ -2209,11 +2934,23 @@ export function extendPublishMediaExpiry(mediaId: string, expiresAtIso: string):
     "UPDATE publish_media SET expires_at = ? WHERE id = ? AND expires_at < ?",
   ).run(expiresAtIso, mediaId, expiresAtIso);
 }
-/** Jobs stuck in publishing may already be live; never blind-retry them. */
-export function reclaimStuckPublishJobs(cutoffIso: string): number {
+
+/**
+ * Reclaim jobs whose lease expired (runner died mid-post). They become
+ * uncertain — the post may already be live — and the lease is cleared so
+ * the dead runner is fenced out. Jobs with a live lease are untouched.
+ * Legacy rows without a lease fall back to the updated_at cutoff.
+ */
+export function reclaimStuckPublishJobs(nowIso: string): number {
   const info = getDb().prepare(
-    "UPDATE publish_jobs SET status = 'uncertain', error = 'The runner stopped mid-post; the post may already be live. Check the channel before retrying.', updated_at = ? WHERE status = 'publishing' AND updated_at <= ?",
-  ).run(new Date().toISOString(), cutoffIso);
+    `UPDATE publish_jobs
+     SET status = 'uncertain', lease_token = '', lease_expires_at = '',
+         error = 'The runner stopped mid-post; the post may already be live. Check the channel before retrying.',
+         updated_at = ?
+     WHERE status = 'publishing'
+       AND ((lease_expires_at != '' AND lease_expires_at <= ?)
+            OR (lease_expires_at = '' AND updated_at <= ?))`,
+  ).run(nowIso, nowIso, new Date(Date.parse(nowIso) - 15 * 60_000).toISOString());
   return Number(info.changes);
 }
 
@@ -2352,7 +3089,7 @@ export function recordWeeklyResult(
   ).run(result.key, result.status, result.at, result.queued, result.igSkipped, userId);
 }
 export function approveAllPendingJobs(userId: number): number {
-  const info = getDb().prepare("UPDATE publish_jobs SET status='approved', updated_at=? WHERE user_id=? AND status='pending_approval'")
+  const info = getDb().prepare("UPDATE publish_jobs SET status='approved', lease_token='', lease_expires_at='', updated_at=? WHERE user_id=? AND status='pending_approval'")
     .run(new Date().toISOString(), userId);
   if (Number(info.changes) > 0) recordFunnelEvent(userId, "publish_approved");
   return Number(info.changes);
@@ -2371,8 +3108,13 @@ export function listJobsNeedingConfirm(nowIso: string, horizonIso: string): (Pub
   ).all(nowIso, horizonIso) as Row[];
   return rows.map((row) => ({ ...mapPublishJob(row), userId: Number(row.user_id) }));
 }
-export function markConfirmSent(jobId: number): void {
-  getDb().prepare("UPDATE publish_jobs SET confirm_sent_at=? WHERE id=?").run(new Date().toISOString(), jobId);
+export function markConfirmSent(jobId: number): boolean {
+  const info = getDb()
+    .prepare(
+      "UPDATE publish_jobs SET confirm_sent_at = ? WHERE id = ? AND status = 'pending_approval' AND confirm_sent_at = ''",
+    )
+    .run(new Date().toISOString(), jobId);
+  return Number(info.changes) > 0;
 }
 
 export function getDbJobOwner(jobId: number): number | null {

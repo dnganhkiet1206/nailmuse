@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   claimPublishJob,
   cleanupExpiredPublishMedia,
@@ -7,36 +8,52 @@ import {
   getPublishJob,
   getAutomationRule,
   getUserById,
+  heartbeatPublishJob,
   listDuePublishJobs,
   listJobsNeedingConfirm,
   markConfirmSent,
   reclaimStuckPublishJobs,
+  recordConsentEvent,
   recordFunnelEvent,
-  updatePublishJob,
-} from "./db";
-import { generateWeeklyForUser, processAutoWeekly } from "./autoWeekly";
-import { sendEmail } from "./email";
+  transitionPublishJob,
+  updatePublishJobWithLease,
+} from "./db.ts";
+import { generateWeeklyForUser, processAutoWeekly } from "./autoWeekly.ts";
+import { sendEmail } from "./email.ts";
 import {
   decryptToken,
   signConfirmLink,
   isDue,
-  isRetryableKind,
-  isUncertainKind,
   MAX_PUBLISH_ATTEMPTS,
   PublishError,
   publishToProvider,
   retryDelayMs,
   signMediaUrl,
   type PublishJob,
-} from "./publishing";
+  type PublishPhase,
+} from "./publishing.ts";
 
 /**
  * Approval gate + runner. A job is created as pending_approval; only the
  * owner's explicit approve action moves it to approved, and only approved
- * due jobs are ever sent to a provider. Nothing auto-posts.
- * Transient failures retry with backoff (attempts capped); auth/config
- * failures fail visibly so the owner can reconnect.
+ * due jobs are ever sent to a provider.
+ *
+ * Concurrency/failure model (P0):
+ * - Claim is one CAS UPDATE (due + attempts cap + lease + attempts++).
+ * - Every runner write is fenced by the lease token; a runner whose
+ *   lease expired and was reclaimed can no longer mutate the job.
+ * - IG container id + phase persist before polling/publishing, so a
+ *   crash resumes the same container; publish_requested reconciles via
+ *   status_code and never re-calls media_publish blindly.
+ * - Failures classify rejected / retryable / uncertain; uncertain is
+ *   never auto-retried (duplicate-post risk).
  */
+
+export const PUBLISH_LEASE_MS = 5 * 60_000;
+
+function leaseExpiry(from = Date.now()): string {
+  return new Date(from + PUBLISH_LEASE_MS).toISOString();
+}
 
 export async function approvePublishJob(
   userId: number,
@@ -44,9 +61,41 @@ export async function approvePublishJob(
 ): Promise<PublishJob | null> {
   const job = getPublishJob(userId, jobId);
   if (!job) return null;
-  if (job.status !== "pending_approval" && job.status !== "failed" && job.status !== "uncertain") return job;
-  updatePublishJob(jobId, { status: "approved", error: "", attempts: 0 });
+  if (
+    job.status !== "pending_approval" &&
+    job.status !== "failed" &&
+    job.status !== "uncertain"
+  )
+    return job;
+  // CAS from the exact states approve is legal in; a concurrent
+  // cancel/approve wins and this call becomes a no-op read.
+  const moved = transitionPublishJob(
+    userId,
+    jobId,
+    ["pending_approval", "failed", "uncertain"],
+    {
+      status: "approved",
+      error: "",
+      attempts: 0,
+      // A container that errored/expired must not be resumed; an
+      // uncertain publish_requested container is kept so the retry
+      // reconciles instead of double-posting.
+      ...(job.publishPhase === "container_created" ||
+      job.publishPhase === "publish_requested"
+        ? {}
+        : { providerCreationId: "", publishPhase: "" }),
+    },
+  );
+  if (!moved) return getPublishJob(userId, jobId);
   recordFunnelEvent(userId, "publish_approved");
+  recordConsentEvent({
+    userId,
+    domain: job.scheduledAt ? "owner_scheduled" : "owner_autonomous",
+    action: "granted",
+    channel: job.channel,
+    subject: `job:${jobId}`,
+    source: "approve",
+  });
   const approved = getPublishJob(userId, jobId) as PublishJob;
   if (isDue(approved)) {
     await runPublishJob(userId, approved);
@@ -55,67 +104,164 @@ export async function approvePublishJob(
   return approved;
 }
 
-export async function runPublishJob(userId: number, job: PublishJob): Promise<void> {
-  if (!claimPublishJob(job.id)) return; // atomic: already claimed / not approved
+/** Cancel via CAS; false when the job already moved (publishing/live). */
+export function cancelPublishJob(userId: number, jobId: number): boolean {
+  const moved = transitionPublishJob(
+    userId,
+    jobId,
+    ["pending_approval", "approved", "failed", "uncertain"],
+    { status: "cancelled", error: "" },
+  );
+  if (moved) {
+    const job = getPublishJob(userId, jobId);
+    if (job?.mediaId) {
+      try { deletePublishMedia(job.mediaId); } catch { /* keep media */ }
+    }
+  }
+  return moved;
+}
+
+export async function runPublishJob(
+  userId: number,
+  job: PublishJob,
+  fetchFn: typeof fetch = fetch,
+  pollDelayMs = 3000,
+): Promise<void> {
+  const leaseToken = randomUUID();
+  const claimed = claimPublishJob(
+    job.id,
+    leaseToken,
+    leaseExpiry(),
+    new Date().toISOString(),
+    MAX_PUBLISH_ATTEMPTS,
+  );
+  if (!claimed) return; // already claimed / not due / attempts exhausted
+  const attempts = claimed.attempts;
+  let phase: PublishPhase = claimed.publishPhase;
+  let creationId = claimed.providerCreationId;
   try {
-    const secret = getConnectedAccountSecret(userId, job.accountId);
+    const secret = getConnectedAccountSecret(userId, claimed.accountId);
     if (!secret || secret.account.status !== "connected") {
-      throw new PublishError("auth_expired", "The connection is no longer available. Please reconnect.");
+      throw new PublishError(
+        "auth_expired",
+        "The connection is no longer available. Please reconnect.",
+        "token",
+      );
     }
     const token = decryptToken(secret.tokenEncrypted);
     const profile = getProfile(userId);
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() ?? "";
-    const mediaUrl = job.mediaId && baseUrl
-      ? signMediaUrl(job.mediaId, baseUrl)
-      : job.mediaUrl || undefined;
-    const result = await publishToProvider({
-      channel: job.channel,
-      externalId: secret.account.externalId,
-      token,
-      body: job.body,
-      mediaUrl,
-      linkUrl: profile.bookingLink || undefined,
-    });
+    const mediaUrl = claimed.mediaId && baseUrl
+      ? signMediaUrl(claimed.mediaId, baseUrl)
+      : claimed.mediaUrl || undefined;
+    const result = await publishToProvider(
+      {
+        channel: claimed.channel,
+        externalId: secret.account.externalId,
+        token,
+        body: claimed.body,
+        mediaUrl,
+        linkUrl: profile.bookingLink || undefined,
+        resumeCreationId: creationId || undefined,
+        resumePhase: phase || undefined,
+        onPhase: (nextPhase, nextCreationId) => {
+          phase = nextPhase;
+          if (nextCreationId) creationId = nextCreationId;
+          // Persist BEFORE the provider call this phase describes. If
+          // the lease was lost, abort instead of posting unfenced.
+          const ok = updatePublishJobWithLease(claimed.id, leaseToken, {
+            publishPhase: nextPhase,
+            providerCreationId: creationId,
+            leaseExpiresAt: leaseExpiry(),
+          });
+          if (!ok) {
+            throw new PublishError(
+              "lease_lost",
+              "Another runner took over this post.",
+              "container",
+            );
+          }
+        },
+        onHeartbeat: () => {
+          heartbeatPublishJob(claimed.id, leaseToken, leaseExpiry());
+        },
+        pollDelayMs,
+      },
+      fetchFn,
+    );
     if (!result.externalPostId) {
-      throw new PublishError("provider_error", "Provider accepted the request without a post id; outcome uncertain.");
+      throw new PublishError(
+        "provider_error",
+        "Provider accepted the request without a post id; outcome uncertain.",
+        "publish",
+      );
     }
-    updatePublishJob(job.id, {
+    const committed = updatePublishJobWithLease(claimed.id, leaseToken, {
       status: "published",
       externalPostId: result.externalPostId,
       error: "",
       publishedAt: new Date().toISOString(),
+      publishPhase: "done",
+      leaseToken: "",
+      leaseExpiresAt: "",
     });
+    if (!committed) return; // fenced out; reclaim path owns the outcome
     // Side effects after the publish commit are best-effort: their failure
     // must never flip a live post back into a retry (duplicate risk).
-    try { if (job.mediaId) deletePublishMedia(job.mediaId); } catch { /* keep media */ }
+    try { if (claimed.mediaId) deletePublishMedia(claimed.mediaId); } catch { /* keep media */ }
     const owner = (() => { try { return getUserById(userId); } catch { return null; } })();
     if (owner?.email) {
       const base = process.env.NEXT_PUBLIC_APP_URL?.trim() ?? "";
       await sendEmail({
         to: owner.email,
         subject: "Polisha AI: bài của bạn đã đăng / Your post is live",
-        text: `Bài đã đăng trên ${job.channel}.\n\n${job.body}\n\n${base}/app/settings`,
+        text: `Bài đã đăng trên ${claimed.channel}.\n\n${claimed.body}\n\n${base}/app/settings`,
       }).catch(() => false);
     }
   } catch (err) {
-    const kind = err instanceof PublishError ? err.code : "network";
-    const attempts = (job.attempts ?? 0) + 1;
-    const message = err instanceof PublishError ? err.message : "Publishing failed. Please try again.";
-    if (isUncertainKind(kind)) {
-      updatePublishJob(job.id, {
+    const error =
+      err instanceof PublishError
+        ? err
+        : new PublishError(
+            phase === "publish_requested" ? "network" : "provider_error",
+            "Publishing failed. Please try again.",
+            phase === "publish_requested" ? "publish" : "container",
+          );
+    if (error.code === "lease_lost") return; // another runner owns it now
+    const clearLease = { leaseToken: "", leaseExpiresAt: "" };
+    if (error.outcome === "uncertain") {
+      updatePublishJobWithLease(claimed.id, leaseToken, {
         status: "uncertain",
-        attempts,
-        error: "The provider may have posted this, but the response was lost. Check the channel before retrying to avoid a duplicate.",
+        error:
+          "The provider may have posted this, but the response was lost. Check the channel before retrying to avoid a duplicate.",
+        publishPhase: phase || "publish_requested",
+        providerCreationId: creationId,
+        ...clearLease,
       });
-    } else if (isRetryableKind(kind) && attempts < MAX_PUBLISH_ATTEMPTS) {
-      updatePublishJob(job.id, {
+    } else if (error.outcome === "retryable" && attempts < MAX_PUBLISH_ATTEMPTS) {
+      updatePublishJobWithLease(claimed.id, leaseToken, {
         status: "approved",
-        attempts,
-        error: message,
-        scheduledAt: new Date(Date.now() + retryDelayMs(attempts - 1)).toISOString(),
+        error: error.message,
+        scheduledAt: new Date(
+          Date.now() + retryDelayMs(attempts - 1),
+        ).toISOString(),
+        // Keep container_created so the retry resumes the same IG
+        // container; a rate-limited publish_requested also resumes via
+        // reconcile (429 = explicit rejection, but reconcile is safe).
+        publishPhase: phase,
+        providerCreationId: creationId,
+        ...clearLease,
       });
     } else {
-      updatePublishJob(job.id, { status: "failed", attempts, error: message });
+      updatePublishJobWithLease(claimed.id, leaseToken, {
+        status: "failed",
+        error: error.message,
+        // Dead container: clear it so an owner retry starts fresh.
+        ...(error.code === "container_error"
+          ? { providerCreationId: "", publishPhase: "" }
+          : { publishPhase: phase, providerCreationId: creationId }),
+        ...clearLease,
+      });
     }
   }
 }
@@ -129,7 +275,6 @@ export interface PublishRunSummary {
   weeklyIgSkipped: number;
 }
 
-/** Cron entry: reclaim stuck jobs, clean expired media, run due jobs. */
 /** Email owners a one-tap confirmation before scheduled posts. No reply = no post. */
 export async function sendDueConfirmations(onlyUserId?: number): Promise<number> {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() ?? "";
@@ -138,33 +283,38 @@ export async function sendDueConfirmations(onlyUserId?: number): Promise<number>
   const horizon = new Date(now.getTime() + 72 * 60 * 60_000);
   let sent = 0;
   for (const job of listJobsNeedingConfirm(now.toISOString(), horizon.toISOString())) {
-    if (onlyUserId && job.userId !== onlyUserId) continue;
-    const rule = getAutomationRule(job.userId);
-    const dueInMs = new Date(job.scheduledAt).getTime() - now.getTime();
-    if (dueInMs > rule.confirmLeadHours * 60 * 60_000) continue;
-    const owner = getUserById(job.userId);
-    if (!owner?.email) continue;
-    const whenText = new Intl.DateTimeFormat("vi-VN", {
-      dateStyle: "full", timeStyle: "short",
-      timeZone: rule.timeZone || undefined,
-    }).format(new Date(job.scheduledAt));
-    const ttlMs = Math.max(60 * 60_000, dueInMs + 24 * 60 * 60_000);
-    const ok = await sendEmail({
-      to: owner.email,
-      subject: "Polisha AI: xác nhận đăng bài? / Approve this post?",
-      text: [
-        `Bài sắp đăng trên ${job.channel} lúc ${whenText}${rule.timeZone ? ` (${rule.timeZone})` : ""}:`,
-        "",
-        job.body,
-        "",
-        `Duyệt đăng: ${signConfirmLink(job.id, "approve", baseUrl, ttlMs)}`,
-        `Huỷ: ${signConfirmLink(job.id, "cancel", baseUrl, ttlMs)}`,
-        `Sửa: ${baseUrl}/app/settings`,
-        "",
-        "Không phản hồi thì bài sẽ KHÔNG được đăng.",
-      ].join("\n"),
-    }).catch(() => false);
-    if (ok) { markConfirmSent(job.id); sent += 1; }
+    try {
+      if (onlyUserId && job.userId !== onlyUserId) continue;
+      const rule = getAutomationRule(job.userId);
+      const dueInMs = new Date(job.scheduledAt).getTime() - now.getTime();
+      if (dueInMs > rule.confirmLeadHours * 60 * 60_000) continue;
+      const owner = getUserById(job.userId);
+      if (!owner?.email) continue;
+      const whenText = new Intl.DateTimeFormat("vi-VN", {
+        dateStyle: "full", timeStyle: "short",
+        timeZone: rule.timeZone || undefined,
+      }).format(new Date(job.scheduledAt));
+      const ttlMs = Math.max(60 * 60_000, dueInMs + 24 * 60 * 60_000);
+      const ok = await sendEmail({
+        to: owner.email,
+        subject: "Polisha AI: xác nhận đăng bài? / Approve this post?",
+        text: [
+          `Bài sắp đăng trên ${job.channel} lúc ${whenText}${rule.timeZone ? ` (${rule.timeZone})` : ""}:`,
+          "",
+          job.body,
+          "",
+          `Duyệt đăng: ${signConfirmLink(job.id, "approve", baseUrl, ttlMs)}`,
+          `Huỷ: ${signConfirmLink(job.id, "cancel", baseUrl, ttlMs)}`,
+          `Sửa: ${baseUrl}/app/settings`,
+          "",
+          "Không phản hồi thì bài sẽ KHÔNG được đăng.",
+        ].join("\n"),
+      }).catch(() => false);
+      // CAS mark: only the runner that wins the mark counts the send.
+      if (ok && markConfirmSent(job.id)) sent += 1;
+    } catch {
+      // One owner's failure never blocks the rest of the batch.
+    }
   }
   return sent;
 }
@@ -192,12 +342,17 @@ export async function processDuePublishJobs(onlyUserId?: number): Promise<Publis
         checked: 0, generated: 0, queued: 0, igSkipped: 0, quotaReached: 0, noChannel: 0,
       }));
   await sendDueConfirmations(onlyUserId).catch(() => 0);
-  const reclaimed = reclaimStuckPublishJobs(new Date(Date.now() - 15 * 60_000).toISOString());
+  const reclaimed = reclaimStuckPublishJobs(new Date().toISOString());
   const mediaCleaned = cleanupExpiredPublishMedia(new Date().toISOString());
   const due = listDuePublishJobs(new Date().toISOString())
     .filter((job) => !onlyUserId || job.userId === onlyUserId);
   for (const job of due) {
-    await runPublishJob(job.userId, job);
+    // Batch isolation: one job throwing never starves the rest.
+    try {
+      await runPublishJob(job.userId, job);
+    } catch {
+      // runPublishJob records its own outcome; keep the batch moving.
+    }
   }
   return {
     due: due.length,

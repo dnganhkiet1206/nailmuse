@@ -10,6 +10,8 @@ import {
   getAutomationRule,
   listConnectedAccounts,
   listContent,
+  latestConsentAction,
+  recordConsentEvent,
   setAutomationRule,
 } from "@/lib/db";
 import { readJsonObject } from "@/lib/http";
@@ -31,9 +33,12 @@ function parseAccountIds(value: unknown): number[] | null {
   return [...new Set(ids)];
 }
 
-/** Every chosen id must be a channel this owner connected — never others'. */
+/** Every chosen id must be a channel this owner connected (pending
+ * selection does not count) — never others'. */
 function ownsAll(accounts: ConnectedAccount[], ids: number[]): boolean {
-  const owned = new Set(accounts.map((a) => a.id));
+  const owned = new Set(
+    accounts.filter((a) => a.status === "connected").map((a) => a.id),
+  );
   return ids.every((id) => owned.has(id));
 }
 
@@ -80,11 +85,23 @@ export async function PUT(req: Request) {
   }
   const enabled = body.enabled === true;
   const autoApprove = enabled && body.autoApprove === true;
-  // Consent first: turning automation or auto-posting on requires the
-  // owner's explicit agreement, recorded once with a timestamp.
-  const turningOn = (enabled && !current.enabled) || (autoApprove && !current.autoApprove);
-  if (turningOn && !current.consentAt && body.consent !== true) {
-    return NextResponse.json({ error: "consent_required", message: "Please confirm you agree to let Polisha post to your connected channels first." }, { status: 400 });
+  // Consent is domain-separated and enforced server-side:
+  // owner_scheduled (automation + email-confirm-before-post) and
+  // owner_autonomous (auto-post without asking) are separate grants.
+  // Legacy `consent: true` only ever satisfies owner_scheduled.
+  const scheduledConsent =
+    body.consentScheduled === true || body.consent === true;
+  const autonomousConsent = body.consentAutonomous === true;
+  const scheduledRevoked =
+    latestConsentAction(user.id, "owner_scheduled") === "revoked";
+  if (
+    enabled && !current.enabled && !scheduledConsent &&
+    (!current.consentAt || scheduledRevoked)
+  ) {
+    return NextResponse.json({ error: "consent_required", domain: "owner_scheduled", message: "Please confirm you agree to let Polisha queue scheduled posts to your connected channels first." }, { status: 400 });
+  }
+  if (autoApprove && !current.autoApprove && !autonomousConsent) {
+    return NextResponse.json({ error: "consent_required", domain: "owner_autonomous", message: "Auto-posting without asking needs its own explicit agreement." }, { status: 400 });
   }
   if (
     enabled &&
@@ -98,9 +115,33 @@ export async function PUT(req: Request) {
     hour: Number(body.hour ?? current.hour),
     confirmLeadHours: Number(body.confirmLeadHours ?? current.confirmLeadHours),
     timeZone: typeof body.timeZone === "string" ? body.timeZone : current.timeZone,
-    consentAt: body.consent === true ? new Date().toISOString() : current.consentAt,
+    consentAt: scheduledConsent ? new Date().toISOString() : current.consentAt,
     defaultAccountIds,
   });
+  if (enabled && !current.enabled && scheduledConsent) {
+    recordConsentEvent({
+      userId: user.id, domain: "owner_scheduled", action: "granted",
+      source: "automation_settings",
+    });
+  }
+  if (!enabled && current.enabled) {
+    recordConsentEvent({
+      userId: user.id, domain: "owner_scheduled", action: "revoked",
+      source: "automation_settings",
+    });
+  }
+  if (autoApprove && !current.autoApprove && autonomousConsent) {
+    recordConsentEvent({
+      userId: user.id, domain: "owner_autonomous", action: "granted",
+      source: "automation_settings",
+    });
+  }
+  if (!autoApprove && current.autoApprove) {
+    recordConsentEvent({
+      userId: user.id, domain: "owner_autonomous", action: "revoked",
+      source: "automation_settings",
+    });
+  }
   return NextResponse.json(automationStatus(user.id));
 }
 

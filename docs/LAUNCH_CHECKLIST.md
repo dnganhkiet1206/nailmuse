@@ -50,7 +50,7 @@ AI để test model thật trong bản clone này; xem `CURRENT_STATUS.md`).
 - [ ] Tạo 2 Product/Price recurring: Starter $19/tháng, Pro $39/tháng.
 - [ ] Điền `STRIPE_SECRET_KEY`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`.
 - [ ] Tạo webhook endpoint `https://<domain>/api/billing/webhook`, chọn
-      sự kiện `checkout.session.completed`,
+      sự kiện `checkout.session.completed`, `checkout.session.expired`,
       `customer.subscription.updated`, `customer.subscription.deleted`;
       điền `STRIPE_WEBHOOK_SECRET`.
 - [ ] Bật Billing Portal trong Stripe Dashboard (đổi gói/hủy/cập nhật thẻ).

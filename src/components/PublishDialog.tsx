@@ -39,7 +39,9 @@ export default function PublishDialog({
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (cancelled || !data) return;
-        const list = (data.accounts ?? []) as ConnectedAccount[];
+        const list = ((data.accounts ?? []) as ConnectedAccount[]).filter(
+          (a) => a.status === "connected",
+        );
         setAccounts(list);
         if (list.length) {
           const saved = Number(localStorage.getItem("polisha-publish-account"));

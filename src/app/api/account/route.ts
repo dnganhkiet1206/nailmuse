@@ -4,13 +4,19 @@ import {
   getCurrentUser,
   verifyPassword,
 } from "@/lib/auth";
-import { deleteUser, getBillingInfo, getUserWithHash } from "@/lib/db";
+import {
+  deleteUser,
+  getActiveCheckoutReservation,
+  getBillingInfo,
+  getUserWithHash,
+} from "@/lib/db";
 import { isDemoEmail } from "@/lib/demo";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import {
   cancelAllStripeSubscriptionsForCustomer,
   cancelStripeSubscription,
+  expireCheckoutSession,
   isBillingConfigured,
 } from "@/lib/stripe";
 
@@ -54,7 +60,12 @@ export async function DELETE(req: Request) {
   }
 
   const billing = getBillingInfo(user.id);
-  if (billing?.stripeSubscriptionId || billing?.stripeCustomerId) {
+  const reservation = getActiveCheckoutReservation(user.id);
+  if (
+    billing?.stripeSubscriptionId ||
+    billing?.stripeCustomerId ||
+    reservation?.stripeSessionId
+  ) {
     if (!isBillingConfigured()) {
       return NextResponse.json(
         {
@@ -68,9 +79,26 @@ export async function DELETE(req: Request) {
     // Cancel by customer when we have one: it also catches a checkout
     // whose webhook has not landed yet, which the stored subscription
     // id alone would miss and leave billing a deleted account.
-    const cancelled = billing.stripeCustomerId
+    // Expire any open checkout session first so it cannot be paid
+    // after the account is gone and mint an orphan subscription.
+    if (reservation?.stripeSessionId) {
+      const expired = await expireCheckoutSession(reservation.stripeSessionId);
+      if (!expired) {
+        return NextResponse.json(
+          {
+            error: "billing_error",
+            message:
+              "We could not close your open checkout, so the account was not deleted. Try again in a few minutes.",
+          },
+          { status: 502 },
+        );
+      }
+    }
+    const cancelled = billing?.stripeCustomerId
       ? await cancelAllStripeSubscriptionsForCustomer(billing.stripeCustomerId)
-      : await cancelStripeSubscription(billing.stripeSubscriptionId);
+      : billing?.stripeSubscriptionId
+        ? await cancelStripeSubscription(billing.stripeSubscriptionId)
+        : true;
     if (!cancelled) {
       return NextResponse.json(
         {
