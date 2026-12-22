@@ -15,7 +15,9 @@ const en = {
   submitting: "Writing your caption…",
   copy: "Copy caption",
   errors: {
-    badType: "Please choose a JPG, PNG, or WebP photo.",
+    badType: "Please choose a JPG, PNG, WebP or iPhone HEIC photo.",
+    tooLarge: "Photo must be under 8 MB.",
+    converting: "Converting iPhone photo…",
     unreadable: "That photo could not be read. Try another one.",
     fallback: "Something went wrong. Please try again.",
     network: "Network error. Check your connection and try again.",
@@ -37,7 +39,9 @@ const vi: PhotoDictionary = {
   submitting: "Đang viết caption…",
   copy: "Sao chép caption",
   errors: {
-    badType: "Hãy chọn ảnh JPG, PNG hoặc WebP.",
+    badType: "Hãy chọn ảnh JPG, PNG, WebP hoặc ảnh HEIC từ iPhone.",
+    tooLarge: "Ảnh phải dưới 8 MB.",
+    converting: "Đang chuyển đổi ảnh iPhone…",
     unreadable: "Không đọc được ảnh này. Hãy thử ảnh khác.",
     fallback: "Đã có lỗi xảy ra. Vui lòng thử lại.",
     network: "Lỗi mạng. Kiểm tra kết nối rồi thử lại.",

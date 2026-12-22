@@ -35,6 +35,20 @@ function dueInfo(client: RebookClient) {
   return { due, days: contacted ? Math.max(days, 7) : days };
 }
 
+interface ImportPreviewRow {
+  line: number;
+  status: "valid" | "duplicate" | "error";
+  reason?: "missing_name" | "unclosed_quote" | "too_many";
+  warnings: ("date_missing" | "date_invalid" | "no_phone")[];
+  client?: { name: string; phone: string; service: string; lastVisit: string };
+  raw: string;
+}
+interface ImportPreviewData {
+  counts: { valid: number; duplicate: number; error: number; header: number };
+  rows: ImportPreviewRow[];
+  truncated: boolean;
+}
+
 export default function RebookStudio({
   initialClients,
 }: {
@@ -58,17 +72,43 @@ export default function RebookStudio({
   const [importBusy, setImportBusy] = useState(false);
   const [importResult, setImportResult] = useState("");
   const [importError, setImportError] = useState("");
+  const [importPreview, setImportPreview] = useState<ImportPreviewData | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
 
-  async function importClients() {
+  async function previewImport() {
     if (importBusy || !importText.trim()) return;
     setImportBusy(true);
     setImportResult("");
+    setImportError("");
+    setImportPreview(null);
+    try {
+      const res = await fetch("/api/clients/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: importText, cycleDays, mode: "preview" }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.preview) {
+        setImportError(apiErrorText(locale, data, t.import.failed));
+        return;
+      }
+      setImportPreview(data.preview as ImportPreviewData);
+    } catch {
+      setImportError(t.errors.network);
+    } finally {
+      setImportBusy(false);
+    }
+  }
+
+  async function confirmImport() {
+    if (confirmBusy || !importPreview || importPreview.counts.valid === 0) return;
+    setConfirmBusy(true);
     setImportError("");
     try {
       const res = await fetch("/api/clients/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: importText, cycleDays }),
+        body: JSON.stringify({ text: importText, cycleDays, mode: "confirm" }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !Array.isArray(data?.clients)) {
@@ -77,13 +117,14 @@ export default function RebookStudio({
       }
       setClients(data.clients as RebookClient[]);
       setImportText("");
+      setImportPreview(null);
       setImportResult(
         t.import.imported(Number(data.imported) || 0, Number(data.duplicates) || 0),
       );
     } catch {
       setImportError(t.errors.network);
     } finally {
-      setImportBusy(false);
+      setConfirmBusy(false);
     }
   }
 
@@ -361,14 +402,14 @@ export default function RebookStudio({
           className="input mt-3 min-h-28"
           value={importText}
           maxLength={200000}
-          onChange={(e) => setImportText(e.target.value)}
+          onChange={(e) => { setImportText(e.target.value); setImportPreview(null); }}
           placeholder={t.import.placeholder}
           aria-label={t.import.textareaAria}
         />
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => void importClients()}
+            onClick={() => void previewImport()}
             disabled={importBusy || !importText.trim()}
             className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
@@ -382,7 +423,7 @@ export default function RebookStudio({
               className="sr-only"
               onChange={(e) => {
                 const file = e.target.files?.[0];
-                if (file) void file.text().then(setImportText);
+                if (file) void file.text().then((text) => { setImportText(text); setImportPreview(null); });
               }}
             />
           </label>
@@ -397,6 +438,72 @@ export default function RebookStudio({
             </p>
           )}
         </div>
+        {importPreview && (
+          <div className="mt-4 rounded-2xl border border-line p-4" aria-live="polite">
+            <p className="font-semibold text-ink">{t.import.previewTitle}</p>
+            <p className="mt-1 text-sm text-muted">
+              {t.import.previewSummary(
+                importPreview.counts.valid,
+                importPreview.counts.duplicate,
+                importPreview.counts.error,
+              )}
+            </p>
+            <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
+              {importPreview.rows.map((row, index) => (
+                <li
+                  key={`${row.line}-${index}`}
+                  className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm"
+                >
+                  <span className={row.status === "valid" ? "pill-plum" : "pill-rose"}>
+                    {row.status === "valid"
+                      ? t.import.statusValid
+                      : row.status === "duplicate"
+                        ? t.import.statusDuplicate
+                        : t.import.statusError}
+                  </span>
+                  <span className="meta-line">{t.import.line(row.line)}</span>
+                  <span className="font-medium text-ink">
+                    {row.client
+                      ? [row.client.name, row.client.service, row.client.phone, row.client.lastVisit]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : row.raw}
+                  </span>
+                  {row.reason && (
+                    <span className="text-rose-dark">{t.import.reasons[row.reason]}</span>
+                  )}
+                  {row.warnings.length > 0 && (
+                    <span className="text-muted">
+                      {row.warnings.map((w) => t.import.warnings[w]).join(" · ")}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {importPreview.truncated && (
+              <p className="mt-2 text-xs text-muted">{t.import.truncated}</p>
+            )}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void confirmImport()}
+                disabled={confirmBusy || importPreview.counts.valid === 0}
+                className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {confirmBusy
+                  ? t.import.confirming
+                  : t.import.confirm(importPreview.counts.valid)}
+              </button>
+              <button
+                type="button"
+                onClick={() => setImportPreview(null)}
+                className="btn-secondary"
+              >
+                {t.import.cancelPreview}
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {actionError && (

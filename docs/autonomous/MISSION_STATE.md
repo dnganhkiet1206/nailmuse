@@ -1,12 +1,12 @@
 # Mission State
-- Phase: P0 hardening (publishing lease/fencing, OAuth selection, consent ledger, Stripe reservations)
-- Current task: autonomous/overnight-p0c — implemented, verifying, PR + CI + merge
-- Last completed: P0b merged at 45b76ec (PR #123)
-- Last verified commit: 45b76ec baseline; p0c branch on top
-- Working branch: autonomous/overnight-p0c
-- Tests: 160 tests (31 new fault-injection in tests/p0c-hardening.test.ts), smoke 27/27, pentest 35/35 (prod build, port 3200), contrast 0 violations / 0 light surfaces
+- Phase: P1 (HEIC conversion + CSV import preview done in p1 slice)
+- Current task: autonomous/p1-heic-csv-preview — implemented, verifying, PR + CI + merge
+- Last completed: P0c merged at 252173f (PR #124)
+- Last verified commit: 252173f baseline; p1 branch on top
+- Working branch: autonomous/p1-heic-csv-preview
+- Tests: 173 tests (13 new: tests/heic-image-safety.test.ts + CSV preview), smoke 34/34, pentest 35/35 + 12/12 extra attack checks (prod build, port 3200, tmp DB), contrast 0 violations / 0 light surfaces
 - Known failures: none
-- Unfinished: see NEXT_ACTIONS.md (P1 + external blockers)
+- Unfinished: see NEXT_ACTIONS.md (SMS provider/10DLC + app review external)
 - Blockers: no deploy/spend/live keys (owner boundary); Meta/Google app review, SMS provider + 10DLC external
-- App reachable: localhost:3001 is owner's Mac; local dev copy on port 3100 (pre-existing), prod check on 3200
+- App reachable: localhost:3001 is owner's Mac; local prod check on 3200
 - Lock: single coordinator execution; no concurrent repo writers

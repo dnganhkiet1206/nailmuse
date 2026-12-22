@@ -141,7 +141,7 @@ export default function PublishingPanel({
       }
       setAutoMsg(added
         ? (vi ? `Đã thêm ${added} ảnh vào thư viện cho Instagram.` : `Added ${added} photo(s) to your Instagram library.`)
-        : (vi ? "Chưa tải được ảnh — dùng JPG/PNG/WebP dưới 8 MB nhé." : "Could not upload — use JPG/PNG/WebP under 8 MB."));
+        : (vi ? "Chưa tải được ảnh — dùng JPG/PNG/WebP/HEIC dưới 8 MB nhé." : "Could not upload — use JPG/PNG/WebP/HEIC under 8 MB."));
       await loadAutomation();
     } finally { setUploading(false); }
   }
@@ -404,7 +404,7 @@ export default function PublishingPanel({
                   : (vi ? "Thêm ảnh cho Instagram" : "Add Instagram photos")}
                 <input
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
                   multiple
                   className="sr-only"
                   disabled={uploading}

@@ -8,13 +8,14 @@ import { generatePhotoCaption } from "@/lib/ai";
 import { getProfile, getUsage, insertContentBatchWithUsage } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import type { NewContent } from "@/lib/types";
+import { inspectImage, stripImageMetadata } from "@/lib/imageSafety";
 
 // Client resizes to max 1024px JPEG before upload; cap the data URL so a
 // photo request cannot become a storage/bandwidth abuse vector. The image
 // itself is never stored — only the written caption is saved.
 const MAX_IMAGE_DATA_URL = 900_000;
 const IMAGE_DATA_URL_RE =
-  /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+  /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
 
 export async function POST(req: Request) {
   const auth = await requireGenerateUser();
@@ -29,20 +30,31 @@ export async function POST(req: Request) {
     );
   }
 
-  const imageDataUrl =
+  const rawDataUrl =
     typeof body.imageDataUrl === "string" ? body.imageDataUrl : "";
-  if (
-    imageDataUrl.length > MAX_IMAGE_DATA_URL ||
-    !IMAGE_DATA_URL_RE.test(imageDataUrl)
-  ) {
+  const match =
+    rawDataUrl.length <= MAX_IMAGE_DATA_URL
+      ? rawDataUrl.match(IMAGE_DATA_URL_RE)
+      : null;
+  // Never trust the declared type: sniff magic bytes, cap dimensions, and
+  // strip EXIF/GPS before the photo leaves for the AI provider. HEIC photos
+  // arrive here already converted by /api/generate/photo/convert.
+  const bytes = match ? Buffer.from(match[2], "base64") : null;
+  const info = bytes ? inspectImage(bytes) : null;
+  const stripped =
+    bytes && info && info.kind === match?.[1] && info.width <= 2048 && info.height <= 2048
+      ? stripImageMetadata(bytes, info.kind)
+      : null;
+  if (!match || !info || !stripped) {
     return NextResponse.json(
       {
         error: "invalid_image",
-        message: "Please choose a JPG, PNG, or WebP photo of the finished set.",
+        message: "Please choose a JPG, PNG, WebP or iPhone HEIC photo of the finished set.",
       },
       { status: 400 },
     );
   }
+  const imageDataUrl = `data:image/${info.kind};base64,${stripped.toString("base64")}`;
   const note = getStr(body, "note", 300);
 
   const budget = checkGenerationBudget(user);

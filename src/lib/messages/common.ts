@@ -276,6 +276,20 @@ const VI_MESSAGES: Record<string, string> = {
   "Paste your client list first.": "Hãy dán danh sách khách trước.",
   "Please choose a JPG, PNG, or WebP photo of the finished set.":
     "Hãy chọn ảnh JPG, PNG hoặc WebP của bộ móng đã hoàn thành.",
+  "Please choose a JPG, PNG, WebP or iPhone HEIC photo of the finished set.":
+    "Hãy chọn ảnh JPG, PNG, WebP hoặc ảnh HEIC từ iPhone của bộ móng đã hoàn thành.",
+  "Photo must be under 8 MB.": "Ảnh phải dưới 8 MB.",
+  "Use a JPG, PNG, WebP or iPhone HEIC photo under 8 MB.":
+    "Hãy dùng ảnh JPG, PNG, WebP hoặc HEIC của iPhone dưới 8 MB.",
+  "That HEIC photo could not be read. Try another photo.":
+    "Không đọc được ảnh HEIC này. Hãy thử ảnh khác.",
+  "Photo conversion is busy. Try again in a few seconds.":
+    "Đang bận chuyển đổi ảnh. Thử lại sau vài giây nhé.",
+  "That file is not a valid photo.": "File đó không phải ảnh hợp lệ.",
+  "Please choose an iPhone HEIC photo.": "Hãy chọn ảnh HEIC từ iPhone.",
+  "Please choose a photo first.": "Hãy chọn ảnh trước nhé.",
+  "No new clients to import. Check the preview for duplicates or errors.":
+    "Không có khách mới để nhập. Kiểm tra bản xem trước để thấy dòng trùng hoặc lỗi.",
   "That item was not found.": "Không tìm thấy nội dung đó.",
 };
 

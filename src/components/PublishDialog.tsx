@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLocale } from "./LocaleProvider";
+import { apiErrorText } from "@/lib/messages/common";
 import { captionWithTags } from "@/lib/format";
 import { getPublishingDictionary } from "@/lib/messages/publishing";
 import type { ConnectedAccount } from "@/lib/publishing";
@@ -201,7 +202,7 @@ export default function PublishDialog({
                   <input
                     id="publish-photo"
                     type="file"
-                    accept="image/jpeg,image/png,image/webp"
+                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
                     className="input"
                     disabled={uploading}
                     onChange={async (e) => {
@@ -213,7 +214,7 @@ export default function PublishDialog({
                         form.set("photo", file);
                         const res = await fetch("/api/publish/media", { method: "POST", body: form });
                         const data = await res.json().catch(() => null);
-                        if (!res.ok) { setError(data?.message || t.dialog.failed); return; }
+                        if (!res.ok) { setError(apiErrorText(locale, data, t.dialog.failed)); return; }
                         setMediaId(data.mediaId);
                       } catch { setError(t.dialog.failed); }
                       finally { setUploading(false); }

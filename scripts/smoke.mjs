@@ -322,6 +322,83 @@ try {
   });
   check("forged email-change link rejected", badConfirm.res.status === 400);
 
+
+  // CSV import preview: classifies rows, writes nothing until confirm.
+  const importText =
+    'Name,Service,Phone,Last visit\n"Nguyen, Lan",Gel,555-123-4567,2026-12-01\nAnna,acrylic,3125550199,2026-12-01\nAnna,acrylic,3125550199,2026-12-01\n12345,gel,2026-12-01';
+  const importPreview = await call("POST", "/api/clients/import", {
+    cookie,
+    body: { text: importText, cycleDays: 21, mode: "preview" },
+  });
+  check(
+    "csv import preview classifies valid/duplicate/error",
+    importPreview.res.status === 200 &&
+      importPreview.data?.preview?.counts?.valid === 2 &&
+      importPreview.data?.preview?.counts?.duplicate === 1 &&
+      importPreview.data?.preview?.counts?.error === 1,
+    JSON.stringify(importPreview.data),
+  );
+  const clientsBefore = await call("GET", "/api/clients", { cookie });
+  const namesBefore = JSON.stringify(clientsBefore.data);
+  check(
+    "csv import preview writes nothing",
+    !namesBefore.includes("Nguyen, Lan"),
+    namesBefore.slice(0, 200),
+  );
+  const importConfirm = await call("POST", "/api/clients/import", {
+    cookie,
+    body: { text: importText, cycleDays: 21, mode: "confirm" },
+  });
+  check(
+    "csv import confirm writes valid rows only",
+    importConfirm.res.status === 200 && importConfirm.data?.imported === 2,
+    JSON.stringify(importConfirm.data).slice(0, 200),
+  );
+
+  // HEIC: synthetic 96x64 fixture (pillow-heif) converts on-server.
+  const heicBytes = Buffer.from("AAAAHGZ0eXBoZWljAAAAAG1pZjFoZWljbWlhZgAAAVZtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAAAAAERAAAEAAQAAAAABegABAAAAAAAAACAAAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABodmMxAAAAAA5waXRtAAAAAAABAAAA1mlwcnAAAAC3aXBjbwAAAHhodmNDAQNwAAAAkAAAAAAAHvAA/P34+AAADwNgAAEAGEABDAH//wNwAAADAJAAAAMAAAMAHroCQGEAAQArQgEBA3AAAAMAkAAAAwAAAwAeoDCBBZbqSSmubgIaDAgAAAMAyAAAAwAIQGIAAQAHRAHBcrAiQAAAABNjb2xybmNseAABAA0ABoAAAAAUaXNwZQAAAAAAAABgAAAAQAAAABBwaXhpAAAAAAMICAgAAAAXaXBtYQAAAAAAAAABAAEEgQIDBAAAAChtZGF0AAAAHCgBrwW4VmY3Cn1ex+v76v6H8mOKXus3sfsT2fg=", "base64");
+  const heicForm = new FormData();
+  heicForm.set("photo", new File([heicBytes], "IMG_0001.HEIC", { type: "image/heic" }));
+  const heicConvert = await fetch(`${BASE}/api/generate/photo/convert`, {
+    method: "POST",
+    headers: { Cookie: cookie },
+    body: heicForm,
+  });
+  const heicConvertData = await heicConvert.json().catch(() => null);
+  check(
+    "heic photo converts to jpeg data url",
+    heicConvert.status === 200 &&
+      String(heicConvertData?.imageDataUrl || "").startsWith("data:image/jpeg;base64,") &&
+      heicConvertData?.width === 96,
+    JSON.stringify(heicConvertData).slice(0, 200),
+  );
+  const mediaForm = new FormData();
+  mediaForm.set("photo", new File([heicBytes], "IMG_0001.HEIC", { type: "image/heic" }));
+  const heicMedia = await fetch(`${BASE}/api/publish/media`, {
+    method: "POST",
+    headers: { Cookie: cookie },
+    body: mediaForm,
+  });
+  const heicMediaData = await heicMedia.json().catch(() => null);
+  check(
+    "heic publish media uploads as converted jpeg",
+    heicMedia.status === 201 && heicMediaData?.converted === true && !!heicMediaData?.mediaId,
+    JSON.stringify(heicMediaData),
+  );
+  const fakeForm = new FormData();
+  fakeForm.set("photo", new File([Buffer.from("not a photo")], "fake.heic", { type: "image/heic" }));
+  const fakeMedia = await fetch(`${BASE}/api/publish/media`, {
+    method: "POST",
+    headers: { Cookie: cookie },
+    body: fakeForm,
+  });
+  check("fake heic rejected by magic bytes", fakeMedia.status === 400);
+  const anonConvert = await fetch(`${BASE}/api/generate/photo/convert`, {
+    method: "POST",
+    body: (() => { const f = new FormData(); f.set("photo", new File([heicBytes], "x.heic")); return f; })(),
+  });
+  check("heic convert requires login", anonConvert.status === 401);
+
   const login = await call("POST", "/api/auth/login", {
     body: { email, password: "smoke-password-123" },
   });

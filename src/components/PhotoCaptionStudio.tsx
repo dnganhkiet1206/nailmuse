@@ -36,19 +36,51 @@ export default function PhotoCaptionStudio() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [post, setPost] = useState<PhotoPost | null>(null);
+  const [converting, setConverting] = useState(false);
 
   async function onFile(file: File | undefined) {
     setError("");
     setPost(null);
     if (!file) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+    if (file.size > 8 * 1024 * 1024) {
+      setError(t.errors.tooLarge);
+      return;
+    }
+    const isHeic =
+      /^image\/hei[cf]$/.test(file.type) || /\.hei[cf]$/i.test(file.name);
+    if (!isHeic && !/^image\/(jpeg|png|webp)$/.test(file.type)) {
       setError(t.errors.badType);
       return;
     }
     try {
+      // Safari on iPhone/Mac can decode HEIC natively; canvas re-encode
+      // also strips EXIF. Other browsers fall back to server conversion
+      // (photo is converted on our server, never sent to a third party).
       setPreview(await fileToResizedDataUrl(file));
     } catch {
-      setError(t.errors.unreadable);
+      if (!isHeic) {
+        setError(t.errors.unreadable);
+        return;
+      }
+      setConverting(true);
+      try {
+        const form = new FormData();
+        form.set("photo", file);
+        const res = await fetch("/api/generate/photo/convert", {
+          method: "POST",
+          body: form,
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.imageDataUrl) {
+          setError(apiErrorText(locale, data, t.errors.unreadable));
+          return;
+        }
+        setPreview(String(data.imageDataUrl));
+      } catch {
+        setError(t.errors.network);
+      } finally {
+        setConverting(false);
+      }
     }
   }
 
@@ -106,7 +138,7 @@ export default function PhotoCaptionStudio() {
         <input
           ref={inputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
           className="sr-only"
           aria-label={t.uploadAria}
           onChange={(event) => void onFile(event.target.files?.[0])}
@@ -131,6 +163,11 @@ export default function PhotoCaptionStudio() {
           >
             {busy ? t.submitting : t.submit}
           </button>
+          {converting && (
+            <p className="mt-2 text-sm text-muted" role="status">
+              {t.errors.converting}
+            </p>
+          )}
           {error && (
             <p className="mt-2 text-sm text-rose-dark" role="alert">
               {error}
