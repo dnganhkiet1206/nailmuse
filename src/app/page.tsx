@@ -83,7 +83,7 @@ export default async function LandingPage({
   const t = getLandingDictionary(locale);
 
   return (
-    <div className="min-h-dvh bg-cream text-ink">
+    <div className="min-h-dvh bg-plum text-ink">
       <HtmlLang lang={locale} />
       <script
         type="application/ld+json"
@@ -99,8 +99,8 @@ export default async function LandingPage({
       >
         {t.nav.skipToContent}
       </a>
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-plum/90 text-white backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <header className="sticky top-3 z-40 px-3 text-white sm:top-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full border border-white/10 bg-plum/80 py-2 pl-4 pr-2 shadow-[0_24px_48px_-24px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:pl-5">
           <Logo />
           <nav className="hidden items-center gap-8 text-sm font-medium text-white/70 md:flex">
             <a href="#features" className="transition hover:text-white">

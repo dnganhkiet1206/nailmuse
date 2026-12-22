@@ -69,8 +69,8 @@ body {
 }
 
 @layer components {
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 min-h-12 rounded-full bg-plum px-5 py-2.5 text-base font-bold text-white shadow-sm transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+   .btn-primary {
+    @apply inline-flex whitespace-nowrap items-center justify-center gap-2 min-h-12 rounded-full bg-plum px-5 py-2.5 text-base font-bold text-white shadow-sm transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-rose {
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-rose-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;

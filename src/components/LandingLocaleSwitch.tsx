@@ -13,27 +13,24 @@ export default function LandingLocaleSwitch({ locale }: { locale: Locale }) {
   return (
     <nav
       aria-label="Language / Ngôn ngữ"
-      className="mr-1 flex items-center gap-1 text-sm font-medium"
+      className="mr-1 flex items-center rounded-full border border-white/10 bg-white/5 p-1 text-xs font-bold"
     >
       <Link
         href="/?lang=en"
         onClick={() => persistLocaleCookie("en")}
         aria-current={locale === "en" ? "true" : undefined}
         className={
-          locale === "en" ? "text-gold" : "text-white/60 transition hover:text-white"
+          locale === "en" ? "rounded-full bg-gold px-2.5 py-1 text-plum" : "rounded-full px-2.5 py-1 text-white/60 transition hover:text-white"
         }
       >
         EN
       </Link>
-      <span aria-hidden="true" className="text-white/30">
-        |
-      </span>
       <Link
         href="/?lang=vi"
         onClick={() => persistLocaleCookie("vi")}
         aria-current={locale === "vi" ? "true" : undefined}
         className={
-          locale === "vi" ? "text-gold" : "text-white/60 transition hover:text-white"
+          locale === "vi" ? "rounded-full bg-gold px-2.5 py-1 text-plum" : "rounded-full px-2.5 py-1 text-white/60 transition hover:text-white"
         }
       >
         VI
