@@ -177,28 +177,34 @@ body {
   .marquee-track { animation: none; }
 }
 
-/* Scroll-driven reveals (Impeccable: one authored motion grammar) */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
-    .hero-photo {
-      animation: hero-zoom linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 90vh;
-    }
+/* Scroll reveals via IntersectionObserver (RevealObserver.tsx): CSS
+   scroll-driven animations (animation-timeline) do not run in Safari, so
+   the MacBook page never animated. Hidden state only applies once JS adds
+   .js-reveal, so no-JS/reduced-motion always shows content. */
+@media (prefers-reduced-motion: no-preference) {
+  .js-reveal .reveal {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+    transition: opacity 720ms var(--ease-out), transform 720ms var(--ease-out);
+    will-change: opacity, transform;
   }
-}
-@keyframes reveal-up {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes hero-zoom {
-  from { transform: scale(1); }
-  to { transform: scale(1.08) translateY(24px); }
+  .js-reveal .reveal.inview { opacity: 1; transform: none; }
+  /* Hero opening choreography: title, copy, CTAs, photo, card cascade in. */
+  .hero-in { animation: hero-in 820ms var(--ease-out) both; }
+  .hero-in-1 { animation-delay: 60ms; }
+  .hero-in-2 { animation-delay: 180ms; }
+  .hero-in-3 { animation-delay: 300ms; }
+  .hero-in-4 { animation-delay: 220ms; }
+  .hero-in-5 { animation-delay: 460ms; }
+  @keyframes hero-in {
+    from { opacity: 0; transform: translateY(26px); }
+    to { opacity: 1; transform: none; }
+  }
+  .hero-photo { animation: hero-zoom 1400ms var(--ease-out) both; }
+  @keyframes hero-zoom {
+    from { transform: scale(1.07); }
+    to { transform: scale(1); }
+  }
 }
 
 /* App dark world: same lacquer night as landing */
@@ -434,6 +440,12 @@ input[type="datetime-local"], input[type="date"], input[type="time"] { color-sch
 .flow-panel {
   background: linear-gradient(160deg, rgba(51, 32, 42, 0.66), rgba(36, 22, 30, 0.82));
   border: 1px solid rgba(201, 164, 92, 0.18);
+  transition: transform 320ms var(--ease-out), border-color 320ms var(--ease-out), box-shadow 320ms var(--ease-out);
+}
+.flow-panel:hover {
+  transform: translateY(-4px);
+  border-color: rgba(201, 164, 92, 0.42);
+  box-shadow: 0 28px 56px -28px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(201, 164, 92, 0.08);
 }
 .flow-cta {
   background:
