@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import CopyButton from "@/components/CopyButton";
+import DailyGrowthBrief from "@/components/DailyGrowthBrief";
 import MoneyReport from "@/components/MoneyReport";
 import {
   ArrowRightIcon,
@@ -9,7 +10,8 @@ import {
 } from "@/components/icons";
 import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
-import { countContentByKind, getProfile, getUsage, listClients, listContent, effectiveMonthlyLimit, moneyReport } from "@/lib/db";
+import { countContentByKind, getAvgTicketCents, getProfile, getUsage, listAllClients, listContent, effectiveMonthlyLimit, moneyReport } from "@/lib/db";
+import { buildGrowthBrief, isContactable } from "@/lib/growthBrief";
 import { todayIso } from "@/lib/dates";
 import { captionWithTags, contentToText } from "@/lib/format";
 import { monthKey, planName } from "@/lib/plans";
@@ -72,12 +74,12 @@ export default async function DashboardPage() {
     {
       done: hasSalonCore(profile),
       label: t.steps.profile,
-      href: "/app/settings",
+      href: "/app/welcome",
     },
     {
       done: counts.posts + counts.campaigns > 0,
       label: t.steps.firstWeek,
-      href: "/app/create",
+      href: "/app/welcome",
     },
     {
       done: counts.used > 0,
@@ -87,51 +89,26 @@ export default async function DashboardPage() {
   ];
   const nextStep = steps.find((s) => !s.done);
 
-  // One next best action from real data only — never invented metrics.
-  const horizon = new Date(`${todayIso()}T12:00:00`);
-  horizon.setDate(horizon.getDate() + 3);
-  const horizonIso = horizon.toISOString().slice(0, 10);
-  const dueClients = listClients(user.id).filter((c) => {
-    const due = new Date(`${c.lastVisit}T12:00:00`);
-    due.setDate(due.getDate() + c.cycleDays);
-    return due.toISOString().slice(0, 10) <= horizonIso;
-  }).length;
   const vi = locale === "vi";
-  const nextAction =
-    dueClients > 0
-      ? {
-          title: vi
-            ? `${dueClients} khách đến hạn làm lại móng`
-            : `${dueClients} client${dueClients === 1 ? " is" : "s are"} due for a fill`,
-          body: vi
-            ? "Chuẩn bị tin nhắn nhắc trước khi khách đặt chỗ khác."
-            : "Prepare their reminders before they book somewhere else.",
-          href: "/app/rebook",
-          cta: vi ? "Chuẩn bị tin nhắn" : "Prepare reminders",
-        }
-      : readyPosts.length > 0
-        ? {
-            title: vi ? "Đăng bài đã sẵn sàng hôm nay" : "Post today's ready caption",
-            body: vi
-              ? `${readyPosts.length} bài đang chờ bên dưới — copy một bài và đăng.`
-              : `${readyPosts.length} post${readyPosts.length === 1 ? "" : "s"} waiting below — copy one and post it.`,
-            href: "#ready-to-post",
-            cta: vi ? "Copy bài bên dưới" : "Copy a post below",
-          }
-        : {
-            title: vi ? "Viết bài cho tuần này" : "Create my week",
-            body: vi
-              ? "Một chạm, cả tuần caption sẵn sàng copy."
-              : "One click, a week of captions ready to copy.",
-            href: "/app/create",
-            cta: vi ? "Tạo tuần của tôi" : "Create my week",
-          };
   const doneCount = steps.filter((s) => s.done).length;
   const today = new Date(`${todayIso()}T00:00:00`);
   const upcoming = nextSeasons(today, 1)[0];
   const daysToSeason = Math.round(
     (upcoming.date.getTime() - today.getTime()) / 86400000,
   );
+
+  // Daily Growth Brief: one opportunity from real salon data only.
+  const allClients = listAllClients(user.id);
+  const brief = buildGrowthBrief({
+    todayIso: todayIso(),
+    clients: allClients,
+    readyPosts: readyPosts.length,
+    totalContent: counts.posts + counts.campaigns + counts.replies,
+    hasReviewLink: Boolean(profile.reviewLink.trim()),
+    confirmedConsentClients: allClients.filter(isContactable).length,
+    season: { name: upcoming.name, daysAway: daysToSeason },
+    avgTicketCents: getAvgTicketCents(user.id),
+  });
 
   return (
     <div className="space-y-8">
@@ -154,27 +131,7 @@ export default async function DashboardPage() {
         </p>
       </header>
 
-      <section
-        aria-label={vi ? "Việc quan trọng nhất" : "Next best action"}
-        className="flex flex-col gap-3 rounded-2xl bg-plum p-5 text-white sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div>
-          <p className="text-sm font-semibold text-blush">
-            {vi ? "Việc quan trọng nhất" : "Next best action"}
-          </p>
-          <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight">
-            {nextAction.title}
-          </h2>
-          <p className="mt-1 text-sm text-blush/90">{nextAction.body}</p>
-        </div>
-        <Link
-          href={nextAction.href}
-          className="inline-flex min-h-14 w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-gold px-6 py-3 text-base font-bold text-plum transition duration-150 hover:bg-white active:scale-[0.98] sm:w-auto"
-        >
-          {nextAction.cta}
-          <ArrowRightIcon className="h-4 w-4" />
-        </Link>
-      </section>
+      <DailyGrowthBrief brief={brief} locale={locale} />
 
       <MoneyReport week={moneyReport(user.id, 7)} month={moneyReport(user.id, 30)} />
 
@@ -200,7 +157,7 @@ export default async function DashboardPage() {
           <ol className="mt-3 space-y-2">
             {steps.map((step, index) => (
               <li
-                key={step.href}
+                key={step.label}
                 className="flex items-center gap-2.5 text-sm"
               >
                 <span

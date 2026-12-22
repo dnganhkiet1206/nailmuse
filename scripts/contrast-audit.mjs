@@ -22,7 +22,7 @@ const PUBLIC = [
   '/polisha-vs-glossgenius', '/polisha-vs-vagaro', '/nail-salon-marketing',
   '/vietnamese-nail-salon-marketing',
 ];
-const APP = ['/app', '/app/create', '/app/campaigns', '/app/reviews', '/app/rebook', '/app/library', '/app/settings'];
+const APP = ['/app', '/app/create', '/app/campaigns', '/app/reviews', '/app/rebook', '/app/library', '/app/settings', '/app/welcome'];
 
 const chrome = spawn(CHROME, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',

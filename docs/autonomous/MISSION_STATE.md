@@ -1,10 +1,10 @@
 # Mission State
-- Phase: P1 (HEIC conversion + CSV import preview done in p1 slice)
-- Current task: autonomous/p1-heic-csv-preview — implemented, verifying, PR + CI + merge
-- Last completed: P0c merged at 252173f (PR #124)
-- Last verified commit: 252173f baseline; p1 branch on top
-- Working branch: autonomous/p1-heic-csv-preview
-- Tests: 173 tests (13 new: tests/heic-image-safety.test.ts + CSV preview), smoke 34/34, pentest 35/35 + 12/12 extra attack checks (prod build, port 3200, tmp DB), contrast 0 violations / 0 light surfaces
+- Phase: P1-2 (Daily Growth Brief + shortened onboarding)
+- Current task: autonomous/p1-2-growth-brief-onboarding — implemented, verifying, PR + CI + merge
+- Last completed: P1 merged at 4945cfc (PR #125)
+- Last verified commit: 4945cfc baseline; p1-2 branch on top
+- Working branch: autonomous/p1-2-growth-brief-onboarding
+- Tests: 183 tests (10 new: tests/growth-brief-onboarding.test.ts), smoke 36/36, pentest-extra 17/17 (prod build, port 3200, tmp DB), contrast 0 violations / 0 light surfaces (incl. /app/welcome)
 - Known failures: none
 - Unfinished: see NEXT_ACTIONS.md (SMS provider/10DLC + app review external)
 - Blockers: no deploy/spend/live keys (owner boundary); Meta/Google app review, SMS provider + 10DLC external
