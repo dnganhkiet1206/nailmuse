@@ -140,7 +140,18 @@ function openDb(): DatabaseSync {
       error TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
-      published_at TEXT NOT NULL DEFAULT ''
+      published_at TEXT NOT NULL DEFAULT '',
+      attempts INTEGER NOT NULL DEFAULT 0,
+      media_id TEXT NOT NULL DEFAULT ''
+    );
+    CREATE TABLE IF NOT EXISTS publish_media (
+      id TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      mime TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      data BLOB NOT NULL,
+      created_at TEXT NOT NULL,
+      expires_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_publish_jobs_user ON publish_jobs(user_id, id DESC);
     CREATE INDEX IF NOT EXISTS idx_publish_jobs_due ON publish_jobs(status, scheduled_at);
@@ -151,6 +162,14 @@ function openDb(): DatabaseSync {
       used_at TEXT NOT NULL DEFAULT ''
     );
   `);
+
+  const jobColumns = db.prepare("PRAGMA table_info(publish_jobs)").all() as Row[];
+  if (!jobColumns.some((col) => col.name === "attempts")) {
+    db.exec("ALTER TABLE publish_jobs ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;");
+  }
+  if (!jobColumns.some((col) => col.name === "media_id")) {
+    db.exec("ALTER TABLE publish_jobs ADD COLUMN media_id TEXT NOT NULL DEFAULT '';");
+  }
 
   // Lightweight in-place migration for databases created by earlier builds.
   const userColumns = db.prepare("PRAGMA table_info(users)").all() as Row[];
@@ -1205,6 +1224,8 @@ function mapPublishJob(row: Row): PublishJob {
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
     publishedAt: String(row.published_at),
+    attempts: Number(row.attempts ?? 0),
+    mediaId: String(row.media_id ?? ""),
   };
 }
 
@@ -1217,14 +1238,15 @@ export function createPublishJob(
     body: string;
     mediaUrl: string;
     scheduledAt: string;
+    mediaId?: string;
   },
 ): PublishJob {
   const now = new Date().toISOString();
   const info = getDb()
     .prepare(
       `INSERT INTO publish_jobs
-         (user_id, content_item_id, account_id, channel, body, media_url, scheduled_at, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending_approval', ?, ?)`,
+         (user_id, content_item_id, account_id, channel, body, media_url, scheduled_at, status, created_at, updated_at, media_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending_approval', ?, ?, ?)`,
     )
     .run(
       userId,
@@ -1236,6 +1258,7 @@ export function createPublishJob(
       input.scheduledAt,
       now,
       now,
+      input.mediaId ?? "",
     );
   return getPublishJob(userId, Number(info.lastInsertRowid)) as PublishJob;
 }
@@ -1273,6 +1296,8 @@ export function updatePublishJob(
     externalPostId: string;
     error: string;
     publishedAt: string;
+    attempts: number;
+    scheduledAt: string;
   }>,
 ): void {
   const sets: string[] = ["updated_at = ?"];
@@ -1281,6 +1306,8 @@ export function updatePublishJob(
   if (patch.externalPostId !== undefined) { sets.push("external_post_id = ?"); values.push(patch.externalPostId); }
   if (patch.error !== undefined) { sets.push("error = ?"); values.push(patch.error); }
   if (patch.publishedAt !== undefined) { sets.push("published_at = ?"); values.push(patch.publishedAt); }
+  if (patch.attempts !== undefined) { sets.push("attempts = ?"); values.push(patch.attempts); }
+  if (patch.scheduledAt !== undefined) { sets.push("scheduled_at = ?"); values.push(patch.scheduledAt); }
   values.push(jobId);
   getDb().prepare(`UPDATE publish_jobs SET ${sets.join(", ")} WHERE id = ?`).run(...(values as never[]));
 }
@@ -1293,4 +1320,33 @@ export function claimPublishJob(jobId: number): boolean {
     )
     .run(new Date().toISOString(), jobId);
   return Number(info.changes) > 0;
+}
+
+
+// Uploaded publish photos: stored as blobs, served only via signed expiring
+// URLs for the provider to fetch, deleted after a successful post.
+export function createPublishMedia(userId: number, id: string, mime: string, data: Buffer): void {
+  const now = new Date();
+  getDb().prepare(
+    "INSERT INTO publish_media (id, user_id, mime, size, data, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  ).run(id, userId, mime, data.length, data, now.toISOString(), new Date(now.getTime() + 7 * 24 * 3600_000).toISOString());
+}
+export function getPublishMedia(id: string): { userId: number; mime: string; data: Buffer; expiresAt: string } | null {
+  const row = getDb().prepare("SELECT * FROM publish_media WHERE id = ?").get(id) as Row | undefined;
+  if (!row) return null;
+  return { userId: Number(row.user_id), mime: String(row.mime), data: Buffer.from(row.data as Uint8Array), expiresAt: String(row.expires_at) };
+}
+export function deletePublishMedia(id: string): void {
+  if (id) getDb().prepare("DELETE FROM publish_media WHERE id = ?").run(id);
+}
+export function cleanupExpiredPublishMedia(nowIso: string): number {
+  const info = getDb().prepare("DELETE FROM publish_media WHERE expires_at <= ?").run(nowIso);
+  return Number(info.changes);
+}
+/** Jobs stuck in publishing (runner died mid-post) return to approved. */
+export function reclaimStuckPublishJobs(cutoffIso: string): number {
+  const info = getDb().prepare(
+    "UPDATE publish_jobs SET status = 'approved', updated_at = ? WHERE status = 'publishing' AND updated_at <= ?",
+  ).run(new Date().toISOString(), cutoffIso);
+  return Number(info.changes);
 }

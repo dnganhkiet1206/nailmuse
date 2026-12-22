@@ -304,3 +304,6 @@ html { scrollbar-color: #8c2f47 #160d12; }
   from { opacity: 0; transform: translateY(140%); pointer-events: none; }
   to { opacity: 1; transform: none; pointer-events: auto; }
 }
+.app-dark .chip { color: #faf6ef; }
+.app-dark .chip-active { color: #160d12; }
+.app-dark .btn-secondary { color: #faf6ef; }

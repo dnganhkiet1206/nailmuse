@@ -22,6 +22,8 @@ export default function PublishDialog({
   const [schedule, setSchedule] = useState(false);
   const [when, setWhen] = useState("");
   const [mediaUrl, setMediaUrl] = useState("");
+  const [mediaId, setMediaId] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
@@ -63,6 +65,7 @@ export default function PublishDialog({
           accountId,
           contentItemId: item.id,
           mediaUrl: mediaUrl.trim(),
+          mediaId,
           scheduledAt: schedule && when ? new Date(when).toISOString() : "",
         }),
       });
@@ -172,7 +175,35 @@ export default function PublishDialog({
             </fieldset>
 
             {selected?.channel === "instagram" && (
-              <div>
+              <div className="space-y-3">
+                <div>
+                  <label htmlFor="publish-photo" className="label">
+                    {t.dialog.uploadPhoto}
+                  </label>
+                  <input
+                    id="publish-photo"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="input"
+                    disabled={uploading}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setUploading(true); setError("");
+                      try {
+                        const form = new FormData();
+                        form.set("photo", file);
+                        const res = await fetch("/api/publish/media", { method: "POST", body: form });
+                        const data = await res.json().catch(() => null);
+                        if (!res.ok) { setError(data?.message || t.dialog.failed); return; }
+                        setMediaId(data.mediaId);
+                      } catch { setError(t.dialog.failed); }
+                      finally { setUploading(false); }
+                    }}
+                  />
+                  {uploading && <p className="mt-1 text-sm text-muted">{t.dialog.uploading}</p>}
+                  {mediaId && !uploading && <p className="mt-1 text-sm font-semibold text-gold">{t.dialog.photoReady}</p>}
+                </div>
                 <label htmlFor="publish-media" className="label">
                   {t.dialog.mediaUrl}
                 </label>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getPublishJob, updatePublishJob } from "@/lib/db";
+import { deletePublishMedia, getPublishJob, updatePublishJob } from "@/lib/db";
 import { approvePublishJob } from "@/lib/publishService";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
@@ -34,5 +34,6 @@ export async function DELETE(_req: Request, ctx: Params) {
     return NextResponse.json({ error: "already_posted" }, { status: 409 });
   }
   updatePublishJob(id, { status: "cancelled" });
+  if (job.mediaId) deletePublishMedia(job.mediaId);
   return NextResponse.json({ job: getPublishJob(user.id, id) });
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { deleteConnectedAccount, getConnectedAccountSecret } from "@/lib/db";
+import { deleteConnectedAccount, deletePublishMedia, getConnectedAccountSecret, listPublishJobs } from "@/lib/db";
 import { decryptToken, revokeProviderToken } from "@/lib/publishing";
 
 type Params = { params: Promise<{ id: string }> };
@@ -19,6 +19,9 @@ export async function DELETE(_req: Request, ctx: Params) {
     await revokeProviderToken(secret.account.provider, decryptToken(secret.tokenEncrypted));
   } catch {
     // Token may be undecryptable after key rotation; local delete proceeds.
+  }
+  for (const job of listPublishJobs(user.id, 200)) {
+    if (job.accountId === id && job.mediaId) deletePublishMedia(job.mediaId);
   }
   deleteConnectedAccount(user.id, id);
   return NextResponse.json({ ok: true });

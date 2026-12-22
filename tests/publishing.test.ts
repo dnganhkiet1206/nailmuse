@@ -173,7 +173,8 @@ test("Instagram publish needs a photo, then container + publish", async () => {
   );
   assert.equal(result.externalPostId, "ig-post-1");
   assert.match(paths[0], /\/media$/);
-  assert.match(paths[1], /\/media_publish$/);
+  assert.match(paths[1], /status_code/);
+  assert.match(paths[2], /\/media_publish$/);
 });
 
 test("Google publish refreshes token and creates a local post", async () => {
@@ -212,5 +213,65 @@ test("provider errors never leak tokens", async () => {
       err instanceof PublishError &&
       err.code === "auth_expired" &&
       !err.message.includes("page-token-secret"),
+  );
+});
+
+const { isRetryableKind, MAX_PUBLISH_ATTEMPTS, retryDelayMs, signMediaUrl, verifyMediaSignature } =
+  await import("../src/lib/publishing.ts");
+
+test("retry policy: backoff grows, auth failures do not retry", () => {
+  assert.ok(retryDelayMs(0) < retryDelayMs(1));
+  assert.ok(retryDelayMs(1) < retryDelayMs(2));
+  assert.equal(isRetryableKind("network"), true);
+  assert.equal(isRetryableKind("auth_expired"), false);
+  assert.equal(isRetryableKind("not_configured"), false);
+  assert.ok(MAX_PUBLISH_ATTEMPTS >= 3);
+});
+
+test("media URL signature expires and rejects tampering", () => {
+  const url = new URL(signMediaUrl("abc-123", "https://salon.example.com/"));
+  assert.equal(url.pathname, "/api/publish/media/abc-123");
+  const exp = url.searchParams.get("exp") ?? "";
+  const sig = url.searchParams.get("sig") ?? "";
+  assert.equal(verifyMediaSignature("abc-123", exp, sig), true);
+  assert.equal(verifyMediaSignature("other-id", exp, sig), false);
+  assert.equal(verifyMediaSignature("abc-123", "1", sig), false);
+  assert.equal(verifyMediaSignature("abc-123", exp, `${sig}x`), false);
+});
+
+test("provider 429 is rate_limited, 500 retryable, 401 auth", async () => {
+  const mk = (status: number) => async () => jsonResponse({}, status);
+  await assert.rejects(
+    publishToProvider({ channel: "facebook_page", externalId: "1", token: "t", body: "hi" }, mk(429) as never),
+    (e: unknown) => (e as { code: string }).code === "rate_limited",
+  );
+  await assert.rejects(
+    publishToProvider({ channel: "facebook_page", externalId: "1", token: "t", body: "hi" }, mk(500) as never),
+    (e: unknown) => (e as { code: string }).code === "provider_error",
+  );
+  await assert.rejects(
+    publishToProvider({ channel: "facebook_page", externalId: "1", token: "t", body: "hi" }, mk(401) as never),
+    (e: unknown) => (e as { code: string }).code === "auth_expired",
+  );
+});
+
+test("instagram waits for container FINISHED and surfaces ERROR", async () => {
+  let calls = 0;
+  const okFetch = async (url: string) => {
+    calls++;
+    if (String(url).includes("status_code")) return jsonResponse({ status_code: calls < 3 ? "IN_PROGRESS" : "FINISHED" });
+    if (String(url).includes("media_publish")) return jsonResponse({ id: "post1" });
+    return jsonResponse({ id: "container1" });
+  };
+  const res = await publishToProvider(
+    { channel: "instagram", externalId: "9", token: "t", body: "hi", mediaUrl: "https://x.example/p.jpg" },
+    okFetch as never,
+  );
+  assert.equal(res.externalPostId, "post1");
+  const errFetch = async (url: string) =>
+    String(url).includes("status_code") ? jsonResponse({ status_code: "ERROR" }) : jsonResponse({ id: "c1" });
+  await assert.rejects(
+    publishToProvider({ channel: "instagram", externalId: "9", token: "t", body: "hi", mediaUrl: "https://x.example/p.jpg" }, errFetch as never),
+    /could not process/,
   );
 });
