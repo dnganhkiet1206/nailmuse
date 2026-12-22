@@ -235,6 +235,27 @@ function openDb(): DatabaseSync {
       ON checkout_reservations(user_id) WHERE status = 'active';
     CREATE INDEX IF NOT EXISTS idx_checkout_reservation_session
       ON checkout_reservations(stripe_session_id) WHERE stripe_session_id != '';
+    CREATE TABLE IF NOT EXISTS campaign_links (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      code TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL DEFAULT '',
+      source TEXT NOT NULL DEFAULT 'other',
+      destination_url TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_campaign_links_user
+      ON campaign_links(user_id, id DESC);
+    CREATE TABLE IF NOT EXISTS attribution_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      link_id INTEGER NOT NULL REFERENCES campaign_links(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL,
+      metric_source TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_attribution_link
+      ON attribution_events(link_id, kind);
   `);
 
   const jobColumns = db.prepare("PRAGMA table_info(publish_jobs)").all() as Row[];
@@ -378,6 +399,15 @@ function openDb(): DatabaseSync {
     db.exec(
       "ALTER TABLE profiles ADD COLUMN avg_ticket_cents INTEGER NOT NULL DEFAULT 0;",
     );
+  }
+  // Brand memory: real price list + opening hours, entered once by owner.
+  for (const [name, decl] of [
+    ["price_list", "TEXT NOT NULL DEFAULT ''"],
+    ["hours", "TEXT NOT NULL DEFAULT ''"],
+  ] as [string, string][]) {
+    if (!profileColumns.some((col) => col.name === name)) {
+      db.exec(`ALTER TABLE profiles ADD COLUMN ${name} ${decl};`);
+    }
   }
   // Client-consent join offer: public per-salon page + consent record.
   const joinProfileColumns: [string, string][] = [
@@ -640,6 +670,8 @@ export function getProfile(userId: number): Profile {
     reviewLink: String(row.review_link ?? ""),
     audience: String(row.audience),
     offer: String(row.offer),
+    priceList: String(row.price_list ?? ""),
+    hours: String(row.hours ?? ""),
     updatedAt: String(row.updated_at),
   };
 }
@@ -652,7 +684,8 @@ export function updateProfile(userId: number, fields: ProfileFields): void {
     .prepare(
       `UPDATE profiles SET
         salon_name = ?, city = ?, services = ?, specialties = ?, tone = ?,
-        booking_link = ?, review_link = ?, audience = ?, offer = ?, updated_at = ?
+        booking_link = ?, review_link = ?, audience = ?, offer = ?,
+        price_list = ?, hours = ?, updated_at = ?
        WHERE user_id = ?`,
     )
     .run(
@@ -665,6 +698,8 @@ export function updateProfile(userId: number, fields: ProfileFields): void {
       fields.reviewLink,
       fields.audience,
       fields.offer,
+      fields.priceList ?? "",
+      fields.hours ?? "",
       new Date().toISOString(),
       userId,
     );
@@ -1689,6 +1724,108 @@ export function moneyReport(userId: number, days: number): MoneyReport {
   };
 }
 
+
+// ---------- Campaign attribution (honest metrics) ----------
+
+export interface CampaignLink {
+  id: number;
+  code: string;
+  name: string;
+  source: string;
+  destinationUrl: string;
+  createdAt: string;
+  /** Lượt bấm link — hệ thống quan sát, KHÔNG phải đặt lịch. */
+  clicks: number;
+  /** Lượt đặt chủ tự ghi theo mã. */
+  selfReportedBookings: number;
+}
+
+function mapCampaignLink(row: Row): CampaignLink {
+  return {
+    id: Number(row.id),
+    code: String(row.code),
+    name: String(row.name),
+    source: String(row.source),
+    destinationUrl: String(row.destination_url),
+    createdAt: String(row.created_at),
+    clicks: Number(row.clicks ?? 0),
+    selfReportedBookings: Number(row.bookings ?? 0),
+  };
+}
+
+const CAMPAIGN_LINK_SELECT = `
+  SELECT l.*,
+    (SELECT COUNT(*) FROM attribution_events e
+      WHERE e.link_id = l.id AND e.kind = 'click') AS clicks,
+    (SELECT COUNT(*) FROM attribution_events e
+      WHERE e.link_id = l.id AND e.kind = 'booking') AS bookings
+  FROM campaign_links l`;
+
+export function createCampaignLink(
+  userId: number,
+  input: { code: string; name: string; source: string; destinationUrl: string },
+): CampaignLink {
+  const info = getDb()
+    .prepare(
+      `INSERT INTO campaign_links (user_id, code, name, source, destination_url, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    )
+    .run(userId, input.code, input.name, input.source, input.destinationUrl, new Date().toISOString());
+  const row = getDb()
+    .prepare(`${CAMPAIGN_LINK_SELECT} WHERE l.id = ?`)
+    .get(Number(info.lastInsertRowid)) as Row;
+  return mapCampaignLink(row);
+}
+
+export function listCampaignLinks(userId: number, limit = 20): CampaignLink[] {
+  const rows = getDb()
+    .prepare(`${CAMPAIGN_LINK_SELECT} WHERE l.user_id = ? ORDER BY l.id DESC LIMIT ?`)
+    .all(userId, Math.min(Math.max(limit, 1), 50)) as Row[];
+  return rows.map(mapCampaignLink);
+}
+
+export function getCampaignLinkByCode(code: string): (CampaignLink & { userId: number }) | null {
+  const row = getDb()
+    .prepare(`${CAMPAIGN_LINK_SELECT} WHERE l.code = ?`)
+    .get(code) as Row | undefined;
+  return row ? { ...mapCampaignLink(row), userId: Number(row.user_id) } : null;
+}
+
+/**
+ * Ghi một lượt bấm (system_observed). Không lưu IP/UA — chỉ đếm. Trả false
+ * nếu mã không tồn tại (route redirect trả 404, không lộ gì thêm).
+ */
+export function recordCampaignClick(code: string): boolean {
+  const link = getCampaignLinkByCode(code);
+  if (!link) return false;
+  getDb()
+    .prepare(
+      `INSERT INTO attribution_events (link_id, user_id, kind, metric_source, created_at)
+       VALUES (?, ?, 'click', 'system_observed', ?)`,
+    )
+    .run(link.id, link.userId, new Date().toISOString());
+  return true;
+}
+
+/** Chủ tự ghi 1 lượt đặt theo mã (self_reported). Chỉ chủ của link. */
+export function recordSelfReportedBooking(userId: number, code: string): boolean {
+  const link = getCampaignLinkByCode(code);
+  if (!link || link.userId !== userId) return false;
+  getDb()
+    .prepare(
+      `INSERT INTO attribution_events (link_id, user_id, kind, metric_source, created_at)
+       VALUES (?, ?, 'booking', 'self_reported', ?)`,
+    )
+    .run(link.id, userId, new Date().toISOString());
+  return true;
+}
+
+export function deleteCampaignLink(userId: number, code: string): boolean {
+  const info = getDb()
+    .prepare("DELETE FROM campaign_links WHERE user_id = ? AND code = ?")
+    .run(userId, code);
+  return Number(info.changes) > 0;
+}
 
 // ---------- Rebook clients ----------
 

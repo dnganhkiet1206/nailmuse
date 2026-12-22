@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { updateProfile } from "@/lib/db";
+import { normalizeHours, normalizePriceList } from "@/lib/brandMemory";
+import { getProfile, updateProfile } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { isTone } from "@/lib/options";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
@@ -57,6 +58,9 @@ export async function PUT(req: Request) {
     );
   }
 
+  // Brand memory: field vắng mặt = giữ nguyên (onboarding tối thiểu không
+  // được xoá bảng giá/giờ chủ đã nhập); có mặt = chuẩn hoá rồi lưu.
+  const existing = getProfile(user.id);
   updateProfile(user.id, {
     salonName: getStr(body, "salonName", 120),
     city: getStr(body, "city", 120),
@@ -67,6 +71,14 @@ export async function PUT(req: Request) {
     reviewLink,
     audience: getStr(body, "audience", 1000),
     offer: getStr(body, "offer", 300),
+    priceList:
+      "priceList" in body
+        ? normalizePriceList(getStr(body, "priceList", 3000))
+        : (existing.priceList ?? ""),
+    hours:
+      "hours" in body
+        ? normalizeHours(getStr(body, "hours", 300))
+        : (existing.hours ?? ""),
   });
 
   return NextResponse.json({ ok: true });

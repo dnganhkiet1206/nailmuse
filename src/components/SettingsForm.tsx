@@ -7,6 +7,7 @@ import { isTone, type ToneValue } from "@/lib/options";
 import type { Profile } from "@/lib/types";
 import { useLocale } from "./LocaleProvider";
 import { apiErrorText, getCommonDictionary, toneText } from "@/lib/messages/common";
+import { brandCompleteness } from "@/lib/brandMemory";
 import { getSettingsDictionary } from "@/lib/messages/settings";
 
 export default function SettingsForm({ initialProfile }: { initialProfile: Profile }) {
@@ -19,6 +20,8 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
   const [reviewLink, setReviewLink] = useState(initialProfile.reviewLink ?? "");
   const [audience, setAudience] = useState(initialProfile.audience);
   const [offer, setOffer] = useState(initialProfile.offer);
+  const [priceList, setPriceList] = useState(initialProfile.priceList ?? "");
+  const [hours, setHours] = useState(initialProfile.hours ?? "");
   const [baseline, setBaseline] = useState(initialProfile);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -57,6 +60,8 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
           reviewLink: reviewLink.trim(),
           audience,
           offer,
+          priceList,
+          hours,
         }),
       });
       const data = (await res.json().catch(() => null)) as {
@@ -78,6 +83,8 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
         reviewLink: reviewLink.trim(),
         audience,
         offer,
+        priceList,
+        hours,
       });
       setSaved(true);
     } catch {
@@ -96,7 +103,15 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
     bookingLink !== baseline.bookingLink ||
     reviewLink !== (baseline.reviewLink ?? "") ||
     audience !== baseline.audience ||
-    offer !== baseline.offer;
+    offer !== baseline.offer ||
+    priceList !== (baseline.priceList ?? "") ||
+    hours !== (baseline.hours ?? "");
+
+  const brand = brandCompleteness({
+    salonName, city, services, specialties, tone, bookingLink, reviewLink,
+    audience, offer, priceList, hours,
+  });
+  const vi = locale === "vi";
 
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -306,6 +321,54 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             onChange={(e) => setOffer(e.target.value)}
           />
           <p className="mt-1.5 text-xs text-muted">{t.profile.offerHelp}</p>
+        </div>
+      </div>
+
+      <div className="space-y-5 rounded-2xl border border-line p-4 sm:p-5">
+        <div>
+          <h3 className="text-base font-semibold">
+            {vi ? "Bộ nhớ thương hiệu (nhập một lần)" : "Brand memory (enter once)"}
+          </h3>
+          <p className="mt-1 text-sm text-muted">
+            {vi
+              ? `AI chỉ dùng giá, giờ và offer bạn nhập ở đây — không tự bịa. Đầy đủ ${brand.score}%.`
+              : `AI only uses the prices, hours and offer you enter here — it never invents them. ${brand.score}% complete.`}
+          </p>
+        </div>
+        <div>
+          <label htmlFor="priceList" className="label">
+            {vi ? "Bảng giá thật (mỗi dòng một dịch vụ)" : "Real price list (one service per line)"}
+          </label>
+          <textarea
+            id="priceList"
+            name="priceList"
+            className="input min-h-[110px] resize-y leading-relaxed"
+            maxLength={3000}
+            rows={5}
+            placeholder={"Gel Manicure $45\nGel-X Extensions $65\nClassic Pedicure $40"}
+            value={priceList}
+            onChange={(e) => setPriceList(e.target.value)}
+          />
+          <p className="mt-1.5 text-xs text-muted">
+            {vi
+              ? "Để trống nếu chưa muốn hiện giá — AI sẽ không nhắc giá nào."
+              : "Leave blank if you don't want prices mentioned — AI won't state any price."}
+          </p>
+        </div>
+        <div>
+          <label htmlFor="hours" className="label">
+            {vi ? "Giờ mở cửa thật" : "Real opening hours"}
+          </label>
+          <input
+            id="hours"
+            name="hours"
+            type="text"
+            className="input"
+            maxLength={300}
+            placeholder="Mon–Sat 9am–7pm, Sun closed"
+            value={hours}
+            onChange={(e) => setHours(e.target.value)}
+          />
         </div>
       </div>
 

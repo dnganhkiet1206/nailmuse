@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation";
+import AttributionPanel from "@/components/AttributionPanel";
 import CampaignStudio from "@/components/CampaignStudio";
 import ModeTabs from "@/components/ModeTabs";
 import RescueStudio from "@/components/RescueStudio";
 import { getCurrentUser } from "@/lib/auth";
-import { getProfile, getUsage, effectiveMonthlyLimit } from "@/lib/db";
+import { presentCampaignLink } from "@/lib/attribution";
+import { getAvgTicketCents, getProfile, getUsage, effectiveMonthlyLimit, listCampaignLinks } from "@/lib/db";
+import { siteUrl } from "@/lib/site";
 import { getRequestLocale } from "@/lib/locale.server";
 import { getMetaDictionary } from "@/lib/messages/meta";
 import { monthKey, planName } from "@/lib/plans";
@@ -29,7 +32,13 @@ export default async function CampaignsPage({
   const used = getUsage(user.id, monthKey());
   const limit = effectiveMonthlyLimit(user.id, user.plan);
 
+  const avgTicketCents = getAvgTicketCents(user.id);
+  const trackingLinks = listCampaignLinks(user.id).map((l) =>
+    presentCampaignLink(l, siteUrl(), avgTicketCents),
+  );
+
   return (
+    <div className="space-y-8">
     <ModeTabs
       labelEn="Campaign tasks"
       labelVi="Việc cần làm"
@@ -57,5 +66,10 @@ export default async function CampaignsPage({
         },
       ]}
     />
+    <AttributionPanel
+      initialLinks={trackingLinks}
+      hasBookingLink={Boolean(profile.bookingLink.trim())}
+    />
+    </div>
   );
 }

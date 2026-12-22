@@ -12,6 +12,7 @@ import {
   getUserById,
   hasPublishJobFor,
   insertContentBatchWithUsage,
+  listAllClients,
   listAutomationUserIds,
   listAvailablePublishMedia,
   latestConsentAction,
@@ -24,7 +25,10 @@ import { aiRequiresVerification, sendEmail } from "./email.ts";
 import { captionWithTags } from "./format.ts";
 import type { Platform } from "./options.ts";
 import { monthKey } from "./plans.ts";
+import { sendAlert } from "./ops.ts";
+import { nextSeasons } from "./seasons.ts";
 import { siteUrl } from "./site.ts";
+import { buildWeeklyPlan, weeklyPlanNotes, weeklySignals } from "./weeklyPlan.ts";
 import type { ConnectedAccount } from "./publishing.ts";
 import type { ContentItem, NewContent } from "./types";
 
@@ -390,13 +394,27 @@ export async function generateWeeklyForUser(
   try {
     const profile = getProfile(userId);
     const recent = listContent(userId, { limit: 12 });
+    // Smart weekly plan: 7 bài một mạch chủ đích từ tín hiệu thật (khách
+    // đến hạn/quá hạn đã đồng ý, offer/link review thật, mùa sắp tới),
+    // không phải 7 caption rời. Vẫn pending_approval + email duyệt mặc định.
+    const season = nextSeasons(now, 1)[0];
+    const seasonDays = Math.round((season.date.getTime() - now.getTime()) / 86400000);
+    const seasonName = seasonDays <= 21 ? season.name : undefined;
+    const plan = buildWeeklyPlan({
+      startDateKey: startKey,
+      ...weeklySignals(listAllClients(userId), zonedDateKey(now, automationTimeZone(rule))),
+      hasReviewLink: Boolean(profile.reviewLink.trim()),
+      hasOffer: Boolean(profile.offer.trim()),
+      hasBookingLink: Boolean(profile.bookingLink.trim()),
+      seasonName,
+    });
     const result = await generateCalendar(
       profile,
       {
         goal: "more_bookings",
         platforms: platformsForAccounts(accounts),
         days: WEEKLY_DAYS,
-        notes: "",
+        notes: weeklyPlanNotes(plan, seasonName),
         startDate: startKey,
       },
       { allowAi: !aiRequiresVerification(user.emailVerified), recent },
@@ -470,6 +488,11 @@ export async function generateWeeklyForUser(
       igSkipped: queuedResult.igSkipped,
     };
   } catch {
+    // Alert vận hành (env-gated, cooldown 15') — không chứa dữ liệu khách.
+    await sendAlert(
+      "auto_weekly_generation_failed",
+      "Auto weekly generation failed for one salon; owner status recorded as generation_failed.",
+    ).catch(() => undefined);
     recordWeeklyResult(userId, {
       key: "",
       status: "generation_failed",

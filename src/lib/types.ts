@@ -74,6 +74,9 @@ export interface Profile {
   reviewLink: string;
   audience: string;
   offer: string;
+  /** Brand memory: bảng giá thật từng dòng + giờ mở cửa thật (chủ nhập). */
+  priceList?: string;
+  hours?: string;
   updatedAt: string;
 }
 

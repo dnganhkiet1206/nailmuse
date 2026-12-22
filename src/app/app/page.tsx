@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import CopyButton from "@/components/CopyButton";
 import DailyGrowthBrief from "@/components/DailyGrowthBrief";
 import MoneyReport from "@/components/MoneyReport";
+import WeeklyPlanPanel from "@/components/WeeklyPlanPanel";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -20,6 +21,7 @@ import { getRequestLocale } from "@/lib/locale.server";
 import { getOverviewDictionary } from "@/lib/messages/overview";
 import { getMetaDictionary } from "@/lib/messages/meta";
 import { nextSeasons } from "@/lib/seasons";
+import { buildWeeklyPlan, weeklySignals } from "@/lib/weeklyPlan";
 
 export async function generateMetadata() {
   const locale = await getRequestLocale();
@@ -110,6 +112,18 @@ export default async function DashboardPage() {
     avgTicketCents: getAvgTicketCents(user.id),
   });
 
+  // Smart weekly plan from real signals (consented due/lapsed clients,
+  // real offer/review link, upcoming season) — starts tomorrow.
+  const tomorrow = new Date(today.getTime() + 86400000);
+  const weeklyPlan = buildWeeklyPlan({
+    startDateKey: tomorrow.toISOString().slice(0, 10),
+    ...weeklySignals(allClients, todayIso()),
+    hasReviewLink: Boolean(profile.reviewLink.trim()),
+    hasOffer: Boolean(profile.offer.trim()),
+    hasBookingLink: Boolean(profile.bookingLink.trim()),
+    seasonName: daysToSeason <= 21 ? upcoming.name : undefined,
+  });
+
   return (
     <div className="space-y-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -132,6 +146,12 @@ export default async function DashboardPage() {
       </header>
 
       <DailyGrowthBrief brief={brief} locale={locale} />
+
+      <WeeklyPlanPanel
+        plan={weeklyPlan}
+        locale={locale}
+        seasonName={daysToSeason <= 21 ? upcoming.name : undefined}
+      />
 
       <MoneyReport week={moneyReport(user.id, 7)} month={moneyReport(user.id, 30)} />
 

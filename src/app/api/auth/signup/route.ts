@@ -16,6 +16,7 @@ import { passwordPolicyError } from "@/lib/password";
 import { sendVerificationEmail } from "@/lib/verification";
 import { sendWelcomeEmail } from "@/lib/email";
 import { siteUrl } from "@/lib/site";
+import { verifyCaptcha } from "@/lib/ops";
 import { checkRateLimit, clientIp, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function POST(req: Request) {
@@ -35,6 +36,16 @@ export async function POST(req: Request) {
     // Pretend success shape without creating anything: bots get no signal.
     return NextResponse.json(
       { error: "invalid_request", message: "Invalid request." },
+      { status: 400 },
+    );
+  }
+  // CAPTCHA env-gated: đã bật mà token thiếu/sai = chặn (fail-closed).
+  const captcha = await verifyCaptcha(getStr(body, "captchaToken", 2048), {
+    remoteIp: ip,
+  });
+  if (!captcha.ok) {
+    return NextResponse.json(
+      { error: "captcha_failed", message: "Please complete the verification and try again." },
       { status: 400 },
     );
   }

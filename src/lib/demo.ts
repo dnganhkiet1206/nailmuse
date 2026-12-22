@@ -32,6 +32,9 @@ function seedDemoContent(userId: number): void {
     reviewLink: "https://g.page/r/luxe-nails/review",
     audience: "Women 25–45, students, brides, local regulars",
     offer: "20% off your first visit",
+    priceList:
+      "Classic Manicure $30\nGel Manicure $45\nGel-X Extensions $65\nClassic Pedicure $40\nGel Pedicure $55",
+    hours: "Mon–Sat 9am–7pm, Sun 11am–5pm",
   });
 
   const profile = getProfile(userId);
