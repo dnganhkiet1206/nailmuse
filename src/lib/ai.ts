@@ -21,6 +21,7 @@ import type {
 } from "./types";
 import { log } from "./logger.ts";
 import { evaluateContent, factsFromProfile } from "./contentGuard.ts";
+import { BRAND_MEMORY_RULE, brandMemoryForPrompt } from "./brandMemory.ts";
 
 /**
  * Hàng rào cứng sau model: đầu ra AI vi phạm guard (bịa giá/giờ/link,
@@ -262,15 +263,11 @@ async function callAiProvider(
 }
 
 function profileForPrompt(profile: Profile): Record<string, string> {
+  // Brand memory nhập một lần ở Settings: giá/giờ/offer thật duy nhất AI
+  // được dùng; trường trống ghi rõ để model không bịa thay.
   return {
-    salon_name: profile.salonName || "(not provided)",
-    city: profile.city || "(not provided)",
-    services_and_prices: profile.services || "(not provided)",
-    specialties: profile.specialties || "(not provided)",
+    ...brandMemoryForPrompt(profile),
     preferred_tone: toneLabel(profile.tone),
-    booking_link: profile.bookingLink || "(not provided)",
-    target_clients: profile.audience || "(not provided)",
-    current_offer: profile.offer || "(not provided)",
   };
 }
 
@@ -310,6 +307,7 @@ RULES:
 - best_time: suggested local posting time such as "7:00 PM".
 - hook: a short scroll-stopping first line (max 90 characters).
 - Never invent prices, discounts, or awards. If the profile has a current offer, use it; otherwise keep promotions soft.
+- ${BRAND_MEMORY_RULE}
 
 OUTPUT JSON SCHEMA:
 {"posts":[{"day":"Day 1 · Monday","platform":"Instagram","format":"Reel","hook":"...","caption":"...","hashtags":["#nails"],"visual_idea":"...","cta":"...","best_time":"7:00 PM"}]}`;
@@ -345,6 +343,7 @@ RULES:
 - Sound like a real salon owner, not an ad agency. One main idea, one clear CTA, 0–2 emojis max; no hype, fake urgency, or guilt.
 - Do not repeat any hook, opening line, or angle from RECENT CONTENT.
 - Do not invent prices, discounts, awards, or claims.
+- ${BRAND_MEMORY_RULE}
 - Be inclusive and friendly; never comment negatively on clients' bodies, appearance, or nails.
 ${input.campaignType === "review_request" ? "- Review request rule: never offer or mention any discount, gift, or incentive in exchange for a review, and never ask only happy clients (no review gating).\n" : ""}${input.campaignType === "cancellation_fill" ? "- Cancellation-fill rule: only state a day, time, service, tech or discount if the owner wrote it in the offer or notes; never invent a slot. Urgency must be honest (one real opening, first come first served), never fake scarcity.\n" : ""}${input.campaignType === "january_prebook" ? "- January pre-book rule: January is filled in December — write to December clients, overdue regulars offer first pick of specific January times only if the owner wrote them, never invent times, and never offer a blanket discount (regulars who already love the salon do not need one).\n" : ""}${input.campaignType === "valentine_prebook" ? "- Valentine pre-book rule: February is slow except Valentine's week — offer regulars first pick and Galentine's friend bookings with specific times only if the owner wrote them, never invent times or fake scarcity, and never offer a blanket discount; a March refresh booked at the chair fills the next slow stretch.\n" : ""}${input.campaignType === "price_increase" ? "- Price-update rule: only state a new price, amount or start date if the owner wrote it in the offer or notes; never invent figures. Lead with gratitude and quality, honor already-booked appointments at the old price only if the owner said so, and never over-apologize.\n" : ""}${input.campaignType === "first_visit_followup" ? "- First-visit rule: thank them, ask one easy care question, and invite the second visit; never claim you remember details of their visit that the owner did not provide, and do not invent a discount.\n" : ""}${input.campaignType === "tech_spotlight" ? "- Tech-spotlight rule: only use a tech name, specialty, experience claim or schedule if the owner wrote it; never invent a person or credentials. Invite booking with that tech specifically.\n" : ""}${input.campaignType === "add_on_upsell" ? "- Add-on rule: only state an add-on name or price if the owner wrote it; never invent prices. It is added during the normal appointment and paid at the salon — never ask for payment in advance.\n" : ""}${input.campaignType === "hours_update" ? "- Hours rule: only state dates, hours or closure reasons if the owner wrote them; never invent a schedule. Be clear, calm and specific, and offer an easy way to move an appointment.\n" : ""}${input.campaignType === "group_party" ? "- Group rule: only state group sizes, days or perks if the owner wrote them; never invent them. Everyone pays at the salon on the day — never ask for a deposit or payment in advance.\n" : ""}${input.campaignType === "mothers_day_prebook" ? "- Mother's Day rule: offer regulars first pick and mother-daughter chairs with specific times only if the owner wrote them; never invent times, fake scarcity, or suggest buying anything in advance.\n" : ""}${input.campaignType === "rebook" ? "- Rebook rule: never guess or state how many weeks it has been since the client's last visit; keep it warm and low-pressure, never guilt the client, and do not invent a discount.\n" : ""}- Return JSON only.
 

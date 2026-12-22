@@ -151,6 +151,85 @@ try {
   });
   check("profile update", profile.res.status === 200);
 
+  // Brand memory: price list + hours saved once, shown in Settings.
+  const brand = await call("PUT", "/api/profile", {
+    cookie,
+    body: {
+      salonName: "Smoke Nails", city: "Austin, TX", services: "Gel Manicure",
+      specialties: "Gel-X", tone: "friendly",
+      bookingLink: "https://example.com/book", audience: "Regulars",
+      offer: "20% off first visit",
+      priceList: "Gel Manicure $45\nClassic Pedicure $40",
+      hours: "Mon-Sat 9am-7pm, Sun closed",
+    },
+  });
+  const settingsPage = await fetch(`${BASE}/app/settings`, { headers: { Cookie: cookie } });
+  const settingsHtml = await settingsPage.text();
+  check(
+    "brand memory saved and rendered in settings",
+    brand.res.status === 200 &&
+      settingsHtml.includes("Brand memory (enter once)") &&
+      settingsHtml.includes("Gel Manicure $45"),
+    `status ${settingsPage.status}`,
+  );
+  // Onboarding-style minimal profile save must not wipe brand memory.
+  await call("PUT", "/api/profile", {
+    cookie,
+    body: {
+      salonName: "Smoke Nails", city: "Austin, TX", services: "Gel Manicure",
+      specialties: "Gel-X", tone: "friendly",
+      bookingLink: "https://example.com/book", audience: "Regulars",
+      offer: "20% off first visit",
+    },
+  });
+  const settingsAfter = await (await fetch(`${BASE}/app/settings`, { headers: { Cookie: cookie } })).text();
+  check("minimal profile save preserves brand memory", settingsAfter.includes("Gel Manicure $45"));
+
+  // Smart weekly plan on dashboard.
+  const dash2 = await (await fetch(`${BASE}/app`, { headers: { Cookie: cookie } })).text();
+  check(
+    "smart weekly plan renders on dashboard",
+    dash2.includes("plan") && dash2.includes("one connected week"),
+  );
+
+  // Attribution: create tracking link, click counts as observed, booking
+  // is self-reported, estimate labelled — never merged.
+  const created = await call("POST", "/api/attribution", {
+    cookie, body: { name: "January fill", source: "instagram" },
+  });
+  const link = created.data?.links?.[0];
+  check(
+    "attribution link created with UTM destination",
+    created.res.status === 201 && Boolean(link?.code) &&
+      link.trackedDestination.includes("utm_source=instagram") &&
+      link.trackedDestination.includes(`polisha_campaign=${link.code}`) &&
+      link.summary.clicks.source === "system_observed" &&
+      link.summary.bookings.source === "self_reported" &&
+      link.summary.estimate === null,
+    JSON.stringify(created.data).slice(0, 300),
+  );
+  const click = await fetch(`${BASE}/r/${link.code}`, { redirect: "manual" });
+  check(
+    "tracking redirect goes to booking link with UTM",
+    click.status === 302 &&
+      (click.headers.get("location") || "").includes("example.com/book") &&
+      (click.headers.get("location") || "").includes("utm_campaign=january-fill"),
+    `status ${click.status} loc ${click.headers.get("location")}`,
+  );
+  const badCode = await fetch(`${BASE}/r/nope-nope1`, { redirect: "manual" });
+  check("unknown tracking code is 404", badCode.status === 404);
+  const logged = await call("POST", "/api/attribution", {
+    cookie, body: { action: "log_booking", code: link.code },
+  });
+  const after = logged.data?.links?.[0];
+  check(
+    "click observed + booking self-reported stay separate",
+    after?.summary.clicks.value === 1 && after?.summary.bookings.value === 1,
+    JSON.stringify(after?.summary),
+  );
+  const anonAttr = await call("GET", "/api/attribution");
+  check("attribution requires login", anonAttr.res.status === 401);
+
   const calendar = await call("POST", "/api/generate/calendar", {
     cookie,
     body: { goal: "more_bookings", platforms: ["Instagram"], days: 3, notes: "" },

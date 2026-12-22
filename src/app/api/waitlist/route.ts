@@ -4,6 +4,7 @@ import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, clientIp, rateLimitResponse } from "@/lib/ratelimit";
 import { isDisposableEmail } from "@/lib/abuse";
 import { sendEmail } from "@/lib/email";
+import { verifyCaptcha } from "@/lib/ops";
 import { siteUrl } from "@/lib/site";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -17,6 +18,16 @@ export async function POST(req: Request) {
   }
   if (getStr(body, "website", 100)) {
     return NextResponse.json({ ok: true }); // honeypot: pretend success
+  }
+  // CAPTCHA env-gated: chưa đặt TURNSTILE_SECRET_KEY = tắt, hành vi cũ.
+  const captcha = await verifyCaptcha(getStr(body, "captchaToken", 2048), {
+    remoteIp: clientIp(req),
+  });
+  if (!captcha.ok) {
+    return NextResponse.json(
+      { error: "captcha_failed", message: "Please complete the verification and try again." },
+      { status: 400 },
+    );
   }
   const email = getStr(body, "email", 200).trim();
   if (!EMAIL_RE.test(email) || isDisposableEmail(email)) {

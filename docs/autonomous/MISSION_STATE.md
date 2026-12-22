@@ -1,12 +1,12 @@
 # Mission State
-- Phase: competitor-intelligence (Benadep/GoStarTop comparison pages + Rebook segment presets)
-- Current task: autonomous/competitor-intelligence-segments — implemented + verified, PR + CI + merge
-- Last completed: P1-3 merged at 1155735 (PR #127)
-- Last verified commit: 1155735 baseline; competitor-intelligence branch on top
-- Working branch: autonomous/competitor-intelligence-segments
-- Tests: 203 tests (7 new rebook-segments + 1 comparisons), smoke 38/38, pentest-extra 17/17 (prod build, port 3201, tmp DB), contrast 0 violations / 0 light surfaces incl. 2 new pages
+- Phase: attribution-brand-weekly-ops (honest attribution + brand memory + smart weekly plan + ops readiness)
+- Current task: autonomous/attribution-brand-weekly-ops — implemented + verified, PR + CI + merge
+- Last completed: competitor-intelligence merged at 9942e34 (PR #128)
+- Last verified commit: 9942e34 baseline; attribution-brand-weekly-ops branch on top
+- Working branch: autonomous/attribution-brand-weekly-ops
+- Tests: 217 tests (14 new attribution/brand/weekly/ops), smoke 46/46, pentest 19/19 (prod build ports 3202/3203, tmp DB), contrast 0 violations / 0 light surfaces
 - Known failures: none
-- Unfinished: see NEXT_ACTIONS.md (SMS provider/10DLC + Meta/Google app review external)
+- Unfinished: see NEXT_ACTIONS.md (SMS provider/10DLC + Meta/Google app review external; Turnstile widget + alert webhook + backup cron at deploy)
 - Blockers: no deploy/spend/live keys (owner boundary); Meta/Google app review, SMS provider + 10DLC external
-- App reachable: localhost:3001 is owner's Mac; local prod check on 3200, visual script boots 3300
+- App reachable: localhost:3001 is owner's Mac; local prod checks on 3200-3204, visual script boots 3300
 - Lock: single coordinator execution; no concurrent repo writers

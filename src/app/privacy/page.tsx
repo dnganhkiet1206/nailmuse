@@ -157,7 +157,10 @@ export default function PrivacyPage() {
           We use two functional cookies: a session cookie to keep you logged
           in, and a language cookie (polisha_locale) that remembers whether you chose
           English or Vietnamese. We do not use advertising cookies or
-          third-party tracking pixels on this site.
+          third-party tracking pixels on this site. If a salon shares a
+          Polisha campaign tracking link, we count total clicks on that link
+          for the salon — aggregate counts only, with no IP address, device
+          fingerprint, or profile stored for the person who clicked.
         </p>
       </section>
 

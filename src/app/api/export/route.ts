@@ -6,6 +6,7 @@ import {
   getProfile,
   listAllClients,
   listAllContent,
+  listCampaignLinks,
 } from "@/lib/db";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
@@ -43,6 +44,7 @@ export async function GET() {
     exportedAt: new Date().toISOString(),
     account: { email: user.email, plan: user.plan },
     profile: getProfile(user.id),
+    campaignLinks: listCampaignLinks(user.id, 50),
     content,
     clients,
     contentTotal,

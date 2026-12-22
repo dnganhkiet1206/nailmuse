@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { isAiConfigured } from "@/lib/ai";
 import { isEmailConfigured } from "@/lib/email";
 import { isBillingConfigured } from "@/lib/stripe";
+import { opsReadiness } from "@/lib/ops";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,7 @@ export function GET(req: Request) {
             ai: isAiConfigured() ? "configured" : "template-mode",
             email: isEmailConfigured() ? "configured" : "not-configured",
             billing: isBillingConfigured() ? "configured" : "not-configured",
+            ...opsReadiness(),
           }
         : {}),
     },

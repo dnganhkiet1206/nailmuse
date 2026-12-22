@@ -239,12 +239,13 @@ export function factsFromProfile(
   profile: {
     salonName: string; city: string; services: string; specialties: string;
     bookingLink: string; reviewLink?: string; audience: string; offer: string;
+    priceList?: string; hours?: string;
   },
   extra = "",
 ): string {
   return [
     profile.salonName, profile.city, profile.services, profile.specialties,
     profile.bookingLink, profile.reviewLink || "", profile.audience,
-    profile.offer, extra,
+    profile.offer, profile.priceList || "", profile.hours || "", extra,
   ].filter(Boolean).join("\n");
 }

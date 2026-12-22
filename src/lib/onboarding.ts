@@ -64,6 +64,8 @@ export function buildMinimalProfile(
     reviewLink: existing.reviewLink,
     audience: existing.audience,
     offer: existing.offer,
+    priceList: existing.priceList ?? "",
+    hours: existing.hours ?? "",
   };
 }
 
