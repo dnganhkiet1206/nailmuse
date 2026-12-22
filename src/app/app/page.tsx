@@ -178,7 +178,7 @@ export default async function DashboardPage() {
                 {step === nextStep ? (
                   <Link
                     href={step.href}
-                    className="inline-flex items-center gap-1 font-semibold text-ink underline-offset-2 hover:underline"
+                    className="inline-flex min-h-8 items-center gap-1 font-semibold text-ink underline-offset-2 hover:underline"
                   >
                     {step.label}
                     <ArrowRightIcon className="h-3.5 w-3.5" />
@@ -212,7 +212,7 @@ export default async function DashboardPage() {
             )}
             <Link
               href="/app/library"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-rose-dark hover:underline"
+              className="inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-rose-dark hover:underline"
             >
               {t.openLibrary}
               <ArrowRightIcon className="h-4 w-4" />

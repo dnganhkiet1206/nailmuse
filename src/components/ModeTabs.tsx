@@ -50,7 +50,7 @@ export default function ModeTabs({
             role="tab"
             aria-selected={mode.id === current.id}
             onClick={() => setActive(mode.id)}
-            className={`relative z-10 min-h-11 min-w-0 flex-1 truncate whitespace-nowrap rounded-xl px-2 sm:px-4 py-2.5 text-sm font-semibold transition-colors duration-300 active:scale-[0.98] ${
+            className={`relative z-10 min-h-11 min-w-0 flex-1 rounded-xl px-2 sm:px-4 py-2.5 text-[13px] leading-tight sm:text-sm font-semibold transition-colors duration-300 active:scale-[0.98] ${
               mode.id === current.id
                 ? "bg-gold text-plum"
                 : "text-muted hover:text-ink"

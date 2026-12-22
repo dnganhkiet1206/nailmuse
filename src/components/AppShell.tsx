@@ -355,12 +355,12 @@ export default function AppShell({
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[11px] font-semibold transition active:scale-95 ${
+                  className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 px-0.5 py-2.5 text-center text-[10px] font-semibold leading-none tracking-tight transition active:scale-95 ${
                     active ? "text-gold" : "text-white/60"
                   }`}
                 >
-                  <Icon className="h-5 w-5" />
-                  {t.navShort[item.shortKey]}
+                  <Icon className="h-5 w-5 shrink-0" />
+                  <span className="w-full truncate">{t.navShort[item.shortKey]}</span>
                 </Link>
               </li>
             );

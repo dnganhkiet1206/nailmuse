@@ -241,7 +241,7 @@ export default function AuthForm({
                 onClick={() => setShowPassword((v) => !v)}
                 aria-pressed={showPassword}
                 aria-label={showPassword ? t.form.hidePassword : t.form.showPassword}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 text-xs font-semibold text-rose-dark transition hover:bg-blush"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full px-2.5 py-2 text-xs font-semibold text-rose-dark transition hover:bg-blush"
               >
                 {showPassword ? t.form.hide : t.form.show}
               </button>

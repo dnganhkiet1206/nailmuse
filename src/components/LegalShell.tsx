@@ -25,7 +25,7 @@ export default async function LegalShell({
           </Link>
           <Link
             href="/"
-            className="text-sm font-medium text-muted transition hover:text-ink"
+            className="inline-flex min-h-9 items-center text-sm font-medium text-muted transition hover:text-ink"
           >
             {t.backHome}
           </Link>

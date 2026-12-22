@@ -9,3 +9,8 @@
 - p1-2 (2026-12-22): lint 0 errors (1 pre-existing warning), typecheck pass, 183/183 tests (10 new growth-brief/onboarding), build pass, smoke 36/36 (incl. welcome renders, Daily Growth Brief renders)
 - p1-2 pentest-extra (prod build port 3200 tmp DB): 17/17 PASS (anon welcome/dashboard/profile/generate guards, salon-name XSS escaped, javascript: booking link rejected, first-week payload, welcome meta-refresh redirect once onboarded, due-segment from real clients, consent-honest estimate, no empty-chair claim, cross-user brief isolation, oversize/malformed profile)
 - p1-2 contrast audit (port 3200, incl. /app/welcome): 0 violations, 0 light surfaces (desktop+mobile); brief + welcome screenshot-checked desktop/mobile
+- p1-3 (2026-12-22): lint 0 errors (1 pre-existing warning), typecheck pass, 195/195 tests (12 new tests/ai-evals.test.ts), build pass, smoke 36/36
+- p1-3 visual regression: 40 shots (12 public + 8 app × desktop 1440/mobile 390), layout errors 0, fingerprint diff vs baseline ≈0 (max 0.23, ngưỡng 7); baseline tests/visual/baseline.json
+- p1-3 AI evals: guard chặn bịa giá/giảm giá/giờ trống/link/SĐT, mồi review/xin 5 sao, cọc/trả trước (EN+VI), claim y tế, echo injection, placeholder, shaming, đoán tuần rebook; template calendar mọi goal/platform + campaign mọi type/channel + free-tool texts mọi segment + fallback generators EN/VI đều hard-safe, điểm trung bình calendar ≥85
+- p1-3 pentest (prod build port 3200 tmp DB): 35/35 PASS (gồm prompt injection không lộ prompt/không bịa 99% discount)
+- p1-3 contrast audit (port 3200): 0 violations, 0 light surfaces (desktop+mobile)

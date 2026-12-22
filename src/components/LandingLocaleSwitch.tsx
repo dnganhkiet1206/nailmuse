@@ -20,7 +20,7 @@ export default function LandingLocaleSwitch({ locale }: { locale: Locale }) {
         onClick={() => persistLocaleCookie("en")}
         aria-current={locale === "en" ? "true" : undefined}
         className={
-          locale === "en" ? "rounded-full bg-gold px-2.5 py-1 text-plum" : "rounded-full px-2.5 py-1 text-white/60 transition hover:text-white"
+          locale === "en" ? "inline-flex min-h-8 items-center rounded-full bg-gold px-3 py-1.5 text-plum" : "inline-flex min-h-8 items-center rounded-full px-3 py-1.5 text-white/60 transition hover:text-white"
         }
       >
         EN
@@ -30,7 +30,7 @@ export default function LandingLocaleSwitch({ locale }: { locale: Locale }) {
         onClick={() => persistLocaleCookie("vi")}
         aria-current={locale === "vi" ? "true" : undefined}
         className={
-          locale === "vi" ? "rounded-full bg-gold px-2.5 py-1 text-plum" : "rounded-full px-2.5 py-1 text-white/60 transition hover:text-white"
+          locale === "vi" ? "inline-flex min-h-8 items-center rounded-full bg-gold px-3 py-1.5 text-plum" : "inline-flex min-h-8 items-center rounded-full px-3 py-1.5 text-white/60 transition hover:text-white"
         }
       >
         VI
