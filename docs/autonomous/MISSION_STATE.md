@@ -4,7 +4,7 @@
 - Last completed: uncertain-reconcile-ux merged at 857333b (PR #129); competitor-intelligence 9942e34 (PR #128) before it
 - Last verified commit: 857333b main merged into attribution-brand-weekly-ops branch
 - Working branch: autonomous/attribution-brand-weekly-ops
-- Tests: 217 tests (14 new attribution/brand/weekly/ops), smoke 46/46, pentest 19/19 (prod build ports 3202/3203, tmp DB), contrast 0 violations / 0 light surfaces
+- Tests: 219 tests (incl. PR #129 reconcile tests after main merge) (14 new attribution/brand/weekly/ops), smoke 46/46, pentest 19/19 (prod build ports 3202/3203, tmp DB), contrast 0 violations / 0 light surfaces
 - Known failures: none
 - Unfinished: see NEXT_ACTIONS.md (SMS provider/10DLC + Meta/Google app review external; Turnstile widget + alert webhook + backup cron at deploy)
 - Blockers: no deploy/spend/live keys (owner boundary); Meta/Google app review, SMS provider + 10DLC external
