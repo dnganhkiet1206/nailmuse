@@ -100,6 +100,19 @@ try {
       ),
   );
 
+  for (const [path, needle] of [
+    ["/polisha-vs-benadep", "$39/month or $390/year"],
+    ["/polisha-vs-gostartop", "Unlimited $10/month"],
+  ]) {
+    const page = await fetch(`${BASE}${path}`);
+    const html = await page.text();
+    check(
+      `comparison page ${path} renders checked pricing`,
+      page.status === 200 && html.includes(needle) && html.includes("December 22, 2026"),
+      `status ${page.status}`,
+    );
+  }
+
   const email = `smoke-${Date.now()}@example.com`;
   const signup = await call("POST", "/api/auth/signup", {
     body: { email, password: "smoke-password-123", salonName: "Smoke Nails" },

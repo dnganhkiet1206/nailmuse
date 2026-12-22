@@ -5,6 +5,15 @@ import CopyButton from "@/components/CopyButton";
 import JoinOfferPanel from "@/components/JoinOfferPanel";
 import { useLocale } from "./LocaleProvider";
 import { canMessageClient } from "@/lib/consent";
+import {
+  REBOOK_SEGMENTS,
+  hasChannelConsent,
+  isRecentlyContacted,
+  segmentClients,
+  segmentCounts,
+  type RebookChannel,
+  type RebookSegment,
+} from "@/lib/rebook-segments";
 import { apiErrorText } from "@/lib/messages/common";
 import { getJoinDictionary } from "@/lib/messages/join";
 import { getRebookDictionary } from "@/lib/messages/rebook";
@@ -20,6 +29,10 @@ export interface RebookClient {
   lastContactedAt: string;
   consentStatus?: string;
   consentSms?: string;
+  consentEmail?: string;
+  consentAt?: string;
+  consentSmsAt?: string;
+  consentEmailAt?: string;
   discountCode?: string;
 }
 
@@ -74,6 +87,8 @@ export default function RebookStudio({
   const [importError, setImportError] = useState("");
   const [importPreview, setImportPreview] = useState<ImportPreviewData | null>(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
+  const [segment, setSegment] = useState<RebookSegment>("all");
+  const [channel, setChannel] = useState<RebookChannel>("sms");
 
   async function previewImport() {
     if (importBusy || !importText.trim()) return;
@@ -136,6 +151,22 @@ export default function RebookStudio({
     [clients],
   );
   const dueCount = sorted.filter((c) => dueInfo(c).days <= 3).length;
+  const [now] = useState(() => new Date());
+  const counts = useMemo(
+    () => segmentCounts(sorted, channel, now),
+    [sorted, channel, now],
+  );
+  const visible = useMemo(
+    () => segmentClients(sorted, segment, channel, now),
+    [sorted, segment, channel, now],
+  );
+  const segmentLabel: Record<RebookSegment, string> = {
+    all: t.segments.all,
+    "new-consent": t.segments.newConsent,
+    "due-soon": t.segments.dueSoon,
+    "win-back": t.segments.winBack,
+    "no-consent": t.segments.noConsent,
+  };
 
   async function addClient() {
     if (busy || !name.trim()) return;
@@ -233,7 +264,18 @@ export default function RebookStudio({
   }
 
   const [batchBusy, setBatchBusy] = useState(false);
-  const dueClients = sorted.filter((c) => dueInfo(c).days <= 3).slice(0, 10);
+  // Batch reminders are marketing: confirmed consent on the selected
+  // channel AND not reminded in the last 7 days, always. With a preset
+  // selected the batch is that segment; otherwise everyone due.
+  const dueClients = (
+    segment === "all"
+      ? sorted.filter((c) => dueInfo(c).days <= 3)
+      : visible
+  )
+    .filter(
+      (c) => hasChannelConsent(c, channel) && !isRecentlyContacted(c, now),
+    )
+    .slice(0, 10);
   const prepared = dueClients.filter((c) => messages[c.id]);
 
   async function prepareBatch() {
@@ -286,7 +328,7 @@ export default function RebookStudio({
             <h2 className="font-display text-xl font-semibold tracking-tight">
               {locale === "vi"
                 ? `${dueClients.length} khách cần nhắc`
-                : `${dueClients.length} client${dueClients.length === 1 ? "" : "s"} need attention`}
+                : `${dueClients.length} client${dueClients.length === 1 ? " needs" : "s need"} attention`}
             </h2>
             <p className="mt-1 text-sm text-blush/90">
               {locale === "vi"
@@ -309,6 +351,52 @@ export default function RebookStudio({
               />
             )}
           </div>
+        </section>
+      )}
+
+      {sorted.length > 0 && (
+        <section aria-label={t.segments.aria} className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {REBOOK_SEGMENTS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={segment === value}
+                onClick={() => setSegment(value)}
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition duration-150 active:scale-[0.98] ${
+                  segment === value
+                    ? "border-gold bg-gold text-plum"
+                    : "border-line bg-white text-ink hover:border-gold/60"
+                }`}
+              >
+                {segmentLabel[value]} · {counts[value]}
+              </button>
+            ))}
+            <span
+              role="group"
+              aria-label={t.segments.channelAria}
+              className="ml-auto inline-flex overflow-hidden rounded-full border border-line"
+            >
+              {(["sms", "email"] as RebookChannel[]).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={channel === value}
+                  onClick={() => setChannel(value)}
+                  className={`min-h-11 px-4 py-2 text-sm font-semibold transition duration-150 ${
+                    channel === value
+                      ? "bg-plum text-white"
+                      : "bg-white text-ink"
+                  }`}
+                >
+                  {value === "sms" ? t.segments.sms : t.segments.email}
+                </button>
+              ))}
+            </span>
+          </div>
+          <p className="text-xs text-muted">
+            {segment === "no-consent" ? t.segments.noConsentHint : t.segments.hint}
+          </p>
         </section>
       )}
 
@@ -517,9 +605,11 @@ export default function RebookStudio({
 
       {sorted.length === 0 ? (
         <p className="card p-6 text-sm text-muted">{t.list.empty}</p>
+      ) : visible.length === 0 ? (
+        <p className="card p-6 text-sm text-muted">{t.segments.empty}</p>
       ) : (
         <ul className="space-y-3">
-          {sorted.map((client) => {
+          {visible.map((client) => {
             const { due, days } = dueInfo(client);
             const dueNow = days <= 3;
             return (

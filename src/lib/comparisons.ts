@@ -41,6 +41,13 @@ export interface Comparison {
   costExampleTitle: string;
   costLines: CostLine[];
   costNote: string;
+  /**
+   * "stack" (default): lines add up, e.g. booking suite + Polisha.
+   * "alternative": lines are either/or prices and must not be totalled.
+   */
+  costMode?: "stack" | "alternative";
+  /** Where competitor pricing was checked, shown verbatim on the page. */
+  sourceNote?: string;
   faqs: { q: string; a: string }[];
 }
 
@@ -242,6 +249,187 @@ export const COMPARISONS: Comparison[] = [
       {
         q: "Can Polisha post to my Instagram and Facebook?",
         a: "Yes, with your permission: connect your accounts, approve each post, and Polisha publishes it for you. Copy-and-post yourself is always an option too.",
+      },
+    ],
+  },
+  {
+    slug: "polisha-vs-benadep",
+    name: "Benadep",
+    title: "Polisha AI vs Benadep — $19 Flat or a $39 AI Workspace?",
+    description:
+      "Benadep's AI Marketing plan is $39/month or $390/year, with BenaPro at $199/month (checked Dec 22, 2026). Polisha AI is a flat $19/month marketing layer — weekly posts, empty-chair promos, rebook reminders, Google reviews — alongside the POS you already run, 0% commission.",
+    headline: "Benadep sells a workspace. Polisha sells the marketing, flat $19.",
+    intro:
+      "Benadep is one of the closest things to Polisha built for Vietnamese nail salons: an AI marketing workspace, $39/month or $390/year for AI Marketing, and a much bigger BenaPro tier at $199/month. If you want that broader workspace, it is a real option and this page will not pretend otherwise. Polisha AI makes a narrower promise for half the monthly price: the posts, slow-day promos, rebook reminders and review requests that fill chairs, in 1–3 taps, next to the POS and calendar you already have. No migration, no commission on your clients.",
+    goodAt: [
+      "Built for Vietnamese nail salons, not adapted from a generic salon tool",
+      "AI marketing inside a broader workspace if you want more than content",
+      "Annual option ($390/year) if you prefer to pay once",
+    ],
+    gaps: [
+      "AI Marketing at $39/month is double Polisha's flat $19 for the marketing job",
+      "The next step up, BenaPro at $199/month, is a big jump for a small salon",
+      "A broader workspace is more to learn when all you need is posts written, chairs filled and regulars reminded",
+    ],
+    rows: [
+      {
+        label: "Main job",
+        them: "AI marketing workspace for nail salons",
+        us: "Marketing layer that fills chairs, alongside your POS",
+      },
+      {
+        label: "Price",
+        them: "AI Marketing $39/month or $390/year; BenaPro $199/month",
+        us: `$${POLISHA_PRICE}/month flat, 14-day free trial, cancel anytime`,
+      },
+      {
+        label: "Commission on your clients",
+        them: "Check their current terms",
+        us: "0% — your clients and revenue stay yours",
+      },
+      {
+        label: "Weekly posts written for you",
+        them: "AI marketing content in their workspace",
+        us: "One click: a week of posts in your services, prices and voice",
+      },
+      {
+        label: "Fill today's empty chairs",
+        them: "Marketing tools in the workspace",
+        us: "Same-day post + story + text bundle, ready in minutes",
+      },
+      {
+        label: "Bring regulars back on cycle",
+        them: "Depends on tier and setup",
+        us: "Due-for-a-fill list, one-tap segments, batch rebook messages",
+      },
+      {
+        label: "Consent before marketing",
+        them: "Check their current terms",
+        us: "Per-channel consent (SMS/email separate), only confirmed clients are messaged",
+      },
+      {
+        label: "Vietnamese interface",
+        them: "Vietnamese-focused product",
+        us: "Yes — you work in Vietnamese, clients read natural English",
+      },
+      {
+        label: "Switching cost",
+        them: "Adopting a new workspace",
+        us: "None — keep your POS and calendar, Polisha sits alongside",
+      },
+    ],
+    costExampleTitle: "The marketing job, priced two ways",
+    costMode: "alternative",
+    costLines: [
+      { label: "Benadep AI Marketing (monthly billing)", monthly: 39 },
+      { label: "Polisha AI Starter (flat, any team size)", monthly: POLISHA_PRICE },
+    ],
+    costNote:
+      "These are alternatives for the marketing job, not a stack — you would not pay both. The $20/month difference is $240 a year. If Benadep's broader workspace earns that back for your salon, keep it; if you only need chairs filled and regulars back, one returning regular covers Polisha for the month.",
+    sourceNote:
+      "Benadep pricing checked December 22, 2026 at workspace.benadep.com/ai-marketing-suite and workspace.benadep.com/benapro; check their site for current figures. Polisha AI is not affiliated with Benadep.",
+    faqs: [
+      {
+        q: "Is Benadep a good product?",
+        a: "It is a serious, Vietnamese-focused AI workspace for nail salons, and owners who want that breadth should compare it fairly. Polisha's case is narrower: the marketing outcomes — posts, empty-chair promos, rebook reminders, reviews — for a flat $19/month with 1–3 taps per job.",
+      },
+      {
+        q: "Do I have to switch my POS to use Polisha AI?",
+        a: "No. Polisha works alongside the POS and booking system you already run. Keep them for payments and the calendar; Polisha adds the marketing layer on top, with 0% commission on your clients.",
+      },
+      {
+        q: "What does Polisha do that a workspace still leaves to me?",
+        a: "Polisha is built around owner approval in 1–3 taps: approve the week's posts, approve the slow-day bundle, approve the rebook batch. Consent is tracked per channel, so reminders only go to clients who agreed to that channel.",
+      },
+    ],
+  },
+  {
+    slug: "polisha-vs-gostartop",
+    name: "GoStarTop",
+    title: "Polisha AI vs GoStarTop — Inbox Help, or Filling Chairs?",
+    description:
+      "GoStarTop is free for 3 Facebook Pages, Unlimited $10/month with Vietnamese-to-English inbox help (checked Dec 22, 2026). Polisha AI is $19/month for what happens after the inbox: weekly posts, empty-chair promos, rebook reminders and Google reviews. 0% commission, no POS switch.",
+    headline: "GoStarTop helps you answer. Polisha helps you fill chairs.",
+    intro:
+      "GoStarTop solves a real problem well: Facebook Page inboxes for nail and lash salons, with Vietnamese-to-English help, free for up to 3 Pages and $10/month for Unlimited. If inbox replies are your only bottleneck, take the free plan — honestly, it is cheaper than Polisha. Polisha AI starts where the inbox ends: the weekly posts that create demand, the same-day promo that fills a slow Tuesday, the rebook reminder that brings a regular back on cycle, and the review kit that turns happy clients into Google proof. Many salons will keep GoStarTop for messages and add Polisha for growth; the two sit alongside each other and your POS.",
+    goodAt: [
+      "Free for up to 3 Facebook Pages — hard to beat on price",
+      "Vietnamese-to-English inbox help for owner-operators",
+      "Unlimited at $10/month if you run many Pages",
+    ],
+    gaps: [
+      "Answering messages does not create demand: no weekly posts written for you",
+      "Nothing spots a regular drifting past her fill cycle and brings her back",
+      "No empty-chair campaign or Google review system for slow days",
+    ],
+    rows: [
+      {
+        label: "Main job",
+        them: "Facebook inbox management with VI→EN help",
+        us: "Marketing that fills chairs, alongside your POS",
+      },
+      {
+        label: "Price",
+        them: "Free up to 3 Pages; Unlimited $10/month",
+        us: `$${POLISHA_PRICE}/month flat, 14-day free trial, cancel anytime`,
+      },
+      {
+        label: "Commission on your clients",
+        them: "None on inbox plans",
+        us: "0% — your clients and revenue stay yours",
+      },
+      {
+        label: "Weekly posts written for you",
+        them: "Not the product's job",
+        us: "One click: a week of posts in your services, prices and voice",
+      },
+      {
+        label: "Fill today's empty chairs",
+        them: "You still write the promo yourself",
+        us: "Same-day post + story + text bundle, ready in minutes",
+      },
+      {
+        label: "Bring regulars back on cycle",
+        them: "Only when they message you first",
+        us: "Due-for-a-fill list, one-tap segments, batch rebook messages",
+      },
+      {
+        label: "Google reviews",
+        them: "Not the product's job",
+        us: "Counter card, review-request text and thank-you post included",
+      },
+      {
+        label: "Consent before marketing",
+        them: "Replies inside Facebook's rules",
+        us: "Per-channel consent (SMS/email separate), only confirmed clients are messaged",
+      },
+      {
+        label: "Vietnamese interface",
+        them: "Vietnamese-to-English inbox help",
+        us: "Yes — you work in Vietnamese, clients read natural English",
+      },
+    ],
+    costExampleTitle: "What the pair typically costs",
+    costLines: [
+      { label: "GoStarTop Unlimited (inbox, many Pages)", monthly: 10 },
+      { label: "Polisha AI Starter (posts + rebook + reviews)", monthly: POLISHA_PRICE },
+    ],
+    costNote:
+      "On the free GoStarTop plan the pair is just Polisha's $19. Either way there is no per-chair fee and no commission: one regular who comes back instead of drifting covers Polisha for the month.",
+    sourceNote:
+      "GoStarTop pricing checked December 22, 2026 at inbox.gostartop.com; check their site for current figures. Polisha AI is not affiliated with GoStarTop.",
+    faqs: [
+      {
+        q: "GoStarTop is free. Why pay for Polisha?",
+        a: "If answering Facebook messages is your whole problem, you should not — use the free plan. Polisha is for the next problem: chairs sitting empty on weekdays, nobody posting consistently, and regulars quietly drifting to another salon. That growth work is the $19.",
+      },
+      {
+        q: "Can I use GoStarTop and Polisha together?",
+        a: "Yes. Keep GoStarTop for the inbox and your current POS for payments; Polisha sits alongside both and writes the posts, promos and rebook reminders. Nothing to migrate.",
+      },
+      {
+        q: "Does Polisha take a cut of new clients?",
+        a: "No. Starter is a flat $19/month and Polisha never takes a percentage of a client's visit, unlike marketplace booking platforms that charge 20–30% on new clients.",
       },
     ],
   },

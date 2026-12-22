@@ -19,7 +19,8 @@ const PUBLIC = [
   '/free-missed-call-text-back-generator',
   '/empty-chair-calculator', '/login', '/signup', '/forgot-password',
   '/privacy', '/terms', '/polisha-vs-booking-software', '/polisha-vs-fresha',
-  '/polisha-vs-glossgenius', '/polisha-vs-vagaro', '/nail-salon-marketing',
+  '/polisha-vs-glossgenius', '/polisha-vs-vagaro', '/polisha-vs-benadep',
+  '/polisha-vs-gostartop', '/nail-salon-marketing',
   '/vietnamese-nail-salon-marketing',
 ];
 const APP = ['/app', '/app/create', '/app/campaigns', '/app/reviews', '/app/rebook', '/app/library', '/app/settings', '/app/welcome'];

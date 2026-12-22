@@ -1,12 +1,12 @@
 # Mission State
-- Phase: P1-3 (Visual regression + AI quality evals) — last P1 slice
-- Current task: autonomous/p1-3-visual-ai-evals — implemented, verifying, PR + CI + merge
-- Last completed: P1-2 merged at cb11eac (PR #126)
-- Last verified commit: cb11eac baseline; p1-3 branch on top
-- Working branch: autonomous/p1-3-visual-ai-evals
-- Tests: 195 tests (12 new: tests/ai-evals.test.ts), smoke 36/36, pentest 35/35 (prod build, port 3200, tmp DB), contrast 0 violations / 0 light surfaces, visual regression 40 shots layout=0 diff≈0 vs tests/visual/baseline.json
+- Phase: competitor-intelligence (Benadep/GoStarTop comparison pages + Rebook segment presets)
+- Current task: autonomous/competitor-intelligence-segments — implemented + verified, PR + CI + merge
+- Last completed: P1-3 merged at 1155735 (PR #127)
+- Last verified commit: 1155735 baseline; competitor-intelligence branch on top
+- Working branch: autonomous/competitor-intelligence-segments
+- Tests: 203 tests (7 new rebook-segments + 1 comparisons), smoke 38/38, pentest-extra 17/17 (prod build, port 3201, tmp DB), contrast 0 violations / 0 light surfaces incl. 2 new pages
 - Known failures: none
-- Unfinished: see NEXT_ACTIONS.md (SMS provider/10DLC + Meta/Google app review external; competitor intelligence)
+- Unfinished: see NEXT_ACTIONS.md (SMS provider/10DLC + Meta/Google app review external)
 - Blockers: no deploy/spend/live keys (owner boundary); Meta/Google app review, SMS provider + 10DLC external
 - App reachable: localhost:3001 is owner's Mac; local prod check on 3200, visual script boots 3300
 - Lock: single coordinator execution; no concurrent repo writers
