@@ -212,6 +212,22 @@ function openDb(): DatabaseSync {
   if (ruleColumns.length && !ruleColumns.some((col) => col.name === "consent_at")) {
     db.exec("ALTER TABLE automation_rules ADD COLUMN consent_at TEXT NOT NULL DEFAULT '';");
   }
+  // Default channels for automation (JSON account ids; [] = all connected)
+  // plus the last auto-generated week, so the cron never generates a week
+  // twice and Settings can show what happened (queued / quota / IG photos).
+  const ruleExtraColumns: [string, string][] = [
+    ["default_account_ids", "TEXT NOT NULL DEFAULT '[]'"],
+    ["last_weekly_key", "TEXT NOT NULL DEFAULT ''"],
+    ["last_weekly_status", "TEXT NOT NULL DEFAULT ''"],
+    ["last_weekly_at", "TEXT NOT NULL DEFAULT ''"],
+    ["last_weekly_queued", "INTEGER NOT NULL DEFAULT 0"],
+    ["last_weekly_ig_skipped", "INTEGER NOT NULL DEFAULT 0"],
+  ];
+  for (const [name, decl] of ruleExtraColumns) {
+    if (ruleColumns.length && !ruleColumns.some((col) => col.name === name)) {
+      db.exec(`ALTER TABLE automation_rules ADD COLUMN ${name} ${decl};`);
+    }
+  }
   // Lightweight in-place migration for databases created by earlier builds.
   const userColumns = db.prepare("PRAGMA table_info(users)").all() as Row[];
   if (!userColumns.some((col) => col.name === "is_guest")) {
@@ -1721,8 +1737,51 @@ export function deletePublishMedia(id: string): void {
   if (id) getDb().prepare("DELETE FROM publish_media WHERE id = ?").run(id);
 }
 export function cleanupExpiredPublishMedia(nowIso: string): number {
-  const info = getDb().prepare("DELETE FROM publish_media WHERE expires_at <= ?").run(nowIso);
+  // Never delete a photo an active/failed job still needs (retry included).
+  const info = getDb().prepare(
+    `DELETE FROM publish_media WHERE expires_at <= ?
+     AND NOT EXISTS (SELECT 1 FROM publish_jobs
+       WHERE publish_jobs.media_id = publish_media.id
+         AND publish_jobs.status IN ('pending_approval','approved','publishing','failed'))`,
+  ).run(nowIso);
   return Number(info.changes);
+}
+
+/**
+ * Photos in the salon's media library that automation may use for
+ * Instagram: uploaded, unexpired, and not already attached to a job.
+ * Oldest first so photos are used before they expire.
+ */
+export function listAvailablePublishMedia(
+  userId: number,
+  nowIso: string,
+  limit = 50,
+): { id: string; createdAt: string; expiresAt: string }[] {
+  const rows = getDb().prepare(
+    `SELECT id, created_at, expires_at FROM publish_media
+     WHERE user_id = ? AND expires_at > ?
+       AND NOT EXISTS (SELECT 1 FROM publish_jobs
+         WHERE publish_jobs.media_id = publish_media.id
+           AND publish_jobs.status IN ('pending_approval','approved','publishing','failed'))
+     ORDER BY created_at ASC LIMIT ?`,
+  ).all(userId, nowIso, Math.min(200, Math.max(1, limit))) as Row[];
+  return rows.map((r) => ({
+    id: String(r.id),
+    createdAt: String(r.created_at),
+    expiresAt: String(r.expires_at),
+  }));
+}
+
+export function countAvailablePublishMedia(userId: number, nowIso: string): number {
+  return listAvailablePublishMedia(userId, nowIso, 200).length;
+}
+
+/** Keep an attached photo alive until after its scheduled post. */
+export function extendPublishMediaExpiry(mediaId: string, expiresAtIso: string): void {
+  if (!mediaId) return;
+  getDb().prepare(
+    "UPDATE publish_media SET expires_at = ? WHERE id = ? AND expires_at < ?",
+  ).run(expiresAtIso, mediaId, expiresAtIso);
 }
 /** Jobs stuck in publishing (runner died mid-post) return to approved. */
 export function reclaimStuckPublishJobs(cutoffIso: string): number {
@@ -1733,22 +1792,138 @@ export function reclaimStuckPublishJobs(cutoffIso: string): number {
 }
 
 
-export interface AutomationRule { enabled: boolean; autoApprove: boolean; hour: number; confirmLeadHours: number; timeZone: string; consentAt: string }
+export type WeeklyAutomationStatus =
+  | ""
+  | "generating"
+  | "queued"
+  | "quota_reached"
+  | "no_channel"
+  | "instagram_needs_photo"
+  | "generation_failed";
+
+export interface AutomationRule {
+  enabled: boolean;
+  autoApprove: boolean;
+  hour: number;
+  confirmLeadHours: number;
+  timeZone: string;
+  consentAt: string;
+  /** Connected-account ids automation posts to; [] = all connected. */
+  defaultAccountIds: number[];
+  /** Start date (YYYY-MM-DD, salon tz) of the last auto-generated week. */
+  lastWeeklyKey: string;
+  lastWeeklyStatus: WeeklyAutomationStatus;
+  lastWeeklyAt: string;
+  lastWeeklyQueued: number;
+  lastWeeklyIgSkipped: number;
+}
+
+export type AutomationRuleInput = Pick<
+  AutomationRule,
+  "enabled" | "autoApprove" | "hour" | "confirmLeadHours" | "timeZone" | "consentAt" | "defaultAccountIds"
+>;
+
+function parseAccountIds(value: unknown): number[] {
+  if (typeof value !== "string") return [];
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return [...new Set(parsed.filter((v): v is number => Number.isInteger(v) && v > 0))].slice(0, 20);
+  } catch {
+    return [];
+  }
+}
+
 export function getAutomationRule(userId: number): AutomationRule {
   const row = getDb().prepare("SELECT * FROM automation_rules WHERE user_id = ?").get(userId) as Row | undefined;
-  if (!row) return { enabled: false, autoApprove: false, hour: 10, confirmLeadHours: 2, timeZone: "", consentAt: "" };
-  return { enabled: Number(row.enabled) === 1, autoApprove: Number(row.auto_approve) === 1, hour: Number(row.hour), confirmLeadHours: Number(row.confirm_lead_hours ?? 2), timeZone: String(row.time_zone ?? ""), consentAt: String(row.consent_at ?? "") };
+  if (!row) {
+    return {
+      enabled: false, autoApprove: false, hour: 10, confirmLeadHours: 2,
+      timeZone: "", consentAt: "", defaultAccountIds: [],
+      lastWeeklyKey: "", lastWeeklyStatus: "", lastWeeklyAt: "",
+      lastWeeklyQueued: 0, lastWeeklyIgSkipped: 0,
+    };
+  }
+  return {
+    enabled: Number(row.enabled) === 1,
+    autoApprove: Number(row.auto_approve) === 1,
+    hour: Number(row.hour),
+    confirmLeadHours: Number(row.confirm_lead_hours ?? 2),
+    timeZone: String(row.time_zone ?? ""),
+    consentAt: String(row.consent_at ?? ""),
+    defaultAccountIds: parseAccountIds(row.default_account_ids),
+    lastWeeklyKey: String(row.last_weekly_key ?? ""),
+    lastWeeklyStatus: String(row.last_weekly_status ?? "") as WeeklyAutomationStatus,
+    lastWeeklyAt: String(row.last_weekly_at ?? ""),
+    lastWeeklyQueued: Number(row.last_weekly_queued ?? 0),
+    lastWeeklyIgSkipped: Number(row.last_weekly_ig_skipped ?? 0),
+  };
 }
-export function setAutomationRule(userId: number, rule: AutomationRule): AutomationRule {
+
+export function setAutomationRule(userId: number, rule: AutomationRuleInput): AutomationRule {
   const leadRaw = Number(rule.confirmLeadHours);
   const lead = Number.isFinite(leadRaw) ? Math.min(72, Math.max(0, Math.floor(leadRaw))) : 2;
   const hourRaw = Number(rule.hour);
   const hour = Number.isFinite(hourRaw) ? Math.min(23, Math.max(0, Math.floor(hourRaw))) : 10;
   const tz = /^[A-Za-z_]+\/[A-Za-z_+-]+$/.test(rule.timeZone ?? "") ? rule.timeZone : "";
-  getDb().prepare(`INSERT INTO automation_rules (user_id, enabled, auto_approve, hour, confirm_lead_hours, time_zone, consent_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET enabled=excluded.enabled, auto_approve=excluded.auto_approve, hour=excluded.hour, confirm_lead_hours=excluded.confirm_lead_hours, time_zone=excluded.time_zone, consent_at=CASE WHEN excluded.consent_at != '' THEN excluded.consent_at ELSE automation_rules.consent_at END, updated_at=excluded.updated_at`)
-    .run(userId, rule.enabled ? 1 : 0, rule.autoApprove ? 1 : 0, hour, lead, tz, rule.consentAt ?? "", new Date().toISOString());
+  const accountIds = parseAccountIds(JSON.stringify(rule.defaultAccountIds ?? []));
+  // Weekly bookkeeping columns are intentionally untouched on conflict:
+  // saving settings must never reset the no-duplicate-week guard.
+  getDb().prepare(`INSERT INTO automation_rules (user_id, enabled, auto_approve, hour, confirm_lead_hours, time_zone, consent_at, default_account_ids, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET enabled=excluded.enabled, auto_approve=excluded.auto_approve, hour=excluded.hour, confirm_lead_hours=excluded.confirm_lead_hours, time_zone=excluded.time_zone, consent_at=CASE WHEN excluded.consent_at != '' THEN excluded.consent_at ELSE automation_rules.consent_at END, default_account_ids=excluded.default_account_ids, updated_at=excluded.updated_at`)
+    .run(userId, rule.enabled ? 1 : 0, rule.autoApprove ? 1 : 0, hour, lead, tz, rule.consentAt ?? "", JSON.stringify(accountIds), new Date().toISOString());
   return getAutomationRule(userId);
+}
+
+/** Owners whose automation may auto-generate: on + consent + real account. */
+export function listAutomationUserIds(limit = 50): number[] {
+  const rows = getDb().prepare(
+    `SELECT r.user_id AS user_id FROM automation_rules r
+     JOIN users u ON u.id = r.user_id
+     WHERE r.enabled = 1 AND r.consent_at != '' AND u.is_guest = 0
+     ORDER BY r.user_id ASC LIMIT ?`,
+  ).all(Math.min(200, Math.max(1, limit))) as Row[];
+  return rows.map((r) => Number(r.user_id));
+}
+
+/**
+ * Atomically claim this week's generation (compare-and-swap on the weekly
+ * bookkeeping the caller read), so overlapping cron runs cannot generate
+ * or queue the same week twice. Returns false when another run won.
+ */
+export function claimWeeklyGeneration(
+  userId: number,
+  weekKey: string,
+  expected: Pick<AutomationRule, "lastWeeklyKey" | "lastWeeklyStatus" | "lastWeeklyAt">,
+  nowIso: string,
+): boolean {
+  const info = getDb().prepare(
+    `UPDATE automation_rules
+     SET last_weekly_key = ?, last_weekly_status = 'generating',
+         last_weekly_at = ?, last_weekly_queued = 0, last_weekly_ig_skipped = 0
+     WHERE user_id = ? AND enabled = 1 AND consent_at != ''
+       AND last_weekly_key = ? AND last_weekly_status = ? AND last_weekly_at = ?`,
+  ).run(weekKey, nowIso, userId, expected.lastWeeklyKey, expected.lastWeeklyStatus, expected.lastWeeklyAt);
+  return Number(info.changes) > 0;
+}
+
+/** Record the weekly outcome Settings shows; key '' releases the claim. */
+export function recordWeeklyResult(
+  userId: number,
+  result: {
+    key: string;
+    status: WeeklyAutomationStatus;
+    queued: number;
+    igSkipped: number;
+    at: string;
+  },
+): void {
+  getDb().prepare(
+    `UPDATE automation_rules
+     SET last_weekly_key = ?, last_weekly_status = ?, last_weekly_at = ?,
+         last_weekly_queued = ?, last_weekly_ig_skipped = ?
+     WHERE user_id = ?`,
+  ).run(result.key, result.status, result.at, result.queued, result.igSkipped, userId);
 }
 export function approveAllPendingJobs(userId: number): number {
   const info = getDb().prepare("UPDATE publish_jobs SET status='approved', updated_at=? WHERE user_id=? AND status='pending_approval'")

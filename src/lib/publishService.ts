@@ -13,6 +13,7 @@ import {
   reclaimStuckPublishJobs,
   updatePublishJob,
 } from "./db";
+import { processAutoWeekly } from "./autoWeekly";
 import { sendEmail } from "./email";
 import {
   decryptToken,
@@ -105,7 +106,14 @@ export async function runPublishJob(userId: number, job: PublishJob): Promise<vo
   }
 }
 
-export interface PublishRunSummary { due: number; reclaimed: number; mediaCleaned: number }
+export interface PublishRunSummary {
+  due: number;
+  reclaimed: number;
+  mediaCleaned: number;
+  weeklyGenerated: number;
+  weeklyQueued: number;
+  weeklyIgSkipped: number;
+}
 
 /** Cron entry: reclaim stuck jobs, clean expired media, run due jobs. */
 /** Email owners a one-tap confirmation before scheduled posts. No reply = no post. */
@@ -142,6 +150,12 @@ export async function sendDueConfirmations(): Promise<number> {
 }
 
 export async function processDuePublishJobs(): Promise<PublishRunSummary> {
+  // 1) Auto-generate a new week for owners who enabled automation and
+  //    consented (pending_approval by default; see autoWeekly.ts).
+  // 2) Email confirmations for pending posts, 3) publish approved due jobs.
+  const weekly = await processAutoWeekly().catch(() => ({
+    checked: 0, generated: 0, queued: 0, igSkipped: 0, quotaReached: 0, noChannel: 0,
+  }));
   await sendDueConfirmations().catch(() => 0);
   const reclaimed = reclaimStuckPublishJobs(new Date(Date.now() - 15 * 60_000).toISOString());
   const mediaCleaned = cleanupExpiredPublishMedia(new Date().toISOString());
@@ -149,5 +163,12 @@ export async function processDuePublishJobs(): Promise<PublishRunSummary> {
   for (const job of due) {
     await runPublishJob(job.userId, job);
   }
-  return { due: due.length, reclaimed, mediaCleaned };
+  return {
+    due: due.length,
+    reclaimed,
+    mediaCleaned,
+    weeklyGenerated: weekly.generated,
+    weeklyQueued: weekly.queued,
+    weeklyIgSkipped: weekly.igSkipped,
+  };
 }

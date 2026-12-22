@@ -34,13 +34,42 @@ export default function PublishingPanel({
   const t = getPublishingDictionary(locale);
   const [state, setState] = useState<PublishState>(initialState);
   const [busyId, setBusyId] = useState<number | null>(null);
-  const [rule, setRule] = useState({ enabled: false, autoApprove: false, hour: 10, confirmLeadHours: 2, timeZone: "", consentAt: "" });
+  const [rule, setRule] = useState({
+    enabled: false, autoApprove: false, hour: 10, confirmLeadHours: 2,
+    timeZone: "", consentAt: "", defaultAccountIds: [] as number[],
+    lastWeeklyKey: "", lastWeeklyStatus: "", lastWeeklyAt: "",
+    lastWeeklyQueued: 0, lastWeeklyIgSkipped: 0,
+  });
+  const [mediaAvailable, setMediaAvailable] = useState(0);
+  const [instagramNeedsPhoto, setInstagramNeedsPhoto] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [ruleLoaded, setRuleLoaded] = useState(false);
   const [consentFor, setConsentFor] = useState<null | "meta" | "google" | "automation" | "autoApprove">(null);
   const [autoMsg, setAutoMsg] = useState("");
   const vi = locale === "vi";
+  function applyAutomation(d: {
+    rule?: typeof rule; mediaAvailable?: number; instagramNeedsPhoto?: boolean;
+  } | null) {
+    if (d?.rule) setRule(d.rule);
+    if (typeof d?.mediaAvailable === "number") setMediaAvailable(d.mediaAvailable);
+    if (typeof d?.instagramNeedsPhoto === "boolean") setInstagramNeedsPhoto(d.instagramNeedsPhoto);
+  }
+  async function loadAutomation() {
+    try {
+      const res = await fetch("/api/publish/automation");
+      if (res.ok) applyAutomation(await res.json());
+    } catch {
+      // Status line stays as-is; queue actions still report their result.
+    }
+  }
   useEffect(() => {
     fetch("/api/publish/automation").then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d?.rule) setRule(d.rule); }).catch(() => undefined);
+      .then((d) => {
+        if (d?.rule) setRule(d.rule);
+        if (typeof d?.mediaAvailable === "number") setMediaAvailable(d.mediaAvailable);
+        if (typeof d?.instagramNeedsPhoto === "boolean") setInstagramNeedsPhoto(d.instagramNeedsPhoto);
+      }).catch(() => undefined)
+      .finally(() => setRuleLoaded(true));
   }, []);
   async function saveRule(next: typeof rule, consent = false) {
     const prev = rule;
@@ -49,7 +78,7 @@ export default function PublishingPanel({
       const res = await fetch("/api/publish/automation", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...next, consent, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
       const d = await res.json().catch(() => null);
       if (!res.ok) { setRule(prev); setAutoMsg(d?.message || (vi ? "Chưa lưu được, thử lại nhé." : "Could not save — try again.")); return; }
-      if (d?.rule) setRule(d.rule);
+      applyAutomation(d);
       setAutoMsg("");
     } catch { setRule(prev); setAutoMsg(vi ? "Chưa lưu được, thử lại nhé." : "Could not save — try again."); }
   }
@@ -60,17 +89,62 @@ export default function PublishingPanel({
     else if (kind === "automation") void saveRule({ ...rule, enabled: true }, true);
     else if (kind === "autoApprove") void saveRule({ ...rule, enabled: true, autoApprove: true }, true);
   }
+  const connectedAccounts = state.accounts.filter((a) => a.status === "connected");
+  // Empty saved selection = every connected channel (incl. future ones).
+  const selectedIds = rule.defaultAccountIds.length
+    ? connectedAccounts.filter((a) => rule.defaultAccountIds.includes(a.id)).map((a) => a.id)
+    : connectedAccounts.map((a) => a.id);
+  function toggleAccount(accountId: number) {
+    const next = selectedIds.includes(accountId)
+      ? selectedIds.filter((id) => id !== accountId)
+      : [...selectedIds, accountId];
+    if (!next.length) {
+      setAutoMsg(vi ? "Giữ ít nhất một kênh cho tự động hoá nhé." : "Keep at least one channel for automation.");
+      return;
+    }
+    const allSelected = next.length === connectedAccounts.length;
+    void saveRule({ ...rule, defaultAccountIds: allSelected ? [] : next });
+  }
+  async function uploadPhotos(files: FileList | null) {
+    if (!files?.length) return;
+    setUploading(true); setAutoMsg("");
+    let added = 0;
+    try {
+      for (const file of [...files].slice(0, 14)) {
+        const form = new FormData();
+        form.set("photo", file);
+        const res = await fetch("/api/publish/media", { method: "POST", body: form });
+        if (res.ok) added += 1;
+      }
+      setAutoMsg(added
+        ? (vi ? `Đã thêm ${added} ảnh vào thư viện cho Instagram.` : `Added ${added} photo(s) to your Instagram library.`)
+        : (vi ? "Chưa tải được ảnh — dùng JPG/PNG/WebP dưới 8 MB nhé." : "Could not upload — use JPG/PNG/WebP under 8 MB."));
+      await loadAutomation();
+    } finally { setUploading(false); }
+  }
   async function autoAction(action: string) {
+    if (action === "queue_week" && !selectedIds.length) {
+      setAutoMsg(vi ? "Kết nối Facebook, Instagram hoặc Google trước nhé." : "Connect Facebook, Instagram or Google first.");
+      return;
+    }
     setBusyId(-1); setAutoMsg("");
     try {
-      const res = await fetch("/api/publish/automation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+      const res = await fetch("/api/publish/automation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(action === "queue_week" ? { action, accountIds: selectedIds } : { action }),
+      });
       const d = await res.json().catch(() => null);
+      const igNote = d?.igSkipped
+        ? (vi ? ` Instagram bỏ qua ${d.igSkipped} bài vì thiếu ảnh trong thư viện.` : ` Instagram skipped ${d.igSkipped} post(s) — no photo left in your library.`)
+        : "";
       setAutoMsg(res.ok
         ? (action === "approve_all"
             ? (vi ? `Đã duyệt ${d.approved} bài.` : `Approved ${d.approved} posts.`)
-            : (vi ? `Đã xếp ${d.queued} bài${d.autoApproved ? " và tự duyệt theo quy tắc" : ", chờ bạn duyệt một lần"}.` : `Queued ${d.queued} posts${d.autoApproved ? ", auto-approved by your rule" : ", waiting for one approval"}.`))
+            : (vi ? `Đã xếp ${d.queued} bài${d.autoApproved ? " và tự duyệt theo quy tắc" : ", chờ bạn duyệt một lần"}.${igNote}` : `Queued ${d.queued} posts${d.autoApproved ? ", auto-approved by your rule" : ", waiting for one approval"}.${igNote}`))
         : (d?.message || (vi ? "Chưa làm được, thử lại nhé." : "Could not do that yet.")));
       await load();
+      await loadAutomation();
     } finally { setBusyId(null); }
   }
 
@@ -175,19 +249,100 @@ export default function PublishingPanel({
           <h3 className="font-semibold">{vi ? "Tự động hoá" : "Automation"}</h3>
           <p className="mt-1 text-sm text-muted">
             {vi
-              ? "Bật một lần: AI xếp lịch đăng cả tuần theo kênh đã kết nối. Bài nào cũng xem/huỷ được trước giờ đăng, tắt tự động một chạm."
-              : "Turn on once: AI queues the whole week on your connected channels. Every post can be reviewed or cancelled before it goes out; turn automation off in one tap."}
+              ? "Bật một lần: mỗi tuần AI tự sinh lịch bài mới và xếp vào hàng đợi trên kênh bạn chọn. Mặc định web gửi email xác nhận, bạn duyệt mới đăng; bài nào cũng xem/huỷ được trước giờ đăng, tắt tự động một chạm."
+              : "Turn on once: every week AI drafts a fresh week and queues it on the channels you pick. By default we email you to approve before posting; every post can be reviewed or cancelled, and automation turns off in one tap."}
           </p>
+          {connectedAccounts.length > 0 && (
+            <fieldset className="mt-3">
+              <legend className="text-sm font-semibold">
+                {vi ? "Kênh mặc định cho tự động hoá" : "Default channels for automation"}
+              </legend>
+              <p className="mt-1 text-xs text-muted">
+                {vi
+                  ? "Chọn đúng Page/chi nhánh sẽ đăng — lựa chọn này dùng cho cả tuần tự sinh và nút xếp lịch cả tuần."
+                  : "Pick the exact Page/location that posts — this choice drives both the auto-generated week and Queue my week."}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {connectedAccounts.map((account) => (
+                  <label
+                    key={account.id}
+                    className="flex cursor-pointer items-center gap-2 rounded-full border border-line bg-cream px-3 py-2 text-sm text-ink"
+                  >
+                    <input
+                      type="checkbox"
+                      disabled={!ruleLoaded}
+                      checked={selectedIds.includes(account.id)}
+                      onChange={() => toggleAccount(account.id)}
+                      className="h-4 w-4 accent-current"
+                    />
+                    <span className="pill-rose">{t.channels[account.channel]}</span>
+                    <span className="font-semibold">{account.displayName}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {connectedAccounts.some((a) => a.channel === "instagram") && (
+            <div className="mt-3 rounded-2xl border border-line bg-cream px-4 py-3">
+              <p className="text-sm text-ink">
+                {vi
+                  ? `Ảnh Instagram sẵn trong thư viện: ${mediaAvailable}. Mỗi bài Instagram dùng một ảnh.`
+                  : `Instagram photos ready in your library: ${mediaAvailable}. Each Instagram post uses one photo.`}
+              </p>
+              {instagramNeedsPhoto && (
+                <p role="alert" className="mt-1 text-sm font-semibold text-ink">
+                  {vi
+                    ? "Instagram sẽ bị bỏ qua khi xếp lịch vì chưa có ảnh. Tải ảnh lên để Instagram được xếp cùng tuần."
+                    : "Instagram will be skipped when queueing — no photos yet. Add photos so Instagram joins the week."}
+                </p>
+              )}
+              <label className="btn-secondary btn-sm mt-2 inline-flex cursor-pointer">
+                {uploading
+                  ? (vi ? "Đang tải ảnh…" : "Uploading…")
+                  : (vi ? "Thêm ảnh cho Instagram" : "Add Instagram photos")}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  className="sr-only"
+                  disabled={uploading}
+                  onChange={(e) => { void uploadPhotos(e.target.files); e.target.value = ""; }}
+                />
+              </label>
+            </div>
+          )}
+          {rule.lastWeeklyStatus && (
+            <p role="status" className="mt-3 text-sm text-muted">
+              {rule.lastWeeklyStatus === "queued" && (vi
+                ? `Tuần tự sinh gần nhất (${rule.lastWeeklyKey}): đã xếp ${rule.lastWeeklyQueued} bài${rule.lastWeeklyIgSkipped ? `, Instagram bỏ qua ${rule.lastWeeklyIgSkipped} bài vì thiếu ảnh` : ""}.`
+                : `Last auto-generated week (${rule.lastWeeklyKey}): ${rule.lastWeeklyQueued} posts queued${rule.lastWeeklyIgSkipped ? `, Instagram skipped ${rule.lastWeeklyIgSkipped} for missing photos` : ""}.`)}
+              {rule.lastWeeklyStatus === "quota_reached" && (vi
+                ? "Tuần tự sinh đang chờ: đã hết lượt tạo nội dung của gói tháng này. Sang tháng mới hoặc nâng gói, tự động hoá sẽ sinh tiếp."
+                : "Auto-week is waiting: this month's generation quota is used up. It resumes next month or after upgrading.")}
+              {rule.lastWeeklyStatus === "no_channel" && (vi
+                ? "Tuần tự sinh đang chờ: chưa có kênh nào được chọn/kết nối. Kết nối và chọn kênh ở trên nhé."
+                : "Auto-week is waiting: no selected channel is connected. Connect and pick a channel above.")}
+              {rule.lastWeeklyStatus === "instagram_needs_photo" && (vi
+                ? "Tuần tự sinh đang chờ ảnh Instagram: thêm ảnh vào thư viện ở trên, hệ thống sẽ sinh và xếp lịch ngay."
+                : "Auto-week is waiting for Instagram photos: add photos above and it will generate and queue right away.")}
+              {rule.lastWeeklyStatus === "generating" && (vi
+                ? "Đang sinh lịch bài tuần mới…"
+                : "Generating your new week…")}
+              {rule.lastWeeklyStatus === "generation_failed" && (vi
+                ? "Sinh tuần mới chưa thành công, hệ thống sẽ tự thử lại. Bài cũ trong hàng đợi không bị ảnh hưởng."
+                : "Generating the new week did not finish; we will retry automatically. Queued posts are unaffected.")}
+            </p>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" aria-pressed={rule.enabled} className={rule.enabled ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
+            <button type="button" disabled={!ruleLoaded} aria-pressed={rule.enabled} className={rule.enabled ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
               onClick={() => (rule.enabled ? void saveRule({ ...rule, enabled: false, autoApprove: false }) : rule.consentAt ? void saveRule({ ...rule, enabled: true }) : askConsent("automation"))}>
               {rule.enabled ? (vi ? "Tự động: BẬT — chạm để tắt" : "Automation: ON — tap to turn off") : (vi ? "Bật tự động" : "Turn automation on")}
             </button>
-            <button type="button" aria-pressed={rule.autoApprove} className={rule.autoApprove ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
+            <button type="button" disabled={!ruleLoaded} aria-pressed={rule.autoApprove} className={rule.autoApprove ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
               onClick={() => (rule.autoApprove ? void saveRule({ ...rule, autoApprove: false }) : askConsent("autoApprove"))}>
               {rule.autoApprove ? (vi ? "Tự đăng không cần hỏi: BẬT — chạm để tắt" : "Auto-post without asking: ON — tap to turn off") : (vi ? "Cho phép tự đăng không cần hỏi" : "Allow auto-posting without asking")}
             </button>
-            <button type="button" disabled={busyId === -1} className="btn-primary btn-sm" onClick={() => void autoAction("queue_week")}>
+            <button type="button" disabled={!ruleLoaded || busyId === -1} className="btn-primary btn-sm" onClick={() => void autoAction("queue_week")}>
               {vi ? "Xếp lịch cả tuần (1 chạm)" : "Queue my week (1 tap)"}
             </button>
             <button type="button" disabled={busyId === -1} className="btn-secondary btn-sm" onClick={() => void autoAction("approve_all")}>
@@ -204,6 +359,7 @@ export default function PublishingPanel({
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
             <li>{vi ? "Bạn cấp quyền đăng bài lên kênh của tiệm (Facebook Page/Instagram hoặc Google Business Profile) — Polisha chỉ đăng nội dung bạn đã duyệt, hoặc tự đăng nếu bạn bật riêng lựa chọn đó." : "You grant posting access to your salon channels (Facebook Page/Instagram or Google Business Profile) — Polisha only posts content you approved, or auto-posts only if you separately turn that on."}</li>
             <li>{vi ? "Mặc định: web gửi email xác nhận trước giờ đăng, bạn duyệt mới đăng. Không phản hồi thì không đăng." : "By default we email you before posting and only post after you approve. No reply, no post."}</li>
+            <li>{vi ? "Khi bật tự động hoá, mỗi tuần AI tự sinh lịch bài mới (tính vào lượt tạo nội dung của gói) và xếp vào hàng đợi chờ duyệt trên kênh bạn chọn; Instagram chỉ xếp khi thư viện có ảnh." : "With automation on, AI drafts a fresh week each week (counts toward your plan's generations) and queues it for approval on your chosen channels; Instagram queues only when your library has photos."}</li>
             <li>{vi ? "Thu hồi bất cứ lúc nào: bấm Ngắt kết nối ở đây, hoặc gỡ quyền trong Facebook/Google. Token được mã hoá, không ai xem được." : "Revoke anytime: tap Disconnect here, or remove access in Facebook/Google. Tokens are encrypted and never shown."}</li>
           </ul>
           <div className="mt-3 flex flex-wrap gap-2">
