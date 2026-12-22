@@ -911,10 +911,10 @@ export async function generateReviewBooster(
   options: { allowAi?: boolean } = {},
 ): Promise<{ kit: ReviewBooster; source: "ai" | "template"; notice?: string }> {
   const salon = profile.salonName || "our salon";
-  const link = profile.reviewLink || profile.bookingLink;
+  const link = profile.reviewLink; // never pass the booking link off as the Google review link
   const linkText = link ? ` ${link}` : "";
   const template: ReviewBooster = {
-    counterCard: `Love your nails? 💅\nTell Google about ${salon} — scan or tap:${linkText}\nThank you for supporting a local salon!`,
+    counterCard: link ? `Love your nails? 💅\nTell Google about ${salon} — scan or tap:${linkText}\nThank you for supporting a local salon!` : `Love your nails? 💅\nTell Google about ${salon} — search our name on Google Maps and tap Write a review. (Add your Google review link in Settings to print it here.)\nThank you for supporting a local salon!`,
     sms: `Hi from ${salon}! Thanks for coming in today. If you loved your set, a quick Google review means the world to us:${linkText} Reply STOP to opt out.`,
     thankYouPost: {
       hook: "Thank you for choosing local",

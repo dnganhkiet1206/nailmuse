@@ -5,12 +5,12 @@ import WaitlistForm from "@/components/WaitlistForm";
 import MoreFreeTools from "@/components/MoreFreeTools";
 
 export const metadata: Metadata = {
-  title: "Free Cancellation & Waitlist Text Generator for Nail Salons — Polisha AI",
+  title: "Free Cancellation & Waitlist Text Generator for Nail Salons",
   description:
     "Fill a cancelled nail chair fast: copy-ready waitlist texts for the slot that just opened, the heads-up, and the last call. Free, no signup.",
   alternates: { canonical: "/free-cancellation-waitlist-text-generator" },
-  openGraph: { title: "Free Cancellation & Waitlist Text Generator — Polisha AI", description: "Copy-ready waitlist texts that fill a cancelled chair from your regulars first. Free, no signup.", url: "/free-cancellation-waitlist-text-generator", type: "website" },
-  twitter: { card: "summary_large_image", title: "Free Cancellation & Waitlist Text Generator — Polisha AI", description: "Copy-ready waitlist texts that fill a cancelled chair from your regulars first. Free, no signup." },
+  openGraph: { title: "Free Cancellation & Waitlist Text Generator", description: "Copy-ready waitlist texts that fill a cancelled chair from your regulars first. Free, no signup.", url: "/free-cancellation-waitlist-text-generator", type: "website" },
+  twitter: { card: "summary_large_image", title: "Free Cancellation & Waitlist Text Generator", description: "Copy-ready waitlist texts that fill a cancelled chair from your regulars first. Free, no signup." },
 };
 
 export default function Page() {

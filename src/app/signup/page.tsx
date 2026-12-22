@@ -20,7 +20,7 @@ export default async function SignupPage({
   searchParams: Promise<{ ref?: string }>;
 }) {
   const user = await getCurrentUser();
-  if (user) redirect("/app");
+  if (user && !user.isGuest) redirect("/app"); // demo guests convert here, keeping their work
   const { ref } = await searchParams;
   const refId = Number(ref);
   const referrer =

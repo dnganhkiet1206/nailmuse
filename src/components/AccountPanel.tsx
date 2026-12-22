@@ -195,7 +195,7 @@ export default function AccountPanel({
                   type="button"
                   disabled={current || isDemo || billingPending !== ""}
                   onClick={() =>
-                    p.id === "free"
+                    p.id === "free" || plan !== "free"
                       ? goToBilling("/api/billing/portal")
                       : goToBilling("/api/billing/checkout", { plan: p.id, interval })
                   }

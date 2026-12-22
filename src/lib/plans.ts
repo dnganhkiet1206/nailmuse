@@ -16,7 +16,7 @@ export const PLANS: PlanInfo[] = [
     limit: 7,
     blurb: "Try Polisha AI with a few weeks of content on us.",
     features: [
-      "7 calendars or campaigns a month",
+      "7 generations (calendar, campaign, reply, photo caption or booster) a month",
       "1- to 14-day content calendars",
       "All campaign types (SMS, Email, IG DM)",
       "Saved content library",
@@ -29,7 +29,7 @@ export const PLANS: PlanInfo[] = [
     limit: 30,
     blurb: "For a salon posting every week.",
     features: [
-      "30 calendars or campaigns a month — a fresh week of posts, plus campaigns",
+      "30 generations (calendar, campaign, reply, photo caption or booster) a month — a fresh week of posts, plus campaigns",
       "1- to 14-day content calendars",
       "All campaign types (SMS, Email, IG DM)",
       "Saved content library",
@@ -43,7 +43,7 @@ export const PLANS: PlanInfo[] = [
     limit: 200,
     blurb: "For busy salons filling the calendar every week.",
     features: [
-      "200 calendars or campaigns a month for daily posting",
+      "200 generations (calendar, campaign, reply, photo caption or booster) a month for daily posting",
       "1- to 14-day content calendars",
       "All campaign types (SMS, Email, IG DM)",
       "Everything in Starter, with room to post daily",

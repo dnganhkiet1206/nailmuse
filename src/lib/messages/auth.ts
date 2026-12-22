@@ -6,7 +6,7 @@ const en = {
     panelBody:
       "Captions, promos and client win-backs that sound like you — built for manicures, pedicures, gel, Gel-X and nail art.",
     perks: [
-      "7 free calendars or campaigns every month",
+      "7 free generations (calendar, campaign, reply, photo caption or booster) every month",
       "A full week of posts in about 60 seconds",
       "Promos, win-backs and review requests",
       "Built for US nail salons",
@@ -14,7 +14,7 @@ const en = {
     signupTitle: "Create your free account",
     loginTitle: "Welcome back",
     signupSubtitle:
-      "Start with 7 free calendars or campaigns every month. No card required.",
+      "Start with 7 free generations (calendar, campaign, reply, photo caption or booster) every month. No card required.",
     loginSubtitle: "Log in to your salon’s marketing workspace.",
     salonName: "Salon name",
     salonNamePlaceholder: "e.g. Luxe Nails & Spa",
@@ -93,7 +93,7 @@ const vi: AuthDictionary = {
     panelBody:
       "Caption, khuyến mãi và tin nhắn kéo khách cũ đúng giọng bạn — làm riêng cho manicure, pedicure, gel, Gel-X và nail art.",
     perks: [
-      "7 lịch nội dung hoặc chiến dịch miễn phí mỗi tháng",
+      "7 lượt tạo (lịch, chiến dịch, trả lời review, caption ảnh hoặc booster) miễn phí mỗi tháng",
       "Cả tuần bài đăng trong khoảng 60 giây",
       "Khuyến mãi, kéo khách cũ và lời mời đánh giá",
       "Làm riêng cho tiệm nail ở Mỹ",
@@ -101,7 +101,7 @@ const vi: AuthDictionary = {
     signupTitle: "Tạo tài khoản miễn phí",
     loginTitle: "Chào mừng trở lại",
     signupSubtitle:
-      "Bắt đầu với 7 lịch nội dung hoặc chiến dịch miễn phí mỗi tháng. Không cần thẻ.",
+      "Bắt đầu với 7 lượt tạo (lịch, chiến dịch, trả lời review, caption ảnh hoặc booster) miễn phí mỗi tháng. Không cần thẻ.",
     loginSubtitle: "Đăng nhập vào không gian marketing của tiệm bạn.",
     salonName: "Tên tiệm",
     salonNamePlaceholder: "VD: Luxe Nails & Spa",

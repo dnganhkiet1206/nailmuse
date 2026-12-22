@@ -83,8 +83,8 @@ export default function FreeValentineTool() {
       </div>
       <p className="mt-6 text-sm text-muted">
         How Valentine&rsquo;s week gets filled: offer regulars first pick in late
-        January, invite friends to book two chairs together, and sell gift
-        cards that become March visits. Two real times and an honest Feb 14
+        January, invite friends to book two chairs together, and pre-book
+        the March refresh at the chair before they leave. Two real times and an honest Feb 14
         deadline beat a blanket discount — and only text clients who opted in.
       </p>
       <p className="mt-4 text-sm text-muted">

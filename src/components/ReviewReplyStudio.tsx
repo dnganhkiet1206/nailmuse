@@ -305,9 +305,9 @@ export default function ReviewReplyStudio({
           )}
         </div>
 
-        <details>
+        <details open>
           <summary className="cursor-pointer text-sm font-semibold text-ink">
-            {locale === "vi" ? "Thêm ngữ cảnh (không bắt buộc)" : "Add context (optional)"}
+            {locale === "vi" ? "Dán đánh giá của khách (bắt buộc)" : "Paste the customer review (required)"}
           </summary>
           <div className="mt-4 space-y-5">
         <div>

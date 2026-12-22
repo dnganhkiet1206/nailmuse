@@ -5,12 +5,12 @@ import MoreFreeTools from "@/components/MoreFreeTools";
 import ShareButton from "@/components/ShareButton";
 
 export const metadata: Metadata = {
-  title: "Free Nail Salon Caption Generator — Polisha AI",
+  title: "Free Nail Salon Caption Generator",
   description:
     "Free Instagram captions for nail salons: fill open chairs, showcase fresh sets, remind clients to rebook. No signup needed.",
   alternates: { canonical: "/free-nail-caption-generator" },
-  openGraph: { title: "Free Nail Salon Caption Generator — Polisha AI", description: "Free Instagram captions for nail salons: fill open chairs, showcase fresh sets, remind clients to rebook. No signup needed.", url: "/free-nail-caption-generator", type: "website" },
-  twitter: { card: "summary_large_image", title: "Free Nail Salon Caption Generator — Polisha AI", description: "Free Instagram captions for nail salons: fill open chairs, showcase fresh sets, remind clients to rebook. No signup needed." },
+  openGraph: { title: "Free Nail Salon Caption Generator", description: "Free Instagram captions for nail salons: fill open chairs, showcase fresh sets, remind clients to rebook. No signup needed.", url: "/free-nail-caption-generator", type: "website" },
+  twitter: { card: "summary_large_image", title: "Free Nail Salon Caption Generator", description: "Free Instagram captions for nail salons: fill open chairs, showcase fresh sets, remind clients to rebook. No signup needed." },
 };
 
 export default function Page() {

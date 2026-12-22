@@ -5,12 +5,12 @@ import WaitlistForm from "@/components/WaitlistForm";
 import MoreFreeTools from "@/components/MoreFreeTools";
 
 export const metadata: Metadata = {
-  title: "Free Google Business Profile Post Generator for Nail Salons — Polisha AI",
+  title: "Free Google Business Profile Post Generator for Nail Salons",
   description:
     "Copy-ready Google Business Profile posts for nail salons: fill weekday chairs, showcase services, welcome new clients. Free, no signup.",
   alternates: { canonical: "/free-google-business-profile-post-generator" },
-  openGraph: { title: "Free Google Business Profile Post Generator for Nail Salons — Polisha AI", description: "Copy-ready Google Business Profile posts for nail salons. Free, no signup, copy in one tap.", url: "/free-google-business-profile-post-generator", type: "website" },
-  twitter: { card: "summary_large_image", title: "Free Google Business Profile Post Generator for Nail Salons — Polisha AI", description: "Copy-ready Google Business Profile posts for nail salons. Free, no signup, copy in one tap." },
+  openGraph: { title: "Free Google Business Profile Post Generator for Nail Salons", description: "Copy-ready Google Business Profile posts for nail salons. Free, no signup, copy in one tap.", url: "/free-google-business-profile-post-generator", type: "website" },
+  twitter: { card: "summary_large_image", title: "Free Google Business Profile Post Generator for Nail Salons", description: "Copy-ready Google Business Profile posts for nail salons. Free, no signup, copy in one tap." },
 };
 
 export default function Page() {

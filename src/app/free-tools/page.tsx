@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Free Tools for Nail Salon Owners — Polisha AI",
+  title: "Free Tools for Nail Salon Owners",
   description:
     "Free caption generator, Google review replies, Google Business Profile posts and empty-chair calculator for nail salons. No signup.",
   alternates: { canonical: "/free-tools" },
-  openGraph: { title: "Free Tools for Nail Salon Owners — Polisha AI", description: "Free caption generator, Google review reply generator and empty-chair cost calculator for nail salons. No signup.", url: "/free-tools", type: "website" },
-  twitter: { card: "summary_large_image", title: "Free Tools for Nail Salon Owners — Polisha AI", description: "Free caption generator, Google review reply generator and empty-chair cost calculator for nail salons. No signup." },
+  openGraph: { title: "Free Tools for Nail Salon Owners", description: "Free caption generator, Google review reply generator and empty-chair cost calculator for nail salons. No signup.", url: "/free-tools", type: "website" },
+  twitter: { card: "summary_large_image", title: "Free Tools for Nail Salon Owners", description: "Free caption generator, Google review reply generator and empty-chair cost calculator for nail salons. No signup." },
 };
 
 const TOOLS = [

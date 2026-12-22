@@ -10,6 +10,7 @@ test("parses name, service, ISO date lines", () => {
   assert.equal(clients.length, 2);
   assert.deepEqual(clients[0], {
     name: "Jessica M.",
+    phone: "",
     service: "Gel-X fill",
     lastVisit: "2026-11-26",
     cycleDays: 21,
@@ -37,6 +38,18 @@ test("handles POS-style rows with phone numbers", () => {
   assert.equal(clients[0].name, "Jessica M.");
   assert.equal(clients[0].service, "Gel-X fill");
   assert.equal(clients[1].service, "acrylic");
+  assert.equal(clients[0].phone, "(312) 555-0142");
+  assert.equal(clients[1].phone, "3125550199");
+});
+
+test("plain name + phone lines and 2-digit years parse", () => {
+  const { clients } = parseClientLines(
+    "Jane Doe 5551234567\nMary, gel, 12/01/26",
+    "2026-12-18",
+  );
+  assert.equal(clients[0].name, "Jane Doe");
+  assert.equal(clients[0].phone, "5551234567");
+  assert.equal(clients[1].lastVisit, "2026-12-01");
 });
 
 test("future or impossible import dates fall back to today", () => {

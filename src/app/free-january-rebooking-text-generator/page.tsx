@@ -5,12 +5,12 @@ import WaitlistForm from "@/components/WaitlistForm";
 import MoreFreeTools from "@/components/MoreFreeTools";
 
 export const metadata: Metadata = {
-  title: "Free January Rebooking Text Generator for Nail Salons — Polisha AI",
+  title: "Free January Rebooking Text Generator for Nail Salons",
   description:
     "Fill slow January chairs: copy-ready rebooking texts for December clients, overdue regulars and quiet-weekday regulars. Free, no signup.",
   alternates: { canonical: "/free-january-rebooking-text-generator" },
-  openGraph: { title: "Free January Rebooking Text Generator for Nail Salons — Polisha AI", description: "Copy-ready January rebooking texts that fill slow-season chairs. Free, no signup, copy in one tap.", url: "/free-january-rebooking-text-generator", type: "website" },
-  twitter: { card: "summary_large_image", title: "Free January Rebooking Text Generator for Nail Salons — Polisha AI", description: "Copy-ready January rebooking texts that fill slow-season chairs. Free, no signup, copy in one tap." },
+  openGraph: { title: "Free January Rebooking Text Generator for Nail Salons", description: "Copy-ready January rebooking texts that fill slow-season chairs. Free, no signup, copy in one tap.", url: "/free-january-rebooking-text-generator", type: "website" },
+  twitter: { card: "summary_large_image", title: "Free January Rebooking Text Generator for Nail Salons", description: "Copy-ready January rebooking texts that fill slow-season chairs. Free, no signup, copy in one tap." },
 };
 
 export default function Page() {

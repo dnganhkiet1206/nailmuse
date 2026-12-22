@@ -67,7 +67,7 @@ const en = {
     cta: "Start free",
     demo: "Try the live demo",
     bullets: [
-      "7 free calendars or campaigns every month",
+      "7 free generations (calendar, campaign, reply, photo caption or booster) every month",
       "English & Vietnamese interface",
       "Setup in 2 minutes",
     ],
@@ -143,12 +143,12 @@ const en = {
     startFree: "Start free",
     upgradeAnytime: (name: string) => `Start free, upgrade to ${name} anytime`,
     footnote:
-      "Every account starts free — no card required. Paid plans start with a 14-day free trial, bill monthly or yearly (2 months free) through Stripe, and can be cancelled anytime from Settings; access continues until the end of the paid period. One use is one content calendar (1–14 posts) or one campaign message. Rebook reminders never count against your limit.",
+      "Every account starts free — no card required. Paid plans start with a 14-day free trial, bill monthly or yearly (2 months free) through Stripe, and can be cancelled anytime from Settings; access continues until the end of the paid period. One use is one generation: a content calendar (1–14 posts), a campaign, a review reply, a photo caption or a booster kit. Rebook reminders never count against your limit.",
     plans: {
       free: {
         blurb: "Try Polisha AI with a few weeks of content on us.",
         features: [
-          "7 calendars or campaigns a month",
+          "7 generations (calendar, campaign, reply, photo caption or booster) a month",
           "1- to 14-day content calendars",
           "All campaign types (SMS, Email, IG DM)",
           "Saved content library",
@@ -157,7 +157,7 @@ const en = {
       starter: {
         blurb: "For a salon posting every week.",
         features: [
-          "30 calendars or campaigns a month — a fresh week of posts, plus campaigns",
+          "30 generations (calendar, campaign, reply, photo caption or booster) a month — a fresh week of posts, plus campaigns",
           "1- to 14-day content calendars",
           "All campaign types (SMS, Email, IG DM)",
           "Saved content library",
@@ -166,7 +166,7 @@ const en = {
       pro: {
         blurb: "For busy salons filling the calendar every week.",
         features: [
-          "200 calendars or campaigns a month for daily posting",
+          "200 generations (calendar, campaign, reply, photo caption or booster) a month for daily posting",
           "1- to 14-day content calendars",
           "All campaign types (SMS, Email, IG DM)",
           "Everything in Starter, with room to post daily",
@@ -250,7 +250,7 @@ const vi: LandingDictionary = {
     cta: "Dùng thử miễn phí",
     demo: "Xem bản demo",
     bullets: [
-      "7 lịch nội dung hoặc chiến dịch miễn phí mỗi tháng",
+      "7 lượt tạo (lịch, chiến dịch, trả lời review, caption ảnh hoặc booster) miễn phí mỗi tháng",
       "Giao diện tiếng Việt & tiếng Anh",
       "Thiết lập trong 2 phút",
     ],
@@ -332,7 +332,7 @@ const vi: LandingDictionary = {
       free: {
         blurb: "Dùng thử Polisha AI với vài tuần nội dung miễn phí.",
         features: [
-          "7 lịch nội dung hoặc chiến dịch mỗi tháng",
+          "7 lượt tạo (lịch, chiến dịch, trả lời review, caption ảnh hoặc booster) mỗi tháng",
           "Lịch nội dung từ 1 đến 14 ngày",
           "Mọi loại chiến dịch (SMS, Email, IG DM)",
           "Thư viện nội dung đã lưu",
@@ -341,7 +341,7 @@ const vi: LandingDictionary = {
       starter: {
         blurb: "Cho tiệm đăng bài mỗi tuần.",
         features: [
-          "30 lịch nội dung hoặc chiến dịch mỗi tháng — một tuần bài mới, cộng thêm chiến dịch",
+          "30 lượt tạo (lịch, chiến dịch, trả lời review, caption ảnh hoặc booster) mỗi tháng — một tuần bài mới, cộng thêm chiến dịch",
           "Lịch nội dung từ 1 đến 14 ngày",
           "Mọi loại chiến dịch (SMS, Email, IG DM)",
           "Thư viện nội dung đã lưu",
@@ -350,7 +350,7 @@ const vi: LandingDictionary = {
       pro: {
         blurb: "Cho tiệm đông khách, kín lịch mỗi tuần.",
         features: [
-          "200 lịch nội dung hoặc chiến dịch mỗi tháng để đăng mỗi ngày",
+          "200 lượt tạo (lịch, chiến dịch, trả lời review, caption ảnh hoặc booster) mỗi tháng để đăng mỗi ngày",
           "Lịch nội dung từ 1 đến 14 ngày",
           "Mọi loại chiến dịch (SMS, Email, IG DM)",
           "Mọi thứ trong Starter, thêm chỗ để đăng mỗi ngày",

@@ -96,7 +96,7 @@ const en = {
       pro: "For busy salons filling the calendar every week.",
     } as Record<string, string>,
     planLimit: (limit: number) =>
-      `${limit} calendars or campaigns per month.`,
+      `${limit} generations (calendar, campaign, reply, photo caption or booster) per month.`,
     currentPlan: "Your current plan",
     openingCheckout: "Opening checkout…",
     downgrade: "Downgrade in billing",
@@ -226,7 +226,7 @@ const vi: SettingsDictionary = {
       pro: "Cho tiệm đông khách, kín lịch mỗi tuần.",
     },
     planLimit: (limit: number) =>
-      `${limit} lịch nội dung hoặc chiến dịch mỗi tháng.`,
+      `${limit} lượt tạo (lịch, chiến dịch, trả lời review, caption ảnh hoặc booster) mỗi tháng.`,
     currentPlan: "Gói hiện tại của bạn",
     openingCheckout: "Đang mở trang thanh toán…",
     downgrade: "Hạ gói trong trang thanh toán",
