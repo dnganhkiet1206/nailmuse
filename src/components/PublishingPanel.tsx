@@ -45,6 +45,7 @@ export default function PublishingPanel({
   }
 
   async function disconnect(accountId: number) {
+    if (!window.confirm(t.confirmDisconnect)) return;
     setBusyId(accountId);
     try {
       await fetch(`/api/publish/accounts/${accountId}`, { method: "DELETE" });
@@ -143,7 +144,9 @@ export default function PublishingPanel({
                   <span className="text-xs font-semibold">{t.status[job.status]}</span>
                   {job.scheduledAt && job.status === "approved" && (
                     <span className="text-xs text-muted">
-                      {t.scheduledFor(formatWhen(job.scheduledAt, locale))}
+                      {job.attempts > 0
+                        ? t.retryAt(formatWhen(job.scheduledAt, locale), job.attempts)
+                        : t.scheduledFor(formatWhen(job.scheduledAt, locale))}
                     </span>
                   )}
                   {job.publishedAt && (

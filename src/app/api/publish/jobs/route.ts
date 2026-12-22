@@ -4,6 +4,7 @@ import {
   createPublishJob,
   getConnectedAccountSecret,
   getContent,
+  getPublishMedia,
   listPublishJobs,
 } from "@/lib/db";
 import { captionWithTags } from "@/lib/format";
@@ -59,6 +60,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "empty_body" }, { status: 400 });
   }
 
+  const mediaId = getStr(body, "mediaId", 64);
+  if (mediaId) {
+    const media = getPublishMedia(mediaId);
+    if (!media || media.userId !== user.id) {
+      return NextResponse.json({ error: "media_not_found" }, { status: 404 });
+    }
+  }
   const mediaUrl = getStr(body, "mediaUrl", 1000);
   if (mediaUrl) {
     try {
@@ -71,16 +79,23 @@ export async function POST(req: Request) {
       );
     }
   }
-  if (secret.account.channel === "instagram" && !mediaUrl) {
+  if (secret.account.channel === "instagram" && !mediaUrl && !mediaId) {
     return NextResponse.json(
       {
         error: "media_required",
-        message: "Instagram needs a photo. Add a public https image URL.",
+        message: "Instagram needs a photo. Upload one or add a public https image URL.",
       },
       { status: 400 },
     );
   }
 
+  const captionLimit = secret.account.channel === "instagram" ? 2200 : secret.account.channel === "google_business" ? 1500 : 5000;
+  if (text.trim().length > captionLimit) {
+    return NextResponse.json(
+      { error: "body_too_long", message: `This channel allows up to ${captionLimit} characters.` },
+      { status: 400 },
+    );
+  }
   const scheduledRaw = getStr(body, "scheduledAt", 40);
   let scheduledAt = "";
   if (scheduledRaw) {
@@ -88,8 +103,18 @@ export async function POST(req: Request) {
     if (Number.isNaN(when.getTime())) {
       return NextResponse.json({ error: "invalid_schedule" }, { status: 400 });
     }
+    if (when.getTime() > Date.now() + 366 * 24 * 3600_000) {
+      return NextResponse.json({ error: "invalid_schedule", message: "Schedule at most one year ahead." }, { status: 400 });
+    }
     scheduledAt = when.toISOString();
   }
+  // Double-tap guard: identical queued job in the last 2 minutes returns as-is.
+  const duplicate = listPublishJobs(user.id, 20).find(
+    (j) => j.accountId === accountId && j.body === text.trim() && j.scheduledAt === scheduledAt &&
+      (j.status === "pending_approval" || j.status === "approved") &&
+      Date.now() - new Date(j.createdAt).getTime() < 2 * 60_000,
+  );
+  if (duplicate) return NextResponse.json({ job: duplicate }, { status: 200 });
 
   const job = createPublishJob(user.id, {
     contentItemId,
@@ -98,6 +123,7 @@ export async function POST(req: Request) {
     body: text.trim(),
     mediaUrl,
     scheduledAt,
+    mediaId,
   });
   return NextResponse.json({ job }, { status: 201 });
 }

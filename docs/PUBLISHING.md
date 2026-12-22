@@ -30,9 +30,16 @@ Hướng Kiệt chốt 21/12/2026: thay vì chủ tiệm copy bài rồi tự đ
   container → media_publish, bắt buộc ảnh https công khai), Google Business
   Profile localPosts (refresh token tự làm mới access token). Đã test bằng
   mock trong `tests/publishing.test.ts`.
-- Hàng đợi: job đã duyệt tới giờ sẽ đăng khi chủ tiệm mở Settings/hàng đợi
-  (runner cơ hội). Khi deploy thật nên thêm cron gọi runner định kỳ để bài
-  hẹn giờ đăng đúng lúc kể cả khi không ai mở app.
+- Hàng đợi: job đã duyệt tới giờ đăng qua cron runner mỗi phút (endpoint nội
+  bộ `/api/internal/publish-cron`, bảo vệ bằng `PUBLISH_CRON_SECRET`) và cả
+  khi chủ tiệm mở Settings. Claim nguyên tử chống đăng trùng; lỗi tạm thời
+  (mạng/provider) tự thử lại backoff 1→5→15→60 phút, tối đa 5 lần, lỗi
+  quyền/cấu hình thì dừng và hiện rõ để chủ tiệm kết nối lại. Job kẹt ở
+  trạng thái đang đăng quá 15 phút được trả về hàng đợi.
+- Ảnh Instagram: chủ tiệm tải ảnh thẳng từ điện thoại trong dialog đăng
+  (JPG/PNG/WebP, tối đa 8 MB, kiểm tra magic bytes). Ảnh lưu trong DB, Meta
+  fetch qua URL công khai có chữ ký HMAC hết hạn 2 giờ, xoá ngay sau khi
+  đăng thành công, tự dọn sau 7 ngày nếu không dùng.
 - Tài khoản demo/guest không kết nối được tài khoản thật.
 
 ## Biến môi trường cần khi deploy
@@ -46,7 +53,20 @@ META_APP_SECRET=
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 NEXT_PUBLIC_APP_URL=https://your-domain.com
+# Secret cho cron runner đăng bài hẹn giờ (openssl rand -hex 32).
+PUBLISH_CRON_SECRET=
 ```
+
+## Cron trên VPS (mỗi phút)
+
+```bash
+# crontab -e — thay domain + secret; secret để trong file env của app,
+# không ghi thẳng vào crontab nếu máy dùng chung.
+* * * * * curl -fsS -X POST -H "Authorization: Bearer $PUBLISH_CRON_SECRET" https://your-domain.com/api/internal/publish-cron >/dev/null
+```
+
+Chưa đặt `PUBLISH_CRON_SECRET` thì endpoint trả 503 (tắt), bài hẹn giờ vẫn
+đăng khi chủ tiệm mở Settings.
 
 Redirect URI đăng ký với nhà cung cấp:
 
@@ -67,10 +87,7 @@ Redirect URI đăng ký với nhà cung cấp:
 3. Điền env ở trên trên VPS, deploy HTTPS, rồi test thật với Page/IG/GBP của
    tiệm Kiệt trước: kết nối → tạo job → duyệt → bài lên đúng kênh → ngắt
    kết nối → kiểm tra token đã bị thu hồi.
-4. Thêm cron runner (mỗi phút) gọi `processDuePublishJobs` qua endpoint nội
-   bộ có khóa, và cảnh báo khi job failed nhiều lần.
-5. Ảnh Instagram: hiện nhận URL ảnh https công khai. Bước sau: upload ảnh từ
-   điện thoại chủ tiệm lên storage của mình rồi dùng URL đó.
+4. Bật cron trên VPS (xem mục dưới) và cảnh báo khi job failed nhiều lần.
 
 ## Luồng người dùng
 

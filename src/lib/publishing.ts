@@ -56,6 +56,30 @@ export interface PublishJob {
   createdAt: string;
   updatedAt: string;
   publishedAt: string;
+  attempts: number;
+  mediaId: string;
+}
+
+/** Retry policy: transient failures retry with backoff, then fail visibly. */
+export const MAX_PUBLISH_ATTEMPTS = 5;
+export function retryDelayMs(attempt: number): number {
+  return [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000][Math.min(attempt, 3)] ?? 60 * 60_000;
+}
+export function isRetryableKind(kind: string): boolean {
+  return kind === "network" || kind === "provider_error" || kind === "rate_limited";
+}
+
+/** Signed, expiring public media URL so Meta can fetch an uploaded photo. */
+export function signMediaUrl(mediaId: string, baseUrl: string, ttlMs = 2 * 60 * 60 * 1000): string {
+  const exp = Date.now() + ttlMs;
+  const sig = createHmac("sha256", stateSecret()).update(`${mediaId}.${exp}`).digest("base64url");
+  return `${baseUrl.replace(/\/$/, "")}/api/publish/media/${mediaId}?exp=${exp}&sig=${sig}`;
+}
+export function verifyMediaSignature(mediaId: string, exp: string, sig: string): boolean {
+  if (!stateSecret() || !/^\d+$/.test(exp) || Number(exp) < Date.now()) return false;
+  const expected = createHmac("sha256", stateSecret()).update(`${mediaId}.${exp}`).digest("base64url");
+  const a = Buffer.from(sig); const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 /** A job may only be sent to a provider after explicit owner approval. */
@@ -248,7 +272,7 @@ async function providerJson(
 ): Promise<Record<string, unknown>> {
   let res: Response;
   try {
-    res = await fetchFn(url, init);
+    res = await fetchFn(url, { ...init, signal: init.signal ?? AbortSignal.timeout(30_000) });
   } catch {
     throw new PublishError("network", "Could not reach the publishing provider.");
   }
@@ -256,10 +280,16 @@ async function providerJson(
   if (!res.ok) {
     // Deliberately generic: provider payloads can echo request details.
     throw new PublishError(
-      res.status === 401 || res.status === 403 ? "auth_expired" : "provider_error",
+      res.status === 401 || res.status === 403
+        ? "auth_expired"
+        : res.status === 429
+          ? "rate_limited"
+          : "provider_error",
       res.status === 401 || res.status === 403
         ? "The connection expired. Please reconnect the account."
-        : "The provider rejected the post. Please try again.",
+        : res.status === 429
+          ? "The provider is rate-limiting posts. We will retry shortly."
+          : "The provider rejected the post. Please try again.",
     );
   }
   return data;
@@ -474,6 +504,21 @@ export async function publishToProvider(
     );
     const creationId = String(container.id ?? "");
     if (!creationId) throw new PublishError("provider_error", "Instagram did not accept the photo.");
+    // Meta processes the photo asynchronously; publish only when FINISHED.
+    for (let i = 0; i < 10; i++) {
+      const status = await providerJson(
+        fetchFn,
+        `${META_GRAPH}/${encodeURIComponent(creationId)}?fields=status_code`,
+        { headers: { Authorization: `Bearer ${input.token}` } },
+      );
+      const code = String(status.status_code ?? "FINISHED");
+      if (code === "FINISHED") break;
+      if (code === "ERROR" || code === "EXPIRED") {
+        throw new PublishError("provider_error", "Instagram could not process that photo. Try another photo.");
+      }
+      if (i === 9) throw new PublishError("network", "Instagram is still processing the photo. We will retry.");
+      await new Promise((r) => setTimeout(r, 3000));
+    }
     const published = await providerJson(
       fetchFn,
       `${META_GRAPH}/${encodeURIComponent(input.externalId)}/media_publish`,
