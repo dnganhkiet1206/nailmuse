@@ -9,3 +9,4 @@
 8. ~~Visual regression baseline + AI quality evals~~ — done p1-3 (scripts/visual-regression.mjs, tests/visual/baseline.json, src/lib/contentGuard.ts, tests/ai-evals.test.ts). Competitor intelligence done in competitor-intelligence slice (docs/autonomous/COMPETITOR_INTELLIGENCE.md fact/secondary/inference + 2 comparison pages + segment presets)
 9. Legacy rows: connected_accounts without grant_id/token_fp and clients without unsubscribe_token_hash are handled by fallbacks; backfill opportunistically on reconnect/unsubscribe
 10. Win-back exit-on-return + frequency cap when a real SMS provider/10DLC exists; re-check competitor prices before any ads (checked 2026-12-22)
+11. ~~Uncertain-publish reconciliation UX~~ — done 22/12/2026: owner confirms live (CAS uncertain->published, never re-sends) or missing (explicit retry) in PublishingPanel + /reconcile route; provider lookup still external

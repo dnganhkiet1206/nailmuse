@@ -104,6 +104,32 @@ export async function approvePublishJob(
   return approved;
 }
 
+/**
+ * Owner reconciliation for an uncertain job: they checked the channel
+ * and the post IS live, so close the job as published without ever
+ * re-sending it (a blind retry here is exactly how duplicates happen).
+ * CAS from uncertain only; any other state is a no-op read, so a
+ * concurrent cancel/retry wins and this never resurrects a job.
+ */
+export function confirmPublishJobLive(
+  userId: number,
+  jobId: number,
+): PublishJob | null {
+  const job = getPublishJob(userId, jobId);
+  if (!job) return null;
+  if (job.status !== "uncertain") return job;
+  const moved = transitionPublishJob(userId, jobId, ["uncertain"], {
+    status: "published",
+    error: "",
+    publishedAt: new Date().toISOString(),
+  });
+  if (!moved) return getPublishJob(userId, jobId);
+  if (job.mediaId) {
+    try { deletePublishMedia(job.mediaId); } catch { /* keep media */ }
+  }
+  return getPublishJob(userId, jobId);
+}
+
 /** Cancel via CAS; false when the job already moved (publishing/live). */
 export function cancelPublishJob(userId: number, jobId: number): boolean {
   const moved = transitionPublishJob(

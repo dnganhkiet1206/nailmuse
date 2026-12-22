@@ -23,6 +23,9 @@ const en = {
   approveScheduled: "Approve & schedule",
   cancel: "Cancel",
   retry: "Approve & retry",
+  reconcileHint: "The connection dropped mid-post, so we cannot tell if it went live. Check the channel first — then tell us what you saw. We never re-post on our own.",
+  reconcileLive: "I see it — mark posted",
+  reconcileMissing: "Not there — post again",
   status: {
     pending_approval: "Waiting for your approval",
     approved: "Approved — scheduled",
@@ -101,6 +104,9 @@ const vi: PublishingDictionary = {
   approveScheduled: "Duyệt & hẹn giờ",
   cancel: "Huỷ",
   retry: "Duyệt & thử lại",
+  reconcileHint: "Kết nối bị đứt giữa lúc đăng nên chưa rõ bài đã lên chưa. Hãy kiểm tra kênh trước rồi cho biết bạn thấy gì. Polisha không tự đăng lại.",
+  reconcileLive: "Đã thấy bài — chốt đã đăng",
+  reconcileMissing: "Chưa thấy — đăng lại",
   status: {
     pending_approval: "Chờ bạn duyệt",
     approved: "Đã duyệt — đã hẹn giờ",
