@@ -20,7 +20,12 @@ function dueInfo(client: RebookClient) {
   const due = new Date(`${client.lastVisit}T12:00:00`);
   due.setDate(due.getDate() + client.cycleDays);
   const days = Math.round((due.getTime() - Date.now()) / 86400000);
-  return { due, days };
+  // Already reminded recently: not due again for a week, so the owner
+  // never nags the same client twice in a row.
+  const contacted = client.lastContactedAt
+    ? Date.now() - Date.parse(client.lastContactedAt) < 7 * 86400000
+    : false;
+  return { due, days: contacted ? Math.max(days, 7) : days };
 }
 
 export default function RebookStudio({

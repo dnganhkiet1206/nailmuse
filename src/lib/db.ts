@@ -1316,9 +1316,19 @@ export function adminStats(): AdminStats {
     funnel: (() => {
       const steps = ["signup", "activated", "content_created", "channel_connected", "publish_approved", "upgraded"];
       let previous: number | null = null;
-      return steps.map((step) => {
+      return steps.map((step, i) => {
+        // Nested cohort: a step only counts owners who also did every
+        // earlier step, so conversion can never exceed 100%.
+        const earlier = steps.slice(0, i);
+        const joins = earlier
+          .map(
+            (_, j) =>
+              `JOIN funnel_events e${j} ON e${j}.user_id = f.user_id AND e${j}.event = ?`,
+          )
+          .join(" ");
         const users = one(
-          "SELECT COUNT(DISTINCT user_id) n FROM funnel_events WHERE event = ?",
+          `SELECT COUNT(DISTINCT f.user_id) n FROM funnel_events f ${joins} WHERE f.event = ?`,
+          ...earlier,
           step,
         );
         const conversionFromPrevious =

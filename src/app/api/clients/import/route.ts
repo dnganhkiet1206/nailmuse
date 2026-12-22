@@ -37,18 +37,25 @@ export async function POST(req: Request) {
     );
   }
 
+  const phoneKey = (phone: string) => phone.replace(/\D/g, "").slice(-10);
   const existing = new Set(
-    listClients(user.id).map((c) => `${c.name.toLowerCase()}|${c.lastVisit}`),
+    listClients(user.id).flatMap((c) => [
+      `${c.name.toLowerCase()}|${c.lastVisit}`,
+      ...(phoneKey(c.phone).length === 10 ? [`phone|${phoneKey(c.phone)}`] : []),
+    ]),
   );
   let imported = 0;
   let duplicates = 0;
   for (const client of clients) {
     const key = `${client.name.toLowerCase()}|${client.lastVisit}`;
-    if (existing.has(key)) {
+    const pKey =
+      phoneKey(client.phone).length === 10 ? `phone|${phoneKey(client.phone)}` : "";
+    if (existing.has(key) || (pKey && existing.has(pKey))) {
       duplicates += 1;
       continue;
     }
     existing.add(key);
+    if (pKey) existing.add(pKey);
     createClient(user.id, client);
     imported += 1;
   }
