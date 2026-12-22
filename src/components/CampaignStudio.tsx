@@ -338,8 +338,8 @@ export default function CampaignStudio({
       >
         <p className="text-sm text-muted">
           {locale === "vi"
-            ? "Chọn việc bạn cần — Polisha viết ngay, kênh gửi đã chọn sẵn hợp lý."
-            : "Pick what you need — Polisha writes it right away with a sensible channel."}
+            ? "Chọn việc bạn cần, điền ưu đãi nếu có, rồi bấm Viết — chỉ trừ lượt khi bạn bấm."
+            : "Pick what you need, add an offer if you like, then tap Write — a use is only spent when you tap."}
         </p>
         <fieldset>
           <legend className="label">{t.form.typeLegend}</legend>
@@ -351,7 +351,6 @@ export default function CampaignStudio({
                 onClick={() => {
                   setCampaignType(type.value);
                   setChannel(DEFAULT_CHANNEL[type.value]);
-                  void generate(type.value, DEFAULT_CHANNEL[type.value]);
                 }}
                 aria-pressed={campaignType === type.value}
                 className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${

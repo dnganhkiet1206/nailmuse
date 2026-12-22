@@ -5,12 +5,12 @@ import WaitlistForm from "@/components/WaitlistForm";
 import MoreFreeTools from "@/components/MoreFreeTools";
 
 export const metadata: Metadata = {
-  title: "Free Win-Back Client Text Generator for Nail Salons — Polisha AI",
+  title: "Free Win-Back Client Text Generator for Nail Salons",
   description:
     "Bring lapsed nail clients back: copy-ready \"we miss you\" texts matched to how long she has been away — just past her cycle, drifted, or gone for months. Free, no signup.",
   alternates: { canonical: "/free-win-back-client-text-generator" },
-  openGraph: { title: "Free Win-Back Client Text Generator — Polisha AI", description: "Copy-ready win-back texts that bring lapsed nail clients back, with two real times and no blanket discount. Free, no signup.", url: "/free-win-back-client-text-generator", type: "website" },
-  twitter: { card: "summary_large_image", title: "Free Win-Back Client Text Generator — Polisha AI", description: "Copy-ready win-back texts that bring lapsed nail clients back, with two real times and no blanket discount. Free, no signup." },
+  openGraph: { title: "Free Win-Back Client Text Generator", description: "Copy-ready win-back texts that bring lapsed nail clients back, with two real times and no blanket discount. Free, no signup.", url: "/free-win-back-client-text-generator", type: "website" },
+  twitter: { card: "summary_large_image", title: "Free Win-Back Client Text Generator", description: "Copy-ready win-back texts that bring lapsed nail clients back, with two real times and no blanket discount. Free, no signup." },
 };
 
 export default function Page() {

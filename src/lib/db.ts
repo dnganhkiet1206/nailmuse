@@ -334,6 +334,12 @@ export function getUserById(id: number): User | null {
   return row ? mapUser(row) : null;
 }
 
+/** Demo -> real account in place: keeps profile, content and clients. */
+export function convertGuestUser(userId: number, email: string, passwordHash: string, referredBy = 0): User {
+  getDb().prepare("UPDATE users SET email=?, password_hash=?, plan='free', is_guest=0, email_verified_at='', referred_by=? WHERE id=? AND is_guest=1")
+    .run(email, passwordHash, referredBy, userId);
+  return getUserById(userId)!;
+}
 export function updateUserPlan(userId: number, plan: string): void {
   getDb().prepare("UPDATE users SET plan = ? WHERE id = ?").run(plan, userId);
 }

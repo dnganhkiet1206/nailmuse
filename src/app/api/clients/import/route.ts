@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       continue;
     }
     existing.add(key);
-    createClient(user.id, { ...client, phone: "" });
+    createClient(user.id, client);
     imported += 1;
   }
   return NextResponse.json({

@@ -5,12 +5,12 @@ import MoreFreeTools from "@/components/MoreFreeTools";
 import ShareButton from "@/components/ShareButton";
 
 export const metadata: Metadata = {
-  title: "Empty Chair Cost Calculator for Nail Salons — Polisha AI",
+  title: "Empty Chair Cost Calculator for Nail Salons",
   description:
     "How much do empty chairs cost your nail salon each month? Slide your chairs, slow hours and ticket size to see the real number.",
   alternates: { canonical: "/empty-chair-calculator" },
-  openGraph: { title: "Empty Chair Cost Calculator for Nail Salons — Polisha AI", description: "How much do empty chairs cost your nail salon each month? Slide your chairs, slow hours and ticket size to see the real number.", url: "/empty-chair-calculator", type: "website" },
-  twitter: { card: "summary_large_image", title: "Empty Chair Cost Calculator for Nail Salons — Polisha AI", description: "How much do empty chairs cost your nail salon each month? Slide your chairs, slow hours and ticket size to see the real number." },
+  openGraph: { title: "Empty Chair Cost Calculator for Nail Salons", description: "How much do empty chairs cost your nail salon each month? Slide your chairs, slow hours and ticket size to see the real number.", url: "/empty-chair-calculator", type: "website" },
+  twitter: { card: "summary_large_image", title: "Empty Chair Cost Calculator for Nail Salons", description: "How much do empty chairs cost your nail salon each month? Slide your chairs, slow hours and ticket size to see the real number." },
 };
 
 export default function Page() {

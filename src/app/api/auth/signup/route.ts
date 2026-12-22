@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import {
   attachSessionCookie,
   createSessionForUser,
+  getCurrentUser,
   hashPassword,
   isValidEmail,
   normalizeEmail,
 } from "@/lib/auth";
-import { createUser, getUserById, getUserWithHash, updateProfile } from "@/lib/db";
+import { convertGuestUser, createUser, getUserById, getUserWithHash, updateProfile } from "@/lib/db";
 import { honeypotTripped, isDisposableEmail } from "@/lib/abuse";
 import { getStr, readJsonObject } from "@/lib/http";
 import { isLocale } from "@/lib/i18n";
@@ -79,7 +80,10 @@ export async function POST(req: Request) {
     const referrer =
       Number.isInteger(refRaw) && refRaw > 0 ? getUserById(refRaw) : null;
     const referredBy = referrer && !referrer.isGuest ? refRaw : 0;
-    user = createUser(email, await hashPassword(password), "free", false, referredBy);
+    const current = await getCurrentUser();
+    user = current?.isGuest
+      ? convertGuestUser(current.id, email, await hashPassword(password), referredBy)
+      : createUser(email, await hashPassword(password), "free", false, referredBy);
   } catch {
     return NextResponse.json(
       {

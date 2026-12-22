@@ -71,28 +71,14 @@ export function formatGeneratedCampaign(campaign: GeneratedCampaign): string {
   });
 }
 
+/** What the owner pastes to clients: no internal channel/tips/CTA labels. */
 export function contentToText(item: ContentItem): string {
   if (item.kind === "post") {
-    return formatPostText({
-      day: item.dayLabel,
-      platform: item.platform,
-      format: item.format,
-      hook: item.hook,
-      caption: item.body,
-      hashtags: item.hashtags,
-      cta: item.cta,
-      visualIdea: item.visualIdea,
-      bestTime: item.bestTime,
-    });
+    return [item.hook, captionWithTags(item.body, item.hashtags)].filter(Boolean).join("\n\n");
   }
   if (item.kind === "reply") return item.body;
-  return formatCampaignText({
-    channel: item.channel,
-    headline: item.hook,
-    body: item.body,
-    cta: item.cta,
-    tips: item.tips,
-  });
+  if (item.channel === "Email" && item.hook) return `Subject: ${item.hook}\n\n${item.body}`;
+  return item.body;
 }
 
 export function captionWithTags(caption: string, hashtags: string[]): string {

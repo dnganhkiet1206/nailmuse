@@ -6,6 +6,7 @@ export default function WaitlistForm({ vi }: { vi: boolean }) {
   const [email, setEmail] = useState("");
   const [salonName, setSalonName] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const [errMsg, setErrMsg] = useState("");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -17,8 +18,18 @@ export default function WaitlistForm({ vi }: { vi: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, salonName, website: "" }),
       });
-      setState(res.ok ? "done" : "error");
+      if (res.ok) { setState("done"); return; }
+      const d = await res.json().catch(() => null);
+      setErrMsg(
+        d?.error === "rate_limited"
+          ? vi ? "Gửi hơi nhanh, chờ một phút rồi thử lại nhé." : "Too many tries — wait a minute and retry."
+          : d?.error === "disposable_email"
+            ? vi ? "Hãy dùng email thật của tiệm nhé." : "Please use your salon's real email."
+            : vi ? "Email chưa hợp lệ, thử lại nhé." : "That email looks invalid — try again.",
+      );
+      setState("error");
     } catch {
+      setErrMsg(vi ? "Mất kết nối, thử lại nhé." : "Connection lost — try again.");
       setState("error");
     }
   }
@@ -51,7 +62,7 @@ export default function WaitlistForm({ vi }: { vi: boolean }) {
       </button>
       {state === "error" && (
         <p role="alert" className="text-sm text-rose-dark sm:col-span-3">
-          {vi ? "Email chưa hợp lệ, thử lại nhé." : "That email looks invalid — try again."}
+          {errMsg}
         </p>
       )}
     </form>

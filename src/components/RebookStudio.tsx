@@ -459,6 +459,14 @@ export default function RebookStudio({
                       className="btn-secondary btn-sm"
                     />
                   )}
+                  {messages[client.id] && client.phone && (
+                    <a
+                      href={`sms:${client.phone.replace(/[^+\d]/g, "")}&body=${encodeURIComponent(messages[client.id])}`}
+                      className="btn-secondary btn-sm"
+                    >
+                      {locale === "vi" ? "Nhắn SMS ngay" : "Text now"}
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() => void act(client, "contacted")}

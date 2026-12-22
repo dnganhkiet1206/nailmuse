@@ -5,12 +5,12 @@ import WaitlistForm from "@/components/WaitlistForm";
 import MoreFreeTools from "@/components/MoreFreeTools";
 
 export const metadata: Metadata = {
-  title: "Free Valentine's Nail Booking Text Generator — Polisha AI",
+  title: "Free Valentine's Nail Booking Text Generator",
   description:
     "Fill Valentine's week chairs: copy-ready pre-book texts for regulars, Galentine's friend bookings and treat-yourself sets. Free, no signup.",
   alternates: { canonical: "/free-valentine-nail-booking-text-generator" },
-  openGraph: { title: "Free Valentine's Nail Booking Text Generator — Polisha AI", description: "Copy-ready Valentine's pre-book texts that fill slow-season February chairs. Free, no signup, copy in one tap.", url: "/free-valentine-nail-booking-text-generator", type: "website" },
-  twitter: { card: "summary_large_image", title: "Free Valentine's Nail Booking Text Generator — Polisha AI", description: "Copy-ready Valentine's pre-book texts that fill slow-season February chairs. Free, no signup, copy in one tap." },
+  openGraph: { title: "Free Valentine's Nail Booking Text Generator", description: "Copy-ready Valentine's pre-book texts that fill slow-season February chairs. Free, no signup, copy in one tap.", url: "/free-valentine-nail-booking-text-generator", type: "website" },
+  twitter: { card: "summary_large_image", title: "Free Valentine's Nail Booking Text Generator", description: "Copy-ready Valentine's pre-book texts that fill slow-season February chairs. Free, no signup, copy in one tap." },
 };
 
 export default function Page() {

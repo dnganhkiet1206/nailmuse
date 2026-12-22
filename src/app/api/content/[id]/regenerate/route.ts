@@ -56,6 +56,16 @@ export async function POST(
     releaseLock();
   }
 
+  if (result.variation.body.trim() === original.body.trim() && result.variation.hook.trim() === original.hook.trim()) {
+    // No real variation (templates/demo): don't charge a use for a copy.
+    return NextResponse.json({
+      item: original,
+      source: result.source,
+      notice: result.notice ?? "A fresh version needs live AI writing — this one is unchanged and no use was charged.",
+      usage: { used: getUsage(user.id, month), limit },
+      unchanged: true,
+    });
+  }
   const items: NewContent[] = [
     {
       kind: original.kind,
