@@ -61,10 +61,10 @@ const en = {
   },
   hero: {
     eyebrow: "For US nail salons",
-    titleLead: "A week of nail salon posts,",
-    titleAccent: "written for you",
-    body: "Polisha AI turns your salon details into a week of ready-to-post captions, promos, and client win-backs. You review, copy, and post — that’s it.",
-    cta: "Start free — no card needed",
+    titleLead: "AI writes and posts",
+    titleAccent: "your salon’s marketing",
+    body: "For nail salons. While you do nails, Polisha posts every day — so clients book you, not the salon down the street.",
+    cta: "Start free",
     demo: "Try the live demo",
     bullets: [
       "7 free calendars or campaigns every month",
@@ -72,17 +72,17 @@ const en = {
       "Setup in 2 minutes",
     ],
     cardMeta: "This week at",
-    cardPill: "7 posts ready",
+    cardPill: "Posted for you",
     heroAlt: "An elegant nail salon with plum and gold accents",
   },
   strip: {
     pill: "No software switch needed",
-    body: "Keep your booking software — GlossGenius, Fresha, Vagaro, Booksy, StyleSeat or Square. Polisha AI just writes the posts, texts and emails you send.",
+    body: "Keep your booking software. Polisha just fills your chairs.",
   },
   features: {
     eyebrow: "Everything you need to post consistently",
     title: "Marketing that fits between clients",
-    body: "You didn’t open a nail salon to write captions at midnight. Polisha AI writes the posts so you can get back to your clients.",
+    body: "An empty chair today is money gone today.",
     items: [
       {
         title: "A week of posts in one sitting",
@@ -123,8 +123,8 @@ const en = {
         body: "More bookings, filling slow days, growing on social, winning clients back, or a holiday push.",
       },
       {
-        title: "Copy, post, book more clients",
-        body: "Review your calendar, tweak anything, and paste straight into Instagram, TikTok, Google, or your booking app.",
+        title: "Approve once — it posts itself",
+        body: "Connect Facebook, Instagram or Google. Approve by email, or let it post on its own.",
       },
     ],
   },
@@ -137,7 +137,7 @@ const en = {
   pricing: {
     eyebrow: "Simple pricing",
     title: "Cheaper than one missed appointment",
-    body: "Start free. Upgrade when your calendar is full. Prices in USD.",
+    body: "Start free. One filled chair pays for the month.",
     popular: "Best for weekly posting",
     perMonth: "/ month",
     startFree: "Start free",
@@ -213,8 +213,8 @@ const en = {
     ],
   },
   finalCta: {
-    title: "Your next week of content is one click away",
-    body: "Tell Polisha AI about your salon, pick a goal, and have this week’s posts ready in minutes.",
+    title: "Your competitors post daily. Do you?",
+    body: "Clients you don’t remind will book somewhere else. Start free today.",
     cta: "Create your free account",
     demo: "Explore the demo",
   },
@@ -244,10 +244,10 @@ const vi: LandingDictionary = {
   },
   hero: {
     eyebrow: "Cho tiệm nail ở Mỹ",
-    titleLead: "Một tuần bài đăng cho tiệm nail,",
-    titleAccent: "đã viết sẵn cho bạn",
-    body: "Polisha AI biến thông tin tiệm của bạn thành một tuần caption, khuyến mãi và tin nhắn kéo khách cũ — sẵn sàng để đăng. Bạn chỉ cần xem lại, sao chép và đăng.",
-    cta: "Dùng thử miễn phí — không cần thẻ",
+    titleLead: "AI viết và tự đăng bài",
+    titleAccent: "cho tiệm nail của bạn",
+    body: "Bạn cứ làm nail, Polisha đăng bài mỗi ngày — để khách đặt lịch tiệm bạn, không phải tiệm đối diện.",
+    cta: "Dùng thử miễn phí",
     demo: "Xem bản demo",
     bullets: [
       "7 lịch nội dung hoặc chiến dịch miễn phí mỗi tháng",
@@ -255,17 +255,17 @@ const vi: LandingDictionary = {
       "Thiết lập trong 2 phút",
     ],
     cardMeta: "Tuần này tại",
-    cardPill: "7 bài đã sẵn sàng",
+    cardPill: "Đã đăng giúp bạn",
     heroAlt: "Một tiệm nail sang trọng với tông mận và vàng",
   },
   strip: {
     pill: "Không cần đổi phần mềm đặt lịch",
-    body: "Giữ nguyên phần mềm đặt lịch bạn đang dùng — GlossGenius, Fresha, Vagaro, Booksy, StyleSeat hay Square. Polisha AI chỉ viết bài đăng, tin nhắn và email để bạn gửi.",
+    body: "Giữ nguyên phần mềm đặt lịch. Polisha chỉ lo lấp ghế cho bạn.",
   },
   features: {
     eyebrow: "Mọi thứ bạn cần để đăng đều đặn",
     title: "Marketing vừa khít giữa các lượt khách",
-    body: "Bạn mở tiệm nail không phải để viết caption lúc nửa đêm. Polisha AI viết bài để bạn quay lại với khách của mình.",
+    body: "Ghế trống hôm nay là tiền mất hôm nay.",
     items: [
       {
         title: "Một tuần bài đăng trong một lần ngồi",
@@ -306,8 +306,8 @@ const vi: LandingDictionary = {
         body: "Thêm lượt đặt lịch, lấp ngày vắng, tăng trưởng trên mạng xã hội, kéo khách cũ quay lại, hoặc đẩy mạnh dịp lễ.",
       },
       {
-        title: "Sao chép, đăng, thêm khách đặt lịch",
-        body: "Xem lại lịch nội dung, chỉnh sửa tùy ý, rồi dán thẳng vào Instagram, TikTok, Google hoặc ứng dụng đặt lịch của bạn.",
+        title: "Duyệt một lần — tự đăng",
+        body: "Kết nối Facebook, Instagram hoặc Google. Duyệt qua email, hoặc để tự đăng.",
       },
     ],
   },
@@ -320,7 +320,7 @@ const vi: LandingDictionary = {
   pricing: {
     eyebrow: "Bảng giá đơn giản",
     title: "Rẻ hơn một lượt hẹn bị bỏ lỡ",
-    body: "Bắt đầu miễn phí. Nâng cấp khi lịch của bạn đã kín. Giá tính bằng USD.",
+    body: "Bắt đầu miễn phí. Một ghế được lấp là đủ tiền cả tháng.",
     popular: "Hợp nhất để đăng mỗi tuần",
     perMonth: "/ tháng",
     startFree: "Dùng thử miễn phí",
@@ -397,8 +397,8 @@ const vi: LandingDictionary = {
     ],
   },
   finalCta: {
-    title: "Tuần nội dung tiếp theo chỉ cách một cú nhấp",
-    body: "Cho Polisha AI biết về tiệm của bạn, chọn một mục tiêu, và có bài đăng cho tuần này trong vài phút.",
+    title: "Tiệm đối thủ đăng mỗi ngày. Còn bạn?",
+    body: "Khách cũ không được nhắc sẽ qua tiệm khác. Bắt đầu miễn phí hôm nay.",
     cta: "Tạo tài khoản miễn phí",
     demo: "Khám phá bản demo",
   },
