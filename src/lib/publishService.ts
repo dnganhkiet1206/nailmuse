@@ -21,6 +21,7 @@ import {
   signConfirmLink,
   isDue,
   isRetryableKind,
+  isUncertainKind,
   MAX_PUBLISH_ATTEMPTS,
   PublishError,
   publishToProvider,
@@ -43,7 +44,7 @@ export async function approvePublishJob(
 ): Promise<PublishJob | null> {
   const job = getPublishJob(userId, jobId);
   if (!job) return null;
-  if (job.status !== "pending_approval" && job.status !== "failed") return job;
+  if (job.status !== "pending_approval" && job.status !== "failed" && job.status !== "uncertain") return job;
   updatePublishJob(jobId, { status: "approved", error: "", attempts: 0 });
   recordFunnelEvent(userId, "publish_approved");
   const approved = getPublishJob(userId, jobId) as PublishJob;
@@ -95,7 +96,13 @@ export async function runPublishJob(userId: number, job: PublishJob): Promise<vo
     const kind = err instanceof PublishError ? err.code : "network";
     const attempts = (job.attempts ?? 0) + 1;
     const message = err instanceof PublishError ? err.message : "Publishing failed. Please try again.";
-    if (isRetryableKind(kind) && attempts < MAX_PUBLISH_ATTEMPTS) {
+    if (isUncertainKind(kind)) {
+      updatePublishJob(job.id, {
+        status: "uncertain",
+        attempts,
+        error: "The provider may have posted this, but the response was lost. Check the channel before retrying to avoid a duplicate.",
+      });
+    } else if (isRetryableKind(kind) && attempts < MAX_PUBLISH_ATTEMPTS) {
       updatePublishJob(job.id, {
         status: "approved",
         attempts,

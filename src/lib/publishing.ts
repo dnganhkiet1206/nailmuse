@@ -28,6 +28,7 @@ export type PublishJobStatus =
   | "publishing"
   | "published"
   | "failed"
+  | "uncertain"
   | "cancelled";
 
 export interface ConnectedAccount {
@@ -66,7 +67,13 @@ export function retryDelayMs(attempt: number): number {
   return [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000][Math.min(attempt, 3)] ?? 60 * 60_000;
 }
 export function isRetryableKind(kind: string): boolean {
-  return kind === "network" || kind === "provider_error" || kind === "rate_limited";
+  // Only an explicit provider rejection (429) is safe to retry blindly.
+  // Network/timeout/5xx may mean the provider accepted the post and the
+  // response was lost; those become "uncertain" and are never auto-retried.
+  return kind === "rate_limited";
+}
+export function isUncertainKind(kind: string): boolean {
+  return kind === "network" || kind === "provider_error";
 }
 
 /** Signed, expiring public media URL so Meta can fetch an uploaded photo. */

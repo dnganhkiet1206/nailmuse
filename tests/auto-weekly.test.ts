@@ -79,7 +79,7 @@ function enable(userId: number, overrides: Partial<AutomationRuleInput> = {}) {
     confirmLeadHours: 2,
     timeZone: "America/Chicago",
     consentAt: CONSENT,
-    defaultAccountIds: [],
+    defaultAccountIds: db.listConnectedAccounts(userId).map((a) => a.id),
     ...overrides,
   });
 }
@@ -149,7 +149,7 @@ test("salon timezone drives the week start and post hour", () => {
 
 test("channel selection: default, override, disconnected and foreign ids", () => {
   const accounts = [account(1, "facebook_page"), account(2, "facebook_page"), account(3, "instagram"), account(4, "google_business", "revoked")];
-  assert.deepEqual(auto.selectAutomationAccounts(accounts, []).map((a) => a.id), [1, 2, 3]);
+  assert.deepEqual(auto.selectAutomationAccounts(accounts, []).map((a) => a.id), []); // empty = none selected, never all
   assert.deepEqual(auto.selectAutomationAccounts(accounts, [2]).map((a) => a.id), [2]);
   assert.deepEqual(auto.selectAutomationAccounts(accounts, [2], [3, 1]).map((a) => a.id), [1, 3]);
   // Ids the owner does not have (or disconnected) never select anything.

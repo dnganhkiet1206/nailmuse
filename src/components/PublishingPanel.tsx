@@ -90,20 +90,13 @@ export default function PublishingPanel({
     else if (kind === "autoApprove") void saveRule({ ...rule, enabled: true, autoApprove: true }, true);
   }
   const connectedAccounts = state.accounts.filter((a) => a.status === "connected");
-  // Empty saved selection = every connected channel (incl. future ones).
-  const selectedIds = rule.defaultAccountIds.length
-    ? connectedAccounts.filter((a) => rule.defaultAccountIds.includes(a.id)).map((a) => a.id)
-    : connectedAccounts.map((a) => a.id);
+  // Explicit selection only: empty means the owner has not picked yet.
+  const selectedIds = connectedAccounts.filter((a) => rule.defaultAccountIds.includes(a.id)).map((a) => a.id);
   function toggleAccount(accountId: number) {
     const next = selectedIds.includes(accountId)
       ? selectedIds.filter((id) => id !== accountId)
       : [...selectedIds, accountId];
-    if (!next.length) {
-      setAutoMsg(vi ? "Giữ ít nhất một kênh cho tự động hoá nhé." : "Keep at least one channel for automation.");
-      return;
-    }
-    const allSelected = next.length === connectedAccounts.length;
-    void saveRule({ ...rule, defaultAccountIds: allSelected ? [] : next });
+    void saveRule({ ...rule, defaultAccountIds: next });
   }
   async function uploadPhotos(files: FileList | null) {
     if (!files?.length) return;
@@ -405,7 +398,7 @@ export default function PublishingPanel({
                     {job.error}
                   </p>
                 )}
-                {(job.status === "pending_approval" || job.status === "failed") && (
+                {(job.status === "pending_approval" || job.status === "failed" || job.status === "uncertain") && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -413,7 +406,7 @@ export default function PublishingPanel({
                       onClick={() => void actOnJob(job.id, "approve")}
                       className="btn-primary btn-sm"
                     >
-                      {job.status === "failed"
+                      {job.status === "failed" || job.status === "uncertain"
                         ? t.retry
                         : job.scheduledAt
                           ? t.approveScheduled
