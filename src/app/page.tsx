@@ -118,7 +118,7 @@ export default async function LandingPage({
           <div className="flex items-center gap-2">
             <LandingLocaleSwitch locale={locale} />
             {user ? (
-              <Link href="/app" className="btn-primary btn-sm hidden bg-gold text-plum hover:bg-white min-[480px]:inline-flex">
+              <Link href="/app" className="btn-primary btn-sm hidden bg-gold text-plum hover:bg-white sm:inline-flex">
                 {t.nav.openApp}
               </Link>
             ) : (
@@ -126,7 +126,7 @@ export default async function LandingPage({
                 <Link href="/login" className="btn-ghost btn-sm hidden text-white/70 hover:bg-white/10 hover:text-white sm:inline-flex">
                   {t.nav.logIn}
                 </Link>
-                <Link href="/signup" className="btn-primary btn-sm hidden bg-gold text-plum hover:bg-white min-[480px]:inline-flex">
+                <Link href="/signup" className="btn-primary btn-sm hidden bg-gold text-plum hover:bg-white sm:inline-flex">
                   {t.nav.startFree}
                 </Link>
               </>
@@ -140,7 +140,7 @@ export default async function LandingPage({
       <section className="relative overflow-hidden text-white">
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:pb-20 lg:pt-14">
           <div className="relative z-10 lg:col-span-7">
-            <h1 className="max-w-[13ch] font-display text-[clamp(2.75rem,4.8vw+1rem,4.75rem)] font-semibold leading-[1.02] tracking-[-0.02em]">
+            <h1 className="hero-title max-w-[13ch] font-display font-semibold">
               {t.hero.titleLead}{" "}
               <span className="text-gold">{t.hero.titleAccent}</span>.
             </h1>

@@ -380,10 +380,10 @@ input[type="datetime-local"], input[type="date"], input[type="time"] { color-sch
      naturally (no fixed layer, no Safari repaint cost), and the pools
      fade to transparent before the tile seam. */
   background:
-    radial-gradient(58rem 34rem at 92% 12%, rgba(201, 164, 92, 0.34), transparent 62%),
-    radial-gradient(50rem 30rem at 2% 52%, rgba(176, 74, 99, 0.30), transparent 62%),
+    radial-gradient(58rem 34rem at 92% 12%, rgba(201, 164, 92, 0.42), transparent 62%),
+    radial-gradient(50rem 30rem at 2% 52%, rgba(176, 74, 99, 0.38), transparent 62%),
     radial-gradient(46rem 28rem at 98% 88%, rgba(201, 164, 92, 0.22), transparent 62%);
-  background-size: 100% 150vh;
+  background-size: 100% 120vh;
   background-repeat: repeat-y;
 }
 @media (min-width: 1024px) {
@@ -515,3 +515,14 @@ details[open] > p { animation: anim-panel 200ms var(--ease-out) both; }
   a.card { transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out); }
   a.card:hover { transform: translateY(-2px); border-color: rgba(201, 164, 92, 0.45); }
 }
+
+/* Hero title: plain CSS with breakpoint fallbacks instead of a Tailwind
+   arbitrary clamp() class. If a stale CSS chunk is served (dev server
+   running across a git pull, Safari cache), an unknown arbitrary class
+   silently drops the h1 to body size; a named class with stepped sizes
+   degrades gracefully and is identical in Safari/Chrome at every width. */
+.hero-title { font-size: 2.75rem; line-height: 1.04; letter-spacing: -0.02em; }
+@media (min-width: 640px) { .hero-title { font-size: 3.5rem; } }
+@media (min-width: 1024px) { .hero-title { font-size: 4.1rem; } }
+@media (min-width: 1200px) { .hero-title { font-size: 4.5rem; } }
+@media (min-width: 1440px) { .hero-title { font-size: 4.75rem; } }
