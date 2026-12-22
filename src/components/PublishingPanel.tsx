@@ -201,14 +201,27 @@ export default function PublishingPanel({
     }
   }
 
-  async function actOnJob(jobId: number, action: "approve" | "cancel") {
+  async function actOnJob(
+    jobId: number,
+    action: "approve" | "cancel" | "reconcile_live" | "reconcile_missing",
+  ) {
     setBusyId(jobId);
     try {
-      await fetch(`/api/publish/jobs/${jobId}/approve`, {
-        method: action === "approve" ? "POST" : "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: action === "approve" ? "{}" : undefined,
-      });
+      if (action === "reconcile_live" || action === "reconcile_missing") {
+        await fetch(`/api/publish/jobs/${jobId}/reconcile`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            outcome: action === "reconcile_live" ? "live" : "missing",
+          }),
+        });
+      } else {
+        await fetch(`/api/publish/jobs/${jobId}/approve`, {
+          method: action === "approve" ? "POST" : "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: action === "approve" ? "{}" : undefined,
+        });
+      }
       await load();
     } finally {
       setBusyId(null);
@@ -507,7 +520,38 @@ export default function PublishingPanel({
                     {job.error}
                   </p>
                 )}
-                {(job.status === "pending_approval" || job.status === "failed" || job.status === "uncertain") && (
+                {job.status === "uncertain" && (
+                  <div className="mt-3">
+                    <p className="text-sm text-muted">{t.reconcileHint}</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={busyId === job.id}
+                        onClick={() => void actOnJob(job.id, "reconcile_live")}
+                        className="btn-primary btn-sm"
+                      >
+                        {t.reconcileLive}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === job.id}
+                        onClick={() => void actOnJob(job.id, "reconcile_missing")}
+                        className="btn-ghost btn-sm"
+                      >
+                        {t.reconcileMissing}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === job.id}
+                        onClick={() => void actOnJob(job.id, "cancel")}
+                        className="btn-ghost btn-sm"
+                      >
+                        {t.cancel}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {(job.status === "pending_approval" || job.status === "failed") && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -515,7 +559,7 @@ export default function PublishingPanel({
                       onClick={() => void actOnJob(job.id, "approve")}
                       className="btn-primary btn-sm"
                     >
-                      {job.status === "failed" || job.status === "uncertain"
+                      {job.status === "failed"
                         ? t.retry
                         : job.scheduledAt
                           ? t.approveScheduled

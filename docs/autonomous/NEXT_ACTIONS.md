@@ -8,3 +8,4 @@
 7. Meta/Google app review + live-key end-to-end test on owner's salon (owner boundary: no deploy/spend yet)
 8. ~~Visual regression baseline + AI quality evals~~ — done p1-3 (scripts/visual-regression.mjs, tests/visual/baseline.json, src/lib/contentGuard.ts, tests/ai-evals.test.ts). Competitor intelligence with sources still open
 9. Legacy rows: connected_accounts without grant_id/token_fp and clients without unsubscribe_token_hash are handled by fallbacks; backfill opportunistically on reconnect/unsubscribe
+10. ~~Uncertain-publish reconciliation UX~~ — done 22/12/2026: owner confirms live (CAS uncertain->published, never re-sends) or missing (explicit retry) in PublishingPanel + /reconcile route; provider lookup still external
