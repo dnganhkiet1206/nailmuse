@@ -56,6 +56,21 @@ export default function Page() {
         Competitor pricing summarized from public pricing pages, Dec 2026; check
         their sites for current figures.
       </p>
+      <p className="mt-4 text-sm text-muted">
+        On a specific platform? See the honest breakdowns:{" "}
+        <Link href="/polisha-vs-glossgenius" className="font-semibold text-rose-dark hover:underline">
+          Polisha vs GlossGenius
+        </Link>{" "}
+        ·{" "}
+        <Link href="/polisha-vs-fresha" className="font-semibold text-rose-dark hover:underline">
+          Polisha vs Fresha
+        </Link>{" "}
+        ·{" "}
+        <Link href="/polisha-vs-vagaro" className="font-semibold text-rose-dark hover:underline">
+          Polisha vs Vagaro
+        </Link>
+        .
+      </p>
       <div className="card mt-8 p-6">
         <h2 className="font-display text-xl font-semibold">Try the marketing layer free</h2>
         <p className="mt-2 text-sm text-muted">

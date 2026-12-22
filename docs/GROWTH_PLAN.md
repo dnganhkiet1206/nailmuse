@@ -23,7 +23,15 @@
   chủ tiệm muốn lên Google Maps, dẫn về waitlist/trial.
 - Referral give-get (21/12/2026): mời tiệm bạn, cả hai +5 lượt tạo nội dung/tháng (người mời tối đa +20, chỉ tính tiệm đã xác minh email khi Resend bật; khách demo không được).
 - Email chào mừng + nhắc kích hoạt khi có Resend thật.
-- Trang so sánh trung thực vs GlossGenius/Fresha/Vagaro (bắt tìm kiếm mua hàng).
+- Trang so sánh trung thực vs GlossGenius/Fresha/Vagaro (bắt tìm kiếm mua hàng):
+  đã làm 21/12/2026 — nghiên cứu cùng ngày xác nhận nỗi đau giá thật (Fresha hết
+  free: $19.95 solo/$14.95 mỗi thợ + 20% khách marketplace; Vagaro ~$30 + add-on
+  text marketing từ $20; GlossGenius waitlist/forms nằm ở Gold $48–56). Ba trang
+  riêng `/polisha-vs-glossgenius`, `/polisha-vs-fresha`, `/polisha-vs-vagaro`
+  (dữ liệu một chỗ `src/lib/comparisons.ts`, giá Polisha lấy từ PLANS nên không
+  lệch, ví dụ chi phí tính từ giá niêm yết công khai, FAQ schema, sitemap +
+  llms.txt + link từ trang so sánh chung), định vị "giữ booking cũ, thêm lớp
+  marketing $19 phẳng, không hoa hồng, không tính theo ghế".
 
 ## Nút thắt ngoài code
 Deploy + domain + khóa AI/Stripe/Resend + 5–10 tiệm thử thật. Chưa deploy theo
