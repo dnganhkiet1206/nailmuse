@@ -212,7 +212,6 @@ export default function CampaignStudio({
     january_prebook: "SMS",
     valentine_prebook: "SMS",
     price_increase: "Email",
-    no_show_policy: "SMS",
     first_visit_followup: "SMS",
     membership_package: "Instagram DM",
     tech_spotlight: "Instagram DM",

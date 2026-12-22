@@ -5,7 +5,6 @@ import { buildTemplateCampaign } from "../src/lib/templates.ts";
 
 const NEW_TYPES = [
   "price_increase",
-  "no_show_policy",
   "first_visit_followup",
   "membership_package",
   "tech_spotlight",
