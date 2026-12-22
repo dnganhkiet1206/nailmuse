@@ -56,6 +56,7 @@ const en = {
       hours_update: "Hours update / closure & reopening",
       group_party: "Group & party bookings",
       mothers_day_prebook: "Fill Mother's Day week (pre-book)",
+      appointment_confirmation: "Confirm appointments (cut no-shows)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -126,6 +127,7 @@ const vi: CommonDictionary = {
       hours_update: "Đổi giờ / đóng cửa & mở lại",
       group_party: "Đặt nhóm & tiệc",
       mothers_day_prebook: "Lấp tuần Mother's Day (đặt trước)",
+      appointment_confirmation: "Xác nhận lịch hẹn (giảm khách không đến)",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

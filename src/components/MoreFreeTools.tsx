@@ -10,6 +10,7 @@ const TOOLS = [
   { href: "/free-win-back-client-text-generator", label: "Free win-back client texts" },
   { href: "/free-cancellation-waitlist-text-generator", label: "Free cancellation waitlist texts" },
   { href: "/free-missed-call-text-back-generator", label: "Free missed-call text-backs" },
+  { href: "/free-appointment-confirmation-text-generator", label: "Free appointment confirmations" },
 ];
 
 /** Cross-links between free tools so one visit can become three. */

@@ -26,6 +26,7 @@ import { buildJanuaryTexts, JANUARY_SEGMENTS } from "../src/lib/januaryTexts.ts"
 import { buildValentineTexts, VALENTINE_SEGMENTS } from "../src/lib/valentineTexts.ts";
 import { buildCancellationTexts, CANCELLATION_MOMENTS } from "../src/lib/cancellationTexts.ts";
 import { buildMissedCallTexts, MISSED_CALL_MOMENTS } from "../src/lib/missedCallTexts.ts";
+import { buildAppointmentTexts, APPOINTMENT_MOMENTS } from "../src/lib/appointmentTexts.ts";
 import { buildGbpPosts, GBP_GOALS } from "../src/lib/gbpPosts.ts";
 import type { Profile } from "../src/lib/types.ts";
 
@@ -231,6 +232,10 @@ test("free-tool text builders: all segments hard-safe, STOP floor, owner times k
     ...MISSED_CALL_MOMENTS.map((m) => buildMissedCallTexts({
       salon: base.salon, clientName: "Jessica", nextOpening: "today 3pm",
       bookingLink: base.bookingLink, moment: m.value,
+    })),
+    ...APPOINTMENT_MOMENTS.map((m) => buildAppointmentTexts({
+      salon: base.salon, clientName: "Jessica", appointment: "Tue 10am",
+      service: base.service, bookingLink: base.bookingLink, moment: m.value,
     })),
   ];
   for (const bank of banks) {

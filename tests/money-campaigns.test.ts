@@ -11,6 +11,7 @@ const NEW_TYPES = [
   "hours_update",
   "group_party",
   "mothers_day_prebook",
+  "appointment_confirmation",
 ] as const;
 
 const profile = {

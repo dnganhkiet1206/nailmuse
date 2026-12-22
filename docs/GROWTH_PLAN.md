@@ -87,3 +87,12 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   reply/một chạm, không cọc. Đã thêm free tool evergreen
   `/free-missed-call-text-back-generator` (3 khoảnh khắc: vừa lỡ cuộc gọi,
   ngoài giờ, sáng hôm sau), dẫn về waitlist/trial.
+- Appointment confirmation / chống no-show (22/12/2026): nghiên cứu
+  web/social cùng ngày — tiền mất ở 3 chỗ: khách trôi chu kỳ, ghế huỷ/no-show,
+  ngày vắng; nhắc xác nhận ngày trước + sáng hôm đó và đổi giờ bằng một reply
+  là cách giảm no-show không cần cọc (đối thủ đẩy cọc/card-on-file, Polisha
+  giữ luật không lấy tiền khách tiệm trước). Đã thêm free tool evergreen
+  `/free-appointment-confirmation-text-generator` (3 khoảnh khắc: ngày trước
+  xác nhận YES, sáng hôm đó nhắc nhẹ, lỡ hẹn thì kéo lại ấm áp không phí/
+  không guilt) + campaign trong app `appointment_confirmation` (template +
+  luật AI chống bịa giờ/dịch vụ, cấm cọc/phí no-show), dẫn về waitlist/trial.
