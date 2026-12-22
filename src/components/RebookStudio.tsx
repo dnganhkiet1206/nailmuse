@@ -2,18 +2,25 @@
 
 import { useMemo, useState } from "react";
 import CopyButton from "@/components/CopyButton";
+import JoinOfferPanel from "@/components/JoinOfferPanel";
 import { useLocale } from "./LocaleProvider";
+import { canMessageClient } from "@/lib/consent";
 import { apiErrorText } from "@/lib/messages/common";
+import { getJoinDictionary } from "@/lib/messages/join";
 import { getRebookDictionary } from "@/lib/messages/rebook";
 
 export interface RebookClient {
   id: number;
   name: string;
   phone: string;
+  email?: string;
   service: string;
   lastVisit: string;
   cycleDays: number;
   lastContactedAt: string;
+  consentStatus?: string;
+  consentSms?: string;
+  discountCode?: string;
 }
 
 function dueInfo(client: RebookClient) {
@@ -212,8 +219,10 @@ export default function RebookStudio({
     setBatchBusy(false);
   }
 
+  const joinT = getJoinDictionary(locale).badge;
   return (
     <div className="space-y-8">
+      <JoinOfferPanel />
       <header>
         <p className="eyebrow">{t.header.eyebrow}</p>
         <h1 className="page-title mt-2">
@@ -437,7 +446,18 @@ export default function RebookStudio({
                   {client.lastContactedAt && (
                     <p className="meta-line">{t.list.reminded}</p>
                   )}
+                  <span className="meta-line">
+                    {joinT[
+                      (client.consentStatus as keyof typeof joinT) in joinT
+                        ? (client.consentStatus as keyof typeof joinT)
+                        : "unknown"
+                    ]}
+                    {client.discountCode ? ` · ${client.discountCode}` : ""}
+                  </span>
                 </div>
+                {!canMessageClient(client.consentSms ?? "unknown") && (
+                  <p className="mt-2 text-xs text-muted">{joinT.noConsentNote}</p>
+                )}
                 {messages[client.id] && (
                   <p
                     className="mt-3 rounded-2xl border border-line bg-white p-3 text-sm"
@@ -464,7 +484,9 @@ export default function RebookStudio({
                       className="btn-secondary btn-sm"
                     />
                   )}
-                  {messages[client.id] && client.phone && (
+                  {messages[client.id] &&
+                    client.phone &&
+                    canMessageClient(client.consentSms ?? "unknown") && (
                     <a
                       href={`sms:${client.phone.replace(/[^+\d]/g, "")}&body=${encodeURIComponent(messages[client.id])}`}
                       className="btn-secondary btn-sm"

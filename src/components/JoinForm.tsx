@@ -1,0 +1,180 @@
+"use client";
+
+import { useState } from "react";
+import { useLocale } from "./LocaleProvider";
+import { getJoinDictionary } from "@/lib/messages/join";
+
+type State =
+  | { kind: "form" }
+  | { kind: "busy" }
+  | { kind: "pending" }
+  | { kind: "done"; code: string; already: boolean; pendingSms?: boolean };
+
+export default function JoinForm({
+  slug,
+  salonName,
+  discountPercent,
+  source,
+}: {
+  slug: string;
+  salonName: string;
+  discountPercent: number;
+  source: string;
+}) {
+  const { locale } = useLocale();
+  const t = getJoinDictionary(locale).page;
+  const [state, setState] = useState<State>({ kind: "form" });
+  const [error, setError] = useState("");
+  const [smsConsent, setSmsConsent] = useState(false);
+  const [emailConsent, setEmailConsent] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (state.kind === "busy") return;
+    const data = new FormData(event.currentTarget);
+    const phone = String(data.get("phone") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    if ((phone && !smsConsent) || (email && !emailConsent) || (!phone && !email)) {
+      setError(phone || email ? t.needConsent : t.needContact);
+      return;
+    }
+    setState({ kind: "busy" });
+    setError("");
+    try {
+      const res = await fetch(`/api/join/${slug}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: data.get("name"),
+          phone: data.get("phone"),
+          email: data.get("email"),
+          website: data.get("website"),
+          smsConsent,
+          emailConsent,
+          source,
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        status?: string;
+        discountCode?: string;
+        error?: string;
+      };
+      if (!res.ok) {
+        setState({ kind: "form" });
+        setError(json.error === "invalid_contact" ? t.needContact : t.failed);
+        return;
+      }
+      if (json.status === "pending") setState({ kind: "pending" });
+      else if (json.status === "pending_sms")
+        setState({ kind: "done", code: json.discountCode ?? "", already: false, pendingSms: true });
+      else
+        setState({
+          kind: "done",
+          code: json.discountCode ?? "",
+          already: json.status === "already",
+        });
+    } catch {
+      setState({ kind: "form" });
+      setError(t.failed);
+    }
+  }
+
+  if (state.kind === "pending") {
+    return (
+      <div className="card anim-panel p-6 text-center">
+        <h2 className="text-xl font-semibold">{t.pendingTitle}</h2>
+        <p className="mt-2 text-sm opacity-80">{t.pendingBody}</p>
+      </div>
+    );
+  }
+  if (state.kind === "done") {
+    return (
+      <div className="card anim-panel p-6 text-center">
+        <h2 className="text-xl font-semibold">
+          {state.already ? t.alreadyTitle : t.successTitle}
+        </h2>
+        <p className="mt-2 text-sm opacity-80">
+          {state.already ? t.alreadyBody : t.successBody(discountPercent)}
+        </p>
+        <p className="mt-4 text-2xl font-bold tracking-widest text-[#e8c987]">
+          {state.code}
+        </p>
+        {state.pendingSms && (
+          <p className="mt-3 text-xs opacity-70">{t.pendingSmsNote}</p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="card anim-panel space-y-4 p-6">
+      <div>
+        <label className="mb-1 block text-sm font-medium" htmlFor="join-name">
+          {t.name}
+        </label>
+        <input id="join-name" name="name" className="input w-full" autoComplete="name" />
+      </div>
+      <div>
+        <label className="mb-1 block text-sm font-medium" htmlFor="join-phone">
+          {t.phone}
+        </label>
+        <input
+          id="join-phone"
+          name="phone"
+          type="tel"
+          className="input w-full"
+          placeholder={t.phonePlaceholder}
+          autoComplete="tel"
+        />
+      </div>
+      <p className="text-center text-xs uppercase tracking-widest opacity-60">{t.or}</p>
+      <div>
+        <label className="mb-1 block text-sm font-medium" htmlFor="join-email">
+          {t.email}
+        </label>
+        <input
+          id="join-email"
+          name="email"
+          type="email"
+          className="input w-full"
+          placeholder={t.emailPlaceholder}
+          autoComplete="email"
+        />
+      </div>
+      <input
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
+      <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+        <input
+          type="checkbox"
+          checked={smsConsent}
+          onChange={(event) => setSmsConsent(event.target.checked)}
+          className="mt-1 h-5 w-5 shrink-0 accent-[#c9a45c]"
+        />
+        <span>{t.consentSms(salonName)}</span>
+      </label>
+      <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+        <input
+          type="checkbox"
+          checked={emailConsent}
+          onChange={(event) => setEmailConsent(event.target.checked)}
+          className="mt-1 h-5 w-5 shrink-0 accent-[#c9a45c]"
+        />
+        <span>{t.consentEmail(salonName)}</span>
+      </label>
+      {error && (
+        <p role="alert" className="text-sm text-[#f0a8b8]">
+          {error}
+        </p>
+      )}
+      <button type="submit" disabled={state.kind === "busy"} className="btn-primary w-full">
+        {state.kind === "busy" ? t.submitting : t.submit}
+      </button>
+      <p className="text-center text-xs opacity-70">{t.privacy}</p>
+    </form>
+  );
+}
