@@ -4,6 +4,7 @@
 3. ~~P0 consent ledger domain separation~~ — done p0c
 4. ~~P0 Stripe checkout reservations + webhook identity/transaction~~ — done p0c
 5. ~~P1 HEIC full conversion + CSV import preview~~ — done p1 (heic-decode/libheif-js WASM in isolated worker, jpeg-js encode; preview/confirm import). SMS provider + 10DLC still external
-6. Meta/Google app review + live-key end-to-end test on owner's salon (owner boundary: no deploy/spend yet)
-7. Visual audit before/after; competitor intelligence with sources
-8. Legacy rows: connected_accounts without grant_id/token_fp and clients without unsubscribe_token_hash are handled by fallbacks; backfill opportunistically on reconnect/unsubscribe
+6. ~~P1-2 Daily Growth Brief + shortened onboarding~~ — done p1-2
+7. Meta/Google app review + live-key end-to-end test on owner's salon (owner boundary: no deploy/spend yet)
+8. Visual audit before/after; competitor intelligence with sources
+9. Legacy rows: connected_accounts without grant_id/token_fp and clients without unsubscribe_token_hash are handled by fallbacks; backfill opportunistically on reconnect/unsubscribe

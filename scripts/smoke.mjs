@@ -108,6 +108,21 @@ try {
   const cookie = cookieFrom(signup.res);
   check("session cookie set", cookie.startsWith("nm_session="));
 
+  const welcome = await fetch(`${BASE}/app/welcome`, { headers: { Cookie: cookie } });
+  const welcomeHtml = await welcome.text();
+  check(
+    "onboarding welcome renders for new salon",
+    welcome.status === 200 && welcomeHtml.includes("Your first week, in one tap"),
+    `status ${welcome.status}`,
+  );
+  const dashboard = await fetch(`${BASE}/app`, { headers: { Cookie: cookie } });
+  const dashboardHtml = await dashboard.text();
+  check(
+    "daily growth brief renders on dashboard",
+    dashboard.status === 200 && dashboardHtml.includes("Daily Growth Brief"),
+    `status ${dashboard.status}`,
+  );
+
   const profile = await call("PUT", "/api/profile", {
     cookie,
     body: {

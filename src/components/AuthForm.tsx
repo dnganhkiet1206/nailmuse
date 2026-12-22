@@ -69,7 +69,9 @@ export default function AuthForm({
       router.push(
         chosenPlan === "starter" || chosenPlan === "pro"
           ? "/app/settings#billing"
-          : "/app",
+          : isSignup
+            ? "/app/welcome"
+            : "/app",
       );
       router.refresh();
     } catch {
