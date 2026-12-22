@@ -287,7 +287,7 @@ export default function AppShell({
         >
           {isDemo && (
             <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-plum">
+              <p className="text-sm text-ink">
                 <span className="font-semibold">{t.demoBanner.lead}</span>{" "}
                 {t.demoBanner.rest}
               </p>

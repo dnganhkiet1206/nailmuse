@@ -25,7 +25,7 @@ export default function WaitlistForm({ vi }: { vi: boolean }) {
 
   if (state === "done") {
     return (
-      <p role="status" className="rounded-xl bg-blush/60 px-4 py-3 text-sm font-semibold text-plum">
+      <p role="status" className="rounded-xl bg-blush/60 px-4 py-3 text-sm font-semibold text-ink">
         {vi
           ? "Đã ghi danh. Tụi mình sẽ email khi mở đợt dùng thử cho tiệm của bạn."
           : "You're on the list. We'll email you when your salon's trial spot opens."}

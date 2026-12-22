@@ -60,7 +60,7 @@ export default async function SettingsPage({
       {billing === "success" && (
         <p
           role="status"
-          className="rounded-2xl border border-plum/20 bg-blush/60 px-4 py-3 text-sm text-plum"
+          className="rounded-2xl border border-plum/20 bg-blush/60 px-4 py-3 text-sm text-ink"
         >
           <span className="font-semibold">{t.page.paymentLead}</span>{" "}
           {t.page.paymentRest}

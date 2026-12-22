@@ -250,7 +250,7 @@ export default function ReviewReplyStudio({
 
       {profileIncomplete && (
         <div className="flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-plum">{t.salonMissing.body}</p>
+          <p className="text-sm text-ink">{t.salonMissing.body}</p>
           <Link href="/app/settings" className="btn-secondary btn-sm shrink-0">
             {t.salonMissing.cta}
           </Link>

@@ -153,7 +153,7 @@ export default function AuthForm({
           {invited && (
             <p
               role="status"
-              className="mt-6 rounded-xl border border-plum/20 bg-blush/60 px-3.5 py-2.5 text-sm text-plum"
+              className="mt-6 rounded-xl border border-plum/20 bg-blush/60 px-3.5 py-2.5 text-sm text-ink"
             >
               {locale === "vi"
                 ? "Bạn được một tiệm bạn mời: đăng ký xong và xác minh email, cả hai tiệm đều được +5 lượt tạo nội dung mỗi tháng."

@@ -231,7 +231,6 @@ body {
 }
 .app-dark .text-ink { color: #faf6ef; }
 .app-dark .text-muted { color: #c9b8ad; }
-.app-dark .text-plum { color: #faf6ef; }
 .app-dark .text-rose-dark { color: #e0a3b4; }
 .app-dark .border-line { border-color: #3d2a34; }
 .app-dark .bg-sand { background-color: #2a1a22; }
@@ -333,3 +332,49 @@ html { scrollbar-color: #8c2f47 #160d12; }
 .app-dark .hover\:text-rose-dark:hover { color: #f0c4d2; }
 .app-dark input[type="datetime-local"], .app-dark input[type="date"], .app-dark input[type="time"] { color-scheme: dark; }
 .app-dark ::placeholder { color: #a89384; opacity: 1; }
+
+/* Contrast audit fix (measured, WCAG 4.5:1): the whole site is Lacquer Noir,
+   so dark surfaces/text are global — not scoped to .app-dark. Light-theme
+   tokens (ink/muted/rose-dark text, white/sand/blush surfaces) must never
+   render their light values on the dark body. */
+:root { color-scheme: dark; }
+.text-ink { color: #faf6ef; }
+.text-muted { color: #c9b8ad; }
+.text-rose-dark { color: #e0a3b4; }
+.text-blush { color: #e8d5c4; }
+.border-line { border-color: #3d2a34; }
+.divide-line > :not([hidden]) ~ :not([hidden]) { border-color: #3d2a34; }
+.bg-white { background-color: #24161e; }
+.bg-white\/60, .bg-white\/70 { background-color: rgba(36, 22, 30, 0.72); }
+.bg-white\/95 { background-color: rgba(36, 22, 30, 0.95); }
+.bg-cream { background-color: #160d12; }
+.bg-sand { background-color: #2a1a22; }
+.bg-sand\/60, .bg-sand\/70 { background-color: rgba(42, 26, 34, 0.85); }
+.bg-blush { background-color: #33202a; }
+.bg-blush\/40, .bg-blush\/50, .bg-blush\/60 { background-color: rgba(51, 32, 42, 0.88); }
+.label { color: #faf6ef; }
+.eyebrow { color: #d9b878; }
+.meta-line { color: #c9b8ad; }
+.page-title { color: #faf6ef; }
+h1, h2, h3 { color: #faf6ef; }
+.card { background-color: #24161e; border-color: #3d2a34; color: #faf6ef; }
+.input { background-color: #24161e; color: #faf6ef; border-color: #4a3542; }
+.input::placeholder, ::placeholder { color: #b8a08e; opacity: 1; }
+select.input option { background-color: #24161e; color: #faf6ef; }
+input[type="datetime-local"], input[type="date"], input[type="time"] { color-scheme: dark; }
+.chip { background-color: #24161e; color: #faf6ef; border-color: #4a3542; }
+.chip:hover { border-color: #c9a45c; color: #e8cf9a; }
+.chip.chip-active { background-color: #c9a45c; border-color: #c9a45c; color: #160d12; }
+.chip.chip-active:hover { color: #160d12; }
+.pill-rose { background-color: #3a2230; color: #f0c4d2; }
+.pill-plum { background-color: #33261a; color: #e8cf9a; }
+.btn-primary { background-color: #c9a45c; color: #160d12; }
+.btn-primary:hover { background-color: #e8cf9a; }
+.btn-secondary { background-color: #24161e; color: #faf6ef; border-color: #4a3542; }
+.btn-secondary:hover { border-color: #c9a45c; color: #e8cf9a; }
+.btn-ghost { color: #c9b8ad; }
+.btn-ghost:hover { background-color: #2a1a22; color: #faf6ef; }
+.hover\:bg-blush:hover { background-color: #3a2230; }
+.hover\:bg-sand:hover { background-color: #33261a; }
+.hover\:text-ink:hover { color: #faf6ef; }
+.hover\:text-rose-dark:hover { color: #f0c4d2; }

@@ -314,7 +314,7 @@ export default function CalendarStudio({
 
       {profileIncomplete && (
         <div className="flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-plum">
+          <p className="text-sm text-ink">
             {t.salonPrompt.body}
           </p>
           <Link href="/app/settings" className="btn-secondary btn-sm shrink-0">

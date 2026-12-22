@@ -37,7 +37,7 @@ export default async function LegalShell({
           {title}
         </h1>
         <p className="mt-2 text-sm text-muted">{t.lastUpdated(updatedText)}</p>
-        <div className="mt-5 rounded-2xl border border-rose/30 bg-blush/40 px-4 py-3 text-xs leading-relaxed text-plum">
+        <div className="mt-5 rounded-2xl border border-rose/30 bg-blush/40 px-4 py-3 text-xs leading-relaxed text-ink">
           <strong>{t.templateNoticeLead}</strong> {t.templateNotice}
         </div>
         {locale === "vi" && (
@@ -48,7 +48,7 @@ export default async function LegalShell({
             {t.viNote}
           </p>
         )}
-        <div className="mt-9 space-y-8 text-sm leading-relaxed text-muted [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-ink [&_li]:mt-1.5 [&_p]:mt-2 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
+        <div className="mt-9 space-y-8 text-sm leading-relaxed text-muted [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-ink [&_li]:mt-1.5 [&_p]:mt-2 [&_strong]:font-semibold [&_strong]:text-white [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
           {children}
         </div>
         <div className="mt-12 border-t border-line pt-6 text-sm text-muted">

@@ -343,7 +343,7 @@ export default function LibraryView({
                   {t.filters[f]}
                   <span
                     className={`ml-0.5 text-[10px] ${
-                      filter === f ? "text-blush" : "text-muted"
+                      filter === f ? "font-semibold text-plum" : "text-muted"
                     }`}
                   >
                     {counts[f]}

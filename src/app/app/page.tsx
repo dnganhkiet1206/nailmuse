@@ -168,7 +168,7 @@ export default async function DashboardPage() {
         </div>
         <Link
           href={nextAction.href}
-          className="inline-flex min-h-14 w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-white px-6 py-3 text-base font-bold text-plum transition duration-150 hover:bg-blush active:scale-[0.98] sm:w-auto"
+          className="inline-flex min-h-14 w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-gold px-6 py-3 text-base font-bold text-plum transition duration-150 hover:bg-white active:scale-[0.98] sm:w-auto"
         >
           {nextAction.cta}
           <ArrowRightIcon className="h-4 w-4" />
@@ -181,7 +181,7 @@ export default async function DashboardPage() {
           className="rounded-xl border border-rose/30 bg-blush/50 p-4 sm:p-5"
         >
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-plum">
+            <h2 className="text-sm font-semibold text-ink">
               {t.gettingStarted(doneCount)}
             </h2>
             <div
@@ -205,7 +205,7 @@ export default async function DashboardPage() {
                     step.done
                       ? "bg-plum text-white"
                       : step === nextStep
-                        ? "bg-white text-plum ring-1 ring-rose/40"
+                        ? "bg-gold text-plum ring-1 ring-rose/40"
                         : "bg-white/70 text-muted"
                   }`}
                 >
@@ -218,13 +218,13 @@ export default async function DashboardPage() {
                 {step === nextStep ? (
                   <Link
                     href={step.href}
-                    className="inline-flex items-center gap-1 font-semibold text-plum underline-offset-2 hover:underline"
+                    className="inline-flex items-center gap-1 font-semibold text-ink underline-offset-2 hover:underline"
                   >
                     {step.label}
                     <ArrowRightIcon className="h-3.5 w-3.5" />
                   </Link>
                 ) : (
-                  <span className={step.done ? "text-muted" : "text-plum"}>
+                  <span className={step.done ? "text-muted" : "text-ink"}>
                     {step.label}
                     {step.done && (
                       <span className="sr-only"> — {t.stepDone}</span>
@@ -347,7 +347,7 @@ export default async function DashboardPage() {
       {daysToSeason <= 35 && (
         <Link
           href="/app/create?mode=seasonal"
-          className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-rose/40 bg-blush/60 px-5 py-3 font-bold text-plum transition hover:border-rose active:scale-[0.99]"
+          className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-rose/40 bg-blush/60 px-5 py-3 font-bold text-ink transition hover:border-rose active:scale-[0.99]"
         >
           <span>
             {vi
