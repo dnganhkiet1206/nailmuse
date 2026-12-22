@@ -75,9 +75,8 @@ export default function ComparisonPage({ comparison }: { comparison: Comparison 
         </table>
       </div>
       <p className="mt-4 text-xs text-muted">
-        {comparison.name} pricing is its public US list pricing as listed in
-        late 2026; check their site for current figures. Polisha AI is not
-        affiliated with {comparison.name}.
+        {comparison.sourceNote ??
+          `${comparison.name} pricing is its public US list pricing as listed in late 2026; check their site for current figures. Polisha AI is not affiliated with ${comparison.name}.`}
       </p>
 
       <div className="card mt-8 p-6">
@@ -89,10 +88,12 @@ export default function ComparisonPage({ comparison }: { comparison: Comparison 
               <span className="font-semibold">{formatMoney(line.monthly)}/mo</span>
             </li>
           ))}
-          <li className="flex items-baseline justify-between gap-4 border-t border-line pt-2">
-            <span className="font-semibold">Total</span>
-            <span className="font-semibold">{formatMoney(comparisonTotal(comparison))}/mo</span>
-          </li>
+          {comparison.costMode !== "alternative" && (
+            <li className="flex items-baseline justify-between gap-4 border-t border-line pt-2">
+              <span className="font-semibold">Total</span>
+              <span className="font-semibold">{formatMoney(comparisonTotal(comparison))}/mo</span>
+            </li>
+          )}
         </ul>
         <p className="mt-3 text-sm text-muted">{comparison.costNote}</p>
       </div>

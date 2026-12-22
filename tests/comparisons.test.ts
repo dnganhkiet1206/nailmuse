@@ -9,9 +9,9 @@ import {
 } from "../src/lib/comparisons.ts";
 import { PLANS } from "../src/lib/plans.ts";
 
-test("three competitor pages with unique slugs and search-intent titles", () => {
-  assert.equal(COMPARISONS.length, 3);
-  assert.equal(new Set(COMPARISONS.map((c) => c.slug)).size, 3);
+test("five competitor pages with unique slugs and search-intent titles", () => {
+  assert.equal(COMPARISONS.length, 5);
+  assert.equal(new Set(COMPARISONS.map((c) => c.slug)).size, 5);
   for (const comparison of COMPARISONS) {
     assert.ok(comparison.slug.startsWith("polisha-vs-"), comparison.slug);
     assert.ok(comparison.title.includes(comparison.name), comparison.title);
@@ -60,4 +60,27 @@ test("comparison copy never promises prepaid money from salon clients", () => {
     // Positioning stays alongside, never a forced migration.
     assert.ok(/alongside|next to|keep/i.test(text), comparison.slug);
   }
+});
+
+test("Benadep and GoStarTop pages quote checked prices with source and date", () => {
+  const benadep = getComparison("polisha-vs-benadep")!;
+  const benadepText = JSON.stringify(benadep);
+  assert.ok(benadepText.includes("$39/month or $390/year"), "AI Marketing price");
+  assert.ok(benadepText.includes("$199/month"), "BenaPro price");
+  assert.ok(benadep.sourceNote?.includes("workspace.benadep.com/ai-marketing-suite"));
+  assert.ok(benadep.sourceNote?.includes("December 22, 2026"));
+  // Either/or pricing must never be totalled into a fake stack.
+  assert.equal(benadep.costMode, "alternative");
+  assert.ok(benadep.costNote.includes("not a stack"));
+  assert.ok(benadepText.includes("0%"), "0% commission positioning");
+
+  const gostartop = getComparison("polisha-vs-gostartop")!;
+  const gostartopText = JSON.stringify(gostartop);
+  assert.ok(gostartopText.includes("Free up to 3 Pages"));
+  assert.ok(gostartopText.includes("Unlimited $10/month"));
+  assert.ok(gostartop.sourceNote?.includes("inbox.gostartop.com"));
+  assert.ok(gostartop.sourceNote?.includes("December 22, 2026"));
+  // Honest credit: the page admits the free plan beats Polisha on inbox price.
+  assert.ok(/free plan/i.test(gostartopText));
+  assert.equal(comparisonTotal(gostartop), 10 + POLISHA_PRICE);
 });

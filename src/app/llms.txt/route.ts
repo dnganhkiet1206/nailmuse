@@ -22,6 +22,8 @@ export function GET() {
 - [Polisha vs GlossGenius](${base}/polisha-vs-glossgenius)
 - [Polisha vs Fresha](${base}/polisha-vs-fresha)
 - [Polisha vs Vagaro](${base}/polisha-vs-vagaro)
+- [Polisha vs Benadep](${base}/polisha-vs-benadep)
+- [Polisha vs GoStarTop](${base}/polisha-vs-gostartop)
 - [Free tools](${base}/free-tools)
 - [Free nail caption generator](${base}/free-nail-caption-generator)
 - [Free Google review reply generator](${base}/free-google-review-reply-generator)

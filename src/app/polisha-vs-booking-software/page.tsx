@@ -69,6 +69,14 @@ export default function Page() {
         <Link href="/polisha-vs-vagaro" className="font-semibold text-rose-dark hover:underline">
           Polisha vs Vagaro
         </Link>
+        . Comparing Vietnamese-focused tools instead?{" "}
+        <Link href="/polisha-vs-benadep" className="font-semibold text-rose-dark hover:underline">
+          Polisha vs Benadep
+        </Link>{" "}
+        ·{" "}
+        <Link href="/polisha-vs-gostartop" className="font-semibold text-rose-dark hover:underline">
+          Polisha vs GoStarTop
+        </Link>
         .
       </p>
       <div className="card mt-8 p-6">
