@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { deleteConnectedAccount, deletePublishMedia, getConnectedAccountSecret, listPublishJobs } from "@/lib/db";
+import { deleteConnectedAccount, deletePublishMedia, getConnectedAccountSecret, listAccountIdsSharingToken, listPublishJobs } from "@/lib/db";
 import { decryptToken, revokeProviderToken } from "@/lib/publishing";
 
 type Params = { params: Promise<{ id: string }> };
@@ -20,9 +20,12 @@ export async function DELETE(_req: Request, ctx: Params) {
   } catch {
     // Token may be undecryptable after key rotation; local delete proceeds.
   }
+  // FB Page+IG and Google locations share one token: revoking it kills
+  // every sibling, so remove them all instead of leaving dead "connected" rows.
+  const siblings = listAccountIdsSharingToken(user.id, id);
   for (const job of listPublishJobs(user.id, 200)) {
-    if (job.accountId === id && job.mediaId) deletePublishMedia(job.mediaId);
+    if (siblings.includes(job.accountId) && job.mediaId) deletePublishMedia(job.mediaId);
   }
-  deleteConnectedAccount(user.id, id);
+  for (const siblingId of siblings) deleteConnectedAccount(user.id, siblingId);
   return NextResponse.json({ ok: true });
 }

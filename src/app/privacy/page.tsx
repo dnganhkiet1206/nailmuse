@@ -47,9 +47,14 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          Polisha AI does not ask for and does not intend to store your clients’
-          personal information, payment card details or government IDs. Please
-          don’t enter client data into captions, notes or your salon profile.
+          If you use rebook reminders, Polisha AI stores the client names,
+          phone numbers and last-visit dates you enter or import, only to
+          prepare reminder messages for you. We never message your clients
+          ourselves. We do not store payment card details or government IDs.
+          If you connect Facebook, Instagram or Google for direct publishing,
+          we store an encrypted access token, the connected account name, your
+          scheduled posts and any photo you upload for a post, until you
+          disconnect or delete your account.
         </p>
       </section>
 

@@ -14,7 +14,7 @@ type Params = { params: Promise<{ provider: string }> };
 
 export async function GET(_req: Request, ctx: Params) {
   const user = await getCurrentUser();
-  const settings = `${siteUrl()}/app/settings#publishing`;
+  const settings = `${siteUrl()}/app/settings`;
   if (!user) return NextResponse.redirect(`${siteUrl()}/login`);
   const raw = (await ctx.params).provider;
   const provider: PublishProvider | null =

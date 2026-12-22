@@ -14,9 +14,11 @@ export default function TermsPage() {
         <p>
           Polisha AI is a web app that helps nail salons draft social media posts
           and marketing messages (SMS, email, Instagram DM) based on information
-          you provide. Polisha AI is a writing assistant — it does not publish
-          posts, send messages, take bookings or process client payments on
-          your behalf.
+          you provide. If you connect your Facebook, Instagram or Google
+          account and grant permission, Polisha AI can publish posts you
+          approved (or, only if you turn it on, post automatically). It does
+          not send client messages, take bookings or process client payments
+          on your behalf. You can disconnect a channel at any time.
         </p>
         <p>
           By creating an account or using the demo workspace you agree to these

@@ -12,8 +12,31 @@ function page(title: string, body: string): Response {
   );
 }
 
-/** One-tap email confirmation: signed, expiring, single-effect. */
+/** Email confirmation: GET only shows a confirm page (mail scanners
+ * prefetch links); the POST button performs approve/cancel. */
 export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const jobId = Number(url.searchParams.get("job"));
+  const action = url.searchParams.get("action") ?? "";
+  const exp = url.searchParams.get("exp") ?? "";
+  const sig = url.searchParams.get("sig") ?? "";
+  if (!Number.isInteger(jobId) || jobId <= 0 || !verifyConfirmSignature(jobId, action, exp, sig)) {
+    return page("Link không còn hiệu lực", "Link xác nhận đã hết hạn hoặc không đúng. Bài chưa được đăng. / This confirmation link expired. Nothing was posted.");
+  }
+  const label = action === "cancel" ? "Huỷ bài này / Cancel this post" : "Duyệt đăng bài này / Approve this post";
+  return new Response(
+    `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+     <body style="font-family:system-ui;background:#160d12;color:#faf6ef;display:grid;place-items:center;min-height:100dvh;margin:0;padding:24px">
+     <main style="max-width:420px;text-align:center"><h1 style="font-size:28px">Xác nhận / Confirm</h1>
+     <p style="color:#c9b8ad;line-height:1.6">Bấm nút dưới để ${action === "cancel" ? "huỷ bài, bài sẽ không được đăng" : "duyệt đăng bài theo giờ đã hẹn"}. / Tap below to ${action === "cancel" ? "cancel — it will not be posted" : "approve posting at the scheduled time"}.</p>
+     <form method="post" action="/api/publish/confirm?job=${jobId}&action=${action}&exp=${exp}&sig=${sig}">
+     <button type="submit" style="background:#c9a45c;color:#160d12;border:0;border-radius:999px;padding:14px 28px;font-size:16px;font-weight:600;cursor:pointer">${label}</button></form>
+     </main></body></html>`,
+    { headers: { "Content-Type": "text/html; charset=utf-8" } },
+  );
+}
+
+export async function POST(req: Request) {
   const url = new URL(req.url);
   const jobId = Number(url.searchParams.get("job"));
   const action = url.searchParams.get("action") ?? "";

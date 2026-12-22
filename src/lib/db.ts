@@ -186,6 +186,12 @@ function openDb(): DatabaseSync {
   if (ruleColumns.length && !ruleColumns.some((col) => col.name === "confirm_lead_hours")) {
     db.exec("ALTER TABLE automation_rules ADD COLUMN confirm_lead_hours INTEGER NOT NULL DEFAULT 2;");
   }
+  if (ruleColumns.length && !ruleColumns.some((col) => col.name === "time_zone")) {
+    db.exec("ALTER TABLE automation_rules ADD COLUMN time_zone TEXT NOT NULL DEFAULT '';");
+  }
+  if (ruleColumns.length && !ruleColumns.some((col) => col.name === "consent_at")) {
+    db.exec("ALTER TABLE automation_rules ADD COLUMN consent_at TEXT NOT NULL DEFAULT '';");
+  }
   // Lightweight in-place migration for databases created by earlier builds.
   const userColumns = db.prepare("PRAGMA table_info(users)").all() as Row[];
   if (!userColumns.some((col) => col.name === "is_guest")) {
@@ -1224,6 +1230,15 @@ export function deleteConnectedAccount(userId: number, accountId: number): boole
   return Number(info.changes) > 0;
 }
 
+/** Accounts sharing one provider token (FB Page+IG, Google locations). */
+export function listAccountIdsSharingToken(userId: number, accountId: number): number[] {
+  const rows = getDb().prepare(
+    `SELECT id FROM connected_accounts WHERE user_id=? AND token_encrypted =
+       (SELECT token_encrypted FROM connected_accounts WHERE user_id=? AND id=?)`,
+  ).all(userId, userId, accountId) as Row[];
+  return rows.map((r) => Number(r.id));
+}
+
 function mapPublishJob(row: Row): PublishJob {
   return {
     id: Number(row.id),
@@ -1369,18 +1384,21 @@ export function reclaimStuckPublishJobs(cutoffIso: string): number {
 }
 
 
-export interface AutomationRule { enabled: boolean; autoApprove: boolean; hour: number; confirmLeadHours: number }
+export interface AutomationRule { enabled: boolean; autoApprove: boolean; hour: number; confirmLeadHours: number; timeZone: string; consentAt: string }
 export function getAutomationRule(userId: number): AutomationRule {
   const row = getDb().prepare("SELECT * FROM automation_rules WHERE user_id = ?").get(userId) as Row | undefined;
-  if (!row) return { enabled: false, autoApprove: false, hour: 10, confirmLeadHours: 2 };
-  return { enabled: Number(row.enabled) === 1, autoApprove: Number(row.auto_approve) === 1, hour: Number(row.hour), confirmLeadHours: Number(row.confirm_lead_hours ?? 2) };
+  if (!row) return { enabled: false, autoApprove: false, hour: 10, confirmLeadHours: 2, timeZone: "", consentAt: "" };
+  return { enabled: Number(row.enabled) === 1, autoApprove: Number(row.auto_approve) === 1, hour: Number(row.hour), confirmLeadHours: Number(row.confirm_lead_hours ?? 2), timeZone: String(row.time_zone ?? ""), consentAt: String(row.consent_at ?? "") };
 }
 export function setAutomationRule(userId: number, rule: AutomationRule): AutomationRule {
-  const lead = Math.min(72, Math.max(0, Math.floor(rule.confirmLeadHours ?? 2)));
-  const hour = Math.min(23, Math.max(0, Math.floor(rule.hour) || 10));
-  getDb().prepare(`INSERT INTO automation_rules (user_id, enabled, auto_approve, hour, confirm_lead_hours, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET enabled=excluded.enabled, auto_approve=excluded.auto_approve, hour=excluded.hour, confirm_lead_hours=excluded.confirm_lead_hours, updated_at=excluded.updated_at`)
-    .run(userId, rule.enabled ? 1 : 0, rule.autoApprove ? 1 : 0, hour, lead, new Date().toISOString());
+  const leadRaw = Number(rule.confirmLeadHours);
+  const lead = Number.isFinite(leadRaw) ? Math.min(72, Math.max(0, Math.floor(leadRaw))) : 2;
+  const hourRaw = Number(rule.hour);
+  const hour = Number.isFinite(hourRaw) ? Math.min(23, Math.max(0, Math.floor(hourRaw))) : 10;
+  const tz = /^[A-Za-z_]+\/[A-Za-z_+-]+$/.test(rule.timeZone ?? "") ? rule.timeZone : "";
+  getDb().prepare(`INSERT INTO automation_rules (user_id, enabled, auto_approve, hour, confirm_lead_hours, time_zone, consent_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET enabled=excluded.enabled, auto_approve=excluded.auto_approve, hour=excluded.hour, confirm_lead_hours=excluded.confirm_lead_hours, time_zone=excluded.time_zone, consent_at=CASE WHEN excluded.consent_at != '' THEN excluded.consent_at ELSE automation_rules.consent_at END, updated_at=excluded.updated_at`)
+    .run(userId, rule.enabled ? 1 : 0, rule.autoApprove ? 1 : 0, hour, lead, tz, rule.consentAt ?? "", new Date().toISOString());
   return getAutomationRule(userId);
 }
 export function approveAllPendingJobs(userId: number): number {
