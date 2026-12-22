@@ -3,6 +3,7 @@ import FreeCaptionTool from "@/components/FreeCaptionTool";
 import WaitlistForm from "@/components/WaitlistForm";
 import MoreFreeTools from "@/components/MoreFreeTools";
 import ShareButton from "@/components/ShareButton";
+import FreeToolHonestyNote from "@/components/FreeToolHonestyNote";
 
 export const metadata: Metadata = {
   title: "Free Nail Salon Caption Generator",
@@ -22,6 +23,7 @@ export default function Page() {
         Pick your goal, add your salon and city, copy a caption that sounds like a
         real salon — not a robot. Built for busy owners who post between clients.
       </p>
+      <FreeToolHonestyNote />
       <div className="mt-8">
         <FreeCaptionTool />
       </div>

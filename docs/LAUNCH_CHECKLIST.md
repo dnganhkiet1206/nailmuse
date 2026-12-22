@@ -60,8 +60,10 @@ AI để test model thật trong bản clone này; xem `CURRENT_STATUS.md`).
 
 ## 5. Pháp lý & tin cậy
 
-- [ ] Điền tên doanh nghiệp + email liên hệ thật vào `/privacy`, `/terms`
-      (bỏ mọi placeholder), nhờ luật sư rà soát trước khi thu tiền thật.
+- [ ] Điền `LEGAL_BUSINESS_NAME` / `LEGAL_CONTACT_EMAIL` /
+      `LEGAL_MAILING_ADDRESS` vào env deploy để `/privacy`, `/terms` hết
+      placeholder “sẽ cập nhật trước khi mở bán”, nhờ luật sư rà soát
+      trước khi thu tiền thật. Chi tiết: `docs/LEGAL_CHECKLIST.md`.
 - [ ] Trang chủ không hứa kết quả ("fully booked") như cam kết; giữ giọng
       "giúp viết nội dung", không hứa doanh thu.
 - [ ] Kiểm tra campaign SMS/Email có nhắc tuân thủ (opt-in, STOP,

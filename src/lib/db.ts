@@ -588,10 +588,10 @@ export function insertContentBatchWithUsage(
 export const CONTENT_PAGE_MAX = 5000;
 
 /**
- * Newest-first content, always bounded: an unbounded SELECT lets a heavy
- * account (or a script abusing generate) turn every page load and export
- * into a full-table scan + giant payload. Callers that need completeness
- * (export) pass an explicit high limit and check countContent for truncation.
+ * Newest-first content, always bounded per page: an unbounded SELECT lets a
+ * heavy account turn every page load into a full-table scan + giant payload.
+ * Callers that need completeness (data export) use listAllContent, which
+ * pages through every row internally instead of silently capping the result.
  */
 export function listContent(
   userId: number,
@@ -615,6 +615,30 @@ export function countContent(userId: number): number {
     .prepare("SELECT COUNT(*) AS n FROM content_items WHERE user_id = ?")
     .get(userId) as { n: number };
   return Number(row.n);
+}
+
+/** Internal page size for complete exports — a paging detail, never a cap. */
+export const EXPORT_PAGE_SIZE = 500;
+
+function clampPageSize(pageSize: number): number {
+  return Math.min(Math.max(Math.trunc(pageSize) || 1, 1), CONTENT_PAGE_MAX);
+}
+
+/**
+ * Every content row for the account, newest first, fetched page by page.
+ * There is no total cap: a data export must never silently drop rows.
+ */
+export function listAllContent(
+  userId: number,
+  pageSize: number = EXPORT_PAGE_SIZE,
+): ContentItem[] {
+  const size = clampPageSize(pageSize);
+  const all: ContentItem[] = [];
+  for (let offset = 0; ; offset += size) {
+    const page = listContent(userId, { limit: size, offset });
+    all.push(...page);
+    if (page.length < size) return all;
+  }
 }
 
 /** SQL aggregate so the dashboard never loads every row just to count. */
@@ -1008,13 +1032,49 @@ function mapClient(row: Row): Client {
   };
 }
 
-export function listClients(userId: number): Client[] {
+export const CLIENT_PAGE_MAX = 500;
+
+/**
+ * Clients ordered by next-due date, bounded per page (default 500) so page
+ * loads stay light. Callers that need every client (data export) use
+ * listAllClients; the per-page bound must never become a silent total cap.
+ */
+export function listClients(
+  userId: number,
+  options: { limit?: number; offset?: number } = {},
+): Client[] {
+  const limit = Math.min(
+    Math.max(Math.trunc(options.limit ?? CLIENT_PAGE_MAX), 1),
+    CLIENT_PAGE_MAX,
+  );
+  const offset = Math.max(Math.trunc(options.offset ?? 0), 0);
   const rows = getDb()
     .prepare(
-      "SELECT * FROM clients WHERE user_id = ? ORDER BY date(last_visit, '+' || cycle_days || ' days') ASC LIMIT 500",
+      "SELECT * FROM clients WHERE user_id = ? ORDER BY date(last_visit, '+' || cycle_days || ' days') ASC, id ASC LIMIT ? OFFSET ?",
     )
-    .all(userId) as Row[];
+    .all(userId, limit, offset) as Row[];
   return rows.map(mapClient);
+}
+
+export function countClients(userId: number): number {
+  const row = getDb()
+    .prepare("SELECT COUNT(*) AS n FROM clients WHERE user_id = ?")
+    .get(userId) as { n: number };
+  return Number(row.n);
+}
+
+/** Every client for the account, fetched page by page — no total cap. */
+export function listAllClients(
+  userId: number,
+  pageSize: number = EXPORT_PAGE_SIZE,
+): Client[] {
+  const size = Math.min(clampPageSize(pageSize), CLIENT_PAGE_MAX);
+  const all: Client[] = [];
+  for (let offset = 0; ; offset += size) {
+    const page = listClients(userId, { limit: size, offset });
+    all.push(...page);
+    if (page.length < size) return all;
+  }
 }
 
 export function createClient(
@@ -1122,17 +1182,56 @@ export function effectiveMonthlyLimit(userId: number, plan: string): number {
   return monthlyLimit(plan) + referralBonus(userId);
 }
 
-export function listWaitlist(limit = 500): { email: string; salonName: string; city: string; createdAt: string }[] {
+export type WaitlistEntry = {
+  email: string;
+  salonName: string;
+  city: string;
+  createdAt: string;
+};
+
+export const WAITLIST_PAGE_MAX = 2000;
+
+/** One bounded page of the waitlist, oldest first. See listAllWaitlist. */
+export function listWaitlist(limit = 500, offset = 0): WaitlistEntry[] {
   const db = getDb();
   const rows = db
-    .prepare("SELECT email, salon_name, city, created_at FROM waitlist ORDER BY id ASC LIMIT ?")
-    .all(Math.min(2000, Math.max(1, limit))) as Row[];
+    .prepare(
+      "SELECT email, salon_name, city, created_at FROM waitlist ORDER BY id ASC LIMIT ? OFFSET ?",
+    )
+    .all(
+      Math.min(WAITLIST_PAGE_MAX, Math.max(1, Math.trunc(limit) || 1)),
+      Math.max(0, Math.trunc(offset) || 0),
+    ) as Row[];
   return rows.map((r) => ({
     email: String(r.email),
     salonName: String(r.salon_name),
     city: String(r.city),
     createdAt: String(r.created_at),
   }));
+}
+
+export function countWaitlist(): number {
+  const row = getDb()
+    .prepare("SELECT COUNT(*) AS n FROM waitlist")
+    .get() as { n: number };
+  return Number(row.n);
+}
+
+/**
+ * The whole waitlist for the admin CSV export, fetched page by page.
+ * No total cap: inviting trial salons must not silently skip signups
+ * past an arbitrary limit.
+ */
+export function listAllWaitlist(
+  pageSize: number = EXPORT_PAGE_SIZE,
+): WaitlistEntry[] {
+  const size = Math.min(clampPageSize(pageSize), WAITLIST_PAGE_MAX);
+  const all: WaitlistEntry[] = [];
+  for (let offset = 0; ; offset += size) {
+    const page = listWaitlist(size, offset);
+    all.push(...page);
+    if (page.length < size) return all;
+  }
 }
 
 // ---------------------------------------------------------------------------

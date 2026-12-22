@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalShell from "@/components/LegalShell";
+import LegalIdentity from "@/components/LegalIdentity";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -176,8 +177,7 @@ export default function PrivacyPage() {
           If we make important changes we will update this page and the “Last
           updated” date; material changes will be communicated to account
           holders before they take effect. Questions or requests:{" "}
-          <strong>[your contact email]</strong> · [your business name and
-          mailing address].
+          <LegalIdentity />
         </p>
       </section>
     </LegalShell>

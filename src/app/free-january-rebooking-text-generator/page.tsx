@@ -3,6 +3,7 @@ import FreeJanuaryTool from "@/components/FreeJanuaryTool";
 import ShareButton from "@/components/ShareButton";
 import WaitlistForm from "@/components/WaitlistForm";
 import MoreFreeTools from "@/components/MoreFreeTools";
+import FreeToolHonestyNote from "@/components/FreeToolHonestyNote";
 
 export const metadata: Metadata = {
   title: "Free January Rebooking Text Generator for Nail Salons",
@@ -24,6 +25,7 @@ export default function Page() {
         invite quiet-weekday regulars — with two real times, not a blanket
         discount.
       </p>
+      <FreeToolHonestyNote />
       <div className="mt-8">
         <FreeJanuaryTool />
       </div>
