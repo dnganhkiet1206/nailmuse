@@ -40,7 +40,6 @@ export const CAMPAIGN_TYPES = [
   { value: "january_prebook", label: "Fill January (pre-book now)" },
   { value: "valentine_prebook", label: "Fill Valentine's week (pre-book)" },
   { value: "price_increase", label: "Announce a price update" },
-  { value: "no_show_policy", label: "No-show / deposit policy" },
   { value: "first_visit_followup", label: "First-visit follow-up" },
   { value: "membership_package", label: "Sell a package / membership" },
   { value: "tech_spotlight", label: "Introduce a new tech" },

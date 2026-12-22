@@ -57,7 +57,6 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   january_prebook: "first pick of January times for regulars",
   valentine_prebook: "first pick of Valentine's week times for regulars",
   price_increase: "a small menu update so we can keep the quality you love",
-  no_show_policy: "a friendly heads-up on our booking policy",
   first_visit_followup: "a thank-you for your first visit",
   membership_package: "a package that makes regular nail days easier",
   tech_spotlight: "a new face on our team we'd love you to meet",
@@ -680,22 +679,6 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the exact change and start date in the offer field (for example: 'gel fills move to $55 starting Feb 1') — vague price news worries clients more than clear news.",
       "Announce 3–4 weeks ahead and honor the old price for appointments already booked; that one promise prevents most pushback.",
       "Lead with gratitude and quality, never apologize at length or blame clients. Post it once, pin it, and train the front desk on one calm sentence.",
-    ],
-  },
-  no_show_policy: {
-    title: "No-show / deposit policy",
-    subject: "Our booking policy at {salon} (the friendly version)",
-    smsHeadline: "A friendly booking heads-up",
-    sms: "{salon}: {offer}. Life happens — just let us know early and we'll happily move your appointment. Book: {link}",
-    email:
-      "Hi there,\n\nWe love reserving chair time just for you at {salon}. To keep appointments fair for everyone: {offer}.\n\nLife happens — if you need to move your appointment, tell us as early as you can and we'll do our best to find you a new time.\n\nThank you for understanding and for supporting our small team.\n\nWarmly,\n{salon}",
-    dmHeadline: "A friendly booking heads-up",
-    dm: "Hi! Friendly heads-up from {salon}: {offer}. Need to move an appointment? Message us early and we'll happily help you reschedule.",
-    cta: "Book with confidence",
-    tips: [
-      "Write the exact policy in the offer field (for example: 'appointments cancelled under 24 hours may be charged 50%') — only state a fee or deposit you actually enforce.",
-      "Send it before you enforce it, and repeat it in booking confirmations. A policy clients heard about feels fair; a surprise fee feels like a trap.",
-      "Keep one grace exception for real emergencies and say so — regulars forgive a policy, not rigidity.",
     ],
   },
   first_visit_followup: {
