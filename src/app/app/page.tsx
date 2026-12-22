@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import CopyButton from "@/components/CopyButton";
+import MoneyReport from "@/components/MoneyReport";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -8,7 +9,7 @@ import {
 } from "@/components/icons";
 import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
-import { countContentByKind, getProfile, getUsage, listClients, listContent, effectiveMonthlyLimit } from "@/lib/db";
+import { countContentByKind, getProfile, getUsage, listClients, listContent, effectiveMonthlyLimit, moneyReport } from "@/lib/db";
 import { todayIso } from "@/lib/dates";
 import { captionWithTags, contentToText } from "@/lib/format";
 import { monthKey, planName } from "@/lib/plans";
@@ -174,6 +175,8 @@ export default async function DashboardPage() {
           <ArrowRightIcon className="h-4 w-4" />
         </Link>
       </section>
+
+      <MoneyReport week={moneyReport(user.id, 7)} month={moneyReport(user.id, 30)} />
 
       {nextStep && (
         <section
