@@ -41,6 +41,28 @@ Hướng Kiệt chốt 21/12/2026: thay vì chủ tiệm copy bài rồi tự đ
   fetch qua URL công khai có chữ ký HMAC hết hạn 2 giờ, xoá ngay sau khi
   đăng thành công, tự dọn sau 7 ngày nếu không dùng.
 - Tài khoản demo/guest không kết nối được tài khoản thật.
+- **Tự sinh lịch tuần mới**: khi chủ tiệm đã bật tự động hoá + đồng ý cấp
+  quyền (`consentAt`) + còn kênh đã chọn đang kết nối, cron publish gọi thêm
+  bước sinh tuần (`src/lib/autoWeekly.ts`, dùng chung `generateCalendar`):
+  mỗi 7 ngày một đợt 7 bài bắt đầu từ ngày mai theo múi giờ tiệm, claim
+  nguyên tử theo tuần nên cron chạy mỗi phút cũng không sinh/xếp trùng.
+  Tôn trọng quota gói như sinh tay (cùng bộ đếm usage, hết lượt thì trạng
+  thái `quota_reached` hiện trong Settings, không sinh). Bài sinh ra vào
+  hàng đợi `pending_approval` + email tóm tắt, rồi email xác nhận trước giờ
+  đăng như thường lệ; chỉ khi chủ bật riêng "tự đăng không cần hỏi"
+  (`autoApprove`) bài mới vào thẳng `approved`.
+- **Chọn kênh/Page/chi nhánh**: Settings → Tự động hoá có checkbox từng kênh
+  đã kết nối (Page Facebook, Instagram, từng địa điểm Google) làm kênh mặc
+  định (`default_account_ids`, rỗng = tất cả kênh đã kết nối). Lựa chọn lưu
+  trên server, dùng cho cả tuần tự sinh lẫn nút "Xếp lịch cả tuần" (nút này
+  gửi kèm `accountIds` hiện chọn, server kiểm tra kênh thuộc đúng chủ tiệm).
+- **Instagram tự xếp khi có ảnh**: ảnh chủ tiệm tải vào thư viện media
+  (Settings → Tự động hoá → "Thêm ảnh cho Instagram", hoặc ảnh tải trong
+  dialog đăng chưa dùng) được gắn tự động, mỗi bài một ảnh, hạn ảnh kéo dài
+  qua giờ đăng. Thiếu ảnh thì Instagram bị bỏ qua và số bài bỏ qua hiện rõ
+  trong Settings + email tóm tắt tuần + kết quả xếp lịch — không lỗi lặng.
+  Nếu chỉ chọn Instagram mà thư viện trống, hệ thống chờ ảnh
+  (`instagram_needs_photo`) thay vì tốn lượt sinh bài.
 
 ## Biến môi trường cần khi deploy
 
