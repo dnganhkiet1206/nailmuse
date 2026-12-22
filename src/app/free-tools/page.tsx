@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import FreeToolHonestyNote from "@/components/FreeToolHonestyNote";
 
 export const metadata: Metadata = {
   title: "Free Tools for Nail Salon Owners",
@@ -13,41 +14,49 @@ export const metadata: Metadata = {
 const TOOLS = [
   {
     href: "/free-nail-caption-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Caption generator",
     body: "Fill chairs, showcase sets, remind rebooks — copy-ready captions in seconds.",
   },
   {
     href: "/free-google-review-reply-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Google review replies",
     body: "Calm, professional answers for 1–5 star reviews that protect your name.",
   },
   {
     href: "/free-google-business-profile-post-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Google Business Profile posts",
     body: "Weekly Google Maps posts that fill weekday chairs and welcome new clients.",
   },
   {
     href: "/free-january-rebooking-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "January rebooking texts",
     body: "Fill slow January chairs: texts for December clients, overdue regulars and quiet-weekday regulars.",
   },
   {
     href: "/free-valentine-nail-booking-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Valentine's booking texts",
     body: "Fill Valentine's week: first-pick texts for regulars, Galentine's friend bookings and treat-yourself sets.",
   },
   {
     href: "/free-win-back-client-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Win-back client texts",
     body: "Bring lapsed clients back: warm texts matched to how long she has been away, no blanket discount.",
   },
   {
     href: "/free-cancellation-waitlist-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Cancellation & waitlist texts",
     body: "Fill a cancelled chair fast: waitlist texts for the slot that just opened and the last call.",
   },
   {
     href: "/empty-chair-calculator",
+    kind: "Calculator · Máy tính",
     title: "Empty chair calculator",
     body: "See what slow days really cost your salon every month.",
   },
@@ -63,11 +72,13 @@ export default function Page() {
         salon friend, and when you want the whole week written for you, start a
         14-day free trial.
       </p>
+      <FreeToolHonestyNote />
       <div className="mt-8 grid gap-4">
         {TOOLS.map((tool) => (
           <Link key={tool.href} href={tool.href}
             className="card block p-6 transition hover:border-rose active:scale-[0.99]">
-            <h2 className="font-display text-2xl font-semibold">{tool.title}</h2>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">{tool.kind}</p>
+            <h2 className="mt-1 font-display text-2xl font-semibold">{tool.title}</h2>
             <p className="mt-1 text-sm text-muted">{tool.body}</p>
             <p className="mt-3 text-sm font-bold text-rose-dark">Open free tool →</p>
           </Link>

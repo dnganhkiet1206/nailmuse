@@ -3,6 +3,7 @@ import EmptyChairCalculator from "@/components/EmptyChairCalculator";
 import WaitlistForm from "@/components/WaitlistForm";
 import MoreFreeTools from "@/components/MoreFreeTools";
 import ShareButton from "@/components/ShareButton";
+import FreeToolHonestyNote from "@/components/FreeToolHonestyNote";
 
 export const metadata: Metadata = {
   title: "Empty Chair Cost Calculator for Nail Salons",
@@ -22,6 +23,7 @@ export default function Page() {
         Slow Mondays and Tuesdays quietly eat more profit than rent. Put your real
         numbers in — most owners are shocked.
       </p>
+      <FreeToolHonestyNote variant="calculator" />
       <div className="mt-8">
         <EmptyChairCalculator />
       </div>

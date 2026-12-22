@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalShell from "@/components/LegalShell";
+import LegalIdentity from "@/components/LegalIdentity";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -141,8 +142,7 @@ export default function TermsPage() {
         <p>
           We may update these Terms as the product changes; the “Last updated”
           date will change and important updates will be communicated to account
-          holders. Questions about these Terms: <strong>[your contact email]</strong>{" "}
-          · [your business name and mailing address].
+          holders. Questions about these Terms: <LegalIdentity />
         </p>
       </section>
     </LegalShell>

@@ -1,10 +1,15 @@
 import { NextResponse } from "next/server";
 import { adminTokenMatches } from "@/lib/adminAuth";
-import { listWaitlist } from "@/lib/db";
+import { buildWaitlistCsv } from "@/lib/csv";
+import { countWaitlist, listAllWaitlist } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-/** Waitlist export for inviting trial salons in order. Token required. */
+/**
+ * Waitlist export for inviting trial salons in order. Token required.
+ * Exports every signup (paged internally, no total cap) and reports the
+ * row count in headers so a partial file can never pass unnoticed.
+ */
 export function GET(req: Request) {
   if (!adminTokenMatches(req.headers.get("x-health-token"))) {
     return NextResponse.json(
@@ -12,20 +17,17 @@ export function GET(req: Request) {
       { status: 404, headers: { "Cache-Control": "no-store" } },
     );
   }
-  const rows = listWaitlist();
-  const csv = [
-    "email,salon_name,city,created_at",
-    ...rows.map((r) =>
-      [r.email, r.salonName, r.city, r.createdAt]
-        .map((v) => `"${v.replace(/"/g, '""')}"`)
-        .join(","),
-    ),
-  ].join("\n");
-  return new NextResponse(csv, {
+  const rows = listAllWaitlist();
+  const total = countWaitlist();
+  const truncated = rows.length !== total;
+  return new NextResponse(buildWaitlistCsv(rows), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": 'attachment; filename="polisha-waitlist.csv"',
       "Cache-Control": "no-store",
+      "X-Polisha-Waitlist-Total": String(total),
+      "X-Polisha-Waitlist-Rows": String(rows.length),
+      "X-Polisha-Truncated": String(truncated),
     },
   });
 }

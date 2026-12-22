@@ -3,6 +3,7 @@ import FreeWinBackTool from "@/components/FreeWinBackTool";
 import ShareButton from "@/components/ShareButton";
 import WaitlistForm from "@/components/WaitlistForm";
 import MoreFreeTools from "@/components/MoreFreeTools";
+import FreeToolHonestyNote from "@/components/FreeToolHonestyNote";
 
 export const metadata: Metadata = {
   title: "Free Win-Back Client Text Generator for Nail Salons",
@@ -24,6 +25,7 @@ export default function Page() {
         she has been away, add two real open times, and copy a warm text that
         brings her back without discounting your whole menu.
       </p>
+      <FreeToolHonestyNote />
       <div className="mt-8">
         <FreeWinBackTool />
       </div>

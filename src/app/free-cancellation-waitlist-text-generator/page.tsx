@@ -3,6 +3,7 @@ import FreeCancellationTool from "@/components/FreeCancellationTool";
 import ShareButton from "@/components/ShareButton";
 import WaitlistForm from "@/components/WaitlistForm";
 import MoreFreeTools from "@/components/MoreFreeTools";
+import FreeToolHonestyNote from "@/components/FreeToolHonestyNote";
 
 export const metadata: Metadata = {
   title: "Free Cancellation & Waitlist Text Generator for Nail Salons",
@@ -23,6 +24,7 @@ export default function Page() {
         you are in, name the one opening, and copy a text that fills it from
         your waitlist — regulars first, never a blast to your whole list.
       </p>
+      <FreeToolHonestyNote />
       <div className="mt-8">
         <FreeCancellationTool />
       </div>
