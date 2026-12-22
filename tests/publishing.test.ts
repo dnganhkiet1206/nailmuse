@@ -275,3 +275,16 @@ test("instagram waits for container FINISHED and surfaces ERROR", async () => {
     /could not process/,
   );
 });
+
+const { signConfirmLink, verifyConfirmSignature } = await import("../src/lib/publishing.ts");
+
+test("email confirm link: valid, tampered, expired, wrong action", () => {
+  const url = new URL(signConfirmLink(42, "approve", "https://example.com"));
+  const exp = url.searchParams.get("exp")!;
+  const sig = url.searchParams.get("sig")!;
+  assert.equal(verifyConfirmSignature(42, "approve", exp, sig), true);
+  assert.equal(verifyConfirmSignature(42, "cancel", exp, sig), false);
+  assert.equal(verifyConfirmSignature(43, "approve", exp, sig), false);
+  assert.equal(verifyConfirmSignature(42, "approve", exp, sig + "x"), false);
+  assert.equal(verifyConfirmSignature(42, "approve", String(Date.now() - 1000), sig), false);
+});

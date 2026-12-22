@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale } from "./LocaleProvider";
 import { getPublishingDictionary } from "@/lib/messages/publishing";
 import type { ConnectedAccount, PublishJob } from "@/lib/publishing";
@@ -34,6 +34,30 @@ export default function PublishingPanel({
   const t = getPublishingDictionary(locale);
   const [state, setState] = useState<PublishState>(initialState);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [rule, setRule] = useState({ enabled: false, autoApprove: false, hour: 10, confirmLeadHours: 2 });
+  const [autoMsg, setAutoMsg] = useState("");
+  const vi = locale === "vi";
+  useEffect(() => {
+    fetch("/api/publish/automation").then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d?.rule) setRule(d.rule); }).catch(() => undefined);
+  }, []);
+  async function saveRule(next: typeof rule) {
+    setRule(next);
+    await fetch("/api/publish/automation", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
+  }
+  async function autoAction(action: string) {
+    setBusyId(-1); setAutoMsg("");
+    try {
+      const res = await fetch("/api/publish/automation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+      const d = await res.json().catch(() => null);
+      setAutoMsg(res.ok
+        ? (action === "approve_all"
+            ? (vi ? `Đã duyệt ${d.approved} bài.` : `Approved ${d.approved} posts.`)
+            : (vi ? `Đã xếp ${d.queued} bài${d.autoApproved ? " và tự duyệt theo quy tắc" : ", chờ bạn duyệt một lần"}.` : `Queued ${d.queued} posts${d.autoApproved ? ", auto-approved by your rule" : ", waiting for one approval"}.`))
+        : (d?.message || (vi ? "Chưa làm được, thử lại nhé." : "Could not do that yet.")));
+      await load();
+    } finally { setBusyId(null); }
+  }
 
   async function load() {
     try {
@@ -129,6 +153,34 @@ export default function PublishingPanel({
             </li>
           ))}
         </ul>
+      )}
+
+      {!isDemo && (
+        <div className="rounded-2xl border border-gold/40 bg-cream p-4">
+          <h3 className="font-semibold">{vi ? "Tự động hoá" : "Automation"}</h3>
+          <p className="mt-1 text-sm text-muted">
+            {vi
+              ? "Bật một lần: AI xếp lịch đăng cả tuần theo kênh đã kết nối. Bài nào cũng xem/huỷ được trước giờ đăng, tắt tự động một chạm."
+              : "Turn on once: AI queues the whole week on your connected channels. Every post can be reviewed or cancelled before it goes out; turn automation off in one tap."}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className={rule.enabled ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
+              onClick={() => void saveRule({ ...rule, enabled: !rule.enabled })}>
+              {rule.enabled ? (vi ? "Tự động: BẬT — chạm để tắt" : "Automation: ON — tap to turn off") : (vi ? "Bật tự động" : "Turn automation on")}
+            </button>
+            <button type="button" disabled={!rule.enabled} className={rule.autoApprove ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
+              onClick={() => void saveRule({ ...rule, autoApprove: !rule.autoApprove })}>
+              {vi ? "Cho phép tự đăng không cần hỏi" : "Allow auto-posting without asking"}
+            </button>
+            <button type="button" disabled={busyId === -1} className="btn-primary btn-sm" onClick={() => void autoAction("queue_week")}>
+              {vi ? "Xếp lịch cả tuần (1 chạm)" : "Queue my week (1 tap)"}
+            </button>
+            <button type="button" disabled={busyId === -1} className="btn-secondary btn-sm" onClick={() => void autoAction("approve_all")}>
+              {vi ? "Duyệt tất cả" : "Approve all"}
+            </button>
+          </div>
+          {autoMsg && <p role="status" className="mt-2 text-sm text-gold">{autoMsg}</p>}
+        </div>
       )}
 
       <div>

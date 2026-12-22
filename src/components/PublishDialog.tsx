@@ -41,7 +41,10 @@ export default function PublishDialog({
         if (cancelled || !data) return;
         const list = (data.accounts ?? []) as ConnectedAccount[];
         setAccounts(list);
-        if (list.length) setAccountId(list[0].id);
+        if (list.length) {
+          const saved = Number(localStorage.getItem("polisha-publish-account"));
+          setAccountId(list.some((a) => a.id === saved) ? saved : list[0].id);
+        }
       })
       .catch(() => {
         if (!cancelled) setAccounts([]);
@@ -54,6 +57,7 @@ export default function PublishDialog({
   const selected = accounts?.find((a) => a.id === accountId);
 
   async function submit() {
+    if (accountId) localStorage.setItem("polisha-publish-account", String(accountId));
     if (!accountId || busy) return;
     setBusy(true);
     setError("");
