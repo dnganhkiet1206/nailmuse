@@ -84,6 +84,21 @@ const en = {
     booked: "Booked ✓",
     remove: "Remove",
   },
+  segments: {
+    aria: "Client segments",
+    channelAria: "Consent channel",
+    sms: "SMS",
+    email: "Email",
+    all: "All clients",
+    newConsent: "Newly consented",
+    dueSoon: "Due soon",
+    winBack: "Overdue — win back",
+    noConsent: "No consent yet",
+    hint: "Marketing segments only include clients who confirmed consent on the selected channel and were not reminded in the last 7 days.",
+    noConsentHint:
+      "Invite these clients with the join QR or counter card above. Do not send marketing until they confirm consent — clients who opted out are not shown here.",
+    empty: "No clients in this segment right now.",
+  },
   footer:
     "Only text clients who agreed to hear from your salon. Client details stay in your account and are included in your data export.",
   errors: {
@@ -172,6 +187,21 @@ const vi: RebookDictionary = {
     markReminded: "Đánh dấu đã nhắc",
     booked: "Đã đặt lịch ✓",
     remove: "Xoá",
+  },
+  segments: {
+    aria: "Nhóm khách",
+    channelAria: "Kênh đồng ý",
+    sms: "SMS",
+    email: "Email",
+    all: "Tất cả khách",
+    newConsent: "Mới đồng ý",
+    dueSoon: "Sắp đến kỳ",
+    winBack: "Quá kỳ — kéo lại",
+    noConsent: "Chưa đồng ý marketing",
+    hint: "Nhóm marketing chỉ gồm khách đã xác nhận đồng ý ở kênh đã chọn và chưa được nhắc trong 7 ngày qua.",
+    noConsentHint:
+      "Mời nhóm này bằng mã QR / thẻ quầy ở trên. Chưa gửi marketing khi họ chưa xác nhận đồng ý — khách đã từ chối (opt-out) không hiện ở đây.",
+    empty: "Hiện chưa có khách nào trong nhóm này.",
   },
   footer:
     "Chỉ nhắn cho khách đã đồng ý nhận tin từ tiệm. Thông tin khách nằm trong tài khoản của bạn và có trong file xuất dữ liệu.",

@@ -18,6 +18,8 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/polisha-vs-glossgenius", priority: 0.9, changeFrequency: "monthly" },
   { path: "/polisha-vs-fresha", priority: 0.9, changeFrequency: "monthly" },
   { path: "/polisha-vs-vagaro", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/polisha-vs-benadep", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/polisha-vs-gostartop", priority: 0.9, changeFrequency: "monthly" },
   { path: "/signup", priority: 0.8, changeFrequency: "monthly" },
   { path: "/privacy", priority: 0.2, changeFrequency: "yearly" },
   { path: "/terms", priority: 0.2, changeFrequency: "yearly" },
