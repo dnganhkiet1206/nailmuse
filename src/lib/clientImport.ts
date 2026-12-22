@@ -27,6 +27,35 @@ function normalizeDate(raw: string): string | null {
   return null;
 }
 
+
+/** RFC4180-style record parser: quoted commas, escaped quotes, CRLF and
+ * newlines inside quoted fields. Delimiters , ; and tab outside quotes. */
+export function parseDelimitedRecords(text: string): string[][] {
+  const records: string[][] = [];
+  let record: string[] = [], field = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else quoted = false;
+      } else field += c;
+    } else if (c === '"' && field.trim() === "") {
+      quoted = true; field = "";
+    } else if (c === "," || c === ";" || c === "\t") {
+      record.push(field); field = "";
+    } else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      record.push(field); field = "";
+      if (record.some((f) => f.trim())) records.push(record);
+      record = [];
+    } else field += c;
+  }
+  record.push(field);
+  if (record.some((f) => f.trim())) records.push(record);
+  return records;
+}
+
 /**
  * Parses pasted lines or CSV rows: "Name, Service, 2026-12-01" in any
  * column order that includes a date; name is the first non-date field,
@@ -41,13 +70,8 @@ export function parseClientLines(
 ): { clients: ImportedClient[]; skipped: number } {
   const clients: ImportedClient[] = [];
   let skipped = 0;
-  for (const line of text.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-    const fields = trimmed
-      .split(/[,;\t]/)
-      .map((f) => f.replace(/^"|"$/g, "").trim())
-      .filter(Boolean);
+  for (const rawFields of parseDelimitedRecords(text)) {
+    const fields = rawFields.map((f) => f.trim()).filter(Boolean);
     if (fields.length === 0) continue;
     const lower = fields.join(" ").toLowerCase();
     if (/^(name|client|khách)/.test(lower) && /date|visit|service/.test(lower)) {

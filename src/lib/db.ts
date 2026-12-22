@@ -2209,10 +2209,10 @@ export function extendPublishMediaExpiry(mediaId: string, expiresAtIso: string):
     "UPDATE publish_media SET expires_at = ? WHERE id = ? AND expires_at < ?",
   ).run(expiresAtIso, mediaId, expiresAtIso);
 }
-/** Jobs stuck in publishing (runner died mid-post) return to approved. */
+/** Jobs stuck in publishing may already be live; never blind-retry them. */
 export function reclaimStuckPublishJobs(cutoffIso: string): number {
   const info = getDb().prepare(
-    "UPDATE publish_jobs SET status = 'approved', updated_at = ? WHERE status = 'publishing' AND updated_at <= ?",
+    "UPDATE publish_jobs SET status = 'uncertain', error = 'The runner stopped mid-post; the post may already be live. Check the channel before retrying.', updated_at = ? WHERE status = 'publishing' AND updated_at <= ?",
   ).run(new Date().toISOString(), cutoffIso);
   return Number(info.changes);
 }

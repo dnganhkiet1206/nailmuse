@@ -216,13 +216,16 @@ test("provider errors never leak tokens", async () => {
   );
 });
 
-const { isRetryableKind, MAX_PUBLISH_ATTEMPTS, retryDelayMs, signMediaUrl, verifyMediaSignature } =
+const { isRetryableKind, isUncertainKind, MAX_PUBLISH_ATTEMPTS, retryDelayMs, signMediaUrl, verifyMediaSignature } =
   await import("../src/lib/publishing.ts");
 
 test("retry policy: backoff grows, auth failures do not retry", () => {
   assert.ok(retryDelayMs(0) < retryDelayMs(1));
   assert.ok(retryDelayMs(1) < retryDelayMs(2));
-  assert.equal(isRetryableKind("network"), true);
+  assert.equal(isRetryableKind("network"), false);
+  assert.equal(isUncertainKind("network"), true);
+  assert.equal(isUncertainKind("provider_error"), true);
+  assert.equal(isRetryableKind("rate_limited"), true);
   assert.equal(isRetryableKind("auth_expired"), false);
   assert.equal(isRetryableKind("not_configured"), false);
   assert.ok(MAX_PUBLISH_ATTEMPTS >= 3);

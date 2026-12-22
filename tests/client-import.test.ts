@@ -60,3 +60,15 @@ test("future or impossible import dates fall back to today", () => {
   assert.equal(clients[0].lastVisit, "2026-12-21");
   assert.equal(clients[1].lastVisit, "2026-12-21");
 });
+
+test("quoted CSV commas, escaped quotes and embedded newlines", () => {
+  const { clients } = parseClientLines(
+    '"Nguyễn, Lan","Gel ""luxury""\nset",555-123-4567,12/01/26\r\n"Trần Mai",Pedicure,2026-11-20',
+    "2026-12-22",
+  );
+  assert.equal(clients.length, 2);
+  assert.equal(clients[0].name, "Nguyễn, Lan");
+  assert.match(clients[0].service, /Gel "luxury"/);
+  assert.equal(clients[0].phone, "555-123-4567");
+  assert.equal(clients[0].lastVisit, "2026-12-01");
+});

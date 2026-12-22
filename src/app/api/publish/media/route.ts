@@ -26,15 +26,37 @@ export async function POST(req: Request) {
   if (file.size === 0 || file.size > MAX_BYTES) {
     return NextResponse.json({ error: "photo_too_large", message: "Photo must be under 8 MB." }, { status: 400 });
   }
+  const raw = Buffer.from(await file.arrayBuffer());
+  const brand = raw.subarray(4, 12).toString("latin1");
+  if (/ftyp(heic|heix|hevc|mif1|msf1)/.test(brand) || /heic|heif/i.test(file.type)) {
+    return NextResponse.json({ error: "photo_heic", message: "HEIC photos are not supported yet. In iPhone Settings > Camera > Formats choose Most Compatible, or share the photo as JPG." }, { status: 400 });
+  }
   const check = ALLOWED[file.type];
   if (!check) {
     return NextResponse.json({ error: "photo_type", message: "Use a JPG, PNG or WebP photo." }, { status: 400 });
   }
-  const data = Buffer.from(await file.arrayBuffer());
+  const data = file.type === "image/jpeg" ? stripJpegExif(raw) : raw;
   if (!check(data)) {
     return NextResponse.json({ error: "photo_type", message: "That file is not a valid photo." }, { status: 400 });
   }
   const id = randomUUID();
   createPublishMedia(user.id, id, file.type, data);
   return NextResponse.json({ mediaId: id }, { status: 201 });
+}
+
+/** Remove JPEG APP1 (EXIF/GPS) segments before storage. */
+function stripJpegExif(b: Buffer): Buffer {
+  if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) return b;
+  const parts: Buffer[] = [b.subarray(0, 2)];
+  let i = 2;
+  while (i + 4 <= b.length && b[i] === 0xff) {
+    const marker = b[i + 1];
+    if (marker === 0xda) break; // start of scan: rest is image data
+    const len = b.readUInt16BE(i + 2);
+    if (len < 2 || i + 2 + len > b.length) return b;
+    if (marker !== 0xe1) parts.push(b.subarray(i, i + 2 + len));
+    i += 2 + len;
+  }
+  parts.push(b.subarray(i));
+  return Buffer.concat(parts);
 }

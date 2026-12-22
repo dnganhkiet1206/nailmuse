@@ -131,8 +131,8 @@ export function weeklyDue(
 }
 
 /**
- * Channels automation may post to. An explicit per-queue selection wins;
- * otherwise the saved default selection; empty default = all connected.
+ * Channels automation may post to. Only channels the owner explicitly
+ * selected; an empty selection means none (never "all, incl. future").
  * Only connected accounts the owner actually has are ever returned.
  */
 export function selectAutomationAccounts(
@@ -141,8 +141,7 @@ export function selectAutomationAccounts(
   overrideAccountIds?: number[] | null,
 ): ConnectedAccount[] {
   const connected = accounts.filter((a) => a.status === "connected");
-  const wanted = overrideAccountIds ?? (defaultAccountIds.length ? defaultAccountIds : null);
-  if (!wanted) return connected;
+  const wanted = overrideAccountIds ?? defaultAccountIds;
   const ids = new Set(wanted);
   return connected.filter((a) => ids.has(a.id));
 }
