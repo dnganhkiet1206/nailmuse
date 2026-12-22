@@ -155,6 +155,14 @@ function openDb(): DatabaseSync {
     );
     CREATE INDEX IF NOT EXISTS idx_publish_jobs_user ON publish_jobs(user_id, id DESC);
     CREATE INDEX IF NOT EXISTS idx_publish_jobs_due ON publish_jobs(status, scheduled_at);
+    CREATE TABLE IF NOT EXISTS automation_rules (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      enabled INTEGER NOT NULL DEFAULT 0,
+      auto_approve INTEGER NOT NULL DEFAULT 0,
+      hour INTEGER NOT NULL DEFAULT 10,
+      confirm_lead_hours INTEGER NOT NULL DEFAULT 2,
+      updated_at TEXT NOT NULL DEFAULT ''
+    );
     CREATE TABLE IF NOT EXISTS password_resets (
       token TEXT PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -170,7 +178,14 @@ function openDb(): DatabaseSync {
   if (!jobColumns.some((col) => col.name === "media_id")) {
     db.exec("ALTER TABLE publish_jobs ADD COLUMN media_id TEXT NOT NULL DEFAULT '';");
   }
+  if (!jobColumns.some((col) => col.name === "confirm_sent_at")) {
+    db.exec("ALTER TABLE publish_jobs ADD COLUMN confirm_sent_at TEXT NOT NULL DEFAULT '';");
+  }
 
+  const ruleColumns = db.prepare("PRAGMA table_info(automation_rules)").all() as Row[];
+  if (ruleColumns.length && !ruleColumns.some((col) => col.name === "confirm_lead_hours")) {
+    db.exec("ALTER TABLE automation_rules ADD COLUMN confirm_lead_hours INTEGER NOT NULL DEFAULT 2;");
+  }
   // Lightweight in-place migration for databases created by earlier builds.
   const userColumns = db.prepare("PRAGMA table_info(users)").all() as Row[];
   if (!userColumns.some((col) => col.name === "is_guest")) {
@@ -1239,6 +1254,7 @@ export function createPublishJob(
     mediaUrl: string;
     scheduledAt: string;
     mediaId?: string;
+    status?: "pending_approval" | "approved";
   },
 ): PublishJob {
   const now = new Date().toISOString();
@@ -1246,7 +1262,7 @@ export function createPublishJob(
     .prepare(
       `INSERT INTO publish_jobs
          (user_id, content_item_id, account_id, channel, body, media_url, scheduled_at, status, created_at, updated_at, media_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending_approval', ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       userId,
@@ -1256,6 +1272,7 @@ export function createPublishJob(
       input.body,
       input.mediaUrl,
       input.scheduledAt,
+      input.status ?? "pending_approval",
       now,
       now,
       input.mediaId ?? "",
@@ -1349,4 +1366,47 @@ export function reclaimStuckPublishJobs(cutoffIso: string): number {
     "UPDATE publish_jobs SET status = 'approved', updated_at = ? WHERE status = 'publishing' AND updated_at <= ?",
   ).run(new Date().toISOString(), cutoffIso);
   return Number(info.changes);
+}
+
+
+export interface AutomationRule { enabled: boolean; autoApprove: boolean; hour: number; confirmLeadHours: number }
+export function getAutomationRule(userId: number): AutomationRule {
+  const row = getDb().prepare("SELECT * FROM automation_rules WHERE user_id = ?").get(userId) as Row | undefined;
+  if (!row) return { enabled: false, autoApprove: false, hour: 10, confirmLeadHours: 2 };
+  return { enabled: Number(row.enabled) === 1, autoApprove: Number(row.auto_approve) === 1, hour: Number(row.hour), confirmLeadHours: Number(row.confirm_lead_hours ?? 2) };
+}
+export function setAutomationRule(userId: number, rule: AutomationRule): AutomationRule {
+  const lead = Math.min(72, Math.max(0, Math.floor(rule.confirmLeadHours ?? 2)));
+  const hour = Math.min(23, Math.max(0, Math.floor(rule.hour) || 10));
+  getDb().prepare(`INSERT INTO automation_rules (user_id, enabled, auto_approve, hour, confirm_lead_hours, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET enabled=excluded.enabled, auto_approve=excluded.auto_approve, hour=excluded.hour, confirm_lead_hours=excluded.confirm_lead_hours, updated_at=excluded.updated_at`)
+    .run(userId, rule.enabled ? 1 : 0, rule.autoApprove ? 1 : 0, hour, lead, new Date().toISOString());
+  return getAutomationRule(userId);
+}
+export function approveAllPendingJobs(userId: number): number {
+  const info = getDb().prepare("UPDATE publish_jobs SET status='approved', updated_at=? WHERE user_id=? AND status='pending_approval'")
+    .run(new Date().toISOString(), userId);
+  return Number(info.changes);
+}
+export function hasPublishJobFor(userId: number, contentItemId: number, accountId: number): boolean {
+  const row = getDb().prepare("SELECT id FROM publish_jobs WHERE user_id=? AND content_item_id=? AND account_id=? AND status IN ('pending_approval','approved','publishing','published')")
+    .get(userId, contentItemId, accountId) as Row | undefined;
+  return Boolean(row);
+}
+
+
+export function listJobsNeedingConfirm(nowIso: string, horizonIso: string): (PublishJob & { userId: number })[] {
+  const rows = getDb().prepare(
+    `SELECT * FROM publish_jobs WHERE status='pending_approval' AND confirm_sent_at=''
+     AND scheduled_at != '' AND scheduled_at > ? AND scheduled_at <= ? ORDER BY id ASC LIMIT 20`,
+  ).all(nowIso, horizonIso) as Row[];
+  return rows.map((row) => ({ ...mapPublishJob(row), userId: Number(row.user_id) }));
+}
+export function markConfirmSent(jobId: number): void {
+  getDb().prepare("UPDATE publish_jobs SET confirm_sent_at=? WHERE id=?").run(new Date().toISOString(), jobId);
+}
+
+export function getDbJobOwner(jobId: number): number | null {
+  const row = getDb().prepare("SELECT user_id FROM publish_jobs WHERE id = ?").get(jobId) as Row | undefined;
+  return row ? Number(row.user_id) : null;
 }

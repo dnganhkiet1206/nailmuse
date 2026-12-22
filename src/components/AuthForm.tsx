@@ -90,7 +90,7 @@ export default function AuthForm({
   }
 
   return (
-    <div className="relative flex min-h-dvh bg-cream">
+    <div className="relative flex min-h-dvh app-dark">
       <div className="absolute right-4 top-4 z-20 xl:right-8 xl:top-6">
         <LocaleSwitch />
       </div>

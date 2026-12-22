@@ -5,12 +5,18 @@ import {
   getConnectedAccountSecret,
   getProfile,
   getPublishJob,
+  getAutomationRule,
+  getUserById,
   listDuePublishJobs,
+  listJobsNeedingConfirm,
+  markConfirmSent,
   reclaimStuckPublishJobs,
   updatePublishJob,
 } from "./db";
+import { sendEmail } from "./email";
 import {
   decryptToken,
+  signConfirmLink,
   isDue,
   isRetryableKind,
   MAX_PUBLISH_ATTEMPTS,
@@ -73,6 +79,15 @@ export async function runPublishJob(userId: number, job: PublishJob): Promise<vo
       publishedAt: new Date().toISOString(),
     });
     if (job.mediaId) deletePublishMedia(job.mediaId);
+    const owner = getUserById(userId);
+    if (owner?.email) {
+      const base = process.env.NEXT_PUBLIC_APP_URL?.trim() ?? "";
+      await sendEmail({
+        to: owner.email,
+        subject: "Polisha AI: bài của bạn đã đăng / Your post is live",
+        text: `Bài đã đăng trên ${job.channel}.\n\n${job.body}\n\n${base}/app/settings`,
+      }).catch(() => false);
+    }
   } catch (err) {
     const kind = err instanceof PublishError ? err.code : "network";
     const attempts = (job.attempts ?? 0) + 1;
@@ -93,7 +108,41 @@ export async function runPublishJob(userId: number, job: PublishJob): Promise<vo
 export interface PublishRunSummary { due: number; reclaimed: number; mediaCleaned: number }
 
 /** Cron entry: reclaim stuck jobs, clean expired media, run due jobs. */
+/** Email owners a one-tap confirmation before scheduled posts. No reply = no post. */
+export async function sendDueConfirmations(): Promise<number> {
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() ?? "";
+  if (!baseUrl) return 0;
+  const now = new Date();
+  const horizon = new Date(now.getTime() + 72 * 60 * 60_000);
+  let sent = 0;
+  for (const job of listJobsNeedingConfirm(now.toISOString(), horizon.toISOString())) {
+    const rule = getAutomationRule(job.userId);
+    const dueInMs = new Date(job.scheduledAt).getTime() - now.getTime();
+    if (dueInMs > rule.confirmLeadHours * 60 * 60_000) continue;
+    const owner = getUserById(job.userId);
+    if (!owner?.email) continue;
+    const ok = await sendEmail({
+      to: owner.email,
+      subject: "Polisha AI: xác nhận đăng bài? / Approve this post?",
+      text: [
+        `Bài sắp đăng trên ${job.channel} lúc ${job.scheduledAt}:`,
+        "",
+        job.body,
+        "",
+        `Duyệt đăng: ${signConfirmLink(job.id, "approve", baseUrl)}`,
+        `Huỷ: ${signConfirmLink(job.id, "cancel", baseUrl)}`,
+        `Sửa: ${baseUrl}/app/settings`,
+        "",
+        "Không phản hồi thì bài sẽ KHÔNG được đăng.",
+      ].join("\n"),
+    }).catch(() => false);
+    if (ok) { markConfirmSent(job.id); sent += 1; }
+  }
+  return sent;
+}
+
 export async function processDuePublishJobs(): Promise<PublishRunSummary> {
+  await sendDueConfirmations().catch(() => 0);
   const reclaimed = reclaimStuckPublishJobs(new Date(Date.now() - 15 * 60_000).toISOString());
   const mediaCleaned = cleanupExpiredPublishMedia(new Date().toISOString());
   const due = listDuePublishJobs(new Date().toISOString());

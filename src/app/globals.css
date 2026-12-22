@@ -41,8 +41,8 @@ body {
   overflow-x: clip;
   /* Editorial luxury: flat warm white. No glows, no gradients — hierarchy
      comes from type and spacing, not decoration. */
-  background: var(--color-cream);
-  color: var(--color-ink);
+  background: #160d12;
+  color: #faf6ef;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -307,3 +307,29 @@ html { scrollbar-color: #8c2f47 #160d12; }
 .app-dark .chip { color: #faf6ef; }
 .app-dark .chip-active { color: #160d12; }
 .app-dark .btn-secondary { color: #faf6ef; }
+
+/* Color audit fix: every component class readable on dark */
+.app-dark .label { color: #faf6ef; }
+.app-dark .eyebrow { color: #d9b878; }
+.app-dark .meta-line { color: #c9b8ad; }
+.app-dark .pill-rose { background-color: #3a2230; color: #f0c4d2; }
+.app-dark .pill-plum { background-color: #33261a; color: #e8cf9a; }
+.app-dark .input { color: #faf6ef; border-color: #4a3542; }
+.app-dark .input::placeholder { color: #a89384; opacity: 1; }
+.app-dark select.input option { background-color: #24161e; color: #faf6ef; }
+.app-dark .chip { color: #faf6ef; border-color: #4a3542; }
+.app-dark .chip:hover { border-color: #c9a45c; color: #e8cf9a; }
+.app-dark .btn-secondary { color: #faf6ef; border-color: #4a3542; }
+.app-dark .btn-secondary:hover { border-color: #c9a45c; color: #e8cf9a; }
+.app-dark .btn-ghost { color: #c9b8ad; }
+.app-dark .btn-ghost:hover { background-color: #2a1a22; color: #faf6ef; }
+.app-dark .text-blush { color: #e8d5c4; }
+.app-dark .border-plum { border-color: #c9a45c; }
+.app-dark .bg-white\/95 { background-color: rgba(36, 22, 30, 0.95); }
+.app-dark .hover\:bg-white:hover { background-color: #33202a; }
+.app-dark .hover\:bg-blush:hover { background-color: #3a2230; }
+.app-dark .hover\:bg-sand:hover { background-color: #33261a; }
+.app-dark .hover\:text-ink:hover { color: #faf6ef; }
+.app-dark .hover\:text-rose-dark:hover { color: #f0c4d2; }
+.app-dark input[type="datetime-local"], .app-dark input[type="date"], .app-dark input[type="time"] { color-scheme: dark; }
+.app-dark ::placeholder { color: #a89384; opacity: 1; }

@@ -1,0 +1,39 @@
+import { getPublishJob, updatePublishJob } from "@/lib/db";
+import { verifyConfirmSignature } from "@/lib/publishing";
+import { approvePublishJob } from "@/lib/publishService";
+
+function page(title: string, body: string): Response {
+  return new Response(
+    `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+     <body style="font-family:system-ui;background:#160d12;color:#faf6ef;display:grid;place-items:center;min-height:100dvh;margin:0;padding:24px">
+     <main style="max-width:420px;text-align:center"><h1 style="font-size:28px">${title}</h1><p style="color:#c9b8ad;line-height:1.6">${body}</p>
+     <p><a href="/app/settings" style="color:#c9a45c">Mở Polisha AI / Open Polisha AI</a></p></main></body></html>`,
+    { headers: { "Content-Type": "text/html; charset=utf-8" } },
+  );
+}
+
+/** One-tap email confirmation: signed, expiring, single-effect. */
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const jobId = Number(url.searchParams.get("job"));
+  const action = url.searchParams.get("action") ?? "";
+  const exp = url.searchParams.get("exp") ?? "";
+  const sig = url.searchParams.get("sig") ?? "";
+  if (!Number.isInteger(jobId) || jobId <= 0 || !verifyConfirmSignature(jobId, action, exp, sig)) {
+    return page("Link không còn hiệu lực", "Link xác nhận đã hết hạn hoặc không đúng. Bài chưa được đăng. / This confirmation link expired. Nothing was posted.");
+  }
+  // Job lookup by id only after signature verified; owner id from row.
+  const { getDbJobOwner } = await import("@/lib/db");
+  const ownerId = getDbJobOwner(jobId);
+  if (!ownerId) return page("Không tìm thấy bài", "Bài này không còn trong hàng đợi.");
+  const job = getPublishJob(ownerId, jobId);
+  if (!job || job.status !== "pending_approval") {
+    return page("Đã xử lý rồi", "Bài này đã được duyệt, huỷ hoặc đăng trước đó. / Already handled.");
+  }
+  if (action === "cancel") {
+    updatePublishJob(jobId, { status: "cancelled", error: "" });
+    return page("Đã huỷ bài", "Bài sẽ không được đăng. / Cancelled — it will not be posted.");
+  }
+  await approvePublishJob(ownerId, jobId);
+  return page("Đã duyệt đăng", "Bài sẽ đăng đúng giờ đã hẹn. / Approved — it will post at the scheduled time.");
+}

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+    <main className="app-dark mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <p className="eyebrow">Free tool · no signup</p>
       <h1 className="page-title mt-3">Free Google review reply generator</h1>
       <p className="mt-4 text-muted">

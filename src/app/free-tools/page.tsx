@@ -55,7 +55,7 @@ const TOOLS = [
 
 export default function Page() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+    <main className="app-dark mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <p className="eyebrow">Free tools · no signup</p>
       <h1 className="page-title mt-3">Free tools for nail salon owners</h1>
       <p className="mt-4 text-muted">

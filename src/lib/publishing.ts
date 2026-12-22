@@ -586,3 +586,17 @@ export async function revokeProviderToken(
     // Local disconnect still proceeds; owner can also revoke in provider UI.
   }
 }
+
+/** Signed one-tap email confirmation links (approve/cancel), expiring. */
+export function signConfirmLink(jobId: number, action: "approve" | "cancel", baseUrl: string, ttlMs = 48 * 60 * 60 * 1000): string {
+  const exp = Date.now() + ttlMs;
+  const sig = createHmac("sha256", stateSecret()).update(`confirm.${jobId}.${action}.${exp}`).digest("base64url");
+  return `${baseUrl.replace(/\/$/, "")}/api/publish/confirm?job=${jobId}&action=${action}&exp=${exp}&sig=${sig}`;
+}
+export function verifyConfirmSignature(jobId: number, action: string, exp: string, sig: string): boolean {
+  if (!stateSecret() || !/^\d+$/.test(exp) || Number(exp) < Date.now()) return false;
+  if (action !== "approve" && action !== "cancel") return false;
+  const expected = createHmac("sha256", stateSecret()).update(`confirm.${jobId}.${action}.${exp}`).digest("base64url");
+  const a = Buffer.from(sig); const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
