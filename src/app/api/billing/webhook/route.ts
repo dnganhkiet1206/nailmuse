@@ -6,6 +6,7 @@ import {
   getBillingEventAt,
   getBillingInfo,
   hasStripeEvent,
+  markTrialUsed,
   recordStripeEvent,
   setBillingEventAt,
 } from "@/lib/db";
@@ -92,6 +93,12 @@ export async function POST(req: Request) {
         console.error("[stripe] customer mismatch for user", userId);
         return NextResponse.json({ received: true, ignored: "mismatch" });
       }
+      // A completed checkout that carried a trial consumes it now, so
+      // cancelling during the trial and subscribing again cannot mint a
+      // second one. Metadata was set by our own checkout creation.
+      if (Number(str(obj(object.metadata).trial_days)) > 0) {
+        markTrialUsed(userId);
+      }
       applyIfNewer(userId, plan, customerId, str(object.subscription));
     } else {
       console.error("[stripe] checkout event without user/plan", event.id);
@@ -118,6 +125,18 @@ export async function POST(req: Request) {
       const active =
         type !== "customer.subscription.deleted" &&
         (status === "active" || status === "trialing" || status === "past_due");
+      // Any sign the subscription ever trialled (current status, or a
+      // trial window on the object — including after conversion or
+      // cancellation) stamps the trial as used, regardless of event
+      // ordering. This also covers trials started outside checkout.
+      if (
+        status === "trialing" ||
+        Number(object.trial_start) > 0 ||
+        Number(object.trial_end) > 0 ||
+        Number(str(obj(object.metadata).trial_days)) > 0
+      ) {
+        markTrialUsed(userId);
+      }
       const billing = getBillingInfo(userId);
       applyIfNewer(
         userId,

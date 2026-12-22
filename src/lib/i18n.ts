@@ -143,7 +143,7 @@ const en = {
     startFree: "Start free",
     upgradeAnytime: (name: string) => `Start free, upgrade to ${name} anytime`,
     footnote:
-      "Every account starts free — no card required. Paid plans start with a 14-day free trial, bill monthly or yearly (2 months free) through Stripe, and can be cancelled anytime from Settings; access continues until the end of the paid period. One use is one generation: a content calendar (1–14 posts), a campaign, a review reply, a photo caption or a booster kit. Rebook reminders never count against your limit.",
+      "Every account starts free — no card required. Paid plans start with a 14-day free trial (once per account), bill monthly or yearly (2 months free) through Stripe, and can be cancelled anytime from Settings; access continues until the end of the paid period. If you cancel and subscribe again later, billing starts immediately — there is no second trial. One use is one generation: a content calendar (1–14 posts), a campaign, a review reply, a photo caption or a booster kit. Rebook reminders never count against your limit.",
     plans: {
       free: {
         blurb: "Try Polisha AI with a few weeks of content on us.",
@@ -200,7 +200,7 @@ const en = {
       },
       {
         q: "How does the 14-day free trial work?",
-        a: "Paid plans start with 14 free days. You get the full plan right away, and you can cancel anytime before the trial ends — no charge if you cancel in time. The free plan stays free with 7 generations a month.",
+        a: "Paid plans start with 14 free days, once per account. You get the full plan right away, and you can cancel anytime before the trial ends — no charge if you cancel in time. If you subscribe again later, billing starts immediately with no second trial. The free plan stays free with 7 generations a month.",
       },
       {
         q: "I run my salon in Vietnamese. Can I use Polisha in Vietnamese?",
@@ -327,7 +327,7 @@ const vi: LandingDictionary = {
     upgradeAnytime: (name: string) =>
       `Dùng thử miễn phí, nâng cấp lên ${name} bất cứ lúc nào`,
     footnote:
-      "Mọi tài khoản đều bắt đầu miễn phí — không cần thẻ. Gói trả phí dùng thử miễn phí 14 ngày, thanh toán theo tháng hoặc năm (tặng 2 tháng) qua Stripe, hủy bất cứ lúc nào trong Cài đặt; quyền truy cập vẫn tiếp tục đến hết kỳ đã trả. Một lượt dùng là một lịch nội dung (1–14 bài) hoặc một tin nhắn chiến dịch. Tin nhắn nhắc khách quay lại không tính vào hạn mức.",
+      "Mọi tài khoản đều bắt đầu miễn phí — không cần thẻ. Gói trả phí dùng thử miễn phí 14 ngày (chỉ một lần cho mỗi tài khoản), thanh toán theo tháng hoặc năm (tặng 2 tháng) qua Stripe, hủy bất cứ lúc nào trong Cài đặt; quyền truy cập vẫn tiếp tục đến hết kỳ đã trả. Nếu huỷ rồi đăng ký lại sau này, bạn sẽ bị tính tiền ngay — không có lần dùng thử thứ hai. Một lượt dùng là một lịch nội dung (1–14 bài) hoặc một tin nhắn chiến dịch. Tin nhắn nhắc khách quay lại không tính vào hạn mức.",
     plans: {
       free: {
         blurb: "Dùng thử Polisha AI với vài tuần nội dung miễn phí.",
@@ -384,7 +384,7 @@ const vi: LandingDictionary = {
       },
       {
         q: "Dùng thử miễn phí 14 ngày hoạt động thế nào?",
-        a: "Gói trả phí bắt đầu bằng 14 ngày miễn phí. Bạn dùng đầy đủ tính năng ngay, hủy bất cứ lúc nào trước khi hết hạn dùng thử — hủy kịp thì không bị tính tiền. Gói miễn phí vẫn miễn phí với 7 lượt tạo mỗi tháng.",
+        a: "Gói trả phí bắt đầu bằng 14 ngày miễn phí, chỉ một lần cho mỗi tài khoản. Bạn dùng đầy đủ tính năng ngay, hủy bất cứ lúc nào trước khi hết hạn dùng thử — hủy kịp thì không bị tính tiền. Nếu đăng ký lại sau này, bạn sẽ bị tính tiền ngay, không có lần dùng thử thứ hai. Gói miễn phí vẫn miễn phí với 7 lượt tạo mỗi tháng.",
       },
       {
         q: "Tôi điều hành tiệm bằng tiếng Việt. Dùng Polisha bằng tiếng Việt được không?",

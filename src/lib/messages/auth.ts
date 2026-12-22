@@ -82,6 +82,26 @@ const en = {
     invalidFallback: "This verification link is invalid or expired.",
     networkError: "Network error. Please try the link again.",
   },
+  changeEmail: {
+    title: "Confirm your new email",
+    body: (email: string) =>
+      email
+        ? `Move your Polisha AI account to ${email}? Your current email stays active until you confirm, and you’ll be signed out everywhere.`
+        : "Move your Polisha AI account to the new email address? Your current email stays active until you confirm, and you’ll be signed out everywhere.",
+    confirm: "Yes, change my email",
+    confirming: "Changing…",
+    titleDone: "Email changed",
+    done: (email: string) =>
+      email
+        ? `Your account email is now ${email}. Log in with the new address to continue.`
+        : "Your account email has been changed. Log in with the new address to continue.",
+    logIn: "Log in with new email",
+    titleError: "Link not valid",
+    invalidFallback:
+      "This email change link is invalid or expired. Request a new one from Settings.",
+    networkError: "Network error. Please try again.",
+    openSettings: "Open Settings",
+  },
 };
 
 export type AuthDictionary = typeof en;
@@ -168,6 +188,26 @@ const vi: AuthDictionary = {
     openApp: "Mở Polisha AI",
     invalidFallback: "Liên kết xác minh này không hợp lệ hoặc đã hết hạn.",
     networkError: "Lỗi mạng. Vui lòng thử lại liên kết.",
+  },
+  changeEmail: {
+    title: "Xác nhận email mới của bạn",
+    body: (email: string) =>
+      email
+        ? `Chuyển tài khoản Polisha AI của bạn sang ${email}? Email hiện tại vẫn hoạt động cho đến khi bạn xác nhận, và bạn sẽ bị đăng xuất khỏi mọi thiết bị.`
+        : "Chuyển tài khoản Polisha AI của bạn sang địa chỉ email mới? Email hiện tại vẫn hoạt động cho đến khi bạn xác nhận, và bạn sẽ bị đăng xuất khỏi mọi thiết bị.",
+    confirm: "Có, đổi email của tôi",
+    confirming: "Đang đổi…",
+    titleDone: "Đã đổi email",
+    done: (email: string) =>
+      email
+        ? `Email tài khoản của bạn giờ là ${email}. Hãy đăng nhập bằng địa chỉ mới để tiếp tục.`
+        : "Email tài khoản của bạn đã được đổi. Hãy đăng nhập bằng địa chỉ mới để tiếp tục.",
+    logIn: "Đăng nhập bằng email mới",
+    titleError: "Liên kết không hợp lệ",
+    invalidFallback:
+      "Liên kết đổi email này không hợp lệ hoặc đã hết hạn. Hãy yêu cầu liên kết mới trong Cài đặt.",
+    networkError: "Lỗi mạng. Vui lòng thử lại.",
+    openSettings: "Mở Cài đặt",
   },
 };
 

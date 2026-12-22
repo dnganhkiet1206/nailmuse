@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import AccountPanel from "@/components/AccountPanel";
+import EmailChangeForm from "@/components/EmailChangeForm";
 import PasswordForm from "@/components/PasswordForm";
 import PublishingPanel from "@/components/PublishingPanel";
 import SettingsForm from "@/components/SettingsForm";
 import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
-import { getProfile, getUsage, referralBonus, referralCount, effectiveMonthlyLimit, listConnectedAccounts, listPublishJobs } from "@/lib/db";
+import { getProfile, getUsage, hasUsedTrial, referralBonus, referralCount, effectiveMonthlyLimit, listConnectedAccounts, listPublishJobs } from "@/lib/db";
 import { googleConfig, metaConfig } from "@/lib/publishing";
 import { processDuePublishJobs } from "@/lib/publishService";
 import { isDemoEmail } from "@/lib/demo";
@@ -81,6 +82,7 @@ export default async function SettingsPage({
       >
         <a href="#profile" className="chip">{t.page.nav.profile}</a>
         <a href="#password" className="chip">{t.page.nav.password}</a>
+        <a href="#email" className="chip">{t.page.nav.email}</a>
         <a href="#plan" className="chip">{t.page.nav.plan}</a>
         <a href="#publishing" className="chip">{t.page.nav.publishing}</a>
       </nav>
@@ -91,6 +93,10 @@ export default async function SettingsPage({
 
       <section id="password" className="scroll-mt-24">
         <PasswordForm isDemo={isDemo} />
+      </section>
+
+      <section id="email" className="scroll-mt-24">
+        <EmailChangeForm currentEmail={user.email} isDemo={isDemo} />
       </section>
 
       <section id="publishing" className="scroll-mt-24">
@@ -108,6 +114,7 @@ export default async function SettingsPage({
         userId={user.id}
         referrals={referralCount(user.id)}
         referralBonus={referralBonus(user.id)}
+        trialUsed={hasUsedTrial(user.id, user.email)}
       />
       </section>
     </div>

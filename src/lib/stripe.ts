@@ -97,18 +97,27 @@ export function trialDays(): number {
   return Number.isFinite(raw) ? Math.min(30, Math.max(0, Math.floor(raw))) : 14;
 }
 
-export async function createCheckoutSession(input: {
+export interface CheckoutInput {
   customerId: string;
   priceId: string;
   userId: number;
   plan: string;
   successUrl: string;
   cancelUrl: string;
-}): Promise<string | null> {
-  const bucket = Math.floor(Date.now() / (10 * 60 * 1000));
-  const data = await stripePost(
-    "/checkout/sessions",
-    {
+  /**
+   * Free-trial length for THIS checkout, decided by the caller from trial
+   * eligibility (once per account/email). 0 = bill immediately; the trial
+   * is never attached implicitly here.
+   */
+  trialPeriodDays: number;
+}
+
+/** Pure param builder so tests can prove when the trial is attached. */
+export function buildCheckoutParams(
+  input: CheckoutInput,
+): Record<string, string> {
+  const trial = Math.max(0, Math.floor(input.trialPeriodDays) || 0);
+  return {
     mode: "subscription",
     customer: input.customerId,
     "line_items[0][price]": input.priceId,
@@ -118,18 +127,45 @@ export async function createCheckoutSession(input: {
     client_reference_id: String(input.userId),
     "metadata[user_id]": String(input.userId),
     "metadata[plan]": input.plan,
+    // The webhook stamps the trial as used from this metadata when the
+    // checkout completes, before any cancellation can happen.
+    "metadata[trial_days]": String(trial),
     "subscription_data[metadata][user_id]": String(input.userId),
     "subscription_data[metadata][plan]": input.plan,
-    // 14-day free trial on paid plans: owners see real results before
-    // the first charge. STRIPE_TRIAL_DAYS=0 disables.
-    ...(trialDays() > 0
-      ? { "subscription_data[trial_period_days]": String(trialDays()) }
+    "subscription_data[metadata][trial_days]": String(trial),
+    ...(trial > 0
+      ? { "subscription_data[trial_period_days]": String(trial) }
       : {}),
-      allow_promotion_codes: "true",
-    },
-    `checkout-${input.userId}-${input.plan}-${bucket}`,
+    allow_promotion_codes: "true",
+  };
+}
+
+export async function createCheckoutSession(
+  input: CheckoutInput,
+): Promise<string | null> {
+  const bucket = Math.floor(Date.now() / (10 * 60 * 1000));
+  const trial = Math.max(0, Math.floor(input.trialPeriodDays) || 0);
+  const data = await stripePost(
+    "/checkout/sessions",
+    buildCheckoutParams(input),
+    // Trial eligibility and price are part of the idempotency key: a
+    // session minted with a trial must never be replayed for a checkout
+    // that is no longer eligible (or for a different interval).
+    `checkout-${input.userId}-${input.plan}-${input.priceId}-${trial > 0 ? "trial" : "notrial"}-${bucket}`,
   );
   return typeof data?.url === "string" ? data.url : null;
+}
+
+/** Best-effort: keep Stripe receipts going to the account's current email. */
+export async function updateStripeCustomerEmail(
+  customerId: string,
+  email: string,
+): Promise<boolean> {
+  if (!customerId) return false;
+  const data = await stripePost(`/customers/${encodeURIComponent(customerId)}`, {
+    email,
+  });
+  return Boolean(data);
 }
 
 export async function createPortalSession(
