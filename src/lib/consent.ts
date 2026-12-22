@@ -42,7 +42,7 @@ export function discountCodeFor(percent: number, random: string): string {
 }
 
 export function clampDiscountPercent(value: number): number {
-  if (!Number.isFinite(value)) return 15;
+  if (!Number.isFinite(value)) return 10;
   return Math.min(50, Math.max(5, Math.round(value)));
 }
 

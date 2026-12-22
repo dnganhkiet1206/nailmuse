@@ -412,7 +412,7 @@ function openDb(): DatabaseSync {
   // Client-consent join offer: public per-salon page + consent record.
   const joinProfileColumns: [string, string][] = [
     ["join_slug", "TEXT NOT NULL DEFAULT ''"],
-    ["join_discount_percent", "INTEGER NOT NULL DEFAULT 15"],
+    ["join_discount_percent", "INTEGER NOT NULL DEFAULT 10"],
     ["join_enabled", "INTEGER NOT NULL DEFAULT 0"],
   ];
   for (const [name, decl] of joinProfileColumns) {
@@ -2086,7 +2086,7 @@ function mapJoinOffer(row: Row): JoinOffer {
     salonName: String(row.salon_name),
     city: String(row.city),
     slug: String(row.join_slug ?? ""),
-    discountPercent: clampDiscountPercent(Number(row.join_discount_percent ?? 15)),
+    discountPercent: clampDiscountPercent(Number(row.join_discount_percent ?? 10)),
     enabled: Number(row.join_enabled ?? 0) === 1,
   };
 }
@@ -2341,7 +2341,7 @@ function confirmConsentByTokenInner(
   });
   return {
     discountCode: String(row.discount_code ?? ""),
-    discountPercent: clampDiscountPercent(Number(row.join_discount_percent ?? 15)),
+    discountPercent: clampDiscountPercent(Number(row.join_discount_percent ?? 10)),
     salonName: String(row.salon_name),
   };
 }

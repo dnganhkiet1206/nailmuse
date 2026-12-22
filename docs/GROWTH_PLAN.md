@@ -115,3 +115,20 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   nghỉ trưa, rủ bạn lấp 2 ghế; perk chủ tiệm tự ghi, không bịa giảm giá,
   không gói trả trước/gift card), phô diễn campaign slow_day trả phí
   trong app, dẫn về waitlist/trial.
+## Kinh tế chia thợ — hàng rào biên lợi nhuận (Kiệt chốt 22/12/2026)
+
+- Tiệm nail chia thợ/chủ thường 5/5, 6/4 hoặc 62/38. Khi giảm giá, **chủ
+  chịu toàn bộ phần giảm; thợ nhận theo tổng service gốc**:
+  `chủ giữ = giá gốc × (tỷ lệ chủ − %giảm)`, chưa trừ rent/supplies/phí thẻ.
+- Ví dụ vé $50 giảm 20% (khách trả $40): 5/5 thợ $25 chủ còn $15; 6/4 thợ
+  $30 chủ còn $10; 62/38 thợ $31 chủ còn $9. Giảm 30% ở 62/38 chủ chỉ còn
+  8% giá gốc; giảm bằng tỷ lệ chủ thì chủ về 0.
+- Luật sản phẩm: ưu tiên **perk chi phí thấp** (accent nail, paraffin,
+  massage tay, tháo gel kèm set mới) thay giảm %; AI không tự đề xuất giảm %
+  khi chủ chưa nhập, không bao giờ gợi ý >10%, chỉ dùng offer chủ nhập
+  (contentGuard chặn máy: `discount-not-owner` / `discount-over-10-not-owner`).
+- JoinOfferPanel hiện số thật theo giá vé + tỷ lệ chia + sàn phần chủ giữ
+  (mặc định 30% giá gốc, chủ chỉnh 20/25/30/35 — chặt hơn sàn 20% vì phần
+  giữ còn gánh rent/supplies/phí thẻ; giảm tối đa ở sàn 30% là 20/10/8%).
+  Dưới sàn: cảnh báo đỏ + bấm xác nhận lần 2 mới lưu, không chặn cứng quyền
+  chủ. Mặc định giảm lần đầu hạ 15% → 10%; placeholder offer là perk.

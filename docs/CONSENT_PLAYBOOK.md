@@ -11,6 +11,13 @@
 > Terms/Privacy và luật bang nơi tiệm hoạt động (xem `docs/LEGAL_CHECKLIST.md`).
 
 ## 0. Bối cảnh Polisha để đối chiếu
+> **Kinh tế chia thợ (22/12/2026):** giảm giá lần đầu của trang join trừ
+> thẳng vào phần chủ — thợ nhận theo giá gốc (5/5, 6/4, 62/38), chủ giữ =
+> giá × (tỷ lệ chủ − %giảm) trước rent/supplies/phí thẻ. Ưu tiên perk chi
+> phí thấp hoặc giảm nhỏ (mặc định 10%); JoinOfferPanel cảnh báo + xác nhận
+> lần 2 khi phần chủ giữ dưới sàn chủ đặt (mặc định 30% giá gốc). Chi tiết
+> ở `docs/GROWTH_PLAN.md` mục "Kinh tế chia thợ".
+
 
 - Polisha AI là lớp marketing cộng thêm cho tiệm nail ở Mỹ (chủ tiệm Việt,
   giao diện EN/VI, nội dung gửi khách bằng tiếng Anh), không thay booking/POS,

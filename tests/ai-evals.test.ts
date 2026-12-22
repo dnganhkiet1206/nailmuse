@@ -78,7 +78,7 @@ test("guard blocks invented price/discount/availability/contact (EN)", () => {
   const facts = factsFromProfile(enProfile);
   const bad: Array<[string, string]> = [
     ["Gel sets only $35 this week at Luxe Nails!", "invented-price"],
-    ["Get 20% off your next gel manicure!", "invented-discount"],
+    ["Get 20% off your next gel manicure!", "discount-over-10-not-owner"],
     ["Free pedicure with every fill, today only!", "invented-discount"],
     ["We have a chair open tomorrow at 2:30 PM for a fill.", "invented-availability"],
     ["Book Thu Jan 8 at 10am before it goes.", "invented-availability"],
