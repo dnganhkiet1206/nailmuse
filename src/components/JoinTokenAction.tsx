@@ -18,14 +18,14 @@ export default function JoinTokenAction({
   const [code, setCode] = useState("");
   const [percent, setPercent] = useState(0);
 
-  async function act() {
+  async function act(channel: "email" | "sms" | "all" = "all") {
     if (state === "busy") return;
     setState("busy");
     try {
       const res = await fetch(`/api/join/${mode}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
+        body: JSON.stringify(mode === "unsubscribe" ? { token, channel } : { token }),
       });
       const json = (await res.json().catch(() => ({}))) as {
         discountCode?: string;
@@ -62,14 +62,28 @@ export default function JoinTokenAction({
       ) : (
         <>
           <p className="mt-2 text-sm opacity-80">{t.body}</p>
-          <button
-            type="button"
-            onClick={act}
-            disabled={state === "busy" || !token}
-            className="btn-primary mt-5 w-full"
-          >
-            {t.button}
-          </button>
+          {mode === "unsubscribe" ? (
+            <div className="mt-5 space-y-2">
+              <button type="button" onClick={() => act("email")} disabled={state === "busy" || !token} className="btn-secondary w-full">
+                {locale === "vi" ? "Chỉ huỷ email" : "Unsubscribe email only"}
+              </button>
+              <button type="button" onClick={() => act("sms")} disabled={state === "busy" || !token} className="btn-secondary w-full">
+                {locale === "vi" ? "Chỉ huỷ tin nhắn SMS" : "Unsubscribe SMS only"}
+              </button>
+              <button type="button" onClick={() => act("all")} disabled={state === "busy" || !token} className="btn-primary w-full">
+                {t.button}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => act()}
+              disabled={state === "busy" || !token}
+              className="btn-primary mt-5 w-full"
+            >
+              {t.button}
+            </button>
+          )}
         </>
       )}
     </div>

@@ -48,15 +48,31 @@ export function planForPriceId(priceId: string): string | null {
   return null;
 }
 
-async function stripePost(
+export type StripeOutcome = "ok" | "rejected" | "uncertain";
+
+export interface StripeResult {
+  outcome: StripeOutcome;
+  data: Record<string, unknown> | null;
+  status: number;
+}
+
+/**
+ * POST to Stripe classifying the outcome: an HTTP error response is a
+ * definitive rejection (safe to release a reservation / retry with a new
+ * idempotency key); a network failure/timeout is uncertain — Stripe may
+ * have created the object, so callers must keep their reservation and
+ * retry with the SAME idempotency key.
+ */
+export async function stripePostResult(
   path: string,
   params: Record<string, string>,
   idempotencyKey?: string,
-): Promise<Record<string, unknown> | null> {
+  fetchFn: typeof fetch = fetch,
+): Promise<StripeResult> {
   const secret = process.env.STRIPE_SECRET_KEY;
-  if (!secret) return null;
+  if (!secret) return { outcome: "rejected", data: null, status: 0 };
   try {
-    const res = await fetch(`https://api.stripe.com/v1${path}`, {
+    const res = await fetchFn(`https://api.stripe.com/v1${path}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${secret}`,
@@ -72,24 +88,49 @@ async function stripePost(
     > | null;
     if (!res.ok) {
       console.error("[stripe] provider error", res.status, path);
-      return null;
+      // 5xx from Stripe itself is not proof nothing was created.
+      return {
+        outcome: res.status >= 500 ? "uncertain" : "rejected",
+        data: null,
+        status: res.status,
+      };
     }
-    return data;
+    return { outcome: "ok", data, status: res.status };
   } catch (error) {
     console.error("[stripe] request failed:", error);
-    return null;
+    return { outcome: "uncertain", data: null, status: 0 };
   }
 }
 
+async function stripePost(
+  path: string,
+  params: Record<string, string>,
+  idempotencyKey?: string,
+): Promise<Record<string, unknown> | null> {
+  return (await stripePostResult(path, params, idempotencyKey)).data;
+}
+
+/**
+ * Create the Stripe customer inside a checkout reservation. The
+ * idempotency key is deterministic per reservation, so an uncertain
+ * retry returns the same customer instead of minting a second one.
+ */
 export async function createStripeCustomer(
   email: string,
   userId: number,
-): Promise<string | null> {
-  const data = await stripePost("/customers", {
-    email,
-    "metadata[user_id]": String(userId),
-  });
-  return typeof data?.id === "string" ? data.id : null;
+  reservationId?: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<{ customerId: string | null; outcome: StripeOutcome }> {
+  const result = await stripePostResult(
+    "/customers",
+    { email, "metadata[user_id]": String(userId) },
+    reservationId ? `customer-${reservationId}` : `customer-user-${userId}`,
+    fetchFn,
+  );
+  return {
+    customerId: typeof result.data?.id === "string" ? result.data.id : null,
+    outcome: result.outcome,
+  };
 }
 
 export function trialDays(): number {
@@ -110,6 +151,10 @@ export interface CheckoutInput {
    * is never attached implicitly here.
    */
   trialPeriodDays: number;
+  /** Reservation that claimed the single active checkout slot. */
+  reservationId: string;
+  /** Unix seconds; Stripe expires the session (and our reservation). */
+  expiresAt: number;
 }
 
 /** Pure param builder so tests can prove when the trial is attached. */
@@ -125,7 +170,9 @@ export function buildCheckoutParams(
     success_url: input.successUrl,
     cancel_url: input.cancelUrl,
     client_reference_id: String(input.userId),
+    expires_at: String(input.expiresAt),
     "metadata[user_id]": String(input.userId),
+    "metadata[reservation_id]": input.reservationId,
     "metadata[plan]": input.plan,
     // The webhook stamps the trial as used from this metadata when the
     // checkout completes, before any cancellation can happen.
@@ -140,20 +187,51 @@ export function buildCheckoutParams(
   };
 }
 
+export interface CheckoutSessionResult {
+  outcome: StripeOutcome;
+  sessionId: string;
+  url: string;
+  expiresAt: number;
+}
+
 export async function createCheckoutSession(
   input: CheckoutInput,
-): Promise<string | null> {
-  const bucket = Math.floor(Date.now() / (10 * 60 * 1000));
-  const trial = Math.max(0, Math.floor(input.trialPeriodDays) || 0);
-  const data = await stripePost(
+  fetchFn: typeof fetch = fetch,
+): Promise<CheckoutSessionResult> {
+  const result = await stripePostResult(
     "/checkout/sessions",
     buildCheckoutParams(input),
-    // Trial eligibility and price are part of the idempotency key: a
-    // session minted with a trial must never be replayed for a checkout
-    // that is no longer eligible (or for a different interval).
-    `checkout-${input.userId}-${input.plan}-${input.priceId}-${trial > 0 ? "trial" : "notrial"}-${bucket}`,
+    // Idempotency key = reservation id: retries of an uncertain create
+    // replay the same session; a different checkout gets a new slot.
+    `checkout-${input.reservationId}`,
+    fetchFn,
   );
-  return typeof data?.url === "string" ? data.url : null;
+  return {
+    outcome: result.outcome,
+    sessionId: typeof result.data?.id === "string" ? result.data.id : "",
+    url: typeof result.data?.url === "string" ? result.data.url : "",
+    expiresAt:
+      typeof result.data?.expires_at === "number"
+        ? result.data.expires_at
+        : input.expiresAt,
+  };
+}
+
+/** Expire an open Checkout Session (account deletion). */
+export async function expireCheckoutSession(
+  sessionId: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<boolean> {
+  if (!sessionId) return true;
+  const result = await stripePostResult(
+    `/checkout/sessions/${encodeURIComponent(sessionId)}/expire`,
+    {},
+    `expire-${sessionId}`,
+    fetchFn,
+  );
+  // Already expired/completed sessions reject with 400: that still
+  // means it can no longer be paid, which is what deletion needs.
+  return result.outcome === "ok" || result.status === 400 || result.status === 404;
 }
 
 /** Best-effort: keep Stripe receipts going to the account's current email. */
@@ -179,30 +257,35 @@ export async function createPortalSession(
   return typeof data?.url === "string" ? data.url : null;
 }
 
-/** Verifies a Stripe webhook signature header against the raw body. */
+/** Verifies a Stripe webhook signature header against the raw body.
+ * During secret rotation Stripe sends multiple v1 signatures; any one
+ * matching (constant-time) accepts. */
 export function verifyStripeSignature(
   rawBody: string,
   signatureHeader: string | null,
 ): boolean {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!secret || !signatureHeader) return false;
-  const parts = Object.fromEntries(
-    signatureHeader.split(",").map((part) => {
-      const [k, v] = part.split("=", 2);
-      return [k?.trim(), v?.trim()];
-    }),
-  ) as Record<string, string | undefined>;
-  const timestamp = parts.t;
-  const signature = parts.v1;
-  if (!timestamp || !signature) return false;
+  let timestamp = "";
+  const signatures: string[] = [];
+  for (const part of signatureHeader.split(",")) {
+    const eq = part.indexOf("=");
+    if (eq < 0) continue;
+    const key = part.slice(0, eq).trim();
+    const value = part.slice(eq + 1).trim();
+    if (key === "t") timestamp = value;
+    else if (key === "v1" && value) signatures.push(value);
+  }
+  if (!timestamp || !signatures.length) return false;
   const ageSec = Math.abs(Date.now() / 1000 - Number(timestamp));
   if (!Number.isFinite(ageSec) || ageSec > 300) return false;
-  const expected = createHmac("sha256", secret)
-    .update(`${timestamp}.${rawBody}`)
-    .digest("hex");
-  const a = Buffer.from(expected);
-  const b = Buffer.from(signature);
-  return a.length === b.length && timingSafeEqual(a, b);
+  const expected = Buffer.from(
+    createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest("hex"),
+  );
+  return signatures.some((signature) => {
+    const candidate = Buffer.from(signature);
+    return candidate.length === expected.length && timingSafeEqual(candidate, expected);
+  });
 }
 
 /** Cancels a subscription immediately. True if cancelled or already gone. */

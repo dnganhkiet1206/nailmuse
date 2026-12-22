@@ -1,7 +1,9 @@
 # NEXT_ACTIONS
-1. P0 publishing uncertain outcome — no blind retry
-2. P0 OAuth explicit channel selection
-3. P0 consent domain separation
-4. P0 Stripe concurrency idempotency
-5. P1 CSV quoted parser; HEIC handling
-6. Visual audit before/after; competitor intelligence with sources
+1. ~~P0 publishing lease/fencing + IG container resume~~ — done p0c
+2. ~~P0 OAuth pending channel selection + grant/token_fp disconnect~~ — done p0c
+3. ~~P0 consent ledger domain separation~~ — done p0c
+4. ~~P0 Stripe checkout reservations + webhook identity/transaction~~ — done p0c
+5. P1 HEIC full conversion (needs vetted decoder dependency); SMS provider + 10DLC (external)
+6. Meta/Google app review + live-key end-to-end test on owner's salon (owner boundary: no deploy/spend yet)
+7. Visual audit before/after; competitor intelligence with sources
+8. Legacy rows: connected_accounts without grant_id/token_fp and clients without unsubscribe_token_hash are handled by fallbacks; backfill opportunistically on reconnect/unsubscribe

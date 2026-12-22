@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { deletePublishMedia, getPublishJob, updatePublishJob } from "@/lib/db";
-import { approvePublishJob } from "@/lib/publishService";
+import { getPublishJob } from "@/lib/db";
+import { approvePublishJob, cancelPublishJob } from "@/lib/publishService";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 type Params = { params: Promise<{ id: string }> };
@@ -33,7 +33,9 @@ export async function DELETE(_req: Request, ctx: Params) {
   if (job.status === "published" || job.status === "publishing") {
     return NextResponse.json({ error: "already_posted" }, { status: 409 });
   }
-  updatePublishJob(id, { status: "cancelled" });
-  if (job.mediaId) deletePublishMedia(job.mediaId);
+  // CAS cancel: loses cleanly if a runner claimed the job meanwhile.
+  if (!cancelPublishJob(user.id, id)) {
+    return NextResponse.json({ error: "already_posted" }, { status: 409 });
+  }
   return NextResponse.json({ job: getPublishJob(user.id, id) });
 }

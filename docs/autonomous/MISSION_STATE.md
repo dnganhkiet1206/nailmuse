@@ -1,14 +1,12 @@
 # Mission State
-- Phase: Baseline + P0 investigations
-- Current task: Publishing uncertain-outcome, OAuth explicit selection, consent domains, Stripe concurrency
-- Last completed: Baseline verified 2026-12-22
-- Last verified commit: 3a61436 (origin/main, clean tree at start)
-- Working branch: autonomous/overnight-mission
-- Tests: baseline claims 128 tests, smoke 27/27, pentest 35/35, contrast 0 — to re-verify this run
-- Known failures: none confirmed yet
-- Unfinished: P0/P1 list in NEXT_ACTIONS.md
-- Next action: complete P0 audits, implement smallest safe fixes with fault-injection tests
-- Blockers: no deploy/spend/live keys (owner boundary); Meta/Google app review, SMS 10DLC external
-- App reachable: localhost:3001 is owner's Mac, not reachable from this VM; visual audit via local dev server on this VM
-- Screenshots: artifacts/overnight/
-- Lock: single coordinator execution; children are read-only research/audit, no concurrent repo writers
+- Phase: P0 hardening (publishing lease/fencing, OAuth selection, consent ledger, Stripe reservations)
+- Current task: autonomous/overnight-p0c — implemented, verifying, PR + CI + merge
+- Last completed: P0b merged at 45b76ec (PR #123)
+- Last verified commit: 45b76ec baseline; p0c branch on top
+- Working branch: autonomous/overnight-p0c
+- Tests: 160 tests (31 new fault-injection in tests/p0c-hardening.test.ts), smoke 27/27, pentest 35/35 (prod build, port 3200), contrast 0 violations / 0 light surfaces
+- Known failures: none
+- Unfinished: see NEXT_ACTIONS.md (P1 + external blockers)
+- Blockers: no deploy/spend/live keys (owner boundary); Meta/Google app review, SMS provider + 10DLC external
+- App reachable: localhost:3001 is owner's Mac; local dev copy on port 3100 (pre-existing), prod check on 3200
+- Lock: single coordinator execution; no concurrent repo writers

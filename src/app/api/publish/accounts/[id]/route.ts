@@ -1,12 +1,29 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { deleteConnectedAccount, deletePublishMedia, getConnectedAccountSecret, listAccountIdsSharingToken, listPublishJobs } from "@/lib/db";
+import {
+  deleteConnectedAccount,
+  deletePublishMedia,
+  getConnectedAccountSecret,
+  hasPublishingJobForAccounts,
+  listAccountIdsSharingToken,
+  listGrantAccounts,
+  listPublishJobs,
+  pruneAutomationAccountIds,
+  recordConsentEvent,
+} from "@/lib/db";
 import { decryptToken, revokeProviderToken } from "@/lib/publishing";
 
 type Params = { params: Promise<{ id: string }> };
 
-/** One-tap disconnect: revoke at the provider (best effort), then delete. */
-export async function DELETE(_req: Request, ctx: Params) {
+/**
+ * Disconnect one channel (default) or the whole OAuth grant
+ * (?scope=grant). The provider token is revoked ONLY when the last
+ * channel using it goes away — disconnecting a Page must not kill a
+ * still-connected Instagram sharing the same grant token, and vice
+ * versa. Refused (409) while a post is mid-publish on any affected
+ * channel, so a live runner never loses its account under it.
+ */
+export async function DELETE(req: Request, ctx: Params) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const id = Number((await ctx.params).id);
@@ -15,17 +32,63 @@ export async function DELETE(_req: Request, ctx: Params) {
   }
   const secret = getConnectedAccountSecret(user.id, id);
   if (!secret) return NextResponse.json({ error: "not_found" }, { status: 404 });
-  try {
-    await revokeProviderToken(secret.account.provider, decryptToken(secret.tokenEncrypted));
-  } catch {
-    // Token may be undecryptable after key rotation; local delete proceeds.
+  const scope = new URL(req.url).searchParams.get("scope");
+  const grantAccounts = secret.account.grantId
+    ? listGrantAccounts(user.id, secret.account.grantId)
+    : [];
+  const targetIds =
+    scope === "grant" && grantAccounts.length
+      ? grantAccounts.map((a) => a.id)
+      : [id];
+  if (hasPublishingJobForAccounts(user.id, targetIds)) {
+    return NextResponse.json(
+      {
+        error: "publishing_in_progress",
+        message:
+          "A post is publishing on this channel right now. Wait for it to finish, then disconnect.",
+      },
+      { status: 409 },
+    );
   }
-  // FB Page+IG and Google locations share one token: revoking it kills
-  // every sibling, so remove them all instead of leaving dead "connected" rows.
-  const siblings = listAccountIdsSharingToken(user.id, id);
+  // Token siblings (same fingerprint): revoke only if every channel
+  // using this token is being removed in this request.
+  const tokenSiblings = listAccountIdsSharingToken(user.id, id);
+  const lastTokenUse = tokenSiblings.every((sibling) =>
+    targetIds.includes(sibling),
+  );
+  let revoked = false;
+  if (lastTokenUse) {
+    try {
+      revoked = await revokeProviderToken(
+        secret.account.provider,
+        decryptToken(secret.tokenEncrypted),
+      );
+    } catch {
+      revoked = false; // undecryptable after key rotation; local delete proceeds
+    }
+  }
   for (const job of listPublishJobs(user.id, 200)) {
-    if (siblings.includes(job.accountId) && job.mediaId) deletePublishMedia(job.mediaId);
+    if (targetIds.includes(job.accountId) && job.mediaId) {
+      deletePublishMedia(job.mediaId);
+    }
   }
-  for (const siblingId of siblings) deleteConnectedAccount(user.id, siblingId);
-  return NextResponse.json({ ok: true });
+  for (const targetId of targetIds) deleteConnectedAccount(user.id, targetId);
+  pruneAutomationAccountIds(user.id, targetIds);
+  recordConsentEvent({
+    userId: user.id,
+    domain: "owner_connect",
+    action: "revoked",
+    channel: secret.account.channel,
+    subject: secret.account.provider,
+    source: scope === "grant" ? "disconnect_grant" : "disconnect_channel",
+    detail: `channels:${targetIds.length} provider_revoked:${revoked}`,
+  });
+  return NextResponse.json({
+    ok: true,
+    removedIds: targetIds,
+    providerRevoked: revoked,
+    // Honest signal: local disconnect done, provider-side revoke not
+    // confirmed — owner can also remove access in Facebook/Google.
+    revokeUnconfirmed: lastTokenUse && !revoked,
+  });
 }

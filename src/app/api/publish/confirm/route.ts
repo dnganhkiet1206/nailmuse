@@ -1,6 +1,6 @@
-import { getPublishJob, updatePublishJob } from "@/lib/db";
+import { getPublishJob } from "@/lib/db";
 import { verifyConfirmSignature } from "@/lib/publishing";
-import { approvePublishJob } from "@/lib/publishService";
+import { approvePublishJob, cancelPublishJob } from "@/lib/publishService";
 
 function page(title: string, body: string): Response {
   return new Response(
@@ -54,9 +54,15 @@ export async function POST(req: Request) {
     return page("Đã xử lý rồi", "Bài này đã được duyệt, huỷ hoặc đăng trước đó. / Already handled.");
   }
   if (action === "cancel") {
-    updatePublishJob(jobId, { status: "cancelled", error: "" });
+    // CAS: only a still-pending job can be cancelled from this link.
+    if (!cancelPublishJob(ownerId, jobId)) {
+      return page("Đã xử lý rồi", "Bài này đã được duyệt, huỷ hoặc đăng trước đó. / Already handled.");
+    }
     return page("Đã huỷ bài", "Bài sẽ không được đăng. / Cancelled — it will not be posted.");
   }
-  await approvePublishJob(ownerId, jobId);
+  const approved = await approvePublishJob(ownerId, jobId);
+  if (!approved || approved.status === "pending_approval" || approved.status === "cancelled") {
+    return page("Đã xử lý rồi", "Bài này đã được duyệt, huỷ hoặc đăng trước đó. / Already handled.");
+  }
   return page("Đã duyệt đăng", "Bài sẽ đăng đúng giờ đã hẹn. / Approved — it will post at the scheduled time.");
 }

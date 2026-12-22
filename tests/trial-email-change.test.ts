@@ -113,6 +113,8 @@ test("checkout params attach the trial only when eligible days are passed", () =
     plan: "starter",
     successUrl: "https://example.com/ok",
     cancelUrl: "https://example.com/no",
+    reservationId: "res-1",
+    expiresAt: 1893456000,
   };
   const withTrial = buildCheckoutParams({ ...base, trialPeriodDays: 14 });
   assert.equal(withTrial["subscription_data[trial_period_days]"], "14");

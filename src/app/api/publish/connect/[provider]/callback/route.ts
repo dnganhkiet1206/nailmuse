@@ -1,11 +1,13 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { upsertConnectedAccount } from "@/lib/db";
+import { randomUUID } from "node:crypto";
+import { recordConsentEvent, upsertConnectedAccount } from "@/lib/db";
 import { isDemoEmail } from "@/lib/demo";
 import {
   encryptToken,
   exchangeGoogleCode,
+  tokenFingerprint,
   exchangeMetaCode,
   providerConfig,
   PublishError,
@@ -53,17 +55,39 @@ export async function GET(req: Request, ctx: Params) {
       provider === "meta"
         ? await exchangeMetaCode(code, redirectUri)
         : await exchangeGoogleCode(code, redirectUri);
+    // One grant per OAuth round-trip. New channels land as
+    // pending_selection: nothing can publish until the owner picks the
+    // exact channels on the selection screen (30-minute window).
+    const grantId = randomUUID();
+    const selectionExpiresAt = new Date(Date.now() + 30 * 60_000).toISOString();
+    let pending = 0;
     for (const account of discovered) {
-      upsertConnectedAccount(user.id, {
+      const stored = upsertConnectedAccount(user.id, {
         provider,
         channel: account.channel,
         externalId: account.externalId,
         displayName: account.displayName,
         tokenEncrypted: encryptToken(account.token),
+        tokenFp: tokenFingerprint(account.token),
+        grantId,
         scopes: account.scopes,
+        selectionExpiresAt,
       });
+      if (stored.status === "pending_selection") pending += 1;
     }
-    const res = NextResponse.redirect(`${settings}?connect=ok`);
+    recordConsentEvent({
+      userId: user.id,
+      domain: "owner_connect",
+      action: "granted",
+      subject: provider,
+      source: "oauth_callback",
+      detail: `discovered:${discovered.length} pending:${pending}`,
+    });
+    const res = NextResponse.redirect(
+      pending > 0
+        ? `${settings}?connect=select&grant=${grantId}`
+        : `${settings}?connect=ok`,
+    );
     res.cookies.set("nm_oauth_state", "", { path: "/api/publish/connect", maxAge: 0 });
     return res;
   } catch (err) {

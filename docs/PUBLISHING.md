@@ -118,3 +118,35 @@ Redirect URI đăng ký với nhà cung cấp:
    hẹn giờ) → Gửi vào hàng đợi duyệt.
 3. Settings → Hàng đợi đăng bài → "Duyệt & đăng" (hoặc duyệt & hẹn giờ).
    Bài hẹn giờ tự đăng khi tới giờ; lỗi hiện rõ lý do, duyệt lại để thử lại.
+
+
+## P0c hardening (22/12/2026, trong code, chưa deploy)
+
+- **Lease + fencing**: claim job là một UPDATE nguyên tử (đến hạn + trần
+  attempts + lease 5 phút + attempts++). Mọi ghi của runner CAS theo
+  `lease_token`; runner mất lease không ghi đè được. Lease hết hạn →
+  job `uncertain` + xoá lease, không đăng lại mù.
+- **Instagram resume**: `provider_creation_id` + `publish_phase`
+  (`container_created`/`publish_requested`) lưu trước khi poll/gửi
+  `media_publish`. Crash sau container → resume đúng container đó;
+  `publish_requested` chỉ đối chiếu `status_code=PUBLISHED`, không gọi
+  lại `media_publish`. Thiếu `status_code` không còn mặc định FINISHED.
+  Poll có heartbeat gia hạn lease. Lỗi phân loại
+  rejected/retryable/uncertain theo stage.
+- **Chọn kênh sau OAuth**: kênh mới ở `pending_selection` (checkbox
+  không tick sẵn, hết hạn 30 phút); chỉ kênh chủ tiệm xác nhận mới
+  `connected`, kênh không chọn/huỷ/hết hạn bị xoá token. Mỗi lần OAuth
+  là một `grant_id`; ngắt một kênh chỉ thu hồi token khi đó là kênh
+  cuối dùng token (so bằng HMAC `token_fp`), có nút ngắt toàn bộ grant;
+  đang publishing thì ngắt bị 409.
+- **Consent ledger** `consent_events` append-only, tách miền
+  `owner_connect` / `owner_scheduled` / `owner_autonomous` /
+  `customer_email` / `customer_sms`; server ép consent riêng từng miền
+  (consent cũ chỉ tính cho scheduled). Khách join ghi sự kiện + timestamp
+  riêng từng kênh, unsubscribe theo kênh bằng hash token.
+- **Stripe**: `checkout_reservations` một active/user, claim
+  `BEGIN IMMEDIATE` trước khi gọi Stripe, `expires_at` cho session,
+  idempotency key = reservation id, outcome uncertain giữ chỗ. Webhook
+  một transaction dedup+identity+apply; identity cứng theo reservation
+  và subscription hiện tại; price lạ giữ nguyên plan. Xoá tài khoản
+  expire session đang mở. Đăng ký thêm `checkout.session.expired`.

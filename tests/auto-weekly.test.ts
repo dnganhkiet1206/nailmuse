@@ -55,20 +55,28 @@ function account(
     displayName: `Channel ${id}`,
     scopes: "",
     status,
+    grantId: "grant-test",
     createdAt: "",
     updatedAt: "",
+    selectionExpiresAt: "",
   };
 }
 
 function connect(userId: number, channel: "facebook_page" | "instagram" | "google_business", name: string) {
-  return db.upsertConnectedAccount(userId, {
+  const grantId = `grant-${channel}-${name}`;
+  const pending = db.upsertConnectedAccount(userId, {
     provider: channel === "google_business" ? "google" : "meta",
     channel,
     externalId: `${channel}-${name}`,
     displayName: name,
     tokenEncrypted: "encrypted-dummy",
+    tokenFp: `fp-${channel}-${name}`,
+    grantId,
     scopes: "",
+    selectionExpiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
   });
+  db.confirmChannelSelection(userId, grantId, [pending.id]);
+  return db.listConnectedAccounts(userId).find((a) => a.id === pending.id)!;
 }
 
 function enable(userId: number, overrides: Partial<AutomationRuleInput> = {}) {

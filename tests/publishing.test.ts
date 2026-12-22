@@ -159,6 +159,7 @@ test("Instagram publish needs a photo, then container + publish", async () => {
   const paths: string[] = [];
   const fetchFn = (async (url: string) => {
     paths.push(String(url));
+    if (String(url).includes("status_code")) return jsonResponse({ status_code: "FINISHED" });
     return jsonResponse({ id: paths.length === 1 ? "container-1" : "ig-post-1" });
   }) as typeof fetch;
   const result = await publishToProvider(
