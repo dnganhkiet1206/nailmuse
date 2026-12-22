@@ -56,7 +56,7 @@ export default function PublishDialog({
 
   const selected = accounts?.find((a) => a.id === accountId);
 
-  async function submit() {
+  async function submit(approveNow = false) {
     if (accountId) localStorage.setItem("polisha-publish-account", String(accountId));
     if (!accountId || busy) return;
     setBusy(true);
@@ -77,6 +77,18 @@ export default function PublishDialog({
       if (!res.ok) {
         setError(data?.message || t.dialog.failed);
         return;
+      }
+      // One action: the owner is looking at the preview and choosing the
+      // channel/time, so "approve & post" approves in the same tap instead
+      // of sending them to Settings to approve again.
+      if (approveNow && data?.job?.id) {
+        const approveRes = await fetch(`/api/publish/jobs/${data.job.id}/approve`, {
+          method: "POST",
+        });
+        if (!approveRes.ok) {
+          setError(t.dialog.failed);
+          return;
+        }
       }
       setDone(true);
     } catch {
@@ -239,10 +251,22 @@ export default function PublishDialog({
               <button
                 type="button"
                 disabled={busy || !accountId || (schedule && !when)}
-                onClick={() => void submit()}
+                onClick={() => void submit(true)}
                 className="btn-primary btn-sm"
               >
-                {busy ? t.dialog.sending : t.dialog.sendToQueue}
+                {busy
+                  ? t.dialog.sending
+                  : schedule
+                    ? locale === "vi" ? "Duyệt & hẹn giờ đăng" : "Approve & schedule"
+                    : locale === "vi" ? "Duyệt & đăng ngay" : "Approve & post now"}
+              </button>
+              <button
+                type="button"
+                disabled={busy || !accountId || (schedule && !when)}
+                onClick={() => void submit(false)}
+                className="btn-secondary btn-sm"
+              >
+                {t.dialog.sendToQueue}
               </button>
               <button type="button" onClick={onClose} className="btn-ghost btn-sm">
                 {t.dialog.close}

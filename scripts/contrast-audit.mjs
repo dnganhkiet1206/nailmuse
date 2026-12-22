@@ -53,7 +53,7 @@ async function go(path) {
   await send('Page.navigate', { url: BASE + path });
   await sleep(1600);
   // cuộn hết trang để reveal animation chạy xong, rồi về đầu
-  await evalJs(`(()=>{const st=document.createElement('style');st.textContent='.reveal,.sticky-cta{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}';document.head.appendChild(st)})()`);
+  await evalJs(`(()=>{const st=document.createElement('style');st.textContent='.reveal,.sticky-cta,.hero-in{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}';document.head.appendChild(st)})()`);
   await sleep(300);
 }
 

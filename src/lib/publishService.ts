@@ -14,7 +14,7 @@ import {
   recordFunnelEvent,
   updatePublishJob,
 } from "./db";
-import { processAutoWeekly } from "./autoWeekly";
+import { generateWeeklyForUser, processAutoWeekly } from "./autoWeekly";
 import { sendEmail } from "./email";
 import {
   decryptToken,
@@ -119,28 +119,34 @@ export interface PublishRunSummary {
 
 /** Cron entry: reclaim stuck jobs, clean expired media, run due jobs. */
 /** Email owners a one-tap confirmation before scheduled posts. No reply = no post. */
-export async function sendDueConfirmations(): Promise<number> {
+export async function sendDueConfirmations(onlyUserId?: number): Promise<number> {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() ?? "";
   if (!baseUrl) return 0;
   const now = new Date();
   const horizon = new Date(now.getTime() + 72 * 60 * 60_000);
   let sent = 0;
   for (const job of listJobsNeedingConfirm(now.toISOString(), horizon.toISOString())) {
+    if (onlyUserId && job.userId !== onlyUserId) continue;
     const rule = getAutomationRule(job.userId);
     const dueInMs = new Date(job.scheduledAt).getTime() - now.getTime();
     if (dueInMs > rule.confirmLeadHours * 60 * 60_000) continue;
     const owner = getUserById(job.userId);
     if (!owner?.email) continue;
+    const whenText = new Intl.DateTimeFormat("vi-VN", {
+      dateStyle: "full", timeStyle: "short",
+      timeZone: rule.timeZone || undefined,
+    }).format(new Date(job.scheduledAt));
+    const ttlMs = Math.max(60 * 60_000, dueInMs + 24 * 60 * 60_000);
     const ok = await sendEmail({
       to: owner.email,
       subject: "Polisha AI: xác nhận đăng bài? / Approve this post?",
       text: [
-        `Bài sắp đăng trên ${job.channel} lúc ${job.scheduledAt}:`,
+        `Bài sắp đăng trên ${job.channel} lúc ${whenText}${rule.timeZone ? ` (${rule.timeZone})` : ""}:`,
         "",
         job.body,
         "",
-        `Duyệt đăng: ${signConfirmLink(job.id, "approve", baseUrl)}`,
-        `Huỷ: ${signConfirmLink(job.id, "cancel", baseUrl)}`,
+        `Duyệt đăng: ${signConfirmLink(job.id, "approve", baseUrl, ttlMs)}`,
+        `Huỷ: ${signConfirmLink(job.id, "cancel", baseUrl, ttlMs)}`,
         `Sửa: ${baseUrl}/app/settings`,
         "",
         "Không phản hồi thì bài sẽ KHÔNG được đăng.",
@@ -151,17 +157,33 @@ export async function sendDueConfirmations(): Promise<number> {
   return sent;
 }
 
-export async function processDuePublishJobs(): Promise<PublishRunSummary> {
+export async function processDuePublishJobs(onlyUserId?: number): Promise<PublishRunSummary> {
   // 1) Auto-generate a new week for owners who enabled automation and
   //    consented (pending_approval by default; see autoWeekly.ts).
   // 2) Email confirmations for pending posts, 3) publish approved due jobs.
-  const weekly = await processAutoWeekly().catch(() => ({
-    checked: 0, generated: 0, queued: 0, igSkipped: 0, quotaReached: 0, noChannel: 0,
-  }));
-  await sendDueConfirmations().catch(() => 0);
+  // Opportunistic runs from a signed-in page only touch that owner;
+  // the cron route (no onlyUserId) is the only system-wide runner.
+  const weekly = onlyUserId
+    ? await generateWeeklyForUser(onlyUserId, new Date())
+        .then((r) => ({
+          checked: 1,
+          generated: r.status === "queued" ? 1 : 0,
+          queued: r.queued,
+          igSkipped: r.igSkipped,
+          quotaReached: r.status === "quota_reached" ? 1 : 0,
+          noChannel: r.status === "no_channel" ? 1 : 0,
+        }))
+        .catch(() => ({
+          checked: 0, generated: 0, queued: 0, igSkipped: 0, quotaReached: 0, noChannel: 0,
+        }))
+    : await processAutoWeekly().catch(() => ({
+        checked: 0, generated: 0, queued: 0, igSkipped: 0, quotaReached: 0, noChannel: 0,
+      }));
+  await sendDueConfirmations(onlyUserId).catch(() => 0);
   const reclaimed = reclaimStuckPublishJobs(new Date(Date.now() - 15 * 60_000).toISOString());
   const mediaCleaned = cleanupExpiredPublishMedia(new Date().toISOString());
-  const due = listDuePublishJobs(new Date().toISOString());
+  const due = listDuePublishJobs(new Date().toISOString())
+    .filter((job) => !onlyUserId || job.userId === onlyUserId);
   for (const job of due) {
     await runPublishJob(job.userId, job);
   }

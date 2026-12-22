@@ -61,9 +61,9 @@ const en = {
   },
   hero: {
     eyebrow: "For US nail salons",
-    titleLead: "AI writes and posts",
-    titleAccent: "your salon’s marketing",
-    body: "For nail salons. While you do nails, Polisha posts every day — so clients book you, not the salon down the street.",
+    titleLead: "Fill empty chairs.",
+    titleAccent: "Bring clients back",
+    body: "While you do nails, Polisha posts for your salon, reminds regulars to rebook, and asks happy clients for Google reviews — so clients book you, not the salon down the street.",
     cta: "Start free",
     demo: "Try the live demo",
     bullets: [
@@ -80,29 +80,29 @@ const en = {
     body: "Keep your booking software. Polisha just fills your chairs.",
   },
   features: {
-    eyebrow: "Everything you need to post consistently",
-    title: "Marketing that fits between clients",
+    eyebrow: "Chairs filled, regulars back, reviews up",
+    title: "Marketing that pays for itself",
     body: "An empty chair today is money gone today.",
     items: [
       {
-        title: "A week of posts in one sitting",
-        body: "Captions, hashtags, photo ideas and posting times — written around your services, prices and style.",
-      },
-      {
         title: "Promos for slow days",
         body: "A friendly SMS, email, or Instagram DM for quiet Tuesdays — written in your voice, ready to send to clients who opted in.",
-      },
-      {
-        title: "Ask for Google reviews, nicely",
-        body: "Short, warm review-request messages you can send happy clients after their appointment.",
       },
       {
         title: "Win back lapsed clients",
         body: "Send a gentle “we miss you” nudge to clients who haven’t been in for a while — no awkward hard sell.",
       },
       {
+        title: "Ask for Google reviews, nicely",
+        body: "Short, warm review-request messages you can send happy clients after their appointment.",
+      },
+      {
         title: "Bring regulars back before they drift",
         body: "Polisha tracks who is due for a fill and writes the reminder for you — batch-prepare up to 10, copy, send. Reminders never count against your plan limit.",
+      },
+      {
+        title: "A week of posts in one sitting",
+        body: "Captions, hashtags, photo ideas and posting times — written around your services, prices and style.",
       },
       {
         title: "Photo in, caption out",
@@ -112,7 +112,7 @@ const en = {
   },
   how: {
     eyebrow: "How it works",
-    title: "A week of posts in three steps",
+    title: "From empty chair to booked chair",
     steps: [
       {
         title: "Tell us about your salon",
@@ -123,8 +123,8 @@ const en = {
         body: "More bookings, filling slow days, growing on social, winning clients back, or a holiday push.",
       },
       {
-        title: "Approve once — it posts itself",
-        body: "Connect Facebook, Instagram or Google. Approve by email, or let it post on its own.",
+        title: "Approve by email — it posts for you",
+        body: "Connect Facebook, Instagram or Google only if you agree. We email you before each post; nothing publishes without your approval unless you turn on auto-posting.",
       },
     ],
   },
@@ -138,12 +138,12 @@ const en = {
     eyebrow: "Simple pricing",
     title: "Cheaper than one missed appointment",
     body: "Start free. One filled chair pays for the month.",
-    popular: "Best for weekly posting",
+    popular: "Best for filling chairs weekly",
     perMonth: "/ month",
     startFree: "Start free",
     upgradeAnytime: (name: string) => `Start free, upgrade to ${name} anytime`,
     footnote:
-      "Every account starts free — no card required. Paid plans start with a 14-day free trial (once per account), bill monthly or yearly (2 months free) through Stripe, and can be cancelled anytime from Settings; access continues until the end of the paid period. If you cancel and subscribe again later, billing starts immediately — there is no second trial. One use is one generation: a content calendar (1–14 posts), a campaign, a review reply, a photo caption or a booster kit. Rebook reminders never count against your limit.",
+      "Every account starts free — no card required. Paid plans start with a 14-day free trial (once per account and email), bill monthly or yearly (2 months free) through Stripe, and can be cancelled anytime from Settings; access continues until the end of the paid period. If you cancel and subscribe again later, billing starts immediately — there is no second trial. One use is one generation: a content calendar (1–14 posts), a campaign, a review reply, a photo caption or a booster kit. Rebook reminders never count against your limit.",
     plans: {
       free: {
         blurb: "Try Polisha AI with a few weeks of content on us.",
@@ -155,7 +155,7 @@ const en = {
         ],
       },
       starter: {
-        blurb: "For a salon posting every week.",
+        blurb: "For a salon filling chairs every week.",
         features: [
           "30 generations (calendar, campaign, reply, photo caption or booster) a month — a fresh week of posts, plus campaigns",
           "1- to 14-day content calendars",
@@ -164,7 +164,7 @@ const en = {
         ],
       },
       pro: {
-        blurb: "For busy salons filling the calendar every week.",
+        blurb: "For busy salons keeping every chair booked.",
         features: [
           "200 generations (calendar, campaign, reply, photo caption or booster) a month for daily posting",
           "1- to 14-day content calendars",
@@ -200,7 +200,7 @@ const en = {
       },
       {
         q: "How does the 14-day free trial work?",
-        a: "Paid plans start with 14 free days, once per account. You get the full plan right away, and you can cancel anytime before the trial ends — no charge if you cancel in time. If you subscribe again later, billing starts immediately with no second trial. The free plan stays free with 7 generations a month.",
+        a: "Paid plans start with 14 free days, once per account and email. You get the full plan right away, and you can cancel anytime before the trial ends — no charge if you cancel in time. If you subscribe again later, billing starts immediately with no second trial. The free plan stays free with 7 generations a month.",
       },
       {
         q: "I run my salon in Vietnamese. Can I use Polisha in Vietnamese?",
@@ -208,7 +208,7 @@ const en = {
       },
       {
         q: "What happens to my data?",
-        a: "Your salon profile and saved content stay in your account. You can export everything as a JSON file or delete your account and data at any time from Settings.",
+        a: "Your salon profile and saved content stay in your account. You can export your profile, saved content and client list as a JSON file or delete your account and data at any time from Settings.",
       },
     ],
   },
@@ -244,9 +244,9 @@ const vi: LandingDictionary = {
   },
   hero: {
     eyebrow: "Cho tiệm nail ở Mỹ",
-    titleLead: "AI viết và tự đăng bài",
-    titleAccent: "cho tiệm nail của bạn",
-    body: "Bạn cứ làm nail, Polisha đăng bài mỗi ngày — để khách đặt lịch tiệm bạn, không phải tiệm đối diện.",
+    titleLead: "Lấp ghế trống.",
+    titleAccent: "Kéo khách cũ quay lại",
+    body: "Bạn cứ làm nail, Polisha đăng bài cho tiệm, nhắc khách quen đặt lại và xin đánh giá Google — để khách đặt lịch tiệm bạn, không phải tiệm đối diện.",
     cta: "Dùng thử miễn phí",
     demo: "Xem bản demo",
     bullets: [
@@ -263,29 +263,29 @@ const vi: LandingDictionary = {
     body: "Giữ nguyên phần mềm đặt lịch. Polisha chỉ lo lấp ghế cho bạn.",
   },
   features: {
-    eyebrow: "Mọi thứ bạn cần để đăng đều đặn",
-    title: "Marketing vừa khít giữa các lượt khách",
+    eyebrow: "Lấp ghế, khách cũ quay lại, thêm đánh giá",
+    title: "Marketing tự trả tiền cho chính nó",
     body: "Ghế trống hôm nay là tiền mất hôm nay.",
     items: [
       {
-        title: "Một tuần bài đăng trong một lần ngồi",
-        body: "Caption, hashtag, ý tưởng hình ảnh và giờ đăng — viết theo dịch vụ, giá và phong cách của tiệm bạn.",
-      },
-      {
         title: "Khuyến mãi cho ngày vắng khách",
         body: "Tin SMS, email hoặc DM Instagram thân thiện cho những ngày thứ Ba vắng — viết đúng giọng của bạn, sẵn sàng gửi cho khách đã đồng ý nhận tin.",
-      },
-      {
-        title: "Xin đánh giá Google thật khéo",
-        body: "Tin nhắn ngắn, ấm áp để gửi cho khách hài lòng sau buổi hẹn, mời họ để lại đánh giá.",
       },
       {
         title: "Kéo khách cũ quay lại",
         body: "Gửi một lời nhắc nhẹ nhàng “tiệm nhớ bạn” tới khách lâu chưa ghé — không chèo kéo gượng gạo.",
       },
       {
+        title: "Xin đánh giá Google thật khéo",
+        body: "Tin nhắn ngắn, ấm áp để gửi cho khách hài lòng sau buổi hẹn, mời họ để lại đánh giá.",
+      },
+      {
         title: "Kéo khách quen lại trước khi họ đi tiệm khác",
         body: "Polisha theo dõi ai đến hạn làm lại móng và viết sẵn tin nhắn nhắc — chuẩn bị một loạt tới 10 khách, sao chép, gửi. Tin nhắn nhắc không tính vào hạn mức gói.",
+      },
+      {
+        title: "Một tuần bài đăng trong một lần ngồi",
+        body: "Caption, hashtag, ý tưởng hình ảnh và giờ đăng — viết theo dịch vụ, giá và phong cách của tiệm bạn.",
       },
       {
         title: "Ảnh vào, caption ra",
@@ -295,7 +295,7 @@ const vi: LandingDictionary = {
   },
   how: {
     eyebrow: "Cách dùng",
-    title: "Một tuần bài đăng trong ba bước",
+    title: "Từ ghế trống tới ghế có khách",
     steps: [
       {
         title: "Cho chúng tôi biết về tiệm của bạn",
@@ -306,8 +306,8 @@ const vi: LandingDictionary = {
         body: "Thêm lượt đặt lịch, lấp ngày vắng, tăng trưởng trên mạng xã hội, kéo khách cũ quay lại, hoặc đẩy mạnh dịp lễ.",
       },
       {
-        title: "Duyệt một lần — tự đăng",
-        body: "Kết nối Facebook, Instagram hoặc Google. Duyệt qua email, hoặc để tự đăng.",
+        title: "Duyệt qua email — Polisha đăng giúp",
+        body: "Chỉ kết nối Facebook, Instagram hoặc Google khi bạn đồng ý. Web gửi email trước mỗi bài; chưa duyệt thì không đăng, trừ khi bạn bật tự đăng.",
       },
     ],
   },
@@ -321,13 +321,13 @@ const vi: LandingDictionary = {
     eyebrow: "Bảng giá đơn giản",
     title: "Rẻ hơn một lượt hẹn bị bỏ lỡ",
     body: "Bắt đầu miễn phí. Một ghế được lấp là đủ tiền cả tháng.",
-    popular: "Hợp nhất để đăng mỗi tuần",
+    popular: "Hợp nhất để lấp ghế mỗi tuần",
     perMonth: "/ tháng",
     startFree: "Dùng thử miễn phí",
     upgradeAnytime: (name: string) =>
       `Dùng thử miễn phí, nâng cấp lên ${name} bất cứ lúc nào`,
     footnote:
-      "Mọi tài khoản đều bắt đầu miễn phí — không cần thẻ. Gói trả phí dùng thử miễn phí 14 ngày (chỉ một lần cho mỗi tài khoản), thanh toán theo tháng hoặc năm (tặng 2 tháng) qua Stripe, hủy bất cứ lúc nào trong Cài đặt; quyền truy cập vẫn tiếp tục đến hết kỳ đã trả. Nếu huỷ rồi đăng ký lại sau này, bạn sẽ bị tính tiền ngay — không có lần dùng thử thứ hai. Một lượt dùng là một lịch nội dung (1–14 bài) hoặc một tin nhắn chiến dịch. Tin nhắn nhắc khách quay lại không tính vào hạn mức.",
+      "Mọi tài khoản đều bắt đầu miễn phí — không cần thẻ. Gói trả phí dùng thử miễn phí 14 ngày (chỉ một lần cho mỗi tài khoản và email), thanh toán theo tháng hoặc năm (tặng 2 tháng) qua Stripe, hủy bất cứ lúc nào trong Cài đặt; quyền truy cập vẫn tiếp tục đến hết kỳ đã trả. Nếu huỷ rồi đăng ký lại sau này, bạn sẽ bị tính tiền ngay — không có lần dùng thử thứ hai. Một lượt dùng là một lịch nội dung (1–14 bài) hoặc một tin nhắn chiến dịch. Tin nhắn nhắc khách quay lại không tính vào hạn mức.",
     plans: {
       free: {
         blurb: "Dùng thử Polisha AI với vài tuần nội dung miễn phí.",
@@ -339,7 +339,7 @@ const vi: LandingDictionary = {
         ],
       },
       starter: {
-        blurb: "Cho tiệm đăng bài mỗi tuần.",
+        blurb: "Cho tiệm lấp ghế mỗi tuần.",
         features: [
           "30 lượt tạo (lịch, chiến dịch, trả lời review, caption ảnh hoặc booster) mỗi tháng — một tuần bài mới, cộng thêm chiến dịch",
           "Lịch nội dung từ 1 đến 14 ngày",
@@ -348,7 +348,7 @@ const vi: LandingDictionary = {
         ],
       },
       pro: {
-        blurb: "Cho tiệm đông khách, kín lịch mỗi tuần.",
+        blurb: "Cho tiệm đông khách, ghế nào cũng có khách.",
         features: [
           "200 lượt tạo (lịch, chiến dịch, trả lời review, caption ảnh hoặc booster) mỗi tháng để đăng mỗi ngày",
           "Lịch nội dung từ 1 đến 14 ngày",
@@ -384,7 +384,7 @@ const vi: LandingDictionary = {
       },
       {
         q: "Dùng thử miễn phí 14 ngày hoạt động thế nào?",
-        a: "Gói trả phí bắt đầu bằng 14 ngày miễn phí, chỉ một lần cho mỗi tài khoản. Bạn dùng đầy đủ tính năng ngay, hủy bất cứ lúc nào trước khi hết hạn dùng thử — hủy kịp thì không bị tính tiền. Nếu đăng ký lại sau này, bạn sẽ bị tính tiền ngay, không có lần dùng thử thứ hai. Gói miễn phí vẫn miễn phí với 7 lượt tạo mỗi tháng.",
+        a: "Gói trả phí bắt đầu bằng 14 ngày miễn phí, chỉ một lần cho mỗi tài khoản và email. Bạn dùng đầy đủ tính năng ngay, hủy bất cứ lúc nào trước khi hết hạn dùng thử — hủy kịp thì không bị tính tiền. Nếu đăng ký lại sau này, bạn sẽ bị tính tiền ngay, không có lần dùng thử thứ hai. Gói miễn phí vẫn miễn phí với 7 lượt tạo mỗi tháng.",
       },
       {
         q: "Tôi điều hành tiệm bằng tiếng Việt. Dùng Polisha bằng tiếng Việt được không?",
@@ -392,7 +392,7 @@ const vi: LandingDictionary = {
       },
       {
         q: "Dữ liệu của tôi thì sao?",
-        a: "Hồ sơ tiệm và nội dung đã lưu nằm trong tài khoản của bạn. Bạn có thể xuất mọi thứ thành file JSON hoặc xóa tài khoản và dữ liệu bất cứ lúc nào trong Cài đặt.",
+        a: "Hồ sơ tiệm và nội dung đã lưu nằm trong tài khoản của bạn. Bạn có thể xuất hồ sơ, nội dung đã lưu và danh sách khách thành file JSON hoặc xóa tài khoản và dữ liệu bất cứ lúc nào trong Cài đặt.",
       },
     ],
   },

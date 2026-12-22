@@ -22,10 +22,12 @@ export default function MoneyReport({
     month.avgTicketCents ? String(month.avgTicketCents / 100) : "",
   );
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const r = reports[period];
 
   async function post(body: Record<string, unknown>) {
     setBusy(true);
+    setError("");
     try {
       const res = await fetch("/api/report", {
         method: "POST",
@@ -33,22 +35,16 @@ export default function MoneyReport({
         body: JSON.stringify(body),
       });
       if (res.ok) {
-        const data = (await res.json()) as { report: Report };
+        const data = (await res.json()) as { report: Report; week?: Report };
         setReports((prev) => ({
           month: data.report,
-          week: {
-            ...prev.week,
-            avgTicketCents: data.report.avgTicketCents,
-            chairsFilled: prev.week.chairsFilled + (body.kind === "chair_filled" ? 1 : 0),
-            clientsReturned: prev.week.clientsReturned + (body.kind === "client_returned" ? 1 : 0),
-            reviewsReceived: prev.week.reviewsReceived + (body.kind === "review_received" ? 1 : 0),
-            estimatedKeptCents:
-              (prev.week.chairsFilled + (body.kind === "chair_filled" ? 1 : 0) +
-                prev.week.clientsReturned + (body.kind === "client_returned" ? 1 : 0)) *
-              data.report.avgTicketCents,
-          },
+          week: data.week ?? prev.week,
         }));
+      } else {
+        setError(vi ? "Chưa lưu được. Thử lại nhé." : "Could not save. Please try again.");
       }
+    } catch {
+      setError(vi ? "Chưa lưu được. Kiểm tra mạng rồi thử lại." : "Could not save. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -78,8 +74,8 @@ export default function MoneyReport({
           </h2>
           <p className="mt-0.5 text-sm text-muted">
             {vi
-              ? "Số thật từ dữ liệu của tiệm. Bấm một chạm khi có kết quả."
-              : "Real numbers from your salon. Tap once when a result happens."}
+              ? "Số bạn tự ghi khi có kết quả — bấm một chạm, bấm nhầm thì hoàn tác."
+              : "Numbers you log yourself — one tap per result, undo if you mistap."}
           </p>
         </div>
         <div className="flex rounded-full border border-line p-1" role="tablist">
@@ -134,6 +130,14 @@ export default function MoneyReport({
             {b.label}
           </button>
         ))}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => post({ undo: true })}
+          className="btn-ghost min-h-12 transition duration-150 active:scale-[0.98] disabled:opacity-60"
+        >
+          {vi ? "Hoàn tác" : "Undo"}
+        </button>
         <label className="flex min-h-12 items-center gap-2 text-sm text-muted">
           {vi ? "Giá vé trung bình $" : "Average ticket $"}
           <input
@@ -141,14 +145,18 @@ export default function MoneyReport({
             value={ticket}
             onChange={(e) => setTicket(e.target.value.replace(/[^0-9.]/g, ""))}
             onBlur={() => {
+              if (!ticket.trim()) return;
               const v = Number(ticket);
-              if (Number.isFinite(v) && v >= 0) post({ avgTicketDollars: v });
+              if (Number.isFinite(v) && v > 0) post({ avgTicketDollars: v });
             }}
             placeholder="45"
             className="w-20 rounded-full border border-line bg-transparent px-3 py-2 text-ink"
           />
         </label>
       </div>
+      {error ? (
+        <p role="alert" className="text-sm font-medium text-rose-300">{error}</p>
+      ) : null}
     </section>
   );
 }

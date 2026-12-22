@@ -463,11 +463,14 @@ export async function publishToProvider(
   fetchFn: FetchLike = fetch,
 ): Promise<{ externalPostId: string }> {
   if (input.channel === "facebook_page") {
-    const form = new URLSearchParams({ message: input.body });
-    if (input.linkUrl) form.set("link", input.linkUrl);
+    // With a photo, post to /photos so the image is never silently dropped.
+    const form = input.mediaUrl
+      ? new URLSearchParams({ url: input.mediaUrl, caption: input.body })
+      : new URLSearchParams({ message: input.body });
+    if (!input.mediaUrl && input.linkUrl) form.set("link", input.linkUrl);
     const data = await providerJson(
       fetchFn,
-      `${META_GRAPH}/${encodeURIComponent(input.externalId)}/feed`,
+      `${META_GRAPH}/${encodeURIComponent(input.externalId)}/${input.mediaUrl ? "photos" : "feed"}`,
       {
         method: "POST",
         headers: {
@@ -538,7 +541,7 @@ export async function publishToProvider(
   const access = await googleAccessToken(input.token, fetchFn);
   const payload: Record<string, unknown> = {
     languageCode: "en",
-    summary: input.body.slice(0, 1500),
+    summary: input.body,
     topicType: "STANDARD",
   };
   if (input.mediaUrl) {
@@ -588,7 +591,7 @@ export async function revokeProviderToken(
 }
 
 /** Signed one-tap email confirmation links (approve/cancel), expiring. */
-export function signConfirmLink(jobId: number, action: "approve" | "cancel", baseUrl: string, ttlMs = 48 * 60 * 60 * 1000): string {
+export function signConfirmLink(jobId: number, action: "approve" | "cancel", baseUrl: string, ttlMs = 96 * 60 * 60 * 1000): string {
   const exp = Date.now() + ttlMs;
   const sig = createHmac("sha256", stateSecret()).update(`confirm.${jobId}.${action}.${exp}`).digest("base64url");
   return `${baseUrl.replace(/\/$/, "")}/api/publish/confirm?job=${jobId}&action=${action}&exp=${exp}&sig=${sig}`;

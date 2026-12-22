@@ -63,7 +63,14 @@ export default function AuthForm({
         setPending(false);
         return;
       }
-      router.push("/app");
+      const chosenPlan = isSignup
+        ? new URLSearchParams(window.location.search).get("plan")
+        : null;
+      router.push(
+        chosenPlan === "starter" || chosenPlan === "pro"
+          ? "/app/settings#billing"
+          : "/app",
+      );
       router.refresh();
     } catch {
       setError(common.errors.network);

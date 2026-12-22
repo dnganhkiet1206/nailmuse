@@ -10,7 +10,7 @@ export async function GET() {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   // Opportunistic runner: opening the queue publishes approved due jobs.
-  await processDuePublishJobs().catch(() => undefined);
+  await processDuePublishJobs(user.id).catch(() => undefined);
   return NextResponse.json({
     configured: { meta: Boolean(metaConfig()), google: Boolean(googleConfig()) },
     accounts: listConnectedAccounts(user.id),

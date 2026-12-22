@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { moneyReport, recordOutcome, setAvgTicketCents, type OutcomeKind } from "@/lib/db";
+import { moneyReport, recordOutcome, setAvgTicketCents, undoLastOutcome, type OutcomeKind } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
@@ -15,10 +15,14 @@ export async function POST(req: Request) {
   const body = await readJsonObject(req);
   if (!body) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
 
+  if (body.undo === true) {
+    undoLastOutcome(user.id);
+    return NextResponse.json({ report: moneyReport(user.id, 30), week: moneyReport(user.id, 7) });
+  }
   const kind = getStr(body, "kind", 40) as OutcomeKind;
   if (KINDS.includes(kind)) {
     recordOutcome(user.id, kind);
-    return NextResponse.json({ report: moneyReport(user.id, 30) });
+    return NextResponse.json({ report: moneyReport(user.id, 30), week: moneyReport(user.id, 7) });
   }
   const ticket = Number(body.avgTicketDollars);
   if (Number.isFinite(ticket) && ticket >= 0 && ticket <= 10000) {
