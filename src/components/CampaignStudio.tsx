@@ -213,6 +213,10 @@ export default function CampaignStudio({
     price_increase: "Email",
     first_visit_followup: "SMS",
     tech_spotlight: "Instagram DM",
+    add_on_upsell: "Instagram DM",
+    hours_update: "SMS",
+    group_party: "Instagram DM",
+    mothers_day_prebook: "SMS",
   };
 
   async function generate(

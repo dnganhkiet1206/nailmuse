@@ -121,7 +121,7 @@ export default async function LandingPage({
               </Link>
             ) : (
               <>
-                <Link href="/login" className="btn-ghost btn-sm">
+                <Link href="/login" className="btn-ghost btn-sm hidden text-white/70 hover:bg-white/10 hover:text-white sm:inline-flex">
                   {t.nav.logIn}
                 </Link>
                 <Link href="/signup" className="btn-primary btn-sm">
@@ -136,25 +136,25 @@ export default async function LandingPage({
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
       {/* Hero */}
       <section className="noir-rays relative overflow-hidden text-white">
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pb-16 pt-10 sm:px-6 lg:min-h-[88dvh] lg:grid-cols-12 lg:items-center lg:pb-24 lg:pt-16">
+        <div className="relative mx-auto grid max-w-7xl gap-8 px-4 pb-14 pt-8 sm:px-6 lg:min-h-[88dvh] lg:grid-cols-12 lg:items-center lg:pb-24 lg:pt-16">
           <div className="relative z-10 lg:col-span-7">
-            <h1 className="font-display text-6xl font-semibold leading-[0.92] tracking-[-0.03em] sm:text-7xl lg:text-[6rem]">
+            <h1 className="font-display text-[3.35rem] font-semibold leading-[0.95] tracking-[-0.03em] sm:text-7xl lg:text-[6rem]">
               {t.hero.titleLead}{" "}
               <span className="text-gold">{t.hero.titleAccent}</span>.
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
+            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/75 sm:mt-6 sm:text-lg">
               {t.hero.body}
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
               <Link href="/signup" className="btn-primary btn-shine bg-gold px-6 py-3 text-base text-plum hover:bg-white">
                 {t.hero.cta}
                 <ArrowRightIcon className="h-4 w-4" />
               </Link>
               <DemoButton label={t.hero.demo} />
             </div>
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/75">
+            <ul className="mt-5 flex flex-wrap gap-2 text-[13px] text-white/80">
               {t.hero.bullets.map((bullet) => (
-                <li key={bullet} className="inline-flex items-center gap-1.5">
+                <li key={bullet} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5">
                   <CheckIcon className="h-4 w-4 text-gold" /> {bullet}
                 </li>
               ))}
@@ -174,7 +174,7 @@ export default async function LandingPage({
                 height={1344}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 priority
-                className="hero-photo aspect-[4/5] w-full object-cover sm:aspect-[4/3]"
+                className="hero-photo aspect-[16/11] w-full object-cover sm:aspect-[4/3]"
               />
             </div>
             <div className="relative mx-4 -mt-20 -rotate-1 rounded-2xl border border-gold/50 bg-white p-5 text-ink shadow-[0_32px_56px_-24px_rgba(0,0,0,0.65)] transition duration-300 ease-[var(--ease-out)] hover:rotate-0 sm:mx-8">
@@ -526,8 +526,8 @@ export default async function LandingPage({
       </main>
 
       {/* Sticky mobile CTA: one thumb, one tap, always reachable */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-cream/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
-        <Link href="/signup" className="btn-primary min-h-14 w-full text-base">
+      <div className="sticky-cta fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-[1.75rem] bg-plum/95 p-2 shadow-[0_20px_40px_-16px_rgba(22,13,18,0.65)] backdrop-blur sm:hidden">
+        <Link href="/signup" className="btn-primary min-h-14 w-full rounded-[1.35rem] bg-gold text-base text-plum hover:bg-white">
           {locale === "vi" ? "Dùng thử miễn phí 14 ngày" : "Start 14-day free trial"}
         </Link>
       </div>

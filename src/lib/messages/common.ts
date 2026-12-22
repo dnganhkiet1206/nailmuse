@@ -52,6 +52,10 @@ const en = {
       price_increase: "Announce a price update",
       first_visit_followup: "First-visit follow-up",
       tech_spotlight: "Introduce a new tech",
+      add_on_upsell: "Add-on upsell (raise the ticket)",
+      hours_update: "Hours update / closure & reopening",
+      group_party: "Group & party bookings",
+      mothers_day_prebook: "Fill Mother's Day week (pre-book)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -118,6 +122,10 @@ const vi: CommonDictionary = {
       price_increase: "Thông báo cập nhật giá",
       first_visit_followup: "Chăm khách lần đầu",
       tech_spotlight: "Giới thiệu thợ mới",
+      add_on_upsell: "Bán thêm add-on (tăng hoá đơn)",
+      hours_update: "Đổi giờ / đóng cửa & mở lại",
+      group_party: "Đặt nhóm & tiệc",
+      mothers_day_prebook: "Lấp tuần Mother's Day (đặt trước)",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",
