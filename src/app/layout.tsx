@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import LocaleProvider from "@/components/LocaleProvider";
+import RevealObserver from "@/components/RevealObserver";
 import { getRequestLocale } from "@/lib/locale.server";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -74,7 +75,10 @@ export default async function RootLayout({
       className={`${inter.variable} ${playfair.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <LocaleProvider initialLocale={locale}>{children}</LocaleProvider>
+        <LocaleProvider initialLocale={locale}>
+          <RevealObserver />
+          {children}
+        </LocaleProvider>
       </body>
     </html>
   );
