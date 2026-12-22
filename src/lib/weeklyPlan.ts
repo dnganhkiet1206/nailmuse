@@ -146,7 +146,7 @@ export function weeklyPlanNotes(plan: WeeklyPlan, seasonName?: string): string {
     seasonName
       ? `Seasonal thread: ${seasonName} is coming up — weave it in only where it fits naturally, never invent dates, prices or offers for it.`
       : "",
-    "Never invent prices, discounts, open times, scarcity or reviews; use only the salon profile facts.",
+    "Never invent prices, discounts, open times, scarcity or reviews; use only the salon profile facts. Never propose a % discount the owner did not enter (never over 10% off): techs are paid on the full price and the owner absorbs the whole discount, so prefer a low-cost perk.",
   ].filter(Boolean).join("\n");
 }
 

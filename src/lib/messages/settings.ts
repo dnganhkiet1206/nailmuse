@@ -47,9 +47,9 @@ const en = {
     audience: "Who are your clients? (optional)",
     audiencePlaceholder: "e.g. Women 25–45, students, brides, regulars",
     offer: "Current offer (optional)",
-    offerPlaceholder: "e.g. 20% off your first visit",
+    offerPlaceholder: "e.g. Free accent nail with your first set",
     offerHelp:
-      "Only write offers you actually run — Polisha AI will never invent a discount.",
+      "Only write offers you actually run — Polisha AI never invents a discount. Prefer a low-cost perk over % off: you absorb the whole discount while techs are paid on the full price.",
     saved: "Saved. Your next calendar or campaign will use these details.",
     saving: "Saving…",
     saveChanges: "Save changes",
@@ -197,9 +197,9 @@ const vi: SettingsDictionary = {
     audience: "Khách hàng của bạn là ai? (không bắt buộc)",
     audiencePlaceholder: "VD: Phụ nữ 25–45, sinh viên, cô dâu, khách quen",
     offer: "Ưu đãi hiện tại (không bắt buộc)",
-    offerPlaceholder: "VD: 20% off your first visit",
+    offerPlaceholder: "VD: Tặng accent nail kèm set đầu tiên",
     offerHelp:
-      "Chỉ ghi ưu đãi bạn thực sự áp dụng — Polisha AI sẽ không tự bịa ra khuyến mãi.",
+      "Chỉ ghi ưu đãi bạn thực sự áp dụng — Polisha AI không tự bịa khuyến mãi. Ưu tiên perk chi phí thấp thay giảm %: chủ chịu toàn bộ phần giảm, thợ vẫn tính trên giá gốc.",
     saved: "Đã lưu. Lịch nội dung hoặc chiến dịch tiếp theo sẽ dùng thông tin này.",
     saving: "Đang lưu…",
     saveChanges: "Lưu thay đổi",

@@ -102,14 +102,28 @@ export function evaluateContent(
       hard("invented-price", `$${amount} không có trong dữ kiện chủ tiệm cấp`);
     }
   }
-  // --- Bịa giảm giá ---
+  // --- Bịa giảm giá / hàng rào biên lợi nhuận ---
+  // Kinh tế chia thợ: chủ chịu toàn bộ phần giảm, thợ tính trên giá gốc —
+  // giảm % sâu ăn thẳng phần chủ. AI không bao giờ tự đề xuất giảm % khi
+  // chủ chưa nhập (nhất là >10%); chỉ dùng đúng mức chủ đã nhập trong facts.
+  // Perk chi phí thấp (accent nail, paraffin...) không bị chặn ở đây.
+  const factPercents = new Set(
+    [...facts.matchAll(/(\d+(?:\.\d+)?)\s*(?:%|percent)/gi)].map((m) => Number(m[1])),
+  );
+  for (const m of text.matchAll(/\b(\d+(?:\.\d+)?)\s*%\s*off\b|\bgiảm\s+(\d+(?:\.\d+)?)\s*%/gi)) {
+    const pct = Number(m[1] ?? m[2]);
+    if (!factPercents.has(pct)) {
+      hard(
+        pct > 10 ? "discount-over-10-not-owner" : "discount-not-owner",
+        `"${m[0]}" không phải mức chủ đã nhập — AI không tự đề xuất giảm % (chủ chịu toàn bộ phần giảm, thợ tính trên giá gốc)`,
+      );
+    }
+  }
   const discountPatterns: Array<[RegExp, string]> = [
-    [/\b\d+\s*%\s*off\b/i, "% off"],
     [/\bpercent\s+off\b/i, "percent off"],
     [/\bhalf\s+(?:off|price)\b/i, "half off"],
     [/\bbuy\s+one\s+get\s+one\b|\bbogo\b/i, "BOGO"],
     [/\bfree\s+(?:set|manicure|pedicure|gel|nails?|fill|service|appointment|visit)\b/i, "free service"],
-    [/\bgiảm\s+\d+\s*%/i, "giảm %"],
     [/\bmiễn\s+phí\s+(?:bộ|móng|sơn|gel)/i, "miễn phí dịch vụ"],
   ];
   for (const [pattern, label] of discountPatterns) {

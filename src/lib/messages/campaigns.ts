@@ -25,8 +25,8 @@ const en = {
       dm: "Casual and personal, like you’re messaging a regular client.",
     },
     offerLabel: "Offer to feature (optional)",
-    offerPlaceholder: "e.g. 20% off your first visit",
-    offerHint: "Leave blank to keep it soft and non-discount.",
+    offerPlaceholder: "e.g. Free accent nail with your first set",
+    offerHint: "A low-cost perk beats % off — the owner absorbs the whole discount while techs are paid on the full price. Leave blank to keep it soft.",
     notesLabel: "Extra details (optional)",
     notesPlaceholder:
       "e.g. Openings this Tuesday 10am–2pm. New chrome colors just arrived.",
@@ -106,8 +106,8 @@ const vi: CampaignDictionary = {
       dm: "Thoải mái và gần gũi, như đang nhắn cho một khách quen.",
     },
     offerLabel: "Ưu đãi muốn giới thiệu (không bắt buộc)",
-    offerPlaceholder: "VD: Giảm 20% cho lần ghé đầu tiên",
-    offerHint: "Để trống nếu muốn giữ nhẹ nhàng, không giảm giá.",
+    offerPlaceholder: "VD: Tặng accent nail kèm set đầu tiên",
+    offerHint: "Perk chi phí thấp hơn giảm % — chủ chịu toàn bộ phần giảm, thợ vẫn tính trên giá gốc. Để trống nếu muốn giữ nhẹ nhàng.",
     notesLabel: "Chi tiết thêm (không bắt buộc)",
     notesPlaceholder:
       "VD: Thứ Ba này còn trống 10g–14g. Màu chrome mới vừa về.",
