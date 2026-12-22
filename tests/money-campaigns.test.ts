@@ -7,6 +7,10 @@ const NEW_TYPES = [
   "price_increase",
   "first_visit_followup",
   "tech_spotlight",
+  "add_on_upsell",
+  "hours_update",
+  "group_party",
+  "mothers_day_prebook",
 ] as const;
 
 const profile = {

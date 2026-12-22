@@ -65,3 +65,8 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   trước và gift card khỏi app/free tools. Phạm vi này chỉ áp cho khách của
   tiệm nail; khách của web (chủ tiệm trả tiền Polisha: subscription, trial
   14 ngày không trừ tiền trước, Stripe) giữ nguyên, không đụng billing web.
+
+- Bốn chiến dịch tiền + UI mobile (21/12/2026): add-on upsell (tăng hoá đơn,
+  trả tại tiệm), đổi giờ/đóng cửa & mở lại, đặt nhóm/tiệc (trả tại tiệm,
+  không cọc), Mother's Day pre-book; UI landing mobile gọn header, ảnh hero
+  vào màn đầu, bullet dạng chip, CTA dính chỉ hiện sau khi cuộn qua hero.

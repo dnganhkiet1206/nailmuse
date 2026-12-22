@@ -288,3 +288,19 @@ html { scrollbar-color: #8c2f47 #160d12; }
   from { transform: translateX(-3%) rotate(-1deg); opacity: 0.85; }
   to { transform: translateX(3%) rotate(1deg); opacity: 1; }
 }
+
+/* Sticky CTA appears only after the hero CTA scrolls away (Emil: no duplicate
+   competing actions in the first viewport). */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sticky-cta {
+      animation: sticky-cta-in linear both;
+      animation-timeline: scroll(root);
+      animation-range: 520px 720px;
+    }
+  }
+}
+@keyframes sticky-cta-in {
+  from { opacity: 0; transform: translateY(140%); pointer-events: none; }
+  to { opacity: 1; transform: none; pointer-events: auto; }
+}

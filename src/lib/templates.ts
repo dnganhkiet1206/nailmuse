@@ -58,6 +58,10 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   price_increase: "a small menu update so we can keep the quality you love",
   first_visit_followup: "a thank-you for your first visit",
   tech_spotlight: "a new face on our team we'd love you to meet",
+  add_on_upsell: "ask about adding a little extra to your next set",
+  hours_update: "a quick update to our hours",
+  group_party: "bring your favorite people — group chairs are open",
+  mothers_day_prebook: "first pick of Mother's Day week times for regulars",
   default: "a little something special",
 };
 
@@ -693,6 +697,70 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Name the tech and their specialty in the offer field (for example: 'meet Mia — chrome and hand-painted art') so clients book a person, not a slot.",
       "A new tech's first two weeks decide their book: give them overflow and walk-ins first, and post their best set daily.",
       "Pair this with a photo of the tech's work (with permission) — faces plus finished nails fill chairs faster than text alone.",
+    ],
+  },
+  add_on_upsell: {
+    title: "Add-on upsell",
+    subject: "Make your next set at {salon} even better 💅",
+    smsHeadline: "A little extra for your set",
+    sms: "{salon}: {offer}. Add it to your next appointment — just mention it when you book. Book: {link}",
+    email:
+      "Hi there,\n\nYour regular set at {salon} already looks great — this makes it last longer and feel even better.\n\n{offer}. No extra trip needed: we add it during your normal appointment, and you simply pay at the salon as usual.\n\nWant it on your next visit? Book here: {link}\n\nSee you in the chair,\n{salon}",
+    dmHeadline: "A little extra for your set 💅",
+    dm: "Hi! {offer} at {salon} — we can add it during your next appointment, no extra trip. Want me to note it on your booking?",
+    cta: "Add it to my appointment",
+    tips: [
+      "Name the exact add-on and price in the offer field (for example: 'add a paraffin treatment for $12') — a clear small number sells, a vague upgrade does not.",
+      "Sell it at the chair first: one calm sentence while her hands are soaking beats any post. Train every tech on the same sentence.",
+      "Attach add-ons to services she already buys (fill + repair, pedicure + callus care) so the ticket rises without a new visit.",
+    ],
+  },
+  hours_update: {
+    title: "Hours update",
+    subject: "Our hours at {salon} — a quick update",
+    smsHeadline: "A quick hours update",
+    sms: "{salon}: {offer}. Need a different time? Reply and we'll help you move. Book: {link}",
+    email:
+      "Hi there,\n\nA quick, important update from {salon}: {offer}.\n\nIf this changes a time you were counting on, reply to this email or message us — we will happily find you another chair. Appointments already booked stay exactly as they are unless we contact you directly.\n\nBook or check times here: {link}\n\nThank you for understanding,\n{salon}",
+    dmHeadline: "A quick hours update",
+    dm: "Hi! Quick update from {salon}: {offer}. Need to move a time? Message us and we'll sort it out together.",
+    cta: "See open times",
+    tips: [
+      "Put the exact dates and hours in the offer field (for example: 'closed Dec 25–26, open Dec 27 at 10am') — clients plan around specifics, not announcements.",
+      "Post it everywhere the same day: Google Business Profile hours first (that is where new clients check), then social, then a sign on the door.",
+      "For weather closures, send the reopening text the moment you know — the first salon to reopen after a storm collects everyone's overdue fills.",
+    ],
+  },
+  group_party: {
+    title: "Group & party bookings",
+    subject: "Bring your favorite people to {salon} 💅",
+    smsHeadline: "Group chairs are open",
+    sms: "{salon}: {offer}. Grab chairs side by side for your group — reply with your date. Book: {link}",
+    email:
+      "Hi there,\n\nSome nail days are better together. At {salon}: {offer}.\n\nBirthdays, bridal parties, mother-daughter dates, or just a Saturday with your favorite people — tell us your date and group size, and we will line up chairs side by side. Everyone pays at the salon on the day, as usual.\n\nStart your group booking here: {link}\n\nSee you all soon,\n{salon}",
+    dmHeadline: "Group chairs are open 💅",
+    dm: "Hi! {offer} at {salon}. Planning a birthday or a girls' day? Tell me your date and how many chairs — I'll line them up side by side.",
+    cta: "Book our group chairs",
+    tips: [
+      "Put the group size and best days in the offer field (for example: 'groups of 4–8, Tue–Thu afternoons') so quiet weekday chairs fill with one booking.",
+      "One group booking can fill a slow afternoon: pitch it to every regular planning a birthday, shower or wedding in the next two months.",
+      "Confirm the day before with one friendly text to the organizer — a headcount check keeps chairs full without taking any money up front.",
+    ],
+  },
+  mothers_day_prebook: {
+    title: "Mother's Day pre-book",
+    subject: "Mother's Day week at {salon} fills first 💐",
+    smsHeadline: "First pick of Mother's Day week",
+    sms: "{salon}: Mother's Day week fills first — {offer}. Want me to hold your time? Book: {link}",
+    email:
+      "Hi there,\n\nMother's Day week is one of our busiest of the year at {salon}, and the good times go to regulars first.\n\n{offer}. Book a chair for yourself, or bring your mom and take two chairs side by side — a set together beats flowers that wilt.\n\nWant me to hold your time? Book here: {link}\n\nWith love,\n{salon}",
+    dmHeadline: "First pick of Mother's Day week 💐",
+    dm: "Hi! Mother's Day week at {salon} fills first every year, so regulars get first pick: {offer}. Want me to hold a chair — or two, for you and your mom?",
+    cta: "Hold my Mother's Day time",
+    tips: [
+      "Start two to three weeks ahead: offer regulars first pick with two specific times before the Mother's Day deadline does the selling.",
+      "Mother-daughter pairs are the money: two chairs side by side, one booking, and a photo both of them post for you.",
+      "Book the late-May refresh before they leave — a Mother's Day set needs a fill in 2–3 weeks, right into prom and graduation season.",
     ],
   },
 };

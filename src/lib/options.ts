@@ -41,6 +41,10 @@ export const CAMPAIGN_TYPES = [
   { value: "price_increase", label: "Announce a price update" },
   { value: "first_visit_followup", label: "First-visit follow-up" },
   { value: "tech_spotlight", label: "Introduce a new tech" },
+  { value: "add_on_upsell", label: "Add-on upsell (raise the ticket)" },
+  { value: "hours_update", label: "Hours update / closure & reopening" },
+  { value: "group_party", label: "Group & party bookings" },
+  { value: "mothers_day_prebook", label: "Fill Mother's Day week (pre-book)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];
