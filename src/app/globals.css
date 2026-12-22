@@ -166,17 +166,6 @@ body {
   }
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.marquee-track {
-  animation: marquee 28s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; }
-}
-
 /* Scroll reveals via IntersectionObserver (RevealObserver.tsx): CSS
    scroll-driven animations (animation-timeline) do not run in Safari, so
    the MacBook page never animated. Hidden state only applies once JS adds
@@ -186,7 +175,8 @@ body {
     opacity: 0;
     transform: translateY(28px) scale(0.985);
     transition: opacity 720ms var(--ease-out), transform 720ms var(--ease-out);
-    will-change: opacity, transform;
+    /* No will-change: with reveals on every page it would pin dozens of
+       GPU layers. Transform/opacity transitions composite on their own. */
   }
   .js-reveal .reveal.inview { opacity: 1; transform: none; }
   /* Hero opening choreography: title, copy, CTAs, photo, card cascade in. */
@@ -370,27 +360,28 @@ input[type="datetime-local"], input[type="date"], input[type="time"] { color-sch
 .landing-flow {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(180deg, #190e15 0%, #160d12 22%, #1c1118 48%, #160d12 72%, #1a0f16 100%);
+  background: #160d12;
 }
 .landing-flow::before {
   content: "";
-  position: absolute;
+  /* Seamless aura: ONE fixed ambient layer sized to the viewport, so
+     there is no tile to seam and no pool edge can ever cross the page
+     as a horizontal band (the old 120vh repeating tile clipped its
+     pools at the tile edge — visible as stripes through the FAQ).
+     Content scrolls over the light; the layer itself never repaints
+     (composited, translateZ(0)), so Safari keeps 60fps. Gold breathes
+     from the top-right, rose from the bottom-left, a faint warm centre
+     ties them together — aura is present at every scroll position and
+     the page reads as one continuous surface. */
+  position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  /* Aura tiles repeat every 150vh instead of spreading pools over the
-     whole page height: positioned by % of a ~6000px page, the pools sat
-     screens apart at low alpha, so a normal viewport looked flat (only
-     the compressed full-page screenshot showed them). A repeating tile
-     keeps a gold/rose pool in view at every scroll position, scrolls
-     naturally (no fixed layer, no Safari repaint cost), and the pools
-     fade to transparent before the tile seam. */
+  transform: translateZ(0);
   background:
-    radial-gradient(58rem 34rem at 92% 12%, rgba(201, 164, 92, 0.42), transparent 62%),
-    radial-gradient(50rem 30rem at 2% 52%, rgba(176, 74, 99, 0.38), transparent 62%),
-    radial-gradient(46rem 28rem at 98% 88%, rgba(201, 164, 92, 0.22), transparent 62%);
-  background-size: 100% 120vh;
-  background-repeat: repeat-y;
+    radial-gradient(58rem 34rem at 92% -6%, rgba(201, 164, 92, 0.38), transparent 62%),
+    radial-gradient(50rem 30rem at 0% 92%, rgba(176, 74, 99, 0.34), transparent 62%),
+    radial-gradient(46rem 28rem at 52% 46%, rgba(201, 164, 92, 0.10), transparent 65%);
 }
 @media (min-width: 1024px) {
   .landing-flow::after {

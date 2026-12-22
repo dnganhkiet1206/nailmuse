@@ -6,7 +6,6 @@ import CountUp from "@/components/CountUp";
 import DemoButton from "@/components/DemoButton";
 import HtmlLang from "@/components/HtmlLang";
 import LandingLocaleSwitch from "@/components/LandingLocaleSwitch";
-import RevealObserver from "@/components/RevealObserver";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -88,7 +87,6 @@ export default async function LandingPage({
   return (
     <div className="landing-flow min-h-dvh text-ink">
       <HtmlLang lang={locale} />
-      <RevealObserver />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
