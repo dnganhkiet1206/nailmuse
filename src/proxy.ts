@@ -98,7 +98,9 @@ export function proxy(req: NextRequest) {
   const contentLength = Number(req.headers.get("content-length") || 0);
   if (contentLength > 0 && method !== "DELETE") {
     const type = (req.headers.get("content-type") || "").toLowerCase();
-    if (!type.includes("application/json") && !(pathname === "/api/publish/media" && type.includes("multipart/form-data"))) {
+    const multipartOk =
+      pathname === "/api/publish/media" || pathname === "/api/generate/photo/convert";
+    if (!type.includes("application/json") && !(multipartOk && type.includes("multipart/form-data"))) {
       return NextResponse.json(
         { error: "unsupported_media_type", message: "Expected JSON." },
         { status: 415 },

@@ -1,16 +1,20 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { createClient, listClients } from "@/lib/db";
+import { createClient, listAllClients, listClients, withImmediateTransaction } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
-import { parseClientLines } from "@/lib/clientImport";
+import { previewClientImport } from "@/lib/clientImport";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
+// Two-step import: mode "preview" (default) parses and classifies every row
+// without writing; the owner reviews valid/duplicate/error rows and only
+// mode "confirm" writes. Confirm re-parses server-side — client-supplied
+// rows are never trusted — and inserts in one transaction.
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ error: "unauthorized", message: "Please log in." }, { status: 401 });
   }
-  const limited = checkRateLimit(`clients-import:${user.id}`, 10, 5 * 60 * 1000);
+  const limited = checkRateLimit(`clients-import:${user.id}`, 20, 5 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
 
   const body = await readJsonObject(req);
@@ -24,45 +28,52 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+  const mode = body.mode === "confirm" ? "confirm" : "preview";
   const cycleRaw = Number(body.cycleDays);
-  const { clients, skipped } = parseClientLines(
+  const existing = listAllClients(user.id);
+  const preview = previewClientImport(
     text,
     new Date().toISOString().slice(0, 10),
     [14, 21, 28].includes(cycleRaw) ? cycleRaw : 21,
+    existing,
   );
-  if (clients.length === 0) {
+
+  if (mode === "preview") {
+    if (preview.rows.length === 0) {
+      return NextResponse.json(
+        { error: "no_clients", message: "No client names found. One client per line works best." },
+        { status: 400 },
+      );
+    }
+    // Cap the echoed rows; counts stay exact for very large pastes.
+    const MAX_ROWS = 600;
+    return NextResponse.json({
+      preview: {
+        counts: preview.counts,
+        rows: preview.rows.slice(0, MAX_ROWS),
+        truncated: preview.rows.length > MAX_ROWS,
+      },
+    });
+  }
+
+  if (preview.clients.length === 0) {
     return NextResponse.json(
-      { error: "no_clients", message: "No client names found. One client per line works best." },
+      { error: "no_clients", message: "No new clients to import. Check the preview for duplicates or errors." },
       { status: 400 },
     );
   }
-
-  const phoneKey = (phone: string) => phone.replace(/\D/g, "").slice(-10);
-  const existing = new Set(
-    listClients(user.id).flatMap((c) => [
-      `${c.name.toLowerCase()}|${c.lastVisit}`,
-      ...(phoneKey(c.phone).length === 10 ? [`phone|${phoneKey(c.phone)}`] : []),
-    ]),
-  );
-  let imported = 0;
-  let duplicates = 0;
-  for (const client of clients) {
-    const key = `${client.name.toLowerCase()}|${client.lastVisit}`;
-    const pKey =
-      phoneKey(client.phone).length === 10 ? `phone|${phoneKey(client.phone)}` : "";
-    if (existing.has(key) || (pKey && existing.has(pKey))) {
-      duplicates += 1;
-      continue;
+  const imported = withImmediateTransaction(() => {
+    let count = 0;
+    for (const client of preview.clients) {
+      createClient(user.id, client);
+      count += 1;
     }
-    existing.add(key);
-    if (pKey) existing.add(pKey);
-    createClient(user.id, client);
-    imported += 1;
-  }
+    return count;
+  });
   return NextResponse.json({
     imported,
-    duplicates,
-    skipped,
+    duplicates: preview.counts.duplicate,
+    skipped: preview.counts.error,
     clients: listClients(user.id),
   });
 }
