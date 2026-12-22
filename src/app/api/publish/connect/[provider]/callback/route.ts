@@ -18,7 +18,7 @@ import { siteUrl } from "@/lib/site";
 type Params = { params: Promise<{ provider: string }> };
 
 export async function GET(req: Request, ctx: Params) {
-  const settings = `${siteUrl()}/app/settings#publishing`;
+  const settings = `${siteUrl()}/app/settings`;
   const user = await getCurrentUser();
   if (!user) return NextResponse.redirect(`${siteUrl()}/login`);
   const raw = (await ctx.params).provider;

@@ -65,15 +65,15 @@ test("review samples are clearly fictional and fit the reply API limits", () => 
   assert.ok(REVIEW_SAMPLES.some((s) => /sample/i.test(s.reviewerName) || /sample/i.test(s.reviewText)));
 });
 
-test("landing copy is honest that auto-posting and scheduling do not exist yet", () => {
+test("landing copy says auto-posting needs owner permission and email approval by default", () => {
   const enFaq = getLandingDictionary("en").faq.items;
   const viFaq = getLandingDictionary("vi").faq.items;
   const enAuto = enFaq.find((item) => /automatically/i.test(item.q));
   const viAuto = viFaq.find((item) => /tự đăng/i.test(item.q));
-  assert.ok(enAuto && /^No\./.test(enAuto.a));
-  assert.ok(!/roadmap/i.test(enAuto.a));
-  assert.ok(viAuto && /^Không\./.test(viAuto.a));
-  assert.ok(!/kế hoạch/i.test(viAuto.a));
+  assert.ok(enAuto && /Only with your permission/.test(enAuto.a));
+  assert.ok(enAuto && /email you before/.test(enAuto.a));
+  assert.ok(viAuto && /Chỉ khi bạn đồng ý/.test(viAuto.a));
+  assert.ok(viAuto && /email xác nhận/.test(viAuto.a));
 });
 
 test("generation notices are localized in Vietnamese and unknown notices pass through", () => {

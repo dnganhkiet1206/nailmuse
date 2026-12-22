@@ -195,8 +195,8 @@ const en = {
         a: "Yes — everything is a draft for you to tweak. Copy what you love, ignore what you don’t, and mark posts as used once they’re live.",
       },
       {
-        q: "Does it post to Instagram or TikTok automatically?",
-        a: "No. Polisha AI focuses on writing great content fast, so you stay in control of what goes out. There is no auto-posting or scheduling — you copy each draft and post it yourself.",
+        q: "Does it post to Instagram or Facebook automatically?",
+        a: "Only with your permission. Connect Facebook, Instagram or Google and Polisha can post for you: by default we email you before each post and only publish after you approve. You can also allow auto-posting without asking, and disconnect anytime. TikTok is copy-and-post for now.",
       },
       {
         q: "How does the 14-day free trial work?",
@@ -379,8 +379,8 @@ const vi: LandingDictionary = {
         a: "Được — mọi thứ đều là bản nháp để bạn chỉnh sửa. Sao chép những gì bạn thích, bỏ qua những gì không, và đánh dấu bài đã dùng khi đã đăng.",
       },
       {
-        q: "Nó có tự đăng lên Instagram hay TikTok không?",
-        a: "Không. Polisha AI tập trung viết nội dung hay thật nhanh để bạn luôn kiểm soát những gì được đăng. Hiện công cụ chưa tự động đăng hay lên lịch — bạn tự sao chép và đăng từng bài.",
+        q: "Nó có tự đăng lên Instagram hay Facebook không?",
+        a: "Chỉ khi bạn đồng ý cấp quyền. Kết nối Facebook, Instagram hoặc Google là Polisha đăng giúp bạn: mặc định web gửi email xác nhận trước giờ đăng, bạn duyệt mới đăng. Bạn cũng có thể cho phép tự đăng không cần hỏi, và ngắt kết nối bất cứ lúc nào. TikTok hiện vẫn sao chép rồi tự đăng.",
       },
       {
         q: "Dùng thử miễn phí 14 ngày hoạt động thế nào?",

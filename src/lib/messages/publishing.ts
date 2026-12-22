@@ -2,7 +2,7 @@ import type { Locale } from "../i18n";
 
 const en = {
   title: "Direct publishing",
-  body: "Connect your salon accounts once. Polisha AI drafts the post, you approve it, and only then does it publish — nothing ever posts without your approval.",
+  body: "Connect your salon accounts once — only with your permission. By default we email you before each post and publish only after you approve; auto-posting without asking is a separate switch you control.",
   notConfigured:
     "Direct publishing is not switched on yet for this workspace. Copy-and-post still works as before; connecting opens once the salon accounts integration is configured.",
   connectMeta: "Connect Facebook & Instagram",
@@ -77,7 +77,7 @@ export type PublishingDictionary = typeof en;
 
 const vi: PublishingDictionary = {
   title: "Đăng bài trực tiếp",
-  body: "Kết nối tài khoản tiệm một lần. Polisha AI soạn bài, bạn duyệt, rồi mới đăng — không bao giờ tự đăng khi chưa có duyệt của bạn.",
+  body: "Kết nối tài khoản tiệm một lần — chỉ khi bạn đồng ý cấp quyền. Mặc định web gửi email xác nhận trước giờ đăng, bạn duyệt mới đăng; tự đăng không cần hỏi là lựa chọn riêng do bạn bật.",
   notConfigured:
     "Đăng bài trực tiếp chưa được bật cho không gian này. Cách sao chép rồi tự đăng vẫn dùng như trước; kết nối sẽ mở khi tích hợp tài khoản tiệm được cấu hình xong.",
   connectMeta: "Kết nối Facebook & Instagram",

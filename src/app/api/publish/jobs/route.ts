@@ -66,6 +66,9 @@ export async function POST(req: Request) {
     if (!media || media.userId !== user.id) {
       return NextResponse.json({ error: "media_not_found" }, { status: 404 });
     }
+    if (secret.account.channel === "instagram" && media.mime !== "image/jpeg") {
+      return NextResponse.json({ error: "photo_must_be_jpeg", message: "Instagram only accepts JPG photos. Please upload a JPG." }, { status: 400 });
+    }
   }
   const mediaUrl = getStr(body, "mediaUrl", 1000);
   if (mediaUrl) {

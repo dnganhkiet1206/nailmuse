@@ -34,16 +34,31 @@ export default function PublishingPanel({
   const t = getPublishingDictionary(locale);
   const [state, setState] = useState<PublishState>(initialState);
   const [busyId, setBusyId] = useState<number | null>(null);
-  const [rule, setRule] = useState({ enabled: false, autoApprove: false, hour: 10, confirmLeadHours: 2 });
+  const [rule, setRule] = useState({ enabled: false, autoApprove: false, hour: 10, confirmLeadHours: 2, timeZone: "", consentAt: "" });
+  const [consentFor, setConsentFor] = useState<null | "meta" | "google" | "automation" | "autoApprove">(null);
   const [autoMsg, setAutoMsg] = useState("");
   const vi = locale === "vi";
   useEffect(() => {
     fetch("/api/publish/automation").then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (d?.rule) setRule(d.rule); }).catch(() => undefined);
   }, []);
-  async function saveRule(next: typeof rule) {
+  async function saveRule(next: typeof rule, consent = false) {
+    const prev = rule;
     setRule(next);
-    await fetch("/api/publish/automation", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });
+    try {
+      const res = await fetch("/api/publish/automation", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...next, consent, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
+      const d = await res.json().catch(() => null);
+      if (!res.ok) { setRule(prev); setAutoMsg(d?.message || (vi ? "Chưa lưu được, thử lại nhé." : "Could not save — try again.")); return; }
+      if (d?.rule) setRule(d.rule);
+      setAutoMsg("");
+    } catch { setRule(prev); setAutoMsg(vi ? "Chưa lưu được, thử lại nhé." : "Could not save — try again."); }
+  }
+  function askConsent(kind: "meta" | "google" | "automation" | "autoApprove") { setConsentFor(kind); }
+  function grantConsent() {
+    const kind = consentFor; setConsentFor(null);
+    if (kind === "meta" || kind === "google") { window.location.href = `/api/publish/connect/${kind}/start`; }
+    else if (kind === "automation") void saveRule({ ...rule, enabled: true }, true);
+    else if (kind === "autoApprove") void saveRule({ ...rule, enabled: true, autoApprove: true }, true);
   }
   async function autoAction(action: string) {
     setBusyId(-1); setAutoMsg("");
@@ -120,14 +135,14 @@ export default function PublishingPanel({
       ) : (
         <div className="flex flex-wrap gap-2">
           {state.configured.meta && (
-            <a href="/api/publish/connect/meta/start" className="btn-primary btn-sm">
+            <button type="button" onClick={() => askConsent("meta")} className="btn-primary btn-sm">
               {t.connectMeta}
-            </a>
+            </button>
           )}
           {state.configured.google && (
-            <a href="/api/publish/connect/google/start" className="btn-secondary btn-sm">
+            <button type="button" onClick={() => askConsent("google")} className="btn-secondary btn-sm">
               {t.connectGoogle}
-            </a>
+            </button>
           )}
         </div>
       )}
@@ -164,13 +179,13 @@ export default function PublishingPanel({
               : "Turn on once: AI queues the whole week on your connected channels. Every post can be reviewed or cancelled before it goes out; turn automation off in one tap."}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className={rule.enabled ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
-              onClick={() => void saveRule({ ...rule, enabled: !rule.enabled })}>
+            <button type="button" aria-pressed={rule.enabled} className={rule.enabled ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
+              onClick={() => (rule.enabled ? void saveRule({ ...rule, enabled: false, autoApprove: false }) : rule.consentAt ? void saveRule({ ...rule, enabled: true }) : askConsent("automation"))}>
               {rule.enabled ? (vi ? "Tự động: BẬT — chạm để tắt" : "Automation: ON — tap to turn off") : (vi ? "Bật tự động" : "Turn automation on")}
             </button>
-            <button type="button" disabled={!rule.enabled} className={rule.autoApprove ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
-              onClick={() => void saveRule({ ...rule, autoApprove: !rule.autoApprove })}>
-              {vi ? "Cho phép tự đăng không cần hỏi" : "Allow auto-posting without asking"}
+            <button type="button" aria-pressed={rule.autoApprove} className={rule.autoApprove ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
+              onClick={() => (rule.autoApprove ? void saveRule({ ...rule, autoApprove: false }) : askConsent("autoApprove"))}>
+              {rule.autoApprove ? (vi ? "Tự đăng không cần hỏi: BẬT — chạm để tắt" : "Auto-post without asking: ON — tap to turn off") : (vi ? "Cho phép tự đăng không cần hỏi" : "Allow auto-posting without asking")}
             </button>
             <button type="button" disabled={busyId === -1} className="btn-primary btn-sm" onClick={() => void autoAction("queue_week")}>
               {vi ? "Xếp lịch cả tuần (1 chạm)" : "Queue my week (1 tap)"}
@@ -181,6 +196,25 @@ export default function PublishingPanel({
           </div>
           {autoMsg && <p role="status" className="mt-2 text-sm text-gold">{autoMsg}</p>}
         </div>
+      )}
+
+      {consentFor && (
+        <div role="dialog" aria-modal="true" className="rounded-2xl border border-gold/60 bg-cream p-4">
+          <h3 className="font-semibold">{vi ? "Bạn có đồng ý cấp quyền không?" : "Do you agree to grant access?"}</h3>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+            <li>{vi ? "Bạn cấp quyền đăng bài lên kênh của tiệm (Facebook Page/Instagram hoặc Google Business Profile) — Polisha chỉ đăng nội dung bạn đã duyệt, hoặc tự đăng nếu bạn bật riêng lựa chọn đó." : "You grant posting access to your salon channels (Facebook Page/Instagram or Google Business Profile) — Polisha only posts content you approved, or auto-posts only if you separately turn that on."}</li>
+            <li>{vi ? "Mặc định: web gửi email xác nhận trước giờ đăng, bạn duyệt mới đăng. Không phản hồi thì không đăng." : "By default we email you before posting and only post after you approve. No reply, no post."}</li>
+            <li>{vi ? "Thu hồi bất cứ lúc nào: bấm Ngắt kết nối ở đây, hoặc gỡ quyền trong Facebook/Google. Token được mã hoá, không ai xem được." : "Revoke anytime: tap Disconnect here, or remove access in Facebook/Google. Tokens are encrypted and never shown."}</li>
+          </ul>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className="btn-primary btn-sm" onClick={grantConsent}>{vi ? "Đồng ý, tiếp tục" : "I agree, continue"}</button>
+            <button type="button" className="btn-ghost btn-sm" onClick={() => setConsentFor(null)}>{vi ? "Chưa đồng ý" : "Not now"}</button>
+          </div>
+        </div>
+      )}
+
+      {!isDemo && state.accounts.length === 0 && (
+        <p className="text-sm text-muted">{vi ? "Để tự đăng, còn thiếu: kết nối ít nhất một kênh ở trên. Instagram còn cần ảnh JPG cho mỗi bài." : "To auto-post, still missing: connect at least one channel above. Instagram also needs a JPG photo per post."}</p>
       )}
 
       <div>
