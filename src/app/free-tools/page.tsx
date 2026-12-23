@@ -114,6 +114,12 @@ const TOOLS = [
     body: "Raise prices without losing regulars: heads-up text for regulars first, public post/sign, calm pushback reply — your date, your prices, booked visits honored.",
   },
   {
+    href: "/free-nail-tech-leaving-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "When a nail tech leaves",
+    body: "Keep her regulars: warm hand-off text, introduce the tech taking over by name, two real openings, one gentle follow-up — never a bad word.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",

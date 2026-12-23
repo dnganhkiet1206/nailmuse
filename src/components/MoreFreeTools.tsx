@@ -19,6 +19,7 @@ const TOOLS = [
   { href: "/free-google-review-request-text-generator", label: "Free Google review request texts" },
   { href: "/free-nail-tech-hiring-post-generator", label: "Free nail tech hiring posts" },
   { href: "/free-price-increase-announcement-generator", label: "Free price increase announcements" },
+  { href: "/free-nail-tech-leaving-text-generator", label: "Free nail tech leaving texts" },
 ];
 
 /** Cross-links between free tools so one visit can become three. */
