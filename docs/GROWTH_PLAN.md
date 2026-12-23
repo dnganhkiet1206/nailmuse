@@ -281,3 +281,22 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   waitlist/trial. Đây là phễu đúng mùa: chủ tiệm đang cân nhắc tăng
   giá tháng 1 là chủ tiệm đang tính biên lợi nhuận — đúng người trả
   $19 để giữ ghế đầy sau khi tăng.
+- Tech-leaving retention free tool (23/12/2026): nghiên cứu web/social
+  cùng ngày — khách đặt theo người, không theo tiệm; thợ nghỉ thì khách
+  quen đi theo hoặc trôi mất, ví dụ ngành: thợ làm $6.000/tháng mang nửa
+  sổ lịch đi là tiệm mất ~$36.000/năm, social đầy cảnh thợ tự nhắn khách
+  "em không còn làm ở tiệm nữa" trước khi chủ kịp nói. Chủ mất sổ lịch
+  vì im lặng. Thắng bằng tốc độ + ấm: khách quen nghe từ tiệm trước
+  trong cùng tuần, chúc thợ cũ tốt lành (không nói xấu), màu/dáng/sở
+  thích khách vẫn lưu ở tiệm, giới thiệu thợ thay thế bằng tên + một
+  thế mạnh thật + 2 giờ trống thật, một follow-up nhẹ cho khách im
+  lặng rồi dừng; tôn trọng thỏa thuận non-solicitation, hồ sơ khách giữ
+  trên hệ thống tiệm không nằm điện thoại cá nhân. Đã thêm free tool
+  evergreen `/free-nail-tech-leaving-text-generator` (3 khoảnh khắc:
+  báo khách quen trước, giới thiệu thợ mới, một follow-up nhẹ; tên/
+  thế mạnh/giờ/perk chỉ là chữ chủ tự gõ, để trống thì trung tính chứ
+  không bịa người/giờ/giảm giá, không nói thợ đi đâu, không cọc/gói
+  trả trước/gift card), activation source `tech-change` dẫn về campaign
+  `tech_spotlight` trong app, dẫn về waitlist/trial. Đây là phễu bắt
+  chủ tiệm ở khoảnh khắc đau nhất và đắt nhất: vừa mất thợ là cần giữ
+  khách ngay tuần đó, đúng người trả $19 để ghế không trống.
