@@ -16,6 +16,8 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin", "vietnamese"],
   display: "swap",
+  // Mọi heading font-display đều font-semibold (600) — một weight tĩnh.
+  weight: "600",
 });
 
 const siteDescription =

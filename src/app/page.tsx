@@ -164,7 +164,7 @@ export default async function LandingPage({
                 alt={t.hero.heroAlt}
                 width={1280}
                 height={960}
-                sizes="(max-width: 1024px) 100vw, 50vw"
+                sizes="(max-width: 1024px) min(100vw - 2rem, 28rem), 29rem"
                 priority
                 className="hero-photo aspect-[4/3] w-full object-cover"
               />
@@ -285,7 +285,7 @@ export default async function LandingPage({
                 loading="lazy"
                 alt={t.sample.imageAlt}
                 fill
-                sizes="(max-width: 1024px) 100vw, 40vw"
+                sizes="(max-width: 1024px) calc(100vw - 2rem), 31rem"
                 className="object-cover"
               />
             </div>

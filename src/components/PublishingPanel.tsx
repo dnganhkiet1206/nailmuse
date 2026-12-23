@@ -517,8 +517,14 @@ export default function PublishingPanel({
       )}
 
       {consentFor && (
-        <div role="dialog" aria-modal="true" className="rounded-2xl border border-gold/60 bg-cream p-4">
-          <h3 className="font-semibold">{vi ? "Bạn có đồng ý cấp quyền không?" : "Do you agree to grant access?"}</h3>
+        <div
+          role="dialog"
+          aria-labelledby="publish-consent-title"
+          ref={(el) => el?.focus({ preventScroll: true })}
+          tabIndex={-1}
+          className="rounded-2xl border border-gold/60 bg-cream p-4 focus:outline-none"
+        >
+          <h3 id="publish-consent-title" className="font-semibold">{vi ? "Bạn có đồng ý cấp quyền không?" : "Do you agree to grant access?"}</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
             <li>{vi ? "Bạn cấp quyền đăng bài lên kênh của tiệm (Facebook Page/Instagram hoặc Google Business Profile) — Polisha chỉ đăng nội dung bạn đã duyệt, hoặc tự đăng nếu bạn bật riêng lựa chọn đó." : "You grant posting access to your salon channels (Facebook Page/Instagram or Google Business Profile) — Polisha only posts content you approved, or auto-posts only if you separately turn that on."}</li>
             <li>{vi ? "Mặc định: web gửi email xác nhận trước giờ đăng, bạn duyệt mới đăng. Không phản hồi thì không đăng." : "By default we email you before posting and only post after you approve. No reply, no post."}</li>

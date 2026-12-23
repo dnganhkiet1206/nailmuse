@@ -51,6 +51,15 @@ const nextConfig: NextConfig = {
     ],
   },
   poweredByHeader: false,
+  images: {
+    // Đo 22/12/2026: mặc định Next trả JPEG (hero w1080 = 108KB) dù
+    // nguồn là webp. WebP = 81KB, encode lần đầu ~5ms; AVIF = 46KB
+    // nhưng encode lần đầu ~1,1s/variant trên VPS đơn (không CDN) —
+    // khách đầu tiên trả giá LCP lớn hơn phần bytes tiết kiệm, nên
+    // chỉ webp. Cache dài để không re-optimize mỗi 60s mặc định.
+    formats: ["image/webp"],
+    minimumCacheTTL: 2592000,
+  },
   turbopack: {
     rules: {
       "*.css": {

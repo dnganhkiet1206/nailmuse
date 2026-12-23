@@ -81,5 +81,21 @@ export function firstWeekRequest(todayIso: string) {
   } as const;
 }
 
+/**
+ * Chủ tiệm hay dán link thiếu scheme ("luxenails.com/book",
+ * "instagram.com/luxenails") — tự thêm https:// thay vì chặn bằng lỗi.
+ * Chỉ thêm khi trông như hostname; javascript:/data:/chuỗi lạ giữ nguyên
+ * để validator phía server từ chối như cũ.
+ */
+export function normalizeBookingLink(raw: string): string {
+  const value = raw.trim();
+  if (!value || /^https?:\/\//i.test(value)) return value;
+  return /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(value) ? `https://${value}` : value;
+}
+
+export function isPlausibleBookingLink(value: string): boolean {
+  return /^https?:\/\/[^\s]+\.[^\s]+$/i.test(value);
+}
+
 /** Where onboarding lands the owner: ready posts, ready to copy. */
 export const FIRST_ACTION_HREF = "/app#ready-to-post";

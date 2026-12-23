@@ -115,7 +115,7 @@ export default function PhotoCaptionStudio() {
 
   return (
     <section className="card mb-8 p-5 sm:p-6" aria-label={t.sectionLabel}>
-      <h2 className="text-lg font-semibold tracking-tight">{t.title}</h2>
+      <h1 className="text-lg font-semibold tracking-tight">{t.title}</h1>
       <p className="mt-1 text-sm text-muted">{t.body}</p>
 
       <div className="mt-4 flex flex-col gap-4 sm:flex-row">
