@@ -47,3 +47,14 @@ export function getStr(
   const value = obj[key];
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
+
+/** Multipart with hard streaming cap (chunked-safe) before parsing. */
+export async function readFormDataCapped(req: Request, maxBytes = 9_000_000): Promise<FormData | null> {
+  const declared = Number(req.headers.get("content-length") || 0);
+  if (declared > maxBytes || !req.body) return null;
+  const reader = req.body.getReader(); const chunks: Uint8Array[] = []; let total = 0;
+  for (;;) { const {done,value}=await reader.read(); if(done)break; total+=value.byteLength;
+    if(total>maxBytes){await reader.cancel().catch(()=>undefined);return null;} chunks.push(value); }
+  const body = Buffer.concat(chunks);
+  try { return await new Request(req.url,{method:"POST",headers:req.headers,body}).formData(); } catch { return null; }
+}

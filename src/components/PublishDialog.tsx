@@ -68,6 +68,12 @@ export default function PublishDialog({
   const selected = accounts?.find((a) => a.id === accountId);
 
   useEffect(() => {
+    if (!done || (doneKind !== "approved" && doneKind !== "scheduled")) return;
+    const timer = setTimeout(onClose, 1600);
+    return () => clearTimeout(timer);
+  }, [done, doneKind, onClose]);
+
+  useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {

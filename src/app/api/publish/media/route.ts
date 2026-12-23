@@ -9,6 +9,7 @@ import {
   stripImageMetadata,
 } from "@/lib/imageSafety";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { readFormDataCapped } from "@/lib/http";
 
 const MIME: Record<string, string> = {
   jpeg: "image/jpeg",
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
   }
   const limited = checkRateLimit(`publish-media:${user.id}`, 30, 5 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
-  const form = await req.formData().catch(() => null);
+  const form = await readFormDataCapped(req); if(form && [...form.values()].filter(v=>v instanceof File).length>1) return NextResponse.json({error:"photo_too_large"}, {status:413});
   const file = form?.get("photo");
   if (!(file instanceof File)) return NextResponse.json({ error: "photo_required" }, { status: 400 });
   if (file.size === 0 || file.size > MAX_IMAGE_BYTES) {

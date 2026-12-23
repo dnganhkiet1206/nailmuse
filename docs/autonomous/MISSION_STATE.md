@@ -10,3 +10,4 @@
 - Blockers: no deploy/spend/live keys/send-or-post-real (owner boundary); no prepayment from salon clients ever (no deposit/gift card/prepaid package); discount margin law (owner absorbs discount, tech paid on full price)
 - App reachable: localhost:3001 is owner's Mac (Ctrl+C, git pull, restart 3001, Safari Cmd+Option+R)
 - Lock: single coordinator execution; no concurrent repo writers
+- Round2 security/UX 22/12/2026: quota/referral tombstones, referral paid-or-30d-active, persistent AI daily ledger, session cap 5, multipart streaming cap, guest HEIC blocked, OAuth cancel revoke, automation widening consent, health/cron secret hardening, billing keep-sub-id + stale-charge/partial-refund guard, join alias/cap, media expiry extend, uncertain blocks queue; UX shared rescue/slow-day state, import auto-preview, publish auto-close, photo publish in place. Verify 290 tests + smoke 50/50, pentest 35/35, contrast 0.

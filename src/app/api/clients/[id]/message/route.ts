@@ -21,7 +21,7 @@ export async function POST(
   }
   const limited = checkRateLimit(`rebook:${user.id}`, 30, 60 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
-  const daily = checkRateLimit(`rebook-day:${user.id}`, 50, 24 * 60 * 60 * 1000);
+  const daily = checkRateLimit(`rebook-day:${user.id}`, user.plan==="free"||user.isGuest?10:50, 24 * 60 * 60 * 1000);
   if (!daily.ok) return rateLimitResponse(daily.retryAfterSec);
 
   const { id } = await params;

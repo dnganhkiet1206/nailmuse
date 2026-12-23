@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { convertHeicToJpeg, HeicConvertError } from "@/lib/heicConvert";
 import { inspectImage, MAX_IMAGE_BYTES } from "@/lib/imageSafety";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { readFormDataCapped } from "@/lib/http";
 
 /**
  * Convert an iPhone HEIC/HEIF photo to a small JPEG for the photo-caption
@@ -15,9 +16,10 @@ export async function POST(req: Request) {
   if (!user) {
     return NextResponse.json({ error: "unauthorized", message: "Please log in." }, { status: 401 });
   }
+  if (user.isGuest) return NextResponse.json({ error: "demo", message: "Demo workspaces cannot convert photos." }, { status: 403 });
   const limited = checkRateLimit(`photo-convert:${user.id}`, 20, 5 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
-  const form = await req.formData().catch(() => null);
+  const form = await readFormDataCapped(req); if(form && [...form.values()].filter(v=>v instanceof File).length>1) return NextResponse.json({error:"photo_too_large"}, {status:413});
   const file = form?.get("photo");
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "photo_required", message: "Please choose a photo first." }, { status: 400 });

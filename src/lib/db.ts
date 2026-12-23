@@ -188,6 +188,20 @@ function openDb(): DatabaseSync {
       email_hash TEXT PRIMARY KEY,
       first_used_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS quota_history (
+      email_hash TEXT NOT NULL,
+      month TEXT NOT NULL,
+      used INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (email_hash, month)
+    );
+    CREATE TABLE IF NOT EXISTS referral_history (
+      email_hash TEXT PRIMARY KEY,
+      first_earned_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS ai_daily_usage (
+      day TEXT PRIMARY KEY,
+      calls INTEGER NOT NULL DEFAULT 0
+    );
     CREATE TABLE IF NOT EXISTS app_secrets (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
@@ -567,6 +581,22 @@ function parseStringArray(value: unknown): string[] {
 
 // ---------- Users ----------
 
+function seedQuotaHistory(userId: number, email: string): void {
+  const month = new Date().toISOString().slice(0, 7);
+  const row = getDb().prepare("SELECT used FROM quota_history WHERE email_hash=? AND month=?").get(trialEmailHash(email), month) as Row|undefined;
+  if (row && Number(row.used)>0) getDb().prepare("INSERT INTO usage(user_id,month,count) VALUES(?,?,?) ON CONFLICT(user_id,month) DO UPDATE SET count=MAX(count,excluded.count)").run(userId,month,Number(row.used));
+}
+export function claimAiDailyCall(limit:number):boolean{
+ const db=getDb(); const day=new Date().toISOString().slice(0,10);
+ db.exec("BEGIN IMMEDIATE"); try{
+  const row=db.prepare("SELECT calls FROM ai_daily_usage WHERE day=?").get(day) as Row|undefined;
+  const calls=row?Number(row.calls):0;
+  if(calls>=limit){db.exec("ROLLBACK");return false;}
+  db.prepare("INSERT INTO ai_daily_usage(day,calls) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET calls=calls+1").run(day);
+  db.prepare("DELETE FROM ai_daily_usage WHERE day < date(?, '-7 days')").run(day);
+  db.exec("COMMIT"); return true;
+ }catch(e){try{db.exec("ROLLBACK")}catch{} throw e;}
+}
 export function createUser(
   email: string,
   passwordHash: string,
@@ -582,6 +612,7 @@ export function createUser(
     )
     .run(email, passwordHash, plan, isGuest ? 1 : 0, isGuest ? now : "", now, referredBy, trialEmailHash(email));
   const id = Number(info.lastInsertRowid);
+  if (!isGuest) seedQuotaHistory(id,email);
   ensureProfile(id);
   if (!isGuest) recordFunnelEvent(id, "signup");
   return { id, email, plan, isGuest, emailVerified: isGuest, createdAt: now };
@@ -616,12 +647,13 @@ export function convertGuestUser(userId: number, email: string, passwordHash: st
   // account. Reset this month's usage so the new owner starts fresh.
   const month = new Date().toISOString().slice(0, 7);
   getDb().prepare("DELETE FROM usage WHERE user_id = ? AND month = ?").run(userId, month);
+  seedQuotaHistory(userId,email);
   recordFunnelEvent(userId, "signup");
   return getUserById(userId);
 }
 export function deleteUser(userId: number): void {
   const db = getDb();
-  const user = db.prepare("SELECT email FROM users WHERE id = ?").get(userId) as Row | undefined;
+  const user = db.prepare("SELECT email, referred_by, is_guest FROM users WHERE id = ?").get(userId) as Row | undefined;
   db.exec("BEGIN IMMEDIATE");
   try {
     // consent_events and waitlist have no FK cascade by design (ledger /
@@ -631,6 +663,12 @@ export function deleteUser(userId: number): void {
     db.prepare("DELETE FROM consent_events WHERE user_id = ?").run(userId);
     if (user?.email) {
       db.prepare("DELETE FROM waitlist WHERE email = ? COLLATE NOCASE").run(String(user.email));
+    }
+    if (user?.email && !Number(user.is_guest)) {
+      const month = new Date().toISOString().slice(0,7);
+      const usage = db.prepare("SELECT count FROM usage WHERE user_id=? AND month=?").get(userId,month) as Row|undefined;
+      if (usage && Number(usage.count)>0) db.prepare("INSERT INTO quota_history(email_hash,month,used) VALUES(?,?,?) ON CONFLICT(email_hash,month) DO UPDATE SET used=MAX(used,excluded.used)").run(trialEmailHash(String(user.email)),month,Number(usage.count));
+      if (Number(user.referred_by)>0) db.prepare("INSERT OR IGNORE INTO referral_history(email_hash,first_earned_at) VALUES(?,?)").run(trialEmailHash(String(user.email)),new Date().toISOString());
     }
     db.prepare("DELETE FROM users WHERE id = ?").run(userId);
     db.exec("COMMIT");
@@ -733,11 +771,11 @@ export function saveSession(
   userId: number,
   expiresAt: string,
 ): void {
-  getDb()
-    .prepare(
-      "INSERT INTO sessions (token, user_id, expires_at, last_seen_at) VALUES (?, ?, ?, ?)",
-    )
-    .run(tokenHash, userId, expiresAt, new Date().toISOString());
+  const db=getDb();
+  db.prepare("INSERT INTO sessions (token, user_id, expires_at, last_seen_at) VALUES (?, ?, ?, ?)").run(tokenHash,userId,expiresAt,new Date().toISOString());
+  // Cap concurrent sessions (shared-account / stolen-cookie containment):
+  // keep newest 5 by last_seen_at.
+  db.prepare(`DELETE FROM sessions WHERE user_id=? AND token NOT IN (SELECT token FROM sessions WHERE user_id=? ORDER BY last_seen_at DESC, token DESC LIMIT 5)`).run(userId,userId);
 }
 
 export function getUserBySession(tokenHash: string): User | null {
@@ -1409,12 +1447,13 @@ export interface BillingInfo {
   stripeCustomerId: string;
   stripeSubscriptionId: string;
   trialUsedAt: string;
+  stripeChargeId: string;
 }
 
 export function getBillingInfo(userId: number): BillingInfo | null {
   const row = getDb()
     .prepare(
-      "SELECT plan, stripe_customer_id, stripe_subscription_id, trial_used_at FROM users WHERE id = ?",
+      "SELECT plan, stripe_customer_id, stripe_subscription_id, trial_used_at, stripe_charge_id FROM users WHERE id = ?",
     )
     .get(userId) as Row | undefined;
   if (!row) return null;
@@ -1423,6 +1462,7 @@ export function getBillingInfo(userId: number): BillingInfo | null {
     stripeCustomerId: String(row.stripe_customer_id || ""),
     stripeSubscriptionId: String(row.stripe_subscription_id || ""),
     trialUsedAt: String(row.trial_used_at || ""),
+    stripeChargeId: String(row.stripe_charge_id || ""),
   };
 }
 
@@ -1517,8 +1557,8 @@ export function claimCheckoutReservation(input: {
   db.exec("BEGIN IMMEDIATE");
   try {
     db.prepare(
-      "UPDATE checkout_reservations SET status = 'expired', updated_at = ? WHERE user_id = ? AND status = 'active' AND expires_at <= ?",
-    ).run(now, input.userId, now);
+      "UPDATE checkout_reservations SET status = 'expired', updated_at = ? WHERE user_id = ? AND status = 'active' AND ((stripe_session_id = '' AND expires_at <= ?) OR expires_at <= datetime(?, '-24 hours'))",
+    ).run(now, input.userId, now, now);
     const existing = db
       .prepare(
         "SELECT * FROM checkout_reservations WHERE user_id = ? AND status = 'active' LIMIT 1",
@@ -2474,10 +2514,16 @@ function recordConsentSignupInner(input: {
     ? (db.prepare("SELECT * FROM clients WHERE user_id = ? AND phone = ? ORDER BY id ASC LIMIT 1")
         .get(input.salonUserId, input.phone) as Row | undefined)
     : undefined;
-  const byEmail = input.email
+  let byEmail = input.email
     ? (db.prepare("SELECT * FROM clients WHERE user_id = ? AND email = ? COLLATE NOCASE ORDER BY id ASC LIMIT 1")
         .get(input.salonUserId, input.email) as Row | undefined)
     : undefined;
+  if (input.email && !byEmail) {
+    // Alias minting: a+1@ / a+2@ / Gmail dots are one inbox, one code.
+    const domain = input.email.split("@")[1] ?? "";
+    const candidates = db.prepare("SELECT * FROM clients WHERE user_id=? AND email LIKE ? ORDER BY id ASC LIMIT 1000").all(input.salonUserId, `%@${domain}`) as Row[];
+    byEmail = candidates.find((r)=>trialEmailHash(String(r.email))===trialEmailHash(input.email));
+  }
   // Phone and email are unverified identifiers at this public endpoint.
   // If they point at different people, never merge/overwrite either row
   // and never disclose an existing code/token to the submitter.
@@ -2488,6 +2534,9 @@ function recordConsentSignupInner(input: {
     };
   }
   const existing = byPhone ?? byEmail;
+  if (!existing && countClients(input.salonUserId) >= MAX_CLIENTS_PER_SALON) {
+    return { status:"already", discountCode:"", confirmToken:"", unsubscribeToken:"", clientId:0 };
+  }
   const identityConflict =
     Boolean(existing) &&
     ((input.phone && String(existing?.phone ?? "") && String(existing?.phone) !== input.phone) ||
@@ -2826,6 +2875,8 @@ export function referralBonus(userId: number): number {
        JOIN users owner ON owner.id = ?
        WHERE invited.referred_by = ? AND invited.is_guest = 0
          AND invited.canonical_email_hash != owner.canonical_email_hash
+         AND NOT EXISTS (SELECT 1 FROM referral_history rh WHERE rh.email_hash=invited.canonical_email_hash)
+         AND (invited.plan IN ('starter','pro') OR (invited.created_at <= datetime('now','-30 days') AND EXISTS (SELECT 1 FROM usage u WHERE u.user_id=invited.id AND u.count>0)))
          ${verified.replaceAll("email_verified_at", "invited.email_verified_at")}
          AND NOT EXISTS (
            SELECT 1 FROM users earlier
@@ -2840,6 +2891,8 @@ export function referralBonus(userId: number): number {
        JOIN users referrer ON referrer.id = me.referred_by
        WHERE me.id = ? AND me.is_guest = 0 AND referrer.is_guest = 0
          AND me.canonical_email_hash != referrer.canonical_email_hash
+         AND NOT EXISTS (SELECT 1 FROM referral_history rh WHERE rh.email_hash=me.canonical_email_hash)
+         AND (me.plan IN ('starter','pro') OR (me.created_at <= datetime('now','-30 days') AND EXISTS (SELECT 1 FROM usage u WHERE u.user_id=me.id AND u.count>0)))
          ${requireVerified ? "AND me.email_verified_at != ''" : ""}
          AND NOT EXISTS (
            SELECT 1 FROM users earlier
@@ -3228,6 +3281,11 @@ export function createPublishJob(
       now,
       input.mediaId ?? "",
     );
+  if (input.mediaId) {
+    const when = input.scheduledAt ? Date.parse(input.scheduledAt) : Date.now();
+    const keepUntil = new Date((Number.isFinite(when)?when:Date.now()) + 48*3600_000).toISOString();
+    getDb().prepare("UPDATE publish_media SET expires_at=? WHERE id=? AND user_id=? AND expires_at<?").run(keepUntil,input.mediaId,userId,keepUntil);
+  }
   return getPublishJob(userId, Number(info.lastInsertRowid)) as PublishJob;
 }
 
@@ -3659,7 +3717,7 @@ export function approvePendingJobs(userId: number, jobIds: number[]): number {
   return Number(info.changes);
 }
 export function hasPublishJobFor(userId: number, contentItemId: number, accountId: number): boolean {
-  const row = getDb().prepare("SELECT id FROM publish_jobs WHERE user_id=? AND content_item_id=? AND account_id=? AND status IN ('pending_approval','approved','publishing','published')")
+  const row = getDb().prepare("SELECT id FROM publish_jobs WHERE user_id=? AND content_item_id=? AND account_id=? AND status IN ('pending_approval','approved','publishing','published','uncertain')")
     .get(userId, contentItemId, accountId) as Row | undefined;
   return Boolean(row);
 }

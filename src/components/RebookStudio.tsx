@@ -138,21 +138,24 @@ export default function RebookStudio({
   const [rescueBucket, setRescueBucket] = useState<RescueBucket | null>(initialRescue);
   const [rescueTimeA, setRescueTimeA] = useState("");
   const [rescueTimeB, setRescueTimeB] = useState("");
-  const [rescuePerk, setRescuePerk] = useState("");
+  const [rescuePerk, setRescuePerk] = useState(DEFAULT_SLOW_DAY_PERK);
   const [rescueTicket, setRescueTicket] = useState(
     avgTicketCents > 0 ? String(Math.round(avgTicketCents / 100)) : "50",
   );
   const [rescueSplit, setRescueSplit] = useState(60);
-  const [slowPerk, setSlowPerk] = useState(DEFAULT_SLOW_DAY_PERK);
-  const [slowTimeA, setSlowTimeA] = useState("");
-  const [slowTimeB, setSlowTimeB] = useState("");
+  // One shared "two real times + perk" state for rescue + slow-day:
+  // enter once, both sections use it (no duplicate fields to retype).
+  const slowPerk = rescuePerk; const setSlowPerk = setRescuePerk;
+  const slowTimeA = rescueTimeA; const setSlowTimeA = setRescueTimeA;
+  const slowTimeB = rescueTimeB; const setSlowTimeB = setRescueTimeB;
   const [reviewPrompt, setReviewPrompt] = useState<{ clientId: number; bucket: RescueBucket } | null>(null);
   const [reviewText, setReviewText] = useState("");
-  const [reviewLocale, setReviewLocale] = useState<"en" | "vi">("en");
+  const [reviewLocale, setReviewLocale] = useState<"en" | "vi">(locale === "vi" ? "vi" : "en");
   const joinT = getJoinDictionary(locale).badge;
 
-  async function previewImport() {
-    if (importBusy || !importText.trim()) return;
+  async function previewImport(textOverride?: string) {
+    const text = textOverride ?? importText;
+    if (importBusy || !text.trim()) return;
     setImportBusy(true);
     setImportResult("");
     setImportError("");
@@ -161,7 +164,7 @@ export default function RebookStudio({
       const res = await fetch("/api/clients/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: importText, cycleDays, mode: "preview" }),
+        body: JSON.stringify({ text, cycleDays, mode: "preview" }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.preview) {
@@ -984,6 +987,7 @@ export default function RebookStudio({
           value={importText}
           maxLength={200000}
           onChange={(e) => { setImportText(e.target.value); setImportPreview(null); }}
+          onPaste={(e) => { const text=e.clipboardData.getData("text"); if(text.trim()) setTimeout(()=>void previewImport(text),0); }}
           placeholder={t.import.placeholder}
           aria-label={t.import.textareaAria}
         />
@@ -1004,7 +1008,7 @@ export default function RebookStudio({
               className="sr-only"
               onChange={(e) => {
                 const file = e.target.files?.[0];
-                if (file) void file.text().then((text) => { setImportText(text); setImportPreview(null); });
+                if (file) void file.text().then((text) => { setImportText(text); setImportPreview(null); void previewImport(text); });
               }}
             />
           </label>

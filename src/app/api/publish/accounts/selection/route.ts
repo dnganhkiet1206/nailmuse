@@ -4,10 +4,13 @@ import {
   cancelChannelSelection,
   confirmChannelSelection,
   listGrantAccounts,
+  getConnectedAccountSecret,
+  listAccountIdsSharingToken,
   recordConsentEvent,
 } from "@/lib/db";
 import { readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { decryptToken, revokeProviderToken } from "@/lib/publishing";
 
 /**
  * Post-OAuth channel selection. Discovered channels stay
@@ -29,6 +32,20 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "grant_not_found" }, { status: 404 });
   }
   if (body.action === "cancel") {
+    // Revoke provider token when no connected sibling still uses it.
+    let revokeUnconfirmed = false;
+    const seen = new Set<string>();
+    for (const account of grantAccounts) {
+      const secret = getConnectedAccountSecret(user.id, account.id);
+      if (!secret || seen.has(secret.tokenEncrypted)) continue;
+      seen.add(secret.tokenEncrypted);
+      const siblings = listAccountIdsSharingToken(user.id, account.id);
+      const grantIds = new Set(grantAccounts.map((a)=>a.id));
+      if (siblings.every((id)=>grantIds.has(id))) {
+        try { if (!(await revokeProviderToken(account.provider, decryptToken(secret.tokenEncrypted)))) revokeUnconfirmed = true; }
+        catch { revokeUnconfirmed = true; }
+      }
+    }
     const removed = cancelChannelSelection(user.id, grantId);
     if (removed > 0) recordConsentEvent({
       userId: user.id,
@@ -38,7 +55,7 @@ export async function POST(req: Request) {
       source: "channel_selection",
       detail: `removed:${removed}`,
     });
-    return NextResponse.json({ ok: true, connectedIds: [], removed });
+    return NextResponse.json({ ok: true, connectedIds: [], removed, revokeUnconfirmed });
   }
   const rawIds = Array.isArray(body.accountIds) ? body.accountIds : null;
   if (
