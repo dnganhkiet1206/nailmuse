@@ -126,7 +126,7 @@ const en = {
     manageBilling: "Manage billing",
     yourData: "Your data",
     dataBody:
-      "Download a copy of your salon profile and every saved post or campaign as a JSON file. You can also delete your account and all of its data — this takes effect immediately and can’t be undone.",
+      "Download a JSON copy of your profile, content, clients/consent, publishing and automation state, outcomes and attribution. Deleting your account removes its data immediately and can’t be undone (a one-way trial-abuse hash and Stripe billing records may be retained).",
     exportData: "Export my data (.json)",
     deletePasswordPlaceholder: "Current password (to delete)",
     deletePasswordAria:
@@ -276,7 +276,7 @@ const vi: SettingsDictionary = {
     manageBilling: "Quản lý thanh toán",
     yourData: "Dữ liệu của bạn",
     dataBody:
-      "Tải bản sao hồ sơ tiệm và mọi bài đăng hoặc chiến dịch đã lưu dưới dạng file JSON. Bạn cũng có thể xoá tài khoản và toàn bộ dữ liệu — có hiệu lực ngay và không thể hoàn tác.",
+      "Tải bản JSON gồm hồ sơ, nội dung, khách/đồng ý, trạng thái đăng bài/tự động hoá, kết quả tiền và attribution. Xoá tài khoản sẽ xoá dữ liệu ngay và không thể hoàn tác (hash chống lạm dụng trial và hồ sơ thanh toán Stripe có thể được giữ).",
     exportData: "Xuất dữ liệu của tôi (.json)",
     deletePasswordPlaceholder: "Mật khẩu hiện tại (để xoá)",
     deletePasswordAria: "Mật khẩu hiện tại, cần để xoá tài khoản",

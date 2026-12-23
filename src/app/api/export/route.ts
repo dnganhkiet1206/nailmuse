@@ -1,13 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import {
-  countClients,
-  countContent,
-  getProfile,
-  listAllClients,
-  listAllContent,
-  listCampaignLinks,
-} from "@/lib/db";
+import { countClients, countContent, exportUserData } from "@/lib/db";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 // The only limit on this endpoint: how often an account may export.
@@ -31,8 +24,9 @@ export async function GET() {
   );
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
 
-  const content = listAllContent(user.id);
-  const clients = listAllClients(user.id);
+  const data = exportUserData(user.id);
+  const content = data.content;
+  const clients = data.clients;
   const contentTotal = countContent(user.id);
   const clientsTotal = countClients(user.id);
   // Honest completeness check: with internal paging this only differs if
@@ -42,11 +36,7 @@ export async function GET() {
     content.length !== contentTotal || clients.length !== clientsTotal;
   const payload = {
     exportedAt: new Date().toISOString(),
-    account: { email: user.email, plan: user.plan },
-    profile: getProfile(user.id),
-    campaignLinks: listCampaignLinks(user.id, 50),
-    content,
-    clients,
+    ...data,
     contentTotal,
     clientsTotal,
     contentExported: content.length,
@@ -54,7 +44,7 @@ export async function GET() {
     truncated,
     limits: {
       rowCap: null,
-      note: `All content and client rows are included (fetched in internal pages, no total cap). Export requests are rate-limited to ${EXPORT_RATE_LIMIT} per ${EXPORT_RATE_WINDOW_MS / 60000} minutes per account.`,
+      note: `All owner rows listed in this file are included with safe columns only (no password/session/OAuth/confirm tokens or media blobs). Export requests are rate-limited to ${EXPORT_RATE_LIMIT} per ${EXPORT_RATE_WINDOW_MS / 60000} minutes per account.`,
     },
   };
 

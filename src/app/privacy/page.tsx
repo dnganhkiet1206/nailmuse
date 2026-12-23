@@ -15,8 +15,8 @@ export default function PrivacyPage() {
         <p>
           Polisha AI helps nail salons write marketing content. To do that we store
           the account details, salon profile and saved content you give us — and
-          not much else. You can download or delete everything from your Salon
-          settings at any time.
+          not much else. You can download your account data or delete your account
+          from Salon settings at any time.
         </p>
       </section>
 
@@ -48,10 +48,16 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          If you use rebook reminders, Polisha AI stores the client names,
-          phone numbers and last-visit dates you enter or import, only to
-          prepare reminder messages for you. We never message your clients
-          ourselves. We do not store payment card details or government IDs.
+          If you use rebook reminders or the public join page, Polisha AI
+          stores client names, phone numbers, email addresses, visit dates,
+          consent status/source/timestamps and discount codes you enter,
+          import, or clients submit to your join page, only to prepare
+          messages and show consent state for you. We never message your
+          clients ourselves. We do not store payment card details or
+          government IDs. We also store campaign tracking links and aggregate
+          click/booking counts, money-outcome events you log, funnel events,
+          waitlist details you submit, referral linkage, and billing
+          identifiers from Stripe (customer/subscription IDs, not card data).
           If you connect Facebook, Instagram or Google for direct publishing,
           we store an encrypted access token, the connected account name, your
           scheduled posts and any photo you upload for a post, until you
@@ -121,8 +127,12 @@ export default function PrivacyPage() {
         <p>
           Active accounts keep their data until you delete the account. Guest
           demo workspaces are removed automatically after 24 hours. When you
-          delete your account, your login, salon profile, saved content and
-          usage history are deleted immediately from the active database;
+          delete your account, your login, salon profile, saved content,
+          clients, consent ledger, publishing accounts/jobs, automation rule,
+          outcomes, attribution and waitlist entry for that email are deleted
+          immediately from the active database. A one-way hash of the email
+          is retained only to prevent repeat free-trial abuse; Stripe may
+          retain its own billing records as required for payments/tax, and
           routine backups, if any, expire on their normal short cycle.
         </p>
       </section>
@@ -132,7 +142,10 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Download:</strong> in Salon settings → “Export my data” get
-            a JSON file with your profile and saved content.
+            a JSON file with your account/profile, content, clients and consent
+            records, publishing/automation state, outcomes, attribution,
+            billing identifiers and waitlist entry (safe columns only — no
+            password, session, OAuth or confirmation tokens).
           </li>
           <li>
             <strong>Delete:</strong> in Salon settings → “Delete my account”

@@ -171,3 +171,54 @@ test("hub, every free tool and legal pages carry the honest copy", () => {
     assert.ok(!src.includes("[your"), `${page} has no bracket placeholder`);
   }
 });
+
+test("complete export includes owner domains with safe columns; delete removes ledger+waitlist", () => {
+  const email = `complete-${Date.now()}@luxenails.com`;
+  const user = db.createUser(email, "hash");
+  db.ensureProfile(user.id);
+  db.setAvgTicketCents(user.id, 6000);
+  db.updateJoinOffer(user.id, { enabled: true, discountPercent: 10 });
+  const client = db.createClient(user.id, {
+    name: "Anna",
+    phone: "+17135550100",
+    email: "anna@example.com",
+    service: "Gel fill",
+    lastVisit: "2026-12-01",
+    cycleDays: 18,
+  });
+  db.recordConsentEvent({
+    userId: user.id,
+    clientId: client.id,
+    domain: "customer_email",
+    action: "confirmed",
+    channel: "email",
+    source: "join",
+  });
+  db.recordOutcome(user.id, "chair_filled");
+  db.addToWaitlist(email, "Luxe", "Houston");
+  const link = db.createCampaignLink(user.id, {
+    code: `export-${user.id}`,
+    name: "Export",
+    source: "facebook",
+    destinationUrl: "https://book.example.com",
+  });
+  db.recordSelfReportedBooking(user.id, link.code);
+
+  const exported = db.exportUserData(user.id);
+  assert.equal(exported.account?.email, email);
+  assert.equal(exported.profile?.avg_ticket_cents, 6000);
+  assert.equal(exported.profile?.join_enabled, 1);
+  assert.equal(exported.clients[0]?.email, "anna@example.com");
+  assert.equal(exported.consentEvents.length, 1);
+  assert.equal(exported.outcomeEvents.length, 1);
+  assert.equal(exported.campaignLinks.length, 1);
+  assert.equal(exported.attributionEvents.length, 1);
+  assert.equal(exported.waitlist.length, 1);
+  const json = JSON.stringify(exported);
+  assert.doesNotMatch(json, /password_hash|token_encrypted|confirm_token|unsubscribe_token/);
+
+  db.deleteUser(user.id);
+  assert.equal(db.getUserById(user.id), null);
+  assert.equal(db.listConsentEvents(user.id).length, 0);
+  assert.equal(db.listAllWaitlist().some((row) => row.email === email), false);
+});

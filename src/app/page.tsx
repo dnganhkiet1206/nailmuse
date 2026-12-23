@@ -406,13 +406,13 @@ export default async function LandingPage({
         <div className="card reveal p-6 sm:p-8">
           <h2 className="font-display text-2xl font-semibold tracking-tight">
             {locale === "vi"
-              ? "Đợt dùng thử cho tiệm nail sắp mở"
-              : "Trial spots for nail salons are opening soon"}
+              ? "Nhận tin khi có tính năng mới cho tiệm nail"
+              : "Get product updates for nail salons"}
           </h2>
           <p className="mt-2 text-sm text-muted">
             {locale === "vi"
-              ? "Để lại email, tụi mình mời theo thứ tự ghi danh. Dùng thử 14 ngày, không trừ tiền trước."
-              : "Leave your email and we invite salons in order. 14-day free trial, no charge up front."}
+              ? "Để lại email để nhận cập nhật. Bạn cũng có thể tạo tài khoản và dùng thử 14 ngày ngay; không trừ tiền trước."
+              : "Leave your email for updates. You can also create an account and start the 14-day free trial now; no charge up front."}
           </p>
           <div className="mt-5">
             <WaitlistForm vi={locale === "vi"} />
