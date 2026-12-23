@@ -40,7 +40,9 @@ const en = {
     submit: "Preview import",
     submitting: "Checking…",
     confirm: (count: number) =>
-      `Confirm import (${count} new client${count === 1 ? "" : "s"})`,
+      count > 0
+        ? `Confirm import (${count} new client${count === 1 ? "" : "s"})`
+        : "Apply consent updates",
     confirming: "Importing…",
     cancelPreview: "Edit list",
     previewTitle: "Check before importing — nothing is saved yet",
@@ -59,7 +61,34 @@ const en = {
       date_missing: "No visit date — today will be used",
       date_invalid: "Date not usable — today will be used",
       no_phone: "No phone number",
+      email_invalid: "Email not usable — left blank",
+      consent_without_contact: "Consent confirmed but no contact for that channel",
+      consent_time_invalid: "Consent time not usable — time left blank",
+      consent_channel_ambiguous: "Consent given but channel unclear — kept pending, not confirmed",
     },
+    consentNote:
+      "Importing a phone or email is not opt-in. Consent is only recorded when your file has explicit consent columns (consent_sms / consent_email); opt-outs in the file always win.",
+    consentLine: (sms: string, email: string) =>
+      `SMS consent: ${sms} · Email consent: ${email}`,
+    consentStatus: {
+      confirmed: "confirmed",
+      pending: "pending",
+      opted_out: "opted out",
+      unknown: "not recorded",
+    } as Record<string, string>,
+    consentEffects: {
+      new: "",
+      consent_updates: "Already on your list — consent will be updated from the file",
+      opt_out_applies: "Already on your list — opt-out from the file will be applied",
+      opt_out_kept: "Already opted out — kept opted out, file cannot undo it",
+      no_change: "Already on your list — nothing changes",
+    } as Record<string, string>,
+    consentUpdates: (count: number) =>
+      count === 1
+        ? "1 existing client’s consent will update."
+        : `${count} existing clients’ consent will update.`,
+    exportCsv: "Export clients CSV",
+    exportHint: "Includes email + SMS/email consent. Re-importing it changes nothing.",
     truncated: "Showing the first rows only — counts above cover the whole list.",
     chooseFile: "Choose CSV file",
     failed: "Import failed. Please try again.",
@@ -144,7 +173,8 @@ const vi: RebookDictionary = {
     placeholder: "Jessica M., Gel-X fill, 2026-11-26\nAnna, acrylic, 12/01/2026\nMaria",
     submit: "Xem trước khi nhập",
     submitting: "Đang kiểm tra…",
-    confirm: (count: number) => `Xác nhận nhập (${count} khách mới)`,
+    confirm: (count: number) =>
+      count > 0 ? `Xác nhận nhập (${count} khách mới)` : "Áp dụng cập nhật đồng ý",
     confirming: "Đang nhập…",
     cancelPreview: "Sửa danh sách",
     previewTitle: "Kiểm tra trước khi nhập — chưa lưu gì cả",
@@ -163,7 +193,32 @@ const vi: RebookDictionary = {
       date_missing: "Thiếu ngày đến — sẽ dùng ngày hôm nay",
       date_invalid: "Ngày không dùng được — sẽ dùng ngày hôm nay",
       no_phone: "Thiếu số điện thoại",
+      email_invalid: "Email không dùng được — để trống",
+      consent_without_contact: "Đã đồng ý nhưng thiếu thông tin liên hệ của kênh đó",
+      consent_time_invalid: "Thời gian đồng ý không dùng được — để trống thời gian",
+      consent_channel_ambiguous: "Có đồng ý nhưng chưa rõ kênh — giữ chờ xác nhận, chưa tính là đã đồng ý",
     },
+    consentNote:
+      "Nhập số điện thoại hay email không phải là khách đã đồng ý. Đồng ý chỉ được ghi khi file có cột đồng ý rõ ràng (consent_sms / consent_email); khách đã từ chối trong file luôn được giữ từ chối.",
+    consentLine: (sms: string, email: string) =>
+      `Đồng ý SMS: ${sms} · Đồng ý email: ${email}`,
+    consentStatus: {
+      confirmed: "đã đồng ý",
+      pending: "chờ xác nhận",
+      opted_out: "đã từ chối",
+      unknown: "chưa ghi nhận",
+    },
+    consentEffects: {
+      new: "",
+      consent_updates: "Đã có trong danh sách — sẽ cập nhật đồng ý theo file",
+      opt_out_applies: "Đã có trong danh sách — sẽ áp dụng từ chối trong file",
+      opt_out_kept: "Khách đã từ chối — giữ nguyên từ chối, file không gỡ được",
+      no_change: "Đã có trong danh sách — không thay đổi gì",
+    },
+    consentUpdates: (count: number) =>
+      `Đồng ý của ${count} khách đã có sẽ được cập nhật.`,
+    exportCsv: "Xuất CSV khách",
+    exportHint: "Gồm email + đồng ý SMS/email. Nhập lại file này không làm thay đổi gì.",
     truncated: "Chỉ hiện các dòng đầu — số đếm ở trên tính toàn bộ danh sách.",
     chooseFile: "Chọn file CSV",
     failed: "Nhập thất bại. Vui lòng thử lại.",

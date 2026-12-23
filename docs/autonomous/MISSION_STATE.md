@@ -1,10 +1,10 @@
 # Mission State
-- Phase: money-slice linkage (rescue booked loop PR #144, review ask + slow-day window this slice)
+- Phase: money-slice linkage (import consent round-trip + dashboard publish-in-place this slice)
 - Current task: none in code; next money slice only when owner directs / external gates open
-- Last completed: PR #144 rescue booked-result loop into MoneyReport; this slice review ask after rescue booking (honest EN/VI, per-channel consent, 90-day cooldown) + slow-day Tue–Thu perk window on rescue due list (low-cost perk default, margin warning)
-- Last verified commit: 08ecb8f main (PR #144 merge) before this slice
+- Last completed: PR #145 review ask + slow-day window; this slice import email/consent columns + formula-safe export/re-import round-trip (import never implies opt-in, opt-out wins both ways, preview states consent effect) + Publish in place on dashboard ready list (explicit channel, email-approval queue default, uncertain blocks blind retry)
+- Last verified commit: 22dc1c4 main (PR #145 merge) before this slice
 - Working branch: main
-- Tests: 266/266 tests, smoke 50/50, pentest local 16/16 this slice (prod port 3307 tmp DB), contrast 0 violations / 0 light surfaces (desktop+mobile+VI widths), real screenshots desktop+mobile in workspace/proactivity/polisha-review-slowday-20261222-*.png
+- Tests: 274/274 tests, smoke 50/50, pentest local 20/20 this slice (prod port 3308 tmp DB), contrast 0 violations / 0 light surfaces (desktop+mobile+VI widths), real screenshots desktop+mobile in workspace/proactivity/polisha-import-publish-20261222-*.png
 - Known failures: none in code checks
 - Unfinished: external only — SMS provider + 10DLC (SMS consent stays pending until then), Meta/Google app review + live keys, Stripe/Resend live configuration, deploy/domain/VPS, Turnstile widget + alert webhook + backup cron at deploy, legal identity/lawyer review
 - Blockers: no deploy/spend/live keys/send-or-post-real (owner boundary); no prepayment from salon clients ever (no deposit/gift card/prepaid package)

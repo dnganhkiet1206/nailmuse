@@ -72,12 +72,21 @@ interface ImportPreviewRow {
   line: number;
   status: "valid" | "duplicate" | "error";
   reason?: "missing_name" | "unclosed_quote" | "too_many";
-  warnings: ("date_missing" | "date_invalid" | "no_phone")[];
-  client?: { name: string; phone: string; service: string; lastVisit: string; cycleDays: number };
+  warnings: (
+    | "date_missing" | "date_invalid" | "no_phone" | "email_invalid"
+    | "consent_without_contact" | "consent_time_invalid" | "consent_channel_ambiguous"
+  )[];
+  client?: {
+    name: string; phone: string; email: string; service: string;
+    lastVisit: string; cycleDays: number;
+    consentSms: string; consentEmail: string;
+    consentSmsAt: string; consentEmailAt: string; consentSource: string;
+  };
+  consentEffect?: string;
   raw: string;
 }
 interface ImportPreviewData {
-  counts: { valid: number; duplicate: number; error: number; header: number };
+  counts: { valid: number; duplicate: number; error: number; header: number; consentUpdates: number };
   rows: ImportPreviewRow[];
   truncated: boolean;
 }
@@ -165,7 +174,7 @@ export default function RebookStudio({
   }
 
   async function confirmImport() {
-    if (confirmBusy || !importPreview || importPreview.counts.valid === 0) return;
+    if (confirmBusy || !importPreview || (importPreview.counts.valid === 0 && importPreview.counts.consentUpdates === 0)) return;
     setConfirmBusy(true);
     setImportError("");
     try {
@@ -966,6 +975,7 @@ export default function RebookStudio({
           <span className="font-medium text-ink">{t.import.example}</span>
           {t.import.rest}
         </p>
+        <p className="mt-1 text-sm text-muted">{t.import.consentNote}</p>
         <textarea
           className="input mt-3 min-h-28"
           value={importText}
@@ -995,6 +1005,10 @@ export default function RebookStudio({
               }}
             />
           </label>
+          <a href="/api/clients/export" className="btn-secondary" download>
+            {t.import.exportCsv}
+          </a>
+          <span className="text-xs text-muted">{t.import.exportHint}</span>
           {importResult && (
             <p className="text-sm text-ink" role="status">
               {importResult}
@@ -1015,6 +1029,8 @@ export default function RebookStudio({
                 importPreview.counts.duplicate,
                 importPreview.counts.error,
               )}
+              {importPreview.counts.consentUpdates > 0 &&
+                ` ${t.import.consentUpdates(importPreview.counts.consentUpdates)}`}
             </p>
             <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
               {importPreview.rows.map((row, index) => (
@@ -1032,11 +1048,22 @@ export default function RebookStudio({
                   <span className="meta-line">{t.import.line(row.line)}</span>
                   <span className="font-medium text-ink">
                     {row.client
-                      ? [row.client.name, row.client.service, row.client.phone, row.client.lastVisit, locale === "vi" ? `nhắc sau ${row.client.cycleDays} ngày` : `remind in ${row.client.cycleDays}d`]
+                      ? [row.client.name, row.client.service, row.client.phone, row.client.email, row.client.lastVisit, locale === "vi" ? `nhắc sau ${row.client.cycleDays} ngày` : `remind in ${row.client.cycleDays}d`]
                           .filter(Boolean)
                           .join(" · ")
                       : row.raw}
                   </span>
+                  {row.client && (
+                    <span className="w-full text-muted">
+                      {t.import.consentLine(
+                        t.import.consentStatus[row.client.consentSms] ?? row.client.consentSms,
+                        t.import.consentStatus[row.client.consentEmail] ?? row.client.consentEmail,
+                      )}
+                      {row.consentEffect && t.import.consentEffects[row.consentEffect]
+                        ? ` — ${t.import.consentEffects[row.consentEffect]}`
+                        : ""}
+                    </span>
+                  )}
                   {row.reason && (
                     <span className="text-rose-dark">{t.import.reasons[row.reason]}</span>
                   )}
@@ -1055,7 +1082,7 @@ export default function RebookStudio({
               <button
                 type="button"
                 onClick={() => void confirmImport()}
-                disabled={confirmBusy || importPreview.counts.valid === 0}
+                disabled={confirmBusy || (importPreview.counts.valid === 0 && importPreview.counts.consentUpdates === 0)}
                 className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {confirmBusy

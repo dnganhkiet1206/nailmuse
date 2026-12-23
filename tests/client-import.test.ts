@@ -11,9 +11,15 @@ test("parses name, service, ISO date lines", () => {
   assert.deepEqual(clients[0], {
     name: "Jessica M.",
     phone: "",
+    email: "",
     service: "Gel-X fill",
     lastVisit: "2026-11-26",
     cycleDays: 21,
+    consentSms: "unknown",
+    consentEmail: "unknown",
+    consentSmsAt: "",
+    consentEmailAt: "",
+    consentSource: "",
   });
   assert.equal(clients[1].lastVisit, "2026-12-01");
 });
@@ -90,7 +96,7 @@ test("preview classifies valid, duplicate and error rows with line numbers", () 
   const preview = previewClientImport(text, "2026-12-22", 21, [
     { name: "Existing Erin", phone: "312-555-0100", lastVisit: "2026-11-01" },
   ]);
-  assert.deepEqual(preview.counts, { valid: 4, duplicate: 2, error: 1, header: 1 });
+  assert.deepEqual(preview.counts, { valid: 4, duplicate: 2, error: 1, header: 1, consentUpdates: 0 });
   assert.equal(preview.clients.length, 4);
   const byLine = new Map(preview.rows.map((r) => [r.line, r]));
   assert.equal(byLine.get(2)?.status, "valid");

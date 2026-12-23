@@ -50,3 +50,29 @@ export function clampDiscountPercent(value: number): number {
 export function joinOfferLine(percent: number, url: string): string {
   return `New here? Get ${percent}% off your first visit — join here: ${url}`;
 }
+
+/** Overall status from the two channels (same rule as unsubscribe). */
+export function overallConsentStatus(sms: string, email: string): ConsentStatus {
+  if (sms === "confirmed" || email === "confirmed") return "confirmed";
+  if (sms === "pending" || email === "pending") return "pending";
+  if (sms === "opted_out" || email === "opted_out") return "opted_out";
+  return "unknown";
+}
+
+/**
+ * Merge an imported consent value into what is already stored.
+ * Opt-out always wins in both directions: an imported opt-out overrides a
+ * stored confirmation, and a stored opt-out is never resurrected by an
+ * older export that still says "confirmed". Absence ("unknown") never
+ * downgrades a stored confirmation. Only an explicit imported value can
+ * raise unknown/pending to confirmed — having a phone/email never does.
+ */
+export function mergeImportedConsent(
+  existing: string,
+  imported: string,
+): ConsentStatus {
+  if (imported === "opted_out" || existing === "opted_out") return "opted_out";
+  if (imported === "confirmed" || existing === "confirmed") return "confirmed";
+  if (imported === "pending" || existing === "pending") return "pending";
+  return "unknown";
+}

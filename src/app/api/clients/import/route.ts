@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { createClient, listAllClients, listClients, withImmediateTransaction } from "@/lib/db";
+import { applyImportedConsent, createClient, listAllClients, listClients, withImmediateTransaction } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { previewClientImport } from "@/lib/clientImport";
 import { isCycleDays } from "@/lib/serviceCycles";
@@ -57,22 +57,34 @@ export async function POST(req: Request) {
     });
   }
 
-  if (preview.clients.length === 0) {
+  // A file of pure duplicates can still carry consent changes — above
+  // all opt-outs, which must land even when nobody new is imported.
+  const consentRows = preview.rows.filter(
+    (r) => r.status === "duplicate" && r.duplicateOfId && r.client,
+  );
+  if (preview.clients.length === 0 && preview.counts.consentUpdates === 0) {
     return NextResponse.json(
       { error: "no_clients", message: "No new clients to import. Check the preview for duplicates or errors." },
       { status: 400 },
     );
   }
-  const imported = withImmediateTransaction(() => {
+  const { imported, consentUpdated } = withImmediateTransaction(() => {
     let count = 0;
     for (const client of preview.clients) {
       createClient(user.id, client);
       count += 1;
     }
-    return count;
+    let updated = 0;
+    for (const row of consentRows) {
+      if (applyImportedConsent(user.id, row.duplicateOfId as number, row.client as NonNullable<typeof row.client>)) {
+        updated += 1;
+      }
+    }
+    return { imported: count, consentUpdated: updated };
   });
   return NextResponse.json({
     imported,
+    consentUpdated,
     duplicates: preview.counts.duplicate,
     skipped: preview.counts.error,
     clients: listClients(user.id),

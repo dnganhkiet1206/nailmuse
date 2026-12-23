@@ -57,7 +57,7 @@ const en = {
   dialog: {
     post: "Post",
     title: "Post this for me",
-    body: "Pick where it goes and when. It lands in your queue first — nothing publishes until you approve it there.",
+    body: "Pick exactly where it goes and when. Nothing publishes until you approve — here, or by email from the queue.",
     account: "Post to",
     noAccounts:
       "No connected accounts yet. Connect Facebook, Instagram or Google in Settings first — or keep copy-and-posting as before.",
@@ -71,9 +71,15 @@ const en = {
     uploading: "Uploading…",
     mediaPlaceholder: "https://…/photo.jpg",
     preview: "Preview",
-    sendToQueue: "Send to approval queue",
+    sendToQueue: "Queue + email me to approve",
     sending: "Sending…",
-    queued: "Added to your queue. Approve it in Settings to publish.",
+    queued:
+      "Added to your queue. By default we email you to approve before posting — no reply, no post. You can also approve it in Settings.",
+    chooseAccount: "Choose a channel first — nothing posts to a channel you did not pick.",
+    emailApprovalNote:
+      "Default: we email you to approve before posting. “Approve & post now” is your approval right here; queueing sends the approval email instead.",
+    uncertain:
+      "The connection dropped while posting, so this may already be live. Check the channel first, then reconcile in the queue — do not post it again blindly.",
     close: "Close",
     failed: "Could not queue this post. Please try again.",
   },
@@ -136,7 +142,7 @@ const vi: PublishingDictionary = {
   dialog: {
     post: "Đăng",
     title: "Đăng bài này giúp tôi",
-    body: "Chọn nơi đăng và thời gian. Bài vào hàng đợi trước — chưa đăng gì cho tới khi bạn duyệt ở đó.",
+    body: "Chọn đúng nơi đăng và thời gian. Chưa đăng gì cho tới khi bạn duyệt — ngay tại đây, hoặc qua email từ hàng đợi.",
     account: "Đăng lên",
     noAccounts:
       "Chưa có tài khoản nào được kết nối. Hãy kết nối Facebook, Instagram hoặc Google trong Cài đặt trước — hoặc tiếp tục sao chép rồi tự đăng như trước.",
@@ -150,9 +156,15 @@ const vi: PublishingDictionary = {
     uploading: "Đang tải…",
     mediaPlaceholder: "https://…/photo.jpg",
     preview: "Xem trước",
-    sendToQueue: "Gửi vào hàng đợi duyệt",
+    sendToQueue: "Vào hàng đợi + gửi email duyệt",
     sending: "Đang gửi…",
-    queued: "Đã thêm vào hàng đợi. Duyệt trong Cài đặt để đăng.",
+    queued:
+      "Đã thêm vào hàng đợi. Mặc định web gửi email để bạn duyệt trước khi đăng — không phản hồi thì không đăng. Bạn cũng có thể duyệt trong Cài đặt.",
+    chooseAccount: "Hãy chọn kênh trước — bài không đăng lên kênh bạn chưa chọn.",
+    emailApprovalNote:
+      "Mặc định: web gửi email để bạn duyệt trước khi đăng. “Duyệt & đăng ngay” là bạn duyệt ngay tại đây; gửi vào hàng đợi thì web gửi email duyệt thay thế.",
+    uncertain:
+      "Kết nối bị đứt giữa lúc đăng nên bài có thể đã lên rồi. Hãy kiểm tra kênh trước rồi đối soát trong hàng đợi — đừng đăng lại mù quáng.",
     close: "Đóng",
     failed: "Chưa gửi được bài này. Vui lòng thử lại.",
   },

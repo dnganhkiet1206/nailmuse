@@ -730,3 +730,39 @@ export function verifyConfirmSignature(jobId: number, action: string, exp: strin
   const a = Buffer.from(sig); const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+export type DashboardPublishState =
+  | "none"
+  | "inflight"
+  | "uncertain"
+  | "published"
+  | "failed";
+
+/**
+ * What the dashboard ready list may offer for one post, from its publish
+ * jobs (any order). Uncertain blocks re-posting until the owner reconciles
+ * in the queue — never a blind retry that could double-post. A job already
+ * waiting/approved/posting blocks a duplicate. Only a clean slate or a
+ * proven failure/cancel may start a new publish from the dashboard.
+ */
+export function dashboardPublishState(
+  statuses: readonly string[],
+): { state: DashboardPublishState; canPublishInPlace: boolean } {
+  if (statuses.includes("uncertain")) {
+    return { state: "uncertain", canPublishInPlace: false };
+  }
+  if (
+    statuses.includes("pending_approval") ||
+    statuses.includes("approved") ||
+    statuses.includes("publishing")
+  ) {
+    return { state: "inflight", canPublishInPlace: false };
+  }
+  if (statuses.includes("published")) {
+    return { state: "published", canPublishInPlace: false };
+  }
+  if (statuses.includes("failed")) {
+    return { state: "failed", canPublishInPlace: true };
+  }
+  return { state: "none", canPublishInPlace: true };
+}

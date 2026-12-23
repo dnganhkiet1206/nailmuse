@@ -191,3 +191,25 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   báo biên thật (chủ chịu toàn bộ giảm, thợ ăn giá gốc, chia
   5/5–6/4–62/38, giá vé + tỷ lệ chia chỉnh ngay tại cảnh báo). Không cọc/
   gift card/gói trả trước, không gửi tự động.
+- Import consent + export round-trip & publish tại dashboard (22/12/2026):
+  (1) CSV import nhận cột email + consent_sms/consent_email tách kênh kèm
+  consent_*_at/consent_source (header EN/VI, token "sms consent: confirmed"
+  khi dán tay); có phone/email không bao giờ tự thành opt-in, consent chung
+  không rõ kênh thì giữ pending, opt-out luôn thắng cả hai chiều (file ghi
+  opted_out đè confirmed đã lưu; confirmed trong file cũ không gỡ được
+  opt-out đã lưu; trùng người trong cùng file thì dòng opt-out sau thắng),
+  preview hiện rõ từng dòng sẽ ghi consent gì/hiệu ứng gì trước khi confirm,
+  file toàn trùng vẫn áp được cập nhật consent/opt-out. Export clients CSV
+  (/api/clients/export, nút ở Rebook) chống formula-injection, không token/
+  mã giảm giá, nhập lại đúng file đó không mất/trùng/đổi dữ liệu (test
+  round-trip DB thật). Đây là đường chuyển danh sách từ POS/booking cũ mà
+  không đốt danh sách marketing hợp lệ của chủ tiệm, cũng không nhắn lậu
+  người chưa đồng ý. (2) Dashboard "Ready to post" có nút Post now/Đăng ngay
+  tại chỗ (1 chạm mở dialog, chọn kênh tường minh — nhiều kênh chưa chọn
+  thì không tự chọn hộ, duyệt ngay tại dialog hoặc vào hàng đợi + email
+  duyệt mặc định, không phản hồi không đăng); bài đã có job
+  pending/approved/publishing/published hiện trạng thái thay nút đăng trùng,
+  uncertain hiện "Check channel first/Kiểm tra kênh trước" dẫn vào hàng đợi
+  đối soát, không retry mù; dialog nhận kết quả uncertain thì nói rõ kiểm
+  tra kênh trước. EN/VI. Không deploy/khóa thật/gửi đăng thật, không cọc/
+  gift card/gói trả trước.
