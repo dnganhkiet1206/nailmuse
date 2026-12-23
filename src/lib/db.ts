@@ -3280,6 +3280,18 @@ export function approveAllPendingJobs(userId: number): number {
   if (Number(info.changes) > 0) recordFunnelEvent(userId, "publish_approved");
   return Number(info.changes);
 }
+/** Approve exactly the pending jobs the owner previewed — never jobs that
+ * arrived after the preview. Returns how many actually moved. */
+export function approvePendingJobs(userId: number, jobIds: number[]): number {
+  const ids = [...new Set(jobIds.filter((id) => Number.isInteger(id) && id > 0))].slice(0, 200);
+  if (!ids.length) return 0;
+  const placeholders = ids.map(() => "?").join(",");
+  const info = getDb().prepare(
+    `UPDATE publish_jobs SET status='approved', lease_token='', lease_expires_at='', error='', attempts=0, updated_at=? WHERE user_id=? AND status='pending_approval' AND id IN (${placeholders})`,
+  ).run(new Date().toISOString(), userId, ...ids);
+  if (Number(info.changes) > 0) recordFunnelEvent(userId, "publish_approved");
+  return Number(info.changes);
+}
 export function hasPublishJobFor(userId: number, contentItemId: number, accountId: number): boolean {
   const row = getDb().prepare("SELECT id FROM publish_jobs WHERE user_id=? AND content_item_id=? AND account_id=? AND status IN ('pending_approval','approved','publishing','published')")
     .get(userId, contentItemId, accountId) as Row | undefined;

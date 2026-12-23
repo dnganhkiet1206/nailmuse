@@ -51,6 +51,15 @@ export async function POST(req: Request) {
   if (contentItemId) {
     const item = getContent(user.id, contentItemId);
     if (!item) return NextResponse.json({ error: "content_not_found" }, { status: 404 });
+    if (item.kind !== "post" || item.platform === "TikTok") {
+      return NextResponse.json(
+        {
+          error: "not_publishable",
+          message: "Only public posts can be published here. SMS, email, DM and review replies stay copy-and-send.",
+        },
+        { status: 400 },
+      );
+    }
     if (!text) text = contentToText(item);
   }
   if (!text.trim()) {
@@ -102,6 +111,12 @@ export async function POST(req: Request) {
     const when = new Date(scheduledRaw);
     if (Number.isNaN(when.getTime())) {
       return NextResponse.json({ error: "invalid_schedule" }, { status: 400 });
+    }
+    if (when.getTime() <= Date.now()) {
+      return NextResponse.json(
+        { error: "invalid_schedule", message: "Choose a future publish time." },
+        { status: 400 },
+      );
     }
     if (when.getTime() > Date.now() + 366 * 24 * 3600_000) {
       return NextResponse.json({ error: "invalid_schedule", message: "Schedule at most one year ahead." }, { status: 400 });

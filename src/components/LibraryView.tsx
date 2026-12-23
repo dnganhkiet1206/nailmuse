@@ -165,7 +165,7 @@ function LibraryCard({
           }
           className="btn-primary btn-sm"
         />
-        {!isReply && (
+        {isPost && item.platform !== "TikTok" && (
           <button
             type="button"
             onClick={() => onPublish(item)}
