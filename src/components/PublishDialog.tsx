@@ -28,7 +28,7 @@ export default function PublishDialog({
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
-  const [doneKind, setDoneKind] = useState<"queued" | "approved" | "scheduled">("queued");
+  const [doneKind, setDoneKind] = useState<"queued" | "approved" | "scheduled" | "uncertain">("queued");
   const [error, setError] = useState("");
   const [createdJobId, setCreatedJobId] = useState<number | null>(null);
   const [minWhen] = useState(() => {
@@ -50,10 +50,12 @@ export default function PublishDialog({
           (a) => a.status === "connected",
         );
         setAccounts(list);
-        if (list.length) {
-          const saved = Number(localStorage.getItem("polisha-publish-account"));
-          setAccountId(list.some((a) => a.id === saved) ? saved : list[0].id);
-        }
+        // Explicit channel choice: preselect only the owner's previously
+        // chosen account, or the sole connected one. With several new
+        // channels the owner must pick — never silently post somewhere.
+        const saved = Number(localStorage.getItem("polisha-publish-account"));
+        if (list.some((a) => a.id === saved)) setAccountId(saved);
+        else if (list.length === 1) setAccountId(list[0].id);
       })
       .catch(() => {
         if (!cancelled) setAccounts([]);
@@ -105,6 +107,12 @@ export default function PublishDialog({
           setError(t.dialog.failed);
           return;
         }
+        const retryData = await retry.json().catch(() => null);
+        if (retryData?.job?.status === "uncertain") {
+          setDoneKind("uncertain");
+          setDone(true);
+          return;
+        }
         setDoneKind(schedule ? "scheduled" : "approved");
         setDone(true);
         return;
@@ -141,6 +149,12 @@ export default function PublishDialog({
           );
           return;
         }
+        const approveData = await approveRes.json().catch(() => null);
+        if (approveData?.job?.status === "uncertain") {
+          setDoneKind("uncertain");
+          setDone(true);
+          return;
+        }
       }
       setDoneKind(approveNow ? (schedule ? "scheduled" : "approved") : "queued");
       setDone(true);
@@ -171,7 +185,9 @@ export default function PublishDialog({
         {done ? (
           <div className="mt-5 space-y-4">
             <p role="status" className="rounded-2xl border border-line bg-cream px-4 py-3 text-sm">
-              {doneKind === "scheduled"
+              {doneKind === "uncertain"
+                ? t.dialog.uncertain
+                : doneKind === "scheduled"
                 ? locale === "vi" ? "Đã duyệt và hẹn giờ. Bài sẽ đăng khi tới giờ nếu bộ chạy nền đang hoạt động." : "Approved and scheduled. It will post at that time when the server runner is active."
                 : doneKind === "approved"
                   ? locale === "vi" ? "Đã duyệt. Bài đang được gửi đăng; kiểm tra hàng đợi để xem trạng thái cuối." : "Approved. The post is being sent; check the queue for the final status."
@@ -210,6 +226,7 @@ export default function PublishDialog({
                 value={accountId ?? ""}
                 onChange={(e) => setAccountId(Number(e.target.value))}
               >
+                {!accountId && <option value="">{t.dialog.chooseAccount}</option>}
                 {(accounts ?? []).map((account) => (
                   <option key={account.id} value={account.id}>
                     {t.channels[account.channel]} — {account.displayName}
@@ -313,6 +330,7 @@ export default function PublishDialog({
               </p>
             </div>
 
+            <p className="text-xs text-muted">{t.dialog.emailApprovalNote}</p>
             {error && (
               <p className="text-sm text-rose-dark" role="alert">
                 {error}

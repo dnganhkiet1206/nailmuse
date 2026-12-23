@@ -4,6 +4,7 @@ import CopyButton from "@/components/CopyButton";
 import DailyGrowthBrief from "@/components/DailyGrowthBrief";
 import MoneyReport from "@/components/MoneyReport";
 import WeeklyPlanPanel from "@/components/WeeklyPlanPanel";
+import ReadyPostActions from "@/components/ReadyPostActions";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -11,7 +12,8 @@ import {
 } from "@/components/icons";
 import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
-import { countContentByKind, getAvgTicketCents, getProfile, getUsage, listAllClients, listContent, effectiveMonthlyLimit, moneyReport } from "@/lib/db";
+import { countContentByKind, getAvgTicketCents, getProfile, getUsage, listAllClients, listContent, listPublishJobs, effectiveMonthlyLimit, moneyReport } from "@/lib/db";
+import { dashboardPublishState } from "@/lib/publishing";
 import { buildGrowthBrief, isContactable } from "@/lib/growthBrief";
 import { todayIso } from "@/lib/dates";
 import { captionWithTags, contentToText } from "@/lib/format";
@@ -66,6 +68,15 @@ export default async function DashboardPage() {
       return (da === -1 ? 99 : da) - (db === -1 ? 99 : db);
     })
     .slice(0, 7);
+  // Publish-in-place state per ready post: uncertain/inflight/published
+  // posts show their honest state instead of a duplicate Post button.
+  const jobsByContent = new Map<number, string[]>();
+  for (const job of listPublishJobs(user.id, 200)) {
+    if (job.contentItemId == null) continue;
+    const list = jobsByContent.get(job.contentItemId) ?? [];
+    list.push(job.status);
+    jobsByContent.set(job.contentItemId, list);
+  }
   const readyCampaigns = items
     .filter((i) => i.kind === "campaign" && i.status !== "used")
     .slice(0, 2);
@@ -306,10 +317,13 @@ export default async function DashboardPage() {
                     {item.body}
                   </p>
                 </div>
-                <CopyButton
-                  text={captionWithTags(item.body, item.hashtags)}
-                  label={t.copyCaption}
-                  className="btn-primary min-h-12 w-full shrink-0 sm:w-auto sm:self-center"
+                <ReadyPostActions
+                  item={item}
+                  caption={captionWithTags(item.body, item.hashtags)}
+                  copyLabel={t.copyCaption}
+                  publishState={
+                    dashboardPublishState(jobsByContent.get(item.id) ?? []).state
+                  }
                 />
               </li>
             ))}

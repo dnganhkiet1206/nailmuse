@@ -20,3 +20,39 @@ export function buildWaitlistCsv(rows: WaitlistEntry[]): string {
     ),
   ].join("\n");
 }
+
+export interface ClientCsvRow {
+  name: string;
+  phone: string;
+  email: string;
+  service: string;
+  lastVisit: string;
+  cycleDays: number;
+  consentSms: string;
+  consentEmail: string;
+  consentSmsAt: string;
+  consentEmailAt: string;
+  consentSource: string;
+}
+
+export const CLIENT_CSV_HEADER =
+  "name,phone,email,service,last_visit,cycle_days,consent_sms,consent_email,consent_sms_at,consent_email_at,consent_source";
+
+/**
+ * Clients CSV that re-imports losslessly through previewClientImport:
+ * same header names the importer maps, every cell formula-guarded via
+ * escapeCsvCell (the importer strips that guard back off). No tokens,
+ * discount codes or internal ids ever leave in this file.
+ */
+export function buildClientsCsv(rows: ClientCsvRow[]): string {
+  return [
+    CLIENT_CSV_HEADER,
+    ...rows.map((r) =>
+      [
+        r.name, r.phone, r.email, r.service, r.lastVisit, String(r.cycleDays),
+        r.consentSms, r.consentEmail, r.consentSmsAt, r.consentEmailAt,
+        r.consentSource,
+      ].map(escapeCsvCell).join(","),
+    ),
+  ].join("\n");
+}

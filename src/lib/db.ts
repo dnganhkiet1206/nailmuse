@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { clampDiscountPercent, discountCodeFor, slugifySalon } from "./consent.ts";
+import { clampDiscountPercent, discountCodeFor, mergeImportedConsent, overallConsentStatus, slugifySalon } from "./consent.ts";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -2024,18 +2024,104 @@ export function listAllClients(
   }
 }
 
+export interface ClientConsentFields {
+  consentSms?: string;
+  consentEmail?: string;
+  consentSmsAt?: string;
+  consentEmailAt?: string;
+  consentSource?: string;
+}
+
+const CONSENT_VALUES = new Set(["unknown", "pending", "confirmed", "opted_out"]);
+function cleanConsent(value: string | undefined): string {
+  return value && CONSENT_VALUES.has(value) ? value : "unknown";
+}
+
 export function createClient(
   userId: number,
-  fields: { name: string; phone: string; email?: string; service: string; lastVisit: string; cycleDays: number },
+  fields: { name: string; phone: string; email?: string; service: string; lastVisit: string; cycleDays: number } & ClientConsentFields,
 ): Client {
+  // Consent only ever arrives as an explicit imported value; a phone or
+  // email on the row never implies opt-in (defaults stay "unknown").
+  const sms = cleanConsent(fields.consentSms);
+  const emailConsent = cleanConsent(fields.consentEmail);
   const info = getDb()
     .prepare(
-      `INSERT INTO clients (user_id, name, phone, email, service, last_visit, cycle_days, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO clients (user_id, name, phone, email, service, last_visit, cycle_days, created_at,
+         consent_status, consent_source, consent_at, consent_sms, consent_email, consent_sms_at, consent_email_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(userId, fields.name, fields.phone, fields.email ?? "", fields.service, fields.lastVisit, fields.cycleDays, new Date().toISOString());
+    .run(
+      userId, fields.name, fields.phone, fields.email ?? "", fields.service,
+      fields.lastVisit, fields.cycleDays, new Date().toISOString(),
+      overallConsentStatus(sms, emailConsent),
+      (fields.consentSource ?? "").slice(0, 60),
+      fields.consentSmsAt || fields.consentEmailAt || "",
+      sms, emailConsent, fields.consentSmsAt ?? "", fields.consentEmailAt ?? "",
+    );
   const row = getDb().prepare("SELECT * FROM clients WHERE id = ?").get(Number(info.lastInsertRowid)) as Row;
-  return mapClient(row);
+  const client = mapClient(row);
+  for (const [channel, value] of [["sms", sms], ["email", emailConsent]] as const) {
+    if (value !== "unknown") {
+      recordConsentEvent({
+        userId, clientId: client.id,
+        domain: channel === "sms" ? "customer_sms" : "customer_email",
+        action: value === "opted_out" ? "revoked" : value === "confirmed" ? "confirmed" : "granted",
+        channel, source: (fields.consentSource ?? "csv_import").slice(0, 60),
+        detail: "import",
+      });
+    }
+  }
+  return client;
+}
+
+/**
+ * Consent merge for a duplicate import row matched to a stored client.
+ * Opt-out always wins both ways (see mergeImportedConsent); absence never
+ * downgrades. Also fills a missing email/phone from the file. Returns
+ * true when anything changed. Ledger events record every change.
+ */
+export function applyImportedConsent(
+  userId: number,
+  clientId: number,
+  imported: ClientConsentFields & { email?: string; phone?: string },
+): boolean {
+  const current = getClient(userId, clientId);
+  if (!current) return false;
+  const sms = mergeImportedConsent(current.consentSms, cleanConsent(imported.consentSms));
+  const emailConsent = mergeImportedConsent(current.consentEmail, cleanConsent(imported.consentEmail));
+  const email = current.email || imported.email || "";
+  const phone = current.phone || imported.phone || "";
+  const smsAt = sms !== current.consentSms && imported.consentSmsAt ? imported.consentSmsAt : current.consentSmsAt;
+  const emailAt = emailConsent !== current.consentEmail && imported.consentEmailAt ? imported.consentEmailAt : current.consentEmailAt;
+  const source = sms !== current.consentSms || emailConsent !== current.consentEmail
+    ? (imported.consentSource ?? "csv_import").slice(0, 60)
+    : current.consentSource;
+  const changed =
+    sms !== current.consentSms || emailConsent !== current.consentEmail ||
+    email !== current.email || phone !== current.phone;
+  if (!changed) return false;
+  getDb()
+    .prepare(
+      `UPDATE clients SET consent_status = ?, consent_sms = ?, consent_email = ?,
+         consent_sms_at = ?, consent_email_at = ?, consent_source = ?, email = ?, phone = ?
+       WHERE id = ? AND user_id = ?`,
+    )
+    .run(overallConsentStatus(sms, emailConsent), sms, emailConsent, smsAt, emailAt, source, email, phone, clientId, userId);
+  for (const [channel, before, after] of [
+    ["sms", current.consentSms, sms],
+    ["email", current.consentEmail, emailConsent],
+  ] as const) {
+    if (before !== after) {
+      recordConsentEvent({
+        userId, clientId,
+        domain: channel === "sms" ? "customer_sms" : "customer_email",
+        action: after === "opted_out" ? "revoked" : after === "confirmed" ? "confirmed" : "granted",
+        channel, source, detail: "import_merge",
+      });
+    }
+  }
+  return true;
 }
 
 export function getClient(userId: number, id: number): Client | null {
