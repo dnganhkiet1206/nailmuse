@@ -1,12 +1,12 @@
 # Mission State
-- Phase: january-rescue-activation (free tools -> in-app activation, service-cycle rebook, perk-over-discount)
-- Current task: feat/january-rescue-activation — implemented + verified, PR + CI + merge
-- Last completed: referral free tool merged at dd247fa (PR #135); margin guardrail 55ccead (PR #134) before it
-- Last verified commit: dd247fa main + january-rescue-activation branch (verify green locally)
-- Working branch: feat/january-rescue-activation
-- Tests: 244 tests (7 new january-rescue: service cycles EN/VI, per-row import cycles, rescue buckets, consent+frequency cap, rescue text STOP/no-prepay, perk margin warning, free-tool activation), smoke 50/50, pentest 17/17 (prod build port 3206, tmp DB), contrast 0 violations / 0 light surfaces (desktop+mobile)
-- Known failures: none
-- Unfinished: see NEXT_ACTIONS.md (SMS provider/10DLC + Meta/Google app review external; Turnstile widget + alert webhook + backup cron at deploy)
-- Blockers: no deploy/spend/live keys (owner boundary); Meta/Google app review, SMS provider + 10DLC external
-- App reachable: localhost:3001 is owner's Mac; local prod checks on 3200-3206, visual script boots 3300
+- Phase: thorough-audit-complete (feature linkage, UX/Safari, AI guard, margin, consent, publishing, billing, export/delete)
+- Current task: none in code; next money slice only when owner directs / external gates open
+- Last completed: PR #137 activation/linkage, #138 consent/billing/publishing safety, #139 AI guard + margin honesty, #140 Safari UX + rebook consent channels + visual/contrast audits, #141 publishing linkage, #142 complete export/delete + privacy/claims
+- Last verified commit: de36101 main (PR #142 merge) before this docs update
+- Working branch: main
+- Tests: 257/257 tests, smoke 50/50, pentest 35/35 (prod build port 3000, tmp DB), visual layout 0 (desktop 1440 + mobile 390 + VI 320/360/768/1024/1100/1200/1280 key pages), contrast 0 violations / 0 light surfaces (desktop+mobile+VI widths)
+- Known failures: none in code checks
+- Unfinished: external only — SMS provider + 10DLC (SMS consent stays pending until then), Meta/Google app review + live keys, Stripe/Resend live configuration, deploy/domain/VPS, Turnstile widget + alert webhook + backup cron at deploy, legal identity/lawyer review
+- Blockers: no deploy/spend/live keys/send-or-post-real (owner boundary); no prepayment from salon clients ever (no deposit/gift card/prepaid package)
+- App reachable: localhost:3001 is owner's Mac (Ctrl+C, git pull, restart 3001, Safari Cmd+Option+R); local prod checks on 3000/3300/3301 with tmp DB
 - Lock: single coordinator execution; no concurrent repo writers
