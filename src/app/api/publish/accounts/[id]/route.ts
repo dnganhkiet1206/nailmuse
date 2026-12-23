@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import {
+  cancelPublishJobsForAccounts,
   deleteConnectedAccount,
   deletePublishMedia,
   getConnectedAccountSecret,
@@ -67,7 +68,17 @@ export async function DELETE(req: Request, ctx: Params) {
       revoked = false; // undecryptable after key rotation; local delete proceeds
     }
   }
-  for (const job of listPublishJobs(user.id, 200)) {
+  // Revoke awaited: a runner may have claimed a job meanwhile. Recheck
+  // synchronously before any delete; the deletes below do not await, so
+  // no new claim can interleave in this process.
+  if (hasPublishingJobForAccounts(user.id, targetIds)) {
+    return NextResponse.json(
+      { error: "publishing_in_progress", message: "A post started publishing while disconnecting. Wait for it to finish, then disconnect." },
+      { status: 409 },
+    );
+  }
+  cancelPublishJobsForAccounts(user.id, targetIds);
+  for (const job of listPublishJobs(user.id, 500)) {
     if (targetIds.includes(job.accountId) && job.mediaId) {
       deletePublishMedia(job.mediaId);
     }

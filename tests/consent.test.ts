@@ -66,7 +66,7 @@ test("join offer, signup, double opt-in, unsubscribe", () => {
     smsConsent: true,
   });
   assert.equal(again.status, "pending_sms");
-  assert.equal(again.discountCode, phoneSignup.discountCode);
+  assert.equal(again.discountCode, ""); // repeat public signup never re-discloses an existing code
   assert.equal(db.listClients(user.id).length, 1);
 
   // Email signup with double opt-in stays pending until token confirm.
@@ -94,4 +94,32 @@ test("join offer, signup, double opt-in, unsubscribe", () => {
   const anna = db.listClients(user.id).find((c) => c.email === "anna@example.com");
   assert.equal(anna?.consentStatus, "opted_out");
   assert.equal(canMessageClient(anna?.consentStatus ?? ""), false);
+});
+
+test("join signup never merges two identities or re-discloses codes", () => {
+  const user = db.createUser("owner2@example.com", "hash");
+  db.getOrCreateJoinOffer(user.id);
+  const a = db.recordConsentSignup({
+    salonUserId: user.id, name: "A", phone: "+15551112222", email: "a@example.com",
+    discountPercent: 10, source: "qr", doubleOptIn: true,
+    smsConsent: true, emailConsent: true,
+  });
+  const b = db.recordConsentSignup({
+    salonUserId: user.id, name: "B", phone: "+15553334444", email: "b@example.com",
+    discountPercent: 10, source: "qr", doubleOptIn: true,
+    smsConsent: true, emailConsent: true,
+  });
+  assert.ok(a.discountCode && b.discountCode);
+  const cross = db.recordConsentSignup({
+    salonUserId: user.id, name: "Attacker", phone: "+15551112222",
+    email: "b@example.com", discountPercent: 10, source: "qr",
+    doubleOptIn: true, smsConsent: true, emailConsent: true,
+  });
+  assert.equal(cross.status, "already");
+  assert.equal(cross.discountCode, "");
+  assert.equal(cross.unsubscribeToken, "");
+  const clients = db.listClients(user.id);
+  assert.equal(clients.length, 2);
+  assert.equal(clients.find((c) => c.phone === "+15551112222")?.email, "a@example.com");
+  assert.equal(clients.find((c) => c.phone === "+15553334444")?.email, "b@example.com");
 });

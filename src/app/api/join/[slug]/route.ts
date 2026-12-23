@@ -53,7 +53,7 @@ export async function POST(
     smsConsent,
     emailConsent,
   });
-  if (result.status === "pending" && result.confirmToken) {
+  if (result.confirmToken) {
     void sendEmail({
       to: email,
       subject: `Confirm your ${offer.discountPercent}% welcome offer at ${offer.salonName}`,
