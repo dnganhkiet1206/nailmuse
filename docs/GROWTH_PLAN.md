@@ -175,3 +175,19 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   ngày không ghi thêm) và MoneyReport hiện breakdown — đã nằm trong
   "khách quay lại", không cộng đôi doanh thu ước tính. Đây là bằng
   chứng tiền để giữ chân/trả $19: chủ thấy nhóm nào kéo khách về.
+- Review ask đúng lúc + slow-day perk window (22/12/2026): (1) khách vừa
+  bấm "Đã đặt lịch" từ danh sách cứu lịch (lượt đặt ghi thật, không bấm
+  đúp) thì thẻ xin Google review hiện ngay — một chạm soạn tin trung thực
+  EN/VI, cùng lời xin cho mọi khách (không gating, không mồi tích cực/5
+  sao, không giảm giá/quà đổi review), chỉ kênh đã consent (SMS không suy
+  ra email), cooldown 90 ngày/khách lưu `clients.review_asked_at` (gửi
+  xong mới bắt đầu cooldown, trong cooldown server không ghi đè), chưa có
+  review link thì mời tìm tên tiệm trên Google + đường thêm link Settings,
+  không bịa link. (2) Khung giờ vắng Tue–Thu kế tiếp (đang trong khung thì
+  hôm nay→thứ Năm, Fri–Mon thì tuần tới) gắn thẳng danh sách khách đến kỳ
+  nhắn được (consent kênh + chưa nhắc 7 ngày), perk chi phí thấp mặc định
+  (accent nail/paraffin/massage tay/tháo gel), 2 giờ vắng thật chủ nhập,
+  một chạm soạn tin cho tối đa 10 khách; perk ghi thành giảm %/$ thì cảnh
+  báo biên thật (chủ chịu toàn bộ giảm, thợ ăn giá gốc, chia
+  5/5–6/4–62/38, giá vé + tỷ lệ chia chỉnh ngay tại cảnh báo). Không cọc/
+  gift card/gói trả trước, không gửi tự động.

@@ -25,6 +25,7 @@ export default async function RebookPage({
       initialClients={listClients(user.id)}
       salonName={profile.salonName}
       bookingLink={profile.bookingLink}
+      reviewLink={profile.reviewLink}
       avgTicketCents={getAvgTicketCents(user.id)}
       initialRescue={rescue && isRescueBucket(rescue) ? rescue : null}
     />
