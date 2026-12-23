@@ -246,3 +246,22 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   ngày, khách quen lâu năm, một nhắc nhẹ; để trống link thì mời tìm tên
   tiệm trên Google, không bịa link), activation source `review-request`
   dẫn về bộ xin review trong app, dẫn về waitlist/trial.
+- Nail tech hiring post free tool (23/12/2026): nghiên cứu web/social
+  cùng ngày — thiếu thợ là lo lắng số một của chủ tiệm (BLS ~201.800
+  việc manicurist/pedicurist 2025, tăng 9% tới 2035, ~21.900 chỗ trống/
+  năm; social đầy bài "cần thợ gấp" trong group Facebook nghề nails),
+  chủ vẫn tuyển bằng hỏi quanh + đăng group + dán giấy cửa sổ, thợ
+  thường chỉ biết ăn chia sau ngày thử việc. Bài được trả lời là bài
+  nói 5 thứ ngay đầu: tay nghề cần, ăn chia/lương bằng số thật, lịch
+  làm, thành phố, một cách liên hệ — "lương cạnh tranh" không số bị
+  đọc là lương thấp. Đã thêm free tool evergreen
+  `/free-nail-tech-hiring-post-generator`: một form ra 3 bài đúng kênh
+  (group Facebook tiếng Việt, job board tiếng Anh đầy đủ, Instagram/
+  cửa sổ ngắn); ăn chia/perk chỉ là chữ chủ tự gõ, để trống thì mời
+  nhắn tin hỏi thay vì bịa số, mẫu không bao giờ nhắc tuổi/giới/quốc
+  tịch/ngoại hình (EEOC cấm), luôn đòi bằng nail còn hạn, không thu
+  phí vào làm. Activation source `hiring` dẫn về campaign giới thiệu
+  thợ mới (`tech_spotlight`) để lấp sổ lịch thợ mới, dẫn về
+  waitlist/trial. Đây là phễu bắt đúng chủ tiệm đang đau nhất: ghế
+  trống vì thiếu thợ là tiền mất mỗi giờ, và tiệm vừa tuyển xong là
+  tiệm cần khách cho ghế mới ngay.

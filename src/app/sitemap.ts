@@ -19,6 +19,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/free-first-visit-follow-up-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-price-inquiry-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-google-review-request-text-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-nail-tech-hiring-post-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-slow-day-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-referral-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/polisha-vs-booking-software", priority: 0.9, changeFrequency: "monthly" },
