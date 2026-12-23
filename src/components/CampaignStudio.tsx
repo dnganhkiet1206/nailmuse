@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import MarginWarning from "./MarginWarning";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import CopyButton from "./CopyButton";
 import FeedbackPrompt from "./FeedbackPrompt";
@@ -406,6 +407,7 @@ export default function CampaignStudio({
               value={offer}
               onChange={(e) => setOffer(e.target.value)}
             />
+            <MarginWarning value={offer} locale={locale} />
             <p className="mt-1.5 flex justify-between text-xs text-muted">
               <span>{t.form.offerHint}</span>
               <span className="tabular-nums">{offer.length}/200</span>

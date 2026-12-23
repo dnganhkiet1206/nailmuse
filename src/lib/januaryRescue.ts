@@ -169,8 +169,10 @@ export function perkMarginWarning(
   techPercent: number,
 ): { discountPercent: number; ownerKeeps: number; ownerKeepsPercent: number; level: string } | null {
   const text = clean(perk, 80);
-  const pct = text.match(/(\d{1,2})\s*%\s*(off|discount|giảm)?/i);
-  const dollars = text.match(/\$\s*(\d{1,3})\s*(off|discount)?/i);
+  const pct = text.match(/(\d{1,2})\s*(?:%|percent)\s*(?:off|discount|giảm)?/i)
+    ?? text.match(/(?:save|discount|giảm(?:\s+giá)?)\s*(\d{1,2})\s*(?:%|percent)/i);
+  const dollars = text.match(/\$\s*(\d{1,3})\s*(?:off|discount)\b/i)
+    ?? text.match(/(?:save|discount|giảm)\s*\$\s*(\d{1,3})/i);
   let discountPercent = 0;
   if (pct) discountPercent = Number(pct[1]);
   else if (dollars && ticket > 0) discountPercent = Math.round((Number(dollars[1]) / ticket) * 100);

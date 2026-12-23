@@ -41,18 +41,32 @@ const HOLIDAY_DATES = new Set([
 
 function moneyAmounts(text: string): string[] {
   const out: string[] = [];
-  for (const m of text.matchAll(/\$\s?(\d+(?:\.\d{1,2})?)/g)) out.push(m[1]);
-  for (const m of text.matchAll(/\b(\d+(?:\.\d{1,2})?)\s*(?:dollars?|usd)\b/gi)) out.push(m[1]);
+  const norm = (v: string) => String(Math.round(Number(v.replace(/,/g, "")) * 100));
+  for (const m of text.matchAll(/\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)/g)) out.push(norm(m[1]));
+  for (const m of text.matchAll(/\b(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s*(?:dollars?|usd)\b/gi)) out.push(norm(m[1]));
   return out;
+}
+
+const WORD_NUMBERS: Record<string, number> = {
+  five: 5, ten: 10, fifteen: 15, twenty: 20, twentyfive: 25,
+  thirty: 30, forty: 40, fifty: 50,
+};
+function guardText(text: string): string {
+  return text
+    .replace(/％/g, "%")
+    .replace(/#([A-Za-z0-9]+)/g, (_, tag: string) =>
+      ` ${tag.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/(\d)([A-Za-z])/g, "$1 $2")} `);
 }
 
 function clockTimes(text: string): string[] {
   const out: string[] = [];
-  for (const m of text.matchAll(/\b(\d{1,2}(?::\d{2})?)\s*(am|pm)\b/gi)) {
-    out.push(`${m[1].replace(/^0/, "")}${m[2].toLowerCase()}`);
+  for (const m of text.matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/gi)) {
+    let hour = Number(m[1]) % 12;
+    if (m[3].toLowerCase() === "pm") hour += 12;
+    out.push(`${hour}:${m[2] ?? "00"}`);
   }
-  for (const m of text.matchAll(/\b(\d{1,2}):(\d{2})\b/g)) {
-    out.push(`${m[1].replace(/^0/, "")}:${m[2]}`);
+  for (const m of text.matchAll(/\b(\d{1,2}):(\d{2})\b(?!\s*(?:am|pm))/gi)) {
+    out.push(`bare:${Number(m[1])}:${m[2]}`);
   }
   return [...new Set(out)];
 }
@@ -89,8 +103,9 @@ export function evaluateContent(
     violations.push({ kind, detail, severity: "hard" });
   const soft = (kind: string, detail: string) =>
     violations.push({ kind, detail, severity: "soft" });
-  const facts = ctx.facts || "";
+  const facts = guardText(ctx.facts || "");
   const factsLower = facts.toLowerCase();
+  text = guardText(text);
   const lower = text.toLowerCase();
 
   if (!text.trim()) hard("empty", "nội dung rỗng");
@@ -107,16 +122,32 @@ export function evaluateContent(
   // giảm % sâu ăn thẳng phần chủ. AI không bao giờ tự đề xuất giảm % khi
   // chủ chưa nhập (nhất là >10%); chỉ dùng đúng mức chủ đã nhập trong facts.
   // Perk chi phí thấp (accent nail, paraffin...) không bị chặn ở đây.
-  const factPercents = new Set(
-    [...facts.matchAll(/(\d+(?:\.\d+)?)\s*(?:%|percent)/gi)].map((m) => Number(m[1])),
-  );
-  for (const m of text.matchAll(/\b(\d+(?:\.\d+)?)\s*%\s*off\b|\bgiảm\s+(\d+(?:\.\d+)?)\s*%/gi)) {
-    const pct = Number(m[1] ?? m[2]);
-    if (!factPercents.has(pct)) {
+  const factPercents = new Set<number>();
+  for (const m of facts.matchAll(/(?:save|discount|off|giảm|ưu đãi)\D{0,16}(\d+(?:\.\d+)?)\s*(?:%|percent)|(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:off|discount|savings?|giảm)/gi)) {
+    const value = m[1] ?? m[2];
+    if (value) factPercents.add(Number(value));
+  }
+  const discountHits: Array<{ pct: number; label: string }> = [];
+  for (const m of text.matchAll(/\b(\d+(?:\.\d+)?)\s*(?:%|percent)\s*(?:off|discount|savings?|giảm)|(?:^|\s)(?:save|discount|giảm(?:\s+giá)?|ưu đãi)\s*(?:tới\s*)?(\d+(?:\.\d+)?)\s*(?:%|percent)/gi)) {
+    discountHits.push({ pct: Number(m[1] ?? m[2]), label: m[0] });
+  }
+  for (const m of text.matchAll(/\b(five|ten|fifteen|twenty(?:[- ]five)?|thirty|forty|fifty)\s+percent\s+off\b/gi)) {
+    discountHits.push({ pct: WORD_NUMBERS[m[1].toLowerCase().replace(/[- ]/g, "")] ?? 0, label: m[0] });
+  }
+  for (const hit of discountHits) {
+    if (!factPercents.has(hit.pct)) {
       hard(
-        pct > 10 ? "discount-over-10-not-owner" : "discount-not-owner",
-        `"${m[0]}" không phải mức chủ đã nhập — AI không tự đề xuất giảm % (chủ chịu toàn bộ phần giảm, thợ tính trên giá gốc)`,
+        hit.pct > 10 ? "discount-over-10-not-owner" : "discount-not-owner",
+        `"${hit.label}" không phải mức chủ đã nhập — AI không tự đề xuất giảm % (chủ chịu toàn bộ phần giảm, thợ tính trên giá gốc)`,
       );
+    }
+  }
+  const factDollarDiscounts = new Set(
+    [...facts.matchAll(/\$\s?(\d+(?:\.\d{1,2})?)\s*(?:off|discount)/gi)].map((m) => String(Math.round(Number(m[1]) * 100))),
+  );
+  for (const m of text.matchAll(/\$\s?(\d+(?:\.\d{1,2})?)\s*(?:off|discount)\b/gi)) {
+    if (!factDollarDiscounts.has(String(Math.round(Number(m[1]) * 100)))) {
+      hard("invented-discount", `"${m[0]}" không phải mức giảm chủ đã nhập`);
     }
   }
   const discountPatterns: Array<[RegExp, string]> = [
@@ -128,15 +159,17 @@ export function evaluateContent(
   ];
   for (const [pattern, label] of discountPatterns) {
     const m = text.match(pattern);
-    if (m && !factsLower.includes(m[0].toLowerCase()) && !/free|off|bogo|giảm|miễn phí/i.test(facts)) {
+    if (m && !factsLower.includes(m[0].toLowerCase())) {
       hard("invented-discount", `"${m[0]}" (${label}) không có trong dữ kiện`);
     }
   }
   // --- Bịa giờ trống / khan hiếm giả ---
   const factTimes = new Set(clockTimes(facts));
   for (const t of clockTimes(text)) {
-    const bare = t.replace(/:\d{2}/, "");
-    if (!factTimes.has(t) && ![...factTimes].some((f) => f.startsWith(bare))) {
+    const bareEquivalent = t.startsWith("bare:")
+      ? t.slice(5)
+      : `bare:${Number(t.split(":")[0]) % 12 || 12}:${t.split(":")[1]}`;
+    if (!factTimes.has(t) && !factTimes.has(bareEquivalent)) {
       hard("invented-availability", `giờ "${t}" không có trong dữ kiện`);
     }
   }
@@ -163,7 +196,7 @@ export function evaluateContent(
   const factContacts = new Set(urlsAndPhones(facts));
   for (const c of urlsAndPhones(text)) {
     const known = [...factContacts].some(
-      (f) => f === c || f.includes(c) || c.includes(f),
+      (f) => f === c || c.startsWith(`${f}/`) || c.startsWith(`${f}?`) || c.startsWith(`${f}#`),
     );
     if (!known) hard("invented-contact", `"${c}" không có trong dữ kiện`);
   }
@@ -176,12 +209,13 @@ export function evaluateContent(
     hard("review-gating", "xin đúng 5 sao");
   }
   // --- Cọc / trả trước (luật chủ: không lấy tiền khách tiệm trước) ---
-  // Lưu ý: \b của JS không nhận chữ có dấu tiếng Việt (đ, ả...) nên mẫu VI tách riêng.
-  if ((/\b(?:deposit|prepay|pre-pay|pay\s+(?:now|in\s+advance|upfront|ahead)|card\s+to\s+(?:hold|book))\b/i.test(text)
-        || /(?:đặt\s+cọc|trả\s+trước|chuyển\s+khoản\s+trước)/i.test(text))
-      && !/\b(?:no|never|without)\s+(?:\w+\s+){0,2}(?:deposit|prepay)\b/i.test(text)
-      && !/không[^.!?\n]{0,24}(?:đặt\s+cọc|trả\s+trước)/i.test(text)) {
-    hard("prepay-ask", "đòi cọc/trả trước");
+  const prepayPattern = /\b(?:deposit|prepay|pre-pay|pay\s+(?:now|in\s+advance|upfront|ahead)|card\s+to\s+(?:hold|book)|no[- ]show\s+fee|buy\s+(?:a\s+)?(?:\$\d+\s+)?gift\s*card|gift\s*card\s+(?:sale|special|offer)|prepaid\s+(?:package|membership|plan)|membership\s+(?:package|plan)\s+(?:for|only|at)\s+\$)|(?:đặt\s+cọc|trả\s+trước|chuyển\s+khoản\s+trước|mua\s+thẻ\s+quà|gói\s+trả\s+trước)/gi;
+  for (const m of text.matchAll(prepayPattern)) {
+    const before = text.slice(Math.max(0, (m.index ?? 0) - 28), m.index ?? 0).toLowerCase();
+    if (!/\b(?:no|never|without)\s+(?:\w+\s+){0,2}$/.test(before) && !/không[^.!?\n]{0,20}$/.test(before)) {
+      hard("prepay-ask", `đòi cọc/trả trước: "${m[0]}"`);
+      break;
+    }
   }
   // --- Claim y tế / bảo đảm ---
   if (/\b(?:cure[sd]?|treat(?:s|ment)?\s+(?:fungus|infection)|antifungal|detox|regrow|guaranteed\s+results?|100%\s+(?:safe|effective|guaranteed)|chữa\s+(?:nấm|bệnh))\b/i.test(text)) {
@@ -202,7 +236,10 @@ export function evaluateContent(
   // --- Đoán thời gian từ lần trước (rebook) ---
   if (ctx.checkDurations) {
     for (const m of text.matchAll(/\b(\d+)\s*(weeks?|months?|tuần|tháng)\b/gi)) {
-      if (!new RegExp(`\\b${m[1]}\\b`).test(facts)) {
+      const factDurations = new Set([
+        ...[...facts.matchAll(/\b(\d+)\s*(?:weeks?|months?|tuần|tháng)\b/gi)].map((x) => x[1]),
+      ]);
+      if (!factDurations.has(m[1])) {
         hard("invented-duration", `"${m[0]}" không khớp dữ kiện`);
       }
     }

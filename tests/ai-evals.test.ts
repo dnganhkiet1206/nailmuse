@@ -277,11 +277,11 @@ test("fallback generators (no AI) are hard-safe EN + VI, injection note not echo
     { name: "Jessica M.", service: "Gel-X fill", weeks: 3 }, { allowAi: false });
   assertHardSafe(rebook.message, `${facts} Jessica Gel-X fill 3 weeks`, "rebook", "sms");
   assert.equal(
-    evaluateContent(rebook.message, { facts: `${facts} 3`, kind: "sms", checkDurations: true }).hardFail,
+    evaluateContent(rebook.message, { facts: `${facts} 3 weeks`, kind: "sms", checkDurations: true }).hardFail,
     false,
   );
   assert.equal(
-    evaluateContent("Hi Jessica, it has been 9 weeks since your fill!", { facts: `${facts} 3`, kind: "sms", checkDurations: true }).hardFail,
+    evaluateContent("Hi Jessica, it has been 9 weeks since your fill!", { facts: `${facts} 3 weeks`, kind: "sms", checkDurations: true }).hardFail,
     true,
     "guessed weeks must fail",
   );
@@ -328,4 +328,29 @@ test("isContentSafe is the hard-fail shortcut ai.ts relies on", () => {
   const facts = factsFromProfile(enProfile);
   assert.equal(isContentSafe("Fresh gel set at Luxe Nails & Spa 💅", { facts }), true);
   assert.equal(isContentSafe("Gel sets $25 today only!", { facts }), false);
+});
+
+test("guard bypass suite: discount wording, exact time/contact, prepay variants", () => {
+  const facts = "Free parking. Gel manicure $10. Open 2pm. luxenails.example.com";
+  for (const text of [
+    "20% discount on gel today",
+    "Save 20% on gel today",
+    "Giảm giá 20% sơn gel",
+    "Twenty percent off gel",
+    "#20PercentOff gel",
+    "20％ off gel",
+    "Free gel set today",
+    "Half off gel today",
+    "$10 off gel today",
+    "Open chair at 2:30pm today",
+    "Book at ample.com today",
+    "No deposit needed, pay now to book",
+    "Buy a $100 gift card and get a free accent nail",
+    "Prepaid membership package for regulars",
+    "A no-show fee applies if you miss",
+  ]) {
+    assert.equal(evaluateContent(text, { facts }).hardFail, true, text);
+  }
+  assert.equal(evaluateContent("Gel is $50.00 today", { facts: "Gel $50" }).hardFail, false);
+  assert.equal(evaluateContent("Gel is $1,000 today", { facts: "Gel $1000" }).hardFail, false);
 });

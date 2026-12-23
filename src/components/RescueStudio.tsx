@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import MarginWarning from "./MarginWarning";
 import CopyButton from "@/components/CopyButton";
 import { useLocale } from "./LocaleProvider";
 import { apiErrorText, noticeText } from "@/lib/messages/common";
@@ -97,6 +98,7 @@ export default function RescueStudio() {
             onChange={(e) => setIncentive(e.target.value)}
             placeholder={t.form.incentivePlaceholder}
           />
+          <MarginWarning value={incentive} locale={locale} />
         </div>
       </div>
       <button
