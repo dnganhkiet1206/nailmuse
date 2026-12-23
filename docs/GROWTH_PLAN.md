@@ -222,3 +222,14 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   đối soát, không retry mù; dialog nhận kết quả uncertain thì nói rõ kiểm
   tra kênh trước. EN/VI. Không deploy/khóa thật/gửi đăng thật, không cọc/
   gift card/gói trả trước.
+- Price-inquiry free tool (23/12/2026): nghiên cứu web cùng ngày —
+  khách hỏi giá/DM rồi im lặng là lead ấm nhất bị mất vì trả lời chậm
+  (Ruta: khách hỏi giá tháng 12 im lặng là danh sách lấp ghế tháng 1;
+  audit lỗ đặt lịch: trả lời DM/text chậm là lỗ hàng đầu). Thắng bằng
+  tốc độ + bước tiếp cụ thể: trả lời nhanh bằng giá thật của chủ tiệm
+  + 2 giờ trống thật, nhắc nhẹ ngày hôm sau, chào ấm lần cuối sau một
+  tuần rồi dừng; không giảm giá, giá chỉ là số chủ tự gõ (để trống thì
+  xin ảnh để báo giá đúng, không bịa số), không cọc/gói trả trước/gift
+  card. Đã thêm free tool evergreen
+  `/free-price-inquiry-text-generator` (3 khoảnh khắc), activation
+  source `price-inquiry` dẫn về rebook, dẫn về waitlist/trial.

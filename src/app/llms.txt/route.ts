@@ -37,6 +37,7 @@ export function GET() {
 - [Free appointment confirmation text generator](${base}/free-appointment-confirmation-text-generator)
 - [Free birthday text generator](${base}/free-birthday-text-generator)
 - [Free first-visit follow-up text generator](${base}/free-first-visit-follow-up-text-generator)
+- [Free price inquiry text generator](${base}/free-price-inquiry-text-generator)
 - [Free slow-day text generator](${base}/free-slow-day-text-generator)
 - [Free referral text generator](${base}/free-referral-text-generator)
 `;
