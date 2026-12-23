@@ -111,6 +111,7 @@ export default function AuthForm({
           alt=""
           fill
           priority
+          sizes="(max-width: 1023px) 1px, 46vw"
           className="object-cover opacity-45"
         />
         <div
@@ -221,6 +222,7 @@ export default function AuthForm({
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 autoComplete="email"
+                aria-describedby={error ? "auth-error" : undefined}
               />
             </div>
             <div>
@@ -269,6 +271,7 @@ export default function AuthForm({
 
             {error && (
               <p
+                id="auth-error"
                 role="alert"
                 className="rounded-xl border border-rose/40 bg-blush/60 px-3.5 py-2.5 text-sm text-rose-dark"
               >

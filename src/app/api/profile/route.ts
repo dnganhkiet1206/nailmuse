@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { normalizeHours, normalizePriceList } from "@/lib/brandMemory";
 import { getProfile, updateProfile } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
+import { normalizeBookingLink } from "@/lib/onboarding";
 import { isTone } from "@/lib/options";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
@@ -27,8 +28,8 @@ export async function PUT(req: Request) {
   }
 
   const toneRaw = getStr(body, "tone", 30);
-  const bookingLink = getStr(body, "bookingLink", 300).trim();
-  const reviewLink = getStr(body, "reviewLink", 300).trim();
+  const bookingLink = normalizeBookingLink(getStr(body, "bookingLink", 300));
+  const reviewLink = normalizeBookingLink(getStr(body, "reviewLink", 300));
   const validLink = (value: string) => {
     try {
       const url = new URL(value);

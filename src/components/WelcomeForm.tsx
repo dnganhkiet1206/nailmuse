@@ -13,6 +13,8 @@ import {
   SERVICE_PRESETS,
   buildMinimalProfile,
   firstWeekRequest,
+  isPlausibleBookingLink,
+  normalizeBookingLink,
 } from "@/lib/onboarding";
 import { todayIso } from "@/lib/dates";
 import type { Profile } from "@/lib/types";
@@ -60,8 +62,8 @@ export default function WelcomeForm({
     event.preventDefault();
     setError("");
     setLimitReached(false);
-    const link = bookingLink.trim();
-    if (link && !/^https?:\/\//i.test(link)) {
+    const link = normalizeBookingLink(bookingLink);
+    if (link && !isPlausibleBookingLink(link)) {
       setError(t.invalidLink);
       return;
     }
@@ -192,7 +194,9 @@ export default function WelcomeForm({
           </label>
           <input
             id="welcome-booking"
-            type="url"
+            type="text"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "welcome-error" : undefined}
             inputMode="url"
             autoComplete="url"
             spellCheck={false}
@@ -205,7 +209,7 @@ export default function WelcomeForm({
         </div>
 
         {error && (
-          <p role="alert" className="rounded-xl border border-rose/40 bg-blush/60 px-4 py-3 text-sm text-ink">
+          <p id="welcome-error" role="alert" className="rounded-xl border border-rose/40 bg-blush/60 px-4 py-3 text-sm text-ink">
             {error}
           </p>
         )}

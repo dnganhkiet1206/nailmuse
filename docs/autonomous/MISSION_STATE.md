@@ -1,11 +1,11 @@
 # Mission State
-- Phase: money-slice linkage (import consent round-trip + dashboard publish-in-place this slice)
+- Phase: deep completion round (perf/a11y/AI-eval/onboarding this slice)
 - Current task: none in code; next money slice only when owner directs / external gates open
-- Last completed: PR #145 review ask + slow-day window; this slice import email/consent columns + formula-safe export/re-import round-trip (import never implies opt-in, opt-out wins both ways, preview states consent effect) + Publish in place on dashboard ready list (explicit channel, email-approval queue default, uncertain blocks blind retry)
-- Last verified commit: 22dc1c4 main (PR #145 merge) before this slice
+- Last completed: PR #146 import consent + dashboard publish; this slice measured perf fixes (webp images, truthful sizes, Playfair 600, font preload 105->87KB), a11y sweep fixes (secondary-tab h1, APG ModeTabs keyboard, consent dialog labelling), AI guard edge evals (35 EN/VI bypass cases, 26 leaked before -> all blocked), onboarding schemeless booking-link normalization
+- Last verified commit: 3a86ccc main (PR #146 merge) before this slice
 - Working branch: main
-- Tests: 274/274 tests, smoke 50/50, pentest local 20/20 this slice (prod port 3308 tmp DB), contrast 0 violations / 0 light surfaces (desktop+mobile+VI widths), real screenshots desktop+mobile in workspace/proactivity/polisha-import-publish-20261222-*.png
-- Known failures: none in code checks
+- Tests: 277/277 tests, verify pass smoke 50/50, pentest 13/13 (prod port 3314 tmp DB), contrast 0/0, visual layout 0/diff 0, scroll 60fps, real screenshots in workspace/proactivity/polisha-perf-a11y-20261222-*.png
+- Known failures: none in code checks; CLS rebook desktop 0.055 source unidentified; JS React baseline ~170KB transfer not cut
 - Unfinished: external only — SMS provider + 10DLC (SMS consent stays pending until then), Meta/Google app review + live keys, Stripe/Resend live configuration, deploy/domain/VPS, Turnstile widget + alert webhook + backup cron at deploy, legal identity/lawyer review
 - Blockers: no deploy/spend/live keys/send-or-post-real (owner boundary); no prepayment from salon clients ever (no deposit/gift card/prepaid package)
 - App reachable: localhost:3001 is owner's Mac (Ctrl+C, git pull, restart 3001, Safari Cmd+Option+R); local prod checks on 3000/3300/3301 with tmp DB
