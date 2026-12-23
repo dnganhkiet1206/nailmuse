@@ -18,14 +18,18 @@ export default function AuthForm({
   mode,
   justReset = false,
   invited = false,
+  activationSource,
+  initialSalon = "",
 }: {
   mode: "login" | "signup";
   justReset?: boolean;
   invited?: boolean;
+  activationSource?: string;
+  initialSalon?: string;
 }) {
   const isSignup = mode === "signup";
   const router = useRouter();
-  const [salonName, setSalonName] = useState("");
+  const [salonName, setSalonName] = useState(initialSalon);
   const [email, setEmail] = useState("");
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [password, setPassword] = useState("");
@@ -167,6 +171,13 @@ export default function AuthForm({
               {locale === "vi"
                 ? "Bạn được một tiệm bạn mời: đăng ký xong và xác minh email, cả hai tiệm đều được +5 lượt tạo nội dung mỗi tháng."
                 : "A fellow salon invited you: sign up and verify your email and both salons get +5 generations a month."}
+            </p>
+          )}
+          {isSignup && activationSource && (
+            <p role="status" className="mt-6 rounded-xl border border-plum/20 bg-blush/60 px-3.5 py-2.5 text-sm text-ink">
+              {locale === "vi"
+                ? "Mang theo kế hoạch từ công cụ miễn phí: đăng ký xong, Polisha dẫn thẳng tới danh sách khách cần nhắn — không phải nhập lại từ đầu."
+                : "Bringing your free-tool plan with you: after signup, Polisha takes you straight to the clients to text — no starting over."}
             </p>
           )}
           <form onSubmit={handleSubmit} className="mt-8 space-y-4">

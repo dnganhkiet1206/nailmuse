@@ -17,6 +17,16 @@ import {
 import { apiErrorText } from "@/lib/messages/common";
 import { getJoinDictionary } from "@/lib/messages/join";
 import { getRebookDictionary } from "@/lib/messages/rebook";
+import {
+  RESCUE_BUCKETS,
+  buildRescueText,
+  perkMarginWarning,
+  rescueClients,
+  rescueSummary,
+  type RescueBucket,
+} from "@/lib/januaryRescue";
+import { LOW_COST_PERKS, SPLIT_OPTIONS } from "@/lib/marginGuard";
+import { CYCLE_DAY_OPTIONS, inferServiceCycle } from "@/lib/serviceCycles";
 
 export interface RebookClient {
   id: number;
@@ -53,7 +63,7 @@ interface ImportPreviewRow {
   status: "valid" | "duplicate" | "error";
   reason?: "missing_name" | "unclosed_quote" | "too_many";
   warnings: ("date_missing" | "date_invalid" | "no_phone")[];
-  client?: { name: string; phone: string; service: string; lastVisit: string };
+  client?: { name: string; phone: string; service: string; lastVisit: string; cycleDays: number };
   raw: string;
 }
 interface ImportPreviewData {
@@ -64,8 +74,16 @@ interface ImportPreviewData {
 
 export default function RebookStudio({
   initialClients,
+  salonName = "",
+  bookingLink = "",
+  avgTicketCents = 0,
+  initialRescue = null,
 }: {
   initialClients: RebookClient[];
+  salonName?: string;
+  bookingLink?: string;
+  avgTicketCents?: number;
+  initialRescue?: RescueBucket | null;
 }) {
   const { locale } = useLocale();
   const t = getRebookDictionary(locale);
@@ -89,6 +107,14 @@ export default function RebookStudio({
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [segment, setSegment] = useState<RebookSegment>("all");
   const [channel, setChannel] = useState<RebookChannel>("sms");
+  const [rescueBucket, setRescueBucket] = useState<RescueBucket | null>(initialRescue);
+  const [rescueTimeA, setRescueTimeA] = useState("");
+  const [rescueTimeB, setRescueTimeB] = useState("");
+  const [rescuePerk, setRescuePerk] = useState("");
+  const [rescueTicket, setRescueTicket] = useState(
+    avgTicketCents > 0 ? String(Math.round(avgTicketCents / 100)) : "50",
+  );
+  const [rescueSplit, setRescueSplit] = useState(60);
 
   async function previewImport() {
     if (importBusy || !importText.trim()) return;
@@ -156,9 +182,20 @@ export default function RebookStudio({
     () => segmentCounts(sorted, channel, now),
     [sorted, channel, now],
   );
-  const visible = useMemo(
+  const segmentVisible = useMemo(
     () => segmentClients(sorted, segment, channel, now),
     [sorted, segment, channel, now],
+  );
+  const rescue = useMemo(
+    () => rescueSummary(sorted, channel, now, avgTicketCents),
+    [sorted, channel, now, avgTicketCents],
+  );
+  const visible = useMemo(
+    () =>
+      rescueBucket
+        ? rescueClients(sorted, rescueBucket, channel, now)
+        : segmentVisible,
+    [sorted, rescueBucket, channel, now, segmentVisible],
   );
   const segmentLabel: Record<RebookSegment, string> = {
     all: t.segments.all,
@@ -268,9 +305,11 @@ export default function RebookStudio({
   // channel AND not reminded in the last 7 days, always. With a preset
   // selected the batch is that segment; otherwise everyone due.
   const dueClients = (
-    segment === "all"
-      ? sorted.filter((c) => dueInfo(c).days <= 3)
-      : visible
+    rescueBucket
+      ? visible
+      : segment === "all"
+        ? sorted.filter((c) => dueInfo(c).days <= 3)
+        : visible
   )
     .filter(
       (c) => hasChannelConsent(c, channel) && !isRecentlyContacted(c, now),
@@ -280,6 +319,27 @@ export default function RebookStudio({
 
   async function prepareBatch() {
     if (batchBusy) return;
+    if (rescueBucket) {
+      // January Rescue: tin xác định, cá nhân hoá tên/dịch vụ, 2 giờ thật
+      // + perk chủ ghi — 1 chạm, không tốn lượt AI, không bịa giảm giá.
+      setMessages((prev) => {
+        const next = { ...prev };
+        for (const client of dueClients) {
+          next[client.id] = buildRescueText({
+            bucket: rescueBucket,
+            salon: salonName,
+            clientName: client.name,
+            service: client.service,
+            timeA: rescueTimeA,
+            timeB: rescueTimeB,
+            perk: rescuePerk,
+            bookingLink,
+          });
+        }
+        return next;
+      });
+      return;
+    }
     setBatchBusy(true);
     setActionError("");
     // Sequential, bounded at 10 — no parallel AI burst, no queue needed.
@@ -305,7 +365,6 @@ export default function RebookStudio({
   const joinT = getJoinDictionary(locale).badge;
   return (
     <div className="space-y-8">
-      <JoinOfferPanel />
       <header>
         <p className="eyebrow">{t.header.eyebrow}</p>
         <h1 className="page-title mt-2">
@@ -321,6 +380,111 @@ export default function RebookStudio({
           )}
         </p>
       </header>
+
+      {(() => {
+        const vi = locale === "vi";
+        const month = now.getMonth();
+        const januarySeason = month === 11 || month === 0;
+        const labels: Record<RescueBucket, { title: string; hint: string }> = vi
+          ? {
+              prebook: { title: "Chốt lịch tại ghế", hint: "Khách vừa đến — chốt lịch kế tiếp trước khi họ rời tiệm" },
+              due: { title: "Đến kỳ", hint: "Đến kỳ theo chu kỳ dịch vụ — nhắn 2 giờ thật" },
+              overdue: { title: "Quá kỳ", hint: "Trễ 1–5 tuần — nhắn ấm, không guilt" },
+              lapsed: { title: "Vắng 60–90 ngày", hint: "Cửa sổ kéo lại còn ấm" },
+            }
+          : {
+              prebook: { title: "Pre-book at the chair", hint: "Just visited — hold the next visit before she leaves" },
+              due: { title: "Due now", hint: "Due by service cycle — text two real times" },
+              overdue: { title: "Overdue", hint: "1–5 weeks late — warm text, no guilt" },
+              lapsed: { title: "Gone 60–90 days", hint: "Still warm enough to win back" },
+            };
+        const warning = perkMarginWarning(rescuePerk, Number(rescueTicket) || 0, rescueSplit);
+        const totalActionable = RESCUE_BUCKETS.reduce((n, b) => n + rescue.actionable[b], 0);
+        return (
+          <section aria-label={vi ? "Cứu lịch tháng 1" : "January Rescue"} className="rounded-3xl border border-gold/40 bg-white p-5 sm:p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-xl font-semibold tracking-tight">
+                {januarySeason
+                  ? vi ? "Cứu lịch tháng 1" : "January Rescue"
+                  : vi ? "Lấp ghế tuần này" : "Fill chairs this week"}
+              </h2>
+              <p className="meta-line">
+                {vi
+                  ? `${totalActionable} khách hành động được ngay · chỉ nhắn người đã đồng ý, chưa nhắc 7 ngày qua`
+                  : `${totalActionable} clients you can act on now · consented only, not reminded in 7 days`}
+              </p>
+            </div>
+            <p className="mt-1 text-sm text-muted">
+              {vi
+                ? "Tiền tháng 1 mất ở lượt khách không xảy ra. Chốt tại ghế, nhắn đúng kỳ với 2 giờ thật, tặng perk nhỏ thay giảm giá đại trà — chủ chịu toàn bộ phần giảm, thợ ăn giá gốc."
+                : "January money is lost in visits that never happen. Pre-book at the chair, text on-cycle with two real times, and give a small perk instead of a blanket discount — you absorb every discount, your tech is paid on full price."}
+            </p>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {RESCUE_BUCKETS.map((bucket) => (
+                <button key={bucket} type="button" aria-pressed={rescueBucket === bucket}
+                  onClick={() => setRescueBucket(rescueBucket === bucket ? null : bucket)}
+                  className={`min-h-20 rounded-2xl border p-3 text-left transition active:scale-[0.98] ${rescueBucket === bucket ? "border-gold bg-gold/20" : "border-line bg-white hover:border-gold/60"}`}>
+                  <span className="block text-2xl font-bold">{rescue.actionable[bucket]}</span>
+                  <span className="block text-sm font-semibold">{labels[bucket].title}</span>
+                  <span className="mt-0.5 block text-xs text-muted">{labels[bucket].hint}</span>
+                  {rescue.hasTicket && rescue.actionable[bucket] > 0 && (
+                    <span className="mt-1 block text-xs font-semibold text-rose-dark">
+                      {vi
+                        ? `Nếu đặt lịch: ~$${Math.round(rescue.valueIfBookCents[bucket] / 100)}`
+                        : `If they book: ~$${Math.round(rescue.valueIfBookCents[bucket] / 100)}`}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+            {rescueBucket && (
+              <div className="mt-4 space-y-3">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <input className="input" value={rescueTimeA} maxLength={40} onChange={(e) => setRescueTimeA(e.target.value)}
+                    placeholder={vi ? "Giờ trống thật 1 (Thu 2pm)" : "Real open time 1 (Thu 2pm)"} aria-label={vi ? "Giờ trống thật 1" : "Real open time 1"} />
+                  <input className="input" value={rescueTimeB} maxLength={40} onChange={(e) => setRescueTimeB(e.target.value)}
+                    placeholder={vi ? "Giờ trống thật 2 (Fri 11am)" : "Real open time 2 (Fri 11am)"} aria-label={vi ? "Giờ trống thật 2" : "Real open time 2"} />
+                  <input className="input" value={rescuePerk} maxLength={80} onChange={(e) => setRescuePerk(e.target.value)}
+                    placeholder={vi ? "Perk nhỏ (tuỳ chọn)" : "Small perk (optional)"} aria-label={vi ? "Perk nhỏ" : "Small perk"} />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {LOW_COST_PERKS.map((perk) => (
+                    <button key={perk.id} type="button" onClick={() => setRescuePerk(perk.en)}
+                      className="min-h-11 rounded-full border border-line bg-white px-4 text-sm font-semibold transition active:scale-[0.98]">
+                      {vi ? perk.vi : perk.en}
+                    </button>
+                  ))}
+                </div>
+                {warning && (
+                  <div className="rounded-2xl border border-rose/40 bg-blush/60 p-3 text-sm" role="alert">
+                    <p className="font-semibold">
+                      {vi
+                        ? `Giảm ${warning.discountPercent}%: chủ chỉ giữ $${warning.ownerKeeps.toFixed(2)} (${warning.ownerKeepsPercent}% giá gốc) vì thợ ăn giá gốc. Perk nhỏ giữ nguyên phần của chủ.`
+                        : `${warning.discountPercent}% off: you keep only $${warning.ownerKeeps.toFixed(2)} (${warning.ownerKeepsPercent}% of full price) because your tech is paid on full price. A small perk keeps your share whole.`}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <label className="text-xs font-semibold">{vi ? "Giá vé $" : "Ticket $"}</label>
+                      <input className="input w-24" inputMode="decimal" value={rescueTicket} onChange={(e) => setRescueTicket(e.target.value)} aria-label={vi ? "Giá vé" : "Ticket price"} />
+                      {SPLIT_OPTIONS.map((split) => (
+                        <button key={split.id} type="button" aria-pressed={rescueSplit === split.techPercent}
+                          onClick={() => setRescueSplit(split.techPercent)}
+                          className={`min-h-11 rounded-full border px-3 text-sm font-semibold ${rescueSplit === split.techPercent ? "border-plum bg-plum text-white" : "border-line bg-white"}`}>
+                          {split.id}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <p className="text-xs text-muted">
+                  {vi
+                    ? "Bấm “Chuẩn bị tất cả tin nhắn” ở dưới: mỗi khách một tin có tên + dịch vụ + 2 giờ thật + STOP. Bạn tự gửi, tự đánh dấu đã nhắc/đã đặt — không gửi tự động."
+                    : "Tap “Prepare reminders” below: one text per client with her name, service, your two real times and STOP. You send and mark contacted/booked yourself — nothing sends automatically."}
+                </p>
+              </div>
+            )}
+          </section>
+        );
+      })()}
 
       {dueClients.length > 0 && (
         <section className="flex flex-col gap-3 rounded-2xl bg-plum p-5 text-white sm:flex-row sm:items-center sm:justify-between">
@@ -354,6 +518,8 @@ export default function RebookStudio({
         </section>
       )}
 
+      <JoinOfferPanel />
+
       {sorted.length > 0 && (
         <section aria-label={t.segments.aria} className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -362,7 +528,7 @@ export default function RebookStudio({
                 key={value}
                 type="button"
                 aria-pressed={segment === value}
-                onClick={() => setSegment(value)}
+                onClick={() => { setSegment(value); setRescueBucket(null); }}
                 className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition duration-150 active:scale-[0.98] ${
                   segment === value
                     ? "border-gold bg-gold text-plum"
@@ -430,10 +596,22 @@ export default function RebookStudio({
               className="input"
               value={service}
               maxLength={80}
-              onChange={(e) => setService(e.target.value)}
+              onChange={(e) => {
+                setService(e.target.value);
+                const inferred = inferServiceCycle(e.target.value);
+                if (inferred) setCycleDays(inferred.days);
+              }}
               placeholder={t.add.servicePlaceholder}
             />
           </div>
+          {inferServiceCycle(service) && (
+            <p className="text-xs text-muted sm:col-span-2 lg:col-span-5">
+              {locale === "vi"
+                ? inferServiceCycle(service)?.rangeVi
+                : inferServiceCycle(service)?.rangeEn}
+              {locale === "vi" ? " — đã tự chọn chu kỳ, sửa tay được." : " — cycle set for you, change it anytime."}
+            </p>
+          )}
           <div>
             <label className="label" htmlFor="client-visit">
               {t.add.lastVisit}
@@ -456,9 +634,11 @@ export default function RebookStudio({
               value={cycleDays}
               onChange={(e) => setCycleDays(Number(e.target.value))}
             >
-              <option value={14}>{t.add.cycleOptions.twoWeeks}</option>
-              <option value={21}>{t.add.cycleOptions.threeWeeks}</option>
-              <option value={28}>{t.add.cycleOptions.fourWeeks}</option>
+              {CYCLE_DAY_OPTIONS.map((days) => (
+                <option key={days} value={days}>
+                  {locale === "vi" ? `${days} ngày` : `${days} days`}
+                </option>
+              ))}
             </select>
           </div>
           <div className="flex items-end">
@@ -552,7 +732,7 @@ export default function RebookStudio({
                   <span className="meta-line">{t.import.line(row.line)}</span>
                   <span className="font-medium text-ink">
                     {row.client
-                      ? [row.client.name, row.client.service, row.client.phone, row.client.lastVisit]
+                      ? [row.client.name, row.client.service, row.client.phone, row.client.lastVisit, locale === "vi" ? `nhắc sau ${row.client.cycleDays} ngày` : `remind in ${row.client.cycleDays}d`]
                           .filter(Boolean)
                           .join(" · ")
                       : row.raw}

@@ -22,7 +22,15 @@ import type { Profile } from "@/lib/types";
  * optional fields stay optional) -> first week written in the same tap ->
  * dashboard ready-to-post list for the first useful action.
  */
-export default function WelcomeForm({ profile }: { profile: Profile }) {
+export default function WelcomeForm({
+  profile,
+  nextHref,
+  activationSource,
+}: {
+  profile: Profile;
+  nextHref?: string;
+  activationSource?: string;
+}) {
   const router = useRouter();
   const { locale } = useLocale();
   const t = getGrowthDictionary(locale).welcome;
@@ -87,7 +95,7 @@ export default function WelcomeForm({ profile }: { profile: Profile }) {
         else setError(t.error);
         return;
       }
-      router.push(FIRST_ACTION_HREF);
+      router.push(nextHref ?? FIRST_ACTION_HREF);
       router.refresh();
     } catch {
       setError(t.error);
@@ -101,6 +109,13 @@ export default function WelcomeForm({ profile }: { profile: Profile }) {
       <p className="eyebrow">{t.eyebrow}</p>
       <h1 className="page-title mt-2">{t.title}</h1>
       <p className="mt-2 text-sm text-muted">{t.body}</p>
+      {activationSource && (
+        <p role="status" className="mt-4 rounded-xl border border-gold/50 bg-white px-4 py-3 text-sm font-semibold text-ink">
+          {locale === "vi"
+            ? "Xong bước này là tới thẳng danh sách cứu lịch: khách đến kỳ/quá kỳ, 1 chạm soạn tin 2 giờ thật + perk nhỏ."
+            : "Finish this step and you land straight on your rescue list: due and overdue clients, one tap to texts with two real times + a small perk."}
+        </p>
+      )}
 
       <ol className="mt-5 flex flex-wrap gap-2" aria-label={t.title}>
         {t.steps.map((step, index) => (

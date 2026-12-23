@@ -22,6 +22,7 @@ import { getOverviewDictionary } from "@/lib/messages/overview";
 import { getMetaDictionary } from "@/lib/messages/meta";
 import { nextSeasons } from "@/lib/seasons";
 import { buildWeeklyPlan, weeklySignals } from "@/lib/weeklyPlan";
+import { rescueSummary } from "@/lib/januaryRescue";
 
 export async function generateMetadata() {
   const locale = await getRequestLocale();
@@ -124,6 +125,13 @@ export default async function DashboardPage() {
     seasonName: daysToSeason <= 21 ? upcoming.name : undefined,
   });
 
+  const rescue = rescueSummary(allClients, "sms", new Date(), getAvgTicketCents(user.id));
+  const rescueActionable =
+    rescue.actionable.due + rescue.actionable.overdue + rescue.actionable.lapsed;
+  const rescueValueCents =
+    rescue.valueIfBookCents.due + rescue.valueIfBookCents.overdue + rescue.valueIfBookCents.lapsed;
+  const januarySeason = today.getMonth() === 11 || today.getMonth() === 0;
+
   return (
     <div className="space-y-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -146,6 +154,35 @@ export default async function DashboardPage() {
       </header>
 
       <DailyGrowthBrief brief={brief} locale={locale} />
+
+      {(rescueActionable > 0 || rescue.actionable.prebook > 0) && (
+        <Link
+          href={`/app/rebook?rescue=${rescue.actionable.due > 0 ? "due" : rescue.actionable.overdue > 0 ? "overdue" : rescue.actionable.lapsed > 0 ? "lapsed" : "prebook"}`}
+          className="flex min-h-14 flex-col gap-1 rounded-3xl border border-gold/50 bg-white px-5 py-4 transition hover:border-gold active:scale-[0.99] sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span>
+            <span className="block font-display text-lg font-semibold">
+              {januarySeason
+                ? vi ? "Cứu lịch tháng 1" : "January Rescue"
+                : vi ? "Lấp ghế tuần này" : "Fill chairs this week"}
+              {": "}
+              {vi
+                ? `${rescue.actionable.due} đến kỳ · ${rescue.actionable.overdue} quá kỳ · ${rescue.actionable.lapsed} vắng 60–90 ngày · ${rescue.actionable.prebook} chốt tại ghế`
+                : `${rescue.actionable.due} due · ${rescue.actionable.overdue} overdue · ${rescue.actionable.lapsed} gone 60–90d · ${rescue.actionable.prebook} to pre-book`}
+            </span>
+            <span className="mt-0.5 block text-sm text-muted">
+              {rescue.hasTicket && rescueValueCents > 0
+                ? vi
+                  ? `Nếu họ đặt lịch: ~$${Math.round(rescueValueCents / 100)} — 1 chạm soạn tin 2 giờ thật + perk nhỏ, chỉ khách đã đồng ý.`
+                  : `If they book: ~$${Math.round(rescueValueCents / 100)} — one tap writes texts with two real times + a small perk, consented clients only.`
+                : vi
+                  ? "1 chạm soạn tin 2 giờ thật + perk nhỏ, chỉ khách đã đồng ý."
+                  : "One tap writes texts with two real times + a small perk, consented clients only."}
+            </span>
+          </span>
+          <ArrowRightIcon className="h-5 w-5 shrink-0" />
+        </Link>
+      )}
 
       <WeeklyPlanPanel
         plan={weeklyPlan}

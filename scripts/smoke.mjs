@@ -136,6 +136,43 @@ try {
     `status ${dashboard.status}`,
   );
 
+  // January Rescue activation: free tool CTA carries context into signup,
+  // signup prefills the salon, rescue panel renders, service sets cycle.
+  const janTool = await fetch(`${BASE}/free-january-rebooking-text-generator`);
+  const janToolHtml = await janTool.text();
+  check(
+    "free january tool CTA carries activation source",
+    janTool.status === 200 && janToolHtml.includes("/signup?from=january"),
+    `status ${janTool.status}`,
+  );
+  const signupPage = await fetch(`${BASE}/signup?from=january&salon=Smoke+Nails`);
+  const signupHtml = await signupPage.text();
+  check(
+    "signup from free tool prefills salon + activation banner",
+    signupPage.status === 200 &&
+      signupHtml.includes("Smoke Nails") &&
+      signupHtml.includes("Bringing your free-tool plan"),
+    `status ${signupPage.status}`,
+  );
+  const rescuePage = await fetch(`${BASE}/app/rebook?rescue=due`, { headers: { Cookie: cookie } });
+  const rescueHtml = await rescuePage.text();
+  check(
+    "january rescue panel renders with buckets",
+    rescuePage.status === 200 &&
+      (rescueHtml.includes("January Rescue") || rescueHtml.includes("Fill chairs this week")) &&
+      rescueHtml.includes("Gone 60"),
+    `status ${rescuePage.status}`,
+  );
+  const dipClient = await call("POST", "/api/clients", {
+    cookie,
+    body: { name: "Dip Dana", service: "Dip powder", lastVisit: new Date().toISOString().slice(0, 10) },
+  });
+  check(
+    "client cycle inferred from service (dip = 25d)",
+    dipClient.res.status === 201 && dipClient.data?.client?.cycleDays === 25,
+    JSON.stringify(dipClient.data).slice(0, 200),
+  );
+
   const profile = await call("PUT", "/api/profile", {
     cookie,
     body: {
