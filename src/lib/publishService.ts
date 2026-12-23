@@ -15,6 +15,7 @@ import {
   reclaimStuckPublishJobs,
   recordFunnelEvent,
   transitionPublishJob,
+  updateContentStatus,
   updatePublishJobWithLease,
 } from "./db.ts";
 import { generateWeeklyForUser, processAutoWeekly } from "./autoWeekly.ts";
@@ -117,6 +118,9 @@ export function confirmPublishJobLive(
     publishedAt: new Date().toISOString(),
   });
   if (!moved) return getPublishJob(userId, jobId);
+  if (job.contentItemId) {
+    try { updateContentStatus(userId, job.contentItemId, "used"); } catch { /* live post stays live */ }
+  }
   if (job.mediaId) {
     try { deletePublishMedia(job.mediaId); } catch { /* keep media */ }
   }
@@ -227,6 +231,9 @@ export async function runPublishJob(
     if (!committed) return; // fenced out; reclaim path owns the outcome
     // Side effects after the publish commit are best-effort: their failure
     // must never flip a live post back into a retry (duplicate risk).
+    try {
+      if (claimed.contentItemId) updateContentStatus(userId, claimed.contentItemId, "used");
+    } catch { /* live post stays live */ }
     try { if (claimed.mediaId) deletePublishMedia(claimed.mediaId); } catch { /* keep media */ }
     const owner = (() => { try { return getUserById(userId); } catch { return null; } })();
     if (owner?.email) {

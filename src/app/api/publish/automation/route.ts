@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import {
   queuePostsForAccounts,
+  selectQueueWeekPosts,
   selectAutomationAccounts,
 } from "@/lib/autoWeekly";
 import {
-  approveAllPendingJobs,
+  approvePendingJobs,
   countAvailablePublishMedia,
   getAutomationRule,
   listConnectedAccounts,
@@ -152,7 +153,16 @@ export async function POST(req: Request) {
   if (user.isGuest) return NextResponse.json({ error: "demo" }, { status: 403 });
   const body = await readJsonObject(req);
   if (body?.action === "approve_all") {
-    return NextResponse.json({ approved: approveAllPendingJobs(user.id) });
+    const jobIds = Array.isArray(body.jobIds)
+      ? body.jobIds.map(Number).filter((id) => Number.isInteger(id) && id > 0)
+      : [];
+    if (body.confirm !== true || !jobIds.length) {
+      return NextResponse.json(
+        { error: "confirm_required", message: "Preview the queue and confirm exactly which posts to approve." },
+        { status: 400 },
+      );
+    }
+    return NextResponse.json({ approved: approvePendingJobs(user.id, jobIds) });
   }
   const rule = getAutomationRule(user.id);
   const accounts = listConnectedAccounts(user.id);
@@ -171,7 +181,7 @@ export async function POST(req: Request) {
   if (!selected.length) {
     return NextResponse.json({ error: "no_account", message: "Connect Facebook, Instagram or Google first." }, { status: 400 });
   }
-  const posts = listContent(user.id, { limit: 30 }).filter((i) => i.kind === "post").slice(0, 7).reverse(); // Day 1 first
+  const posts = selectQueueWeekPosts(listContent(user.id, { limit: 500 }));
   if (!posts.length) {
     return NextResponse.json({ error: "no_posts", message: "Create this week's posts first." }, { status: 400 });
   }

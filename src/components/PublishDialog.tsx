@@ -28,6 +28,7 @@ export default function PublishDialog({
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [doneKind, setDoneKind] = useState<"queued" | "approved" | "scheduled">("queued");
   const [error, setError] = useState("");
   const [createdJobId, setCreatedJobId] = useState<number | null>(null);
   const [minWhen] = useState(() => {
@@ -93,6 +94,7 @@ export default function PublishDialog({
     try {
       if (createdJobId) {
         if (!approveNow) {
+          setDoneKind("queued");
           setDone(true);
           return;
         }
@@ -103,6 +105,7 @@ export default function PublishDialog({
           setError(t.dialog.failed);
           return;
         }
+        setDoneKind(schedule ? "scheduled" : "approved");
         setDone(true);
         return;
       }
@@ -139,6 +142,7 @@ export default function PublishDialog({
           return;
         }
       }
+      setDoneKind(approveNow ? (schedule ? "scheduled" : "approved") : "queued");
       setDone(true);
     } catch {
       setError(t.dialog.failed);
@@ -167,7 +171,11 @@ export default function PublishDialog({
         {done ? (
           <div className="mt-5 space-y-4">
             <p role="status" className="rounded-2xl border border-line bg-cream px-4 py-3 text-sm">
-              {t.dialog.queued}
+              {doneKind === "scheduled"
+                ? locale === "vi" ? "Đã duyệt và hẹn giờ. Bài sẽ đăng khi tới giờ nếu bộ chạy nền đang hoạt động." : "Approved and scheduled. It will post at that time when the server runner is active."
+                : doneKind === "approved"
+                  ? locale === "vi" ? "Đã duyệt. Bài đang được gửi đăng; kiểm tra hàng đợi để xem trạng thái cuối." : "Approved. The post is being sent; check the queue for the final status."
+                  : t.dialog.queued}
             </p>
             <div className="flex flex-wrap gap-2">
               <Link href="/app/settings#publishing" className="btn-primary btn-sm">
@@ -209,6 +217,18 @@ export default function PublishDialog({
                 ))}
               </select>
             </div>
+
+            {selected && item.platform && !(
+              (item.platform === "Facebook" && selected.channel === "facebook_page") ||
+              (item.platform === "Instagram" && selected.channel === "instagram") ||
+              (item.platform === "Google Business Profile" && selected.channel === "google_business")
+            ) && (
+              <p role="alert" className="rounded-2xl border border-gold/50 bg-cream px-4 py-3 text-sm text-ink">
+                {locale === "vi"
+                  ? `Bài này viết cho ${item.platform}, nhưng bạn đang đăng lên ${t.channels[selected.channel]}. Kiểm tra lại caption trước khi duyệt.`
+                  : `This post was written for ${item.platform}, but you are posting to ${t.channels[selected.channel]}. Check the caption before approving.`}
+              </p>
+            )}
 
             <fieldset>
               <legend className="label">{t.dialog.when}</legend>

@@ -357,3 +357,39 @@ test("manual queue-week path shares channel choice and IG photo rules", () => {
   assert.ok(db.listPublishJobs(user.id, 50).every((j) => j.accountId === pageB.id));
   assert.ok(db.listPublishJobs(user.id, 50).every((j) => j.accountId !== pageA.id));
 });
+
+test("queue-week selector: newest unused public posts only, oldest-first", () => {
+  const base = { kind: "post" as const, platform: "Facebook", status: "new" as const };
+  const items = [
+    { ...base, id: 1, createdAt: "2026-12-01T00:00:00Z" },
+    { ...base, id: 2, createdAt: "2026-12-20T00:00:00Z", status: "used" as const },
+    { ...base, id: 3, createdAt: "2026-12-21T00:00:00Z", kind: "campaign" as const },
+    { ...base, id: 4, createdAt: "2026-12-21T00:00:00Z", platform: "TikTok" },
+    ...[5, 6, 7, 8, 9, 10, 11, 12].map((id) => ({
+      ...base,
+      id,
+      createdAt: `2026-12-${String(id + 8).padStart(2, "0")}T00:00:00Z`,
+    })),
+  ];
+  assert.deepEqual(auto.selectQueueWeekPosts(items).map((i) => i.id), [6, 7, 8, 9, 10, 11, 12]);
+});
+
+test("approvePendingJobs approves only the previewed snapshot", () => {
+  const user = db.createUser("approve-snapshot@salon.example", "hash", "starter");
+  const page = connect(user.id, "facebook_page", "Snapshot");
+  const make = (body: string) => db.createPublishJob(user.id, {
+    contentItemId: null,
+    accountId: page.id,
+    channel: "facebook_page",
+    body,
+    mediaUrl: "",
+    mediaId: "",
+    scheduledAt: "2026-12-25T16:00:00.000Z",
+  });
+  const previewed = make("previewed");
+  const arrivedLater = make("arrived later");
+  assert.equal(db.approvePendingJobs(user.id, [previewed.id]), 1);
+  assert.equal(db.getPublishJob(user.id, previewed.id)?.status, "approved");
+  assert.equal(db.getPublishJob(user.id, arrivedLater.id)?.status, "pending_approval");
+  assert.equal(db.approvePendingJobs(user.id + 999, [arrivedLater.id]), 0);
+});

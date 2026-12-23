@@ -7,6 +7,7 @@ import FeedbackPrompt from "./FeedbackPrompt";
 import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
+const PublishDialog = lazy(() => import("./PublishDialog"));
 import { ArrowRightIcon, LoaderIcon, SparklesIcon } from "./icons";
 import { useLocale } from "./LocaleProvider";
 import { contentToText } from "@/lib/format";
@@ -44,6 +45,7 @@ function PostCard({
   onToggle,
   onDelete,
   onFeedback,
+  onPublish,
 }: {
   post: ContentItem;
   t: CalendarDictionary;
@@ -51,6 +53,7 @@ function PostCard({
   onToggle: (post: ContentItem) => void;
   onDelete: (post: ContentItem) => void;
   onFeedback: (id: number, feedback: FeedbackValue) => void;
+  onPublish: (post: ContentItem) => void;
 }) {
   const [busy, setBusy] = useState(false);
 
@@ -124,6 +127,11 @@ function PostCard({
           label={t.card.copyCaption}
           className="btn-secondary btn-sm"
         />
+        {post.platform !== "TikTok" && (
+          <button type="button" onClick={() => onPublish(post)} className="btn-primary btn-sm">
+            {t.card.publish}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => onEdit(post)}
@@ -183,6 +191,7 @@ export default function CalendarStudio({
   const [notice, setNotice] = useState("");
   const [posts, setPosts] = useState<ContentItem[]>([]);
   const [editing, setEditing] = useState<ContentItem | null>(null);
+  const [publishing, setPublishing] = useState<ContentItem | null>(null);
   const [source, setSource] = useState<string>("");
   const [usage, setUsage] = useState(initialUsage);
   const { pendingItem, requestDelete, undo } = useUndoDelete(posts, setPosts);
@@ -566,10 +575,16 @@ export default function CalendarStudio({
                 onToggle={handleToggle}
                 onDelete={requestDelete}
                 onFeedback={handleFeedback}
+                onPublish={setPublishing}
               />
             ))}
           </div>
 
+          {publishing && (
+            <Suspense fallback={null}>
+              <PublishDialog item={publishing} onClose={() => setPublishing(null)} />
+            </Suspense>
+          )}
           {editing && (
             <Suspense fallback={null}>
             <EditContentDialog

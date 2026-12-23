@@ -78,7 +78,7 @@ export default function PublishingPanel({
     const prev = rule;
     setRule(next);
     try {
-      const res = await fetch("/api/publish/automation", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...next, consentScheduled: consent.scheduled === true, consentAutonomous: consent.autonomous === true, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
+      const res = await fetch("/api/publish/automation", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...next, consentScheduled: consent.scheduled === true, consentAutonomous: consent.autonomous === true, timeZone: next.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone }) });
       const d = await res.json().catch(() => null);
       if (!res.ok) { setRule(prev); setAutoMsg(d?.message || (vi ? "Chưa lưu được, thử lại nhé." : "Could not save — try again.")); return; }
       applyAutomation(d);
@@ -88,7 +88,7 @@ export default function PublishingPanel({
   function askConsent(kind: "meta" | "google" | "automation" | "autoApprove") { setConsentFor(kind); }
   function grantConsent() {
     const kind = consentFor; setConsentFor(null);
-    if (kind === "meta" || kind === "google") { window.location.href = `/api/publish/connect/${kind}/start`; }
+    if (kind === "meta" || kind === "google") return; // rendered as a real link below (full-page OAuth)
     else if (kind === "automation") void saveRule({ ...rule, enabled: true }, { scheduled: true });
     else if (kind === "autoApprove") void saveRule({ ...rule, enabled: true, autoApprove: true }, { scheduled: true, autonomous: true });
   }
@@ -145,7 +145,21 @@ export default function PublishingPanel({
       await loadAutomation();
     } finally { setUploading(false); }
   }
+  const pendingJobs = state.jobs.filter((job) => job.status === "pending_approval");
   async function autoAction(action: string) {
+    if (action === "approve_all") {
+      if (!pendingJobs.length) {
+        setAutoMsg(vi ? "Không có bài nào đang chờ duyệt." : "No posts are waiting for approval.");
+        return;
+      }
+      const preview = pendingJobs.slice(0, 3).map((job) =>
+        `• ${t.channels[job.channel]}${job.scheduledAt ? ` · ${formatWhen(job.scheduledAt, locale)}` : ""}: ${job.body.replace(/\s+/g, " ").slice(0, 90)}`,
+      ).join("\n");
+      const ok = window.confirm(vi
+        ? `Duyệt đúng ${pendingJobs.length} bài đang chờ này?\n\n${preview}${pendingJobs.length > 3 ? `\n… và ${pendingJobs.length - 3} bài nữa trong hàng đợi bên dưới.` : ""}`
+        : `Approve exactly these ${pendingJobs.length} waiting post(s)?\n\n${preview}${pendingJobs.length > 3 ? `\n… and ${pendingJobs.length - 3} more in the queue below.` : ""}`);
+      if (!ok) return;
+    }
     if (action === "queue_week" && !selectedIds.length) {
       setAutoMsg(vi ? "Kết nối Facebook, Instagram hoặc Google trước nhé." : "Connect Facebook, Instagram or Google first.");
       return;
@@ -155,7 +169,7 @@ export default function PublishingPanel({
       const res = await fetch("/api/publish/automation", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(action === "queue_week" ? { action, accountIds: selectedIds } : { action }),
+        body: JSON.stringify(action === "queue_week" ? { action, accountIds: selectedIds } : action === "approve_all" ? { action, confirm: true, jobIds: pendingJobs.map((job) => job.id) } : { action }),
       });
       const d = await res.json().catch(() => null);
       const igNote = d?.igSkipped
@@ -448,6 +462,40 @@ export default function PublishingPanel({
                 : "Generating the new week did not finish; we will retry automatically. Queued posts are unaffected.")}
             </p>
           )}
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <label className="text-sm font-semibold">
+              {vi ? "Giờ đăng" : "Post hour"}
+              <select className="input mt-1" disabled={!ruleLoaded} value={rule.hour}
+                onChange={(e) => void saveRule({ ...rule, hour: Number(e.target.value) })}>
+                {[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].map((hour) => (
+                  <option key={hour} value={hour}>{hour}:00</option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm font-semibold">
+              {vi ? "Email duyệt trước" : "Approval email lead"}
+              <select className="input mt-1" disabled={!ruleLoaded} value={rule.confirmLeadHours}
+                onChange={(e) => void saveRule({ ...rule, confirmLeadHours: Number(e.target.value) })}>
+                {[1,2,4,12,24].map((hours) => (
+                  <option key={hours} value={hours}>{vi ? `${hours} giờ` : `${hours}h`}</option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm font-semibold">
+              {vi ? "Múi giờ tiệm" : "Salon time zone"}
+              <select className="input mt-1" disabled={!ruleLoaded} value={rule.timeZone || "America/Chicago"}
+                onChange={(e) => void saveRule({ ...rule, timeZone: e.target.value })}>
+                {[...new Set([rule.timeZone, "America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "Pacific/Honolulu"].filter(Boolean))].map((zone) => (
+                  <option key={zone} value={zone}>{zone}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <p className="mt-2 text-xs text-muted">
+            {vi
+              ? "Bài hẹn giờ đăng khi bộ chạy nền của máy chủ kiểm tra mỗi phút. Nếu chưa cấu hình bộ chạy nền/kênh thật, bài vẫn nằm trong hàng đợi và không tự đăng."
+              : "Scheduled posts go out when the server runner checks every minute. Without the runner/provider configured, posts stay queued and do not post themselves."}
+          </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" disabled={!ruleLoaded} aria-pressed={rule.enabled} className={rule.enabled ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
               onClick={() => (rule.enabled ? void saveRule({ ...rule, enabled: false, autoApprove: false }) : rule.consentAt ? void saveRule({ ...rule, enabled: true }) : askConsent("automation"))}>
@@ -460,8 +508,8 @@ export default function PublishingPanel({
             <button type="button" disabled={!ruleLoaded || busyId === -1} className="btn-primary btn-sm" onClick={() => void autoAction("queue_week")}>
               {vi ? "Xếp lịch cả tuần (1 chạm)" : "Queue my week (1 tap)"}
             </button>
-            <button type="button" disabled={busyId === -1} className="btn-secondary btn-sm" onClick={() => void autoAction("approve_all")}>
-              {vi ? "Duyệt tất cả" : "Approve all"}
+            <button type="button" disabled={busyId === -1 || pendingJobs.length === 0} className="btn-secondary btn-sm disabled:cursor-not-allowed disabled:opacity-50" onClick={() => void autoAction("approve_all")}>
+              {vi ? `Duyệt ${pendingJobs.length} bài đang chờ` : `Approve ${pendingJobs.length} waiting`}
             </button>
           </div>
           {autoMsg && <p role="status" className="mt-2 text-sm text-gold">{autoMsg}</p>}

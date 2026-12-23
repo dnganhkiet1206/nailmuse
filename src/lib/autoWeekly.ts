@@ -193,6 +193,22 @@ export function assignWeeklyQueue(
   return { assignments, igSkipped };
 }
 
+/**
+ * Pick the manual Queue-my-week batch: newest unused public posts only.
+ * SMS/email/DM campaigns, review replies, already-used posts and TikTok-only
+ * posts never enter a Facebook/Instagram/Google queue. Newest seven win,
+ * returned oldest-first so Day 1 is the earliest of that batch.
+ */
+export function selectQueueWeekPosts<T extends Pick<ContentItem, "id" | "kind" | "platform" | "status" | "createdAt">>(
+  items: T[],
+): T[] {
+  return items
+    .filter((item) => item.kind === "post" && item.status !== "used" && item.platform !== "TikTok")
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id - a.id)
+    .slice(0, WEEKLY_DAYS)
+    .reverse();
+}
+
 export interface QueueWeekResult {
   queued: number;
   igSkipped: number;
