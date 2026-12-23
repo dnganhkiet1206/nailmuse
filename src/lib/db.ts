@@ -585,7 +585,90 @@ export function updateUserPlan(userId: number, plan: string): void {
 }
 
 export function deleteUser(userId: number): void {
-  getDb().prepare("DELETE FROM users WHERE id = ?").run(userId);
+  const db = getDb();
+  const user = db.prepare("SELECT email FROM users WHERE id = ?").get(userId) as Row | undefined;
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    // consent_events and waitlist have no FK cascade by design (ledger /
+    // pre-account signup), so account deletion must remove them explicitly.
+    // trial_history keeps only a one-way email hash to prevent repeat trials;
+    // that retention is disclosed in the privacy policy.
+    db.prepare("DELETE FROM consent_events WHERE user_id = ?").run(userId);
+    if (user?.email) {
+      db.prepare("DELETE FROM waitlist WHERE email = ? COLLATE NOCASE").run(String(user.email));
+    }
+    db.prepare("DELETE FROM users WHERE id = ?").run(userId);
+    db.exec("COMMIT");
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch { /* ignore */ }
+    throw error;
+  }
+}
+
+/**
+ * Complete owner data export (safe columns only): no password hash, session
+ * tokens, OAuth tokens, confirm/unsubscribe tokens, or media blobs.
+ */
+export function exportUserData(userId: number) {
+  const db = getDb();
+  const rows = (sql: string, ...args: (string | number)[]) =>
+    db.prepare(sql).all(...args) as Row[];
+  const one = (sql: string, ...args: (string | number)[]) =>
+    (db.prepare(sql).get(...args) as Row | undefined) ?? null;
+  const account = one(
+    `SELECT id, email, plan, is_guest, stripe_customer_id, stripe_subscription_id,
+            email_verified_at, trial_used_at, referred_by, created_at
+     FROM users WHERE id = ?`,
+    userId,
+  );
+  const email = String(account?.email ?? "");
+  return {
+    account,
+    profile: one("SELECT * FROM profiles WHERE user_id = ?", userId),
+    content: rows("SELECT * FROM content_items WHERE user_id = ? ORDER BY id ASC", userId),
+    clients: rows(
+      `SELECT id, user_id, name, phone, email, service, last_visit, cycle_days,
+              last_contacted_at, created_at, consent_status, consent_source,
+              consent_at, consent_confirmed_at, discount_code, consent_sms,
+              consent_email, consent_sms_at, consent_email_at
+       FROM clients WHERE user_id = ? ORDER BY id ASC`,
+      userId,
+    ),
+    usage: rows("SELECT month, count FROM usage WHERE user_id = ? ORDER BY month ASC", userId),
+    connectedAccounts: rows(
+      `SELECT id, provider, channel, external_id, display_name, scopes, status,
+              grant_id, created_at, updated_at, selection_expires_at
+       FROM connected_accounts WHERE user_id = ? ORDER BY id ASC`,
+      userId,
+    ),
+    publishJobs: rows("SELECT * FROM publish_jobs WHERE user_id = ? ORDER BY id ASC", userId),
+    publishMedia: rows(
+      "SELECT id, mime, size, created_at, expires_at FROM publish_media WHERE user_id = ? ORDER BY created_at ASC",
+      userId,
+    ),
+    automationRule: one("SELECT * FROM automation_rules WHERE user_id = ?", userId),
+    outcomeEvents: rows("SELECT * FROM outcome_events WHERE user_id = ? ORDER BY id ASC", userId),
+    funnelEvents: rows("SELECT * FROM funnel_events WHERE user_id = ? ORDER BY id ASC", userId),
+    consentEvents: rows("SELECT * FROM consent_events WHERE user_id = ? ORDER BY id ASC", userId),
+    checkoutReservations: rows(
+      "SELECT * FROM checkout_reservations WHERE user_id = ? ORDER BY created_at ASC",
+      userId,
+    ),
+    campaignLinks: rows("SELECT * FROM campaign_links WHERE user_id = ? ORDER BY id ASC", userId),
+    attributionEvents: rows(
+      "SELECT * FROM attribution_events WHERE user_id = ? ORDER BY id ASC",
+      userId,
+    ),
+    waitlist: email
+      ? rows("SELECT email, salon_name, city, created_at FROM waitlist WHERE email = ? COLLATE NOCASE", email)
+      : [],
+    referrals: {
+      referredByUserId: Number(account?.referred_by ?? 0),
+      referredAccountCount: Number(
+        (one("SELECT COUNT(*) AS n FROM users WHERE referred_by = ?", userId)?.n) ?? 0,
+      ),
+    },
+  };
 }
 
 export function updatePassword(userId: number, passwordHash: string): void {
