@@ -23,6 +23,7 @@ const PUBLIC = [
   '/free-appointment-confirmation-text-generator', '/free-birthday-text-generator',
   '/free-slow-day-text-generator', '/free-referral-text-generator',
   '/free-first-visit-follow-up-text-generator',
+  '/free-price-inquiry-text-generator',
   '/empty-chair-calculator', '/login', '/signup', '/forgot-password',
   '/privacy', '/terms', '/polisha-vs-booking-software', '/polisha-vs-fresha',
   '/polisha-vs-glossgenius', '/polisha-vs-vagaro', '/polisha-vs-benadep',
