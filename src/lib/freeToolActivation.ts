@@ -23,6 +23,7 @@ export const ACTIVATION_SOURCES = [
   "first-visit",
   "price-inquiry",
   "review-request",
+  "hiring",
 ] as const;
 export type ActivationSource = (typeof ACTIVATION_SOURCES)[number];
 
@@ -48,6 +49,7 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   "first-visit": "/app/campaigns?type=first_visit_followup",
   "price-inquiry": "/app/rebook",
   "review-request": "/app/reviews",
+  hiring: "/app/campaigns?type=tech_spotlight",
 };
 
 export function activationNextHref(source: string | undefined | null): string | null {

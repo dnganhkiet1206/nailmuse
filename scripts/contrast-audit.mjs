@@ -25,6 +25,7 @@ const PUBLIC = [
   '/free-first-visit-follow-up-text-generator',
   '/free-price-inquiry-text-generator',
   '/free-google-review-request-text-generator',
+  '/free-nail-tech-hiring-post-generator',
   '/empty-chair-calculator', '/login', '/signup', '/forgot-password',
   '/privacy', '/terms', '/polisha-vs-booking-software', '/polisha-vs-fresha',
   '/polisha-vs-glossgenius', '/polisha-vs-vagaro', '/polisha-vs-benadep',

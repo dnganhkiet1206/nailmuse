@@ -102,6 +102,12 @@ const TOOLS = [
     body: "Ask every client for an honest Google review a few hours after her visit — same-day ask, longtime regulars, one gentle reminder. No incentives, no gating.",
   },
   {
+    href: "/free-nail-tech-hiring-post-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Nail tech hiring posts",
+    body: "Fill the empty chair: one form becomes a Vietnamese Facebook-group post, a full job-board post and a short Instagram version — real pay numbers up front.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",
