@@ -1,21 +1,13 @@
 import { NextResponse } from "next/server";
-import QRCode from "qrcode";
 import { getCurrentUser } from "@/lib/auth";
-import { consentCounts, getOrCreateJoinOffer, updateJoinOffer } from "@/lib/db";
+import { updateJoinOffer } from "@/lib/db";
 import { readJsonObject } from "@/lib/http";
-import { siteUrl } from "@/lib/site";
-
-async function payload(userId: number) {
-  const offer = getOrCreateJoinOffer(userId);
-  const url = `${siteUrl()}/join/${offer.slug}`;
-  const qrDataUrl = await QRCode.toDataURL(url, { width: 320, margin: 2 });
-  return { ...offer, url, qrDataUrl, counts: consentCounts(userId) };
-}
+import { joinOfferPayload } from "@/lib/joinOffer";
 
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  return NextResponse.json(await payload(user.id));
+  return NextResponse.json(await joinOfferPayload(user.id));
 }
 
 export async function PUT(req: Request) {
@@ -34,5 +26,5 @@ export async function PUT(req: Request) {
     discountPercent:
       typeof body.discountPercent === "number" ? body.discountPercent : undefined,
   });
-  return NextResponse.json(await payload(user.id));
+  return NextResponse.json(await joinOfferPayload(user.id));
 }

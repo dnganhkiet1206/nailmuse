@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import JoinOfferPanel from "@/components/JoinOfferPanel";
+import type { JoinOfferPayload } from "@/lib/joinOffer";
 import { useLocale } from "./LocaleProvider";
 import {
   REBOOK_SEGMENTS,
@@ -98,6 +99,7 @@ export default function RebookStudio({
   reviewLink = "",
   avgTicketCents = 0,
   initialRescue = null,
+  initialJoinOffer = null,
 }: {
   initialClients: RebookClient[];
   salonName?: string;
@@ -105,6 +107,7 @@ export default function RebookStudio({
   reviewLink?: string;
   avgTicketCents?: number;
   initialRescue?: RescueBucket | null;
+  initialJoinOffer?: JoinOfferPayload | null;
 }) {
   const { locale } = useLocale();
   const t = getRebookDictionary(locale);
@@ -817,7 +820,7 @@ export default function RebookStudio({
         </section>
       )}
 
-      <JoinOfferPanel />
+      <JoinOfferPanel initialOffer={initialJoinOffer} />
 
       {sorted.length > 0 && (
         <section aria-label={t.segments.aria} className="space-y-2">

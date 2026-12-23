@@ -11,7 +11,6 @@ import { REVIEW_ASK_COOLDOWN_DAYS } from "./rescueFollowUp.ts";
 import type {
   ContentFeedback,
   ContentItem,
-  ContentKind,
   ContentStatus,
   NewContent,
   Profile,
@@ -588,10 +587,6 @@ export function convertGuestUser(userId: number, email: string, passwordHash: st
   recordFunnelEvent(userId, "signup");
   return getUserById(userId);
 }
-export function updateUserPlan(userId: number, plan: string): void {
-  getDb().prepare("UPDATE users SET plan = ? WHERE id = ?").run(plan, userId);
-}
-
 export function deleteUser(userId: number): void {
   const db = getDb();
   const user = db.prepare("SELECT email FROM users WHERE id = ?").get(userId) as Row | undefined;
@@ -1103,21 +1098,6 @@ export function deleteContent(userId: number, id: number): boolean {
   return Number(info.changes) > 0;
 }
 
-export function countByKind(
-  items: { kind: ContentKind; status: ContentStatus }[],
-): { posts: number; campaigns: number; replies: number; used: number } {
-  return items.reduce(
-    (acc, item) => {
-      if (item.kind === "post") acc.posts += 1;
-      else if (item.kind === "reply") acc.replies += 1;
-      else acc.campaigns += 1;
-      if (item.status === "used") acc.used += 1;
-      return acc;
-    },
-    { posts: 0, campaigns: 0, replies: 0, used: 0 },
-  );
-}
-
 // ---------- Password resets ----------
 
 export function savePasswordReset(
@@ -1623,15 +1603,6 @@ export function findUserIdByStripeSubscription(
     .prepare("SELECT id FROM users WHERE stripe_subscription_id = ?")
     .get(subscriptionId) as Row | undefined;
   return row ? Number(row.id) : null;
-}
-
-/** True if this Stripe event was already fully processed. */
-export function hasStripeEvent(eventId: string): boolean {
-  if (!eventId) return false;
-  const row = getDb()
-    .prepare("SELECT event_id FROM stripe_events WHERE event_id = ?")
-    .get(eventId);
-  return Boolean(row);
 }
 
 /** Records a Stripe webhook event; false if it was already processed. */
@@ -3524,12 +3495,6 @@ export function recordWeeklyResult(
          last_weekly_queued = ?, last_weekly_ig_skipped = ?
      WHERE user_id = ?`,
   ).run(result.key, result.status, result.at, result.queued, result.igSkipped, userId);
-}
-export function approveAllPendingJobs(userId: number): number {
-  const info = getDb().prepare("UPDATE publish_jobs SET status='approved', lease_token='', lease_expires_at='', updated_at=? WHERE user_id=? AND status='pending_approval'")
-    .run(new Date().toISOString(), userId);
-  if (Number(info.changes) > 0) recordFunnelEvent(userId, "publish_approved");
-  return Number(info.changes);
 }
 /** Approve exactly the pending jobs the owner previewed — never jobs that
  * arrived after the preview. Returns how many actually moved. */

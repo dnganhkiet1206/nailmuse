@@ -12,7 +12,7 @@ const en = {
   seeAlso: "See also:",
   terms: "Terms of Service",
   privacy: "Privacy Policy",
-  updatedDefault: "December 18, 2026",
+  updatedDefault: "December 22, 2026",
 };
 
 export type LegalDictionary = typeof en;
@@ -29,7 +29,7 @@ const vi: LegalDictionary = {
   seeAlso: "Xem thêm:",
   terms: "Điều khoản dịch vụ",
   privacy: "Chính sách quyền riêng tư",
-  updatedDefault: "18 tháng 12, 2026",
+  updatedDefault: "22 tháng 12, 2026",
 };
 
 export function getLegalDictionary(locale: Locale): LegalDictionary {

@@ -13,14 +13,7 @@ import {
   type SplitId,
 } from "@/lib/marginGuard";
 
-interface OfferPayload {
-  slug: string;
-  discountPercent: number;
-  enabled: boolean;
-  url: string;
-  qrDataUrl: string;
-  counts: { confirmed: number; pending: number };
-}
+import type { JoinOfferPayload as OfferPayload } from "@/lib/joinOffer";
 
 const money = (n: number) =>
   `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -31,10 +24,10 @@ const LEVEL_STYLE = {
   danger: { text: "text-[#f0a8b8]", border: "border-[#7a3a4a]" },
 } as const;
 
-export default function JoinOfferPanel() {
+export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?: OfferPayload | null }) {
   const { locale } = useLocale();
   const t = getJoinDictionary(locale).panel;
-  const [offer, setOffer] = useState<OfferPayload | null>(null);
+  const [offer, setOffer] = useState<OfferPayload | null>(initialOffer);
   const [error, setError] = useState("");
   // Margin inputs are owner-local (no schema change): remembered on device.
   const [ticket, setTicket] = useState(60);
@@ -64,6 +57,7 @@ export default function JoinOfferPanel() {
   }, [ticket, splitId, floor]);
 
   useEffect(() => {
+    if (initialOffer) return;
     let live = true;
     fetch("/api/profile/join")
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error("load"))))
