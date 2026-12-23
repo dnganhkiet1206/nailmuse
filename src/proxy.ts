@@ -13,14 +13,28 @@ import type { NextRequest } from "next/server";
 
 const buckets = new Map<string, { count: number; resetAt: number }>();
 
+const BUCKET_MAX = 20000;
+const JSON_BODY_MAX = 1_000_000;
+const MULTIPART_BODY_MAX = 9_000_000; // 8MB photo + multipart overhead
+
 function limited(key: string, limit: number, windowMs: number): boolean {
   const now = Date.now();
   const b = buckets.get(key);
   if (!b || b.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    if (buckets.size > 20000 && Math.random() < 0.01) {
-      for (const [k, v] of buckets) if (v.resetAt <= now) buckets.delete(k);
+    // Hard cap even when every bucket is still live: many source IPs in one
+    // minute must not grow this map without bound. Evict oldest-inserted.
+    if (!b && buckets.size >= BUCKET_MAX) {
+      for (const [k, v] of buckets) {
+        if (v.resetAt <= now) buckets.delete(k);
+        if (buckets.size < BUCKET_MAX) break;
+      }
+      while (buckets.size >= BUCKET_MAX) {
+        const first = buckets.keys().next().value;
+        if (first === undefined) break;
+        buckets.delete(first);
+      }
     }
+    buckets.set(key, { count: 1, resetAt: now + windowMs });
     return false;
   }
   b.count += 1;
@@ -65,6 +79,20 @@ export function proxy(req: NextRequest) {
     return NextResponse.json(
       { error: "rate_limited", message: "Too many requests. Slow down." },
       { status: 429, headers: { "Retry-After": "60" } },
+    );
+  }
+
+  const declaredLength = Number(req.headers.get("content-length") || 0);
+  const multipartPath =
+    pathname === "/api/publish/media" ||
+    pathname === "/api/generate/photo/convert";
+  if (
+    Number.isFinite(declaredLength) &&
+    declaredLength > (multipartPath ? MULTIPART_BODY_MAX : JSON_BODY_MAX)
+  ) {
+    return NextResponse.json(
+      { error: "payload_too_large", message: "Request body is too large." },
+      { status: 413 },
     );
   }
 

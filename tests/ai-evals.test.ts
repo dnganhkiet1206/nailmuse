@@ -356,6 +356,12 @@ test("guard bypass suite: discount wording, exact time/contact, prepay variants"
     "Buy a $100 gift card and get a free accent nail",
     "Prepaid membership package for regulars",
     "A no-show fee applies if you miss",
+    "Thirty percent discount on gel",
+    "Save thirty percent on gel",
+    "Free full set today",
+    "1/3 off gel today",
+    "A third off gel today",
+    "#50PercentOff",
   ]) {
     assert.equal(evaluateContent(text, { facts }).hardFail, true, text);
   }

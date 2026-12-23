@@ -39,6 +39,7 @@ function openDb(): DatabaseSync {
       stripe_subscription_id TEXT NOT NULL DEFAULT '',
       email_verified_at TEXT NOT NULL DEFAULT '',
       trial_used_at TEXT NOT NULL DEFAULT '',
+      canonical_email_hash TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS sessions (
@@ -389,6 +390,37 @@ function openDb(): DatabaseSync {
       insertHistory.run(trialEmailHash(String(row.email)), String(row.created_at));
     }
   }
+  if (!userColumns.some((col) => col.name === "billing_past_due_since")) {
+    db.exec(
+      "ALTER TABLE users ADD COLUMN billing_past_due_since INTEGER NOT NULL DEFAULT 0;",
+    );
+  }
+  if (!userColumns.some((col) => col.name === "stripe_charge_id")) {
+    db.exec(
+      "ALTER TABLE users ADD COLUMN stripe_charge_id TEXT NOT NULL DEFAULT '';",
+    );
+  }
+  if (!userColumns.some((col) => col.name === "canonical_email_hash")) {
+    db.exec(
+      "ALTER TABLE users ADD COLUMN canonical_email_hash TEXT NOT NULL DEFAULT '';",
+    );
+  }
+  // Backfill inbox identity hashes (plus-tag/Gmail-dot aliases collapse).
+  // Only empty rows are touched, so steady-state startup is one indexed probe.
+  const unhashed = db
+    .prepare("SELECT id, email FROM users WHERE canonical_email_hash = ''")
+    .all() as Row[];
+  if (unhashed.length) {
+    const setHash = db.prepare(
+      "UPDATE users SET canonical_email_hash = ? WHERE id = ?",
+    );
+    for (const row of unhashed) {
+      setHash.run(trialEmailHash(String(row.email)), Number(row.id));
+    }
+  }
+  db.exec(
+    "CREATE INDEX IF NOT EXISTS idx_users_canonical_email_hash ON users(canonical_email_hash, is_guest, id);",
+  );
   const sessionColumns = db.prepare("PRAGMA table_info(sessions)").all() as Row[];
   if (!sessionColumns.some((col) => col.name === "last_seen_at")) {
     db.exec(
@@ -546,9 +578,9 @@ export function createUser(
   const now = new Date().toISOString();
   const info = db
     .prepare(
-      "INSERT INTO users (email, password_hash, plan, is_guest, email_verified_at, created_at, referred_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO users (email, password_hash, plan, is_guest, email_verified_at, created_at, referred_by, canonical_email_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
     )
-    .run(email, passwordHash, plan, isGuest ? 1 : 0, isGuest ? now : "", now, referredBy);
+    .run(email, passwordHash, plan, isGuest ? 1 : 0, isGuest ? now : "", now, referredBy, trialEmailHash(email));
   const id = Number(info.lastInsertRowid);
   ensureProfile(id);
   if (!isGuest) recordFunnelEvent(id, "signup");
@@ -575,8 +607,8 @@ export function getUserById(id: number): User | null {
 
 /** Demo -> real account in place: keeps profile, content and clients. */
 export function convertGuestUser(userId: number, email: string, passwordHash: string, referredBy = 0): User | null {
-  const info = getDb().prepare("UPDATE users SET email=?, password_hash=?, plan='free', is_guest=0, email_verified_at='', referred_by=? WHERE id=? AND is_guest=1")
-    .run(email, passwordHash, referredBy, userId);
+  const info = getDb().prepare("UPDATE users SET email=?, password_hash=?, plan='free', is_guest=0, email_verified_at='', referred_by=?, canonical_email_hash=? WHERE id=? AND is_guest=1")
+    .run(email, passwordHash, referredBy, trialEmailHash(email), userId);
   if (Number(info.changes) === 0) return null;
   // A leaked/shared demo session must not become a full-account session.
   getDb().prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
@@ -644,7 +676,13 @@ export function exportUserData(userId: number) {
        FROM connected_accounts WHERE user_id = ? ORDER BY id ASC`,
       userId,
     ),
-    publishJobs: rows("SELECT * FROM publish_jobs WHERE user_id = ? ORDER BY id ASC", userId),
+    publishJobs: rows(
+      `SELECT id, user_id, content_item_id, account_id, channel, body, media_url,
+              scheduled_at, status, external_post_id, error, created_at, updated_at,
+              published_at, attempts, media_id
+       FROM publish_jobs WHERE user_id = ? ORDER BY id ASC`,
+      userId,
+    ),
     publishMedia: rows(
       "SELECT id, mime, size, created_at, expires_at FROM publish_media WHERE user_id = ? ORDER BY created_at ASC",
       userId,
@@ -1281,8 +1319,8 @@ export function consumeEmailChange(
       return { ok: false, reason: "email_taken" };
     }
     db.prepare(
-      "UPDATE users SET email = ?, email_verified_at = ? WHERE id = ?",
-    ).run(expectedNewEmail, now, expectedUserId);
+      "UPDATE users SET email = ?, email_verified_at = ?, canonical_email_hash = ? WHERE id = ?",
+    ).run(expectedNewEmail, now, trialEmailHash(expectedNewEmail), expectedUserId);
     db.prepare("UPDATE email_changes SET used_at = ? WHERE token_hash = ?").run(
       now,
       tokenHash,
@@ -1621,6 +1659,34 @@ export function getBillingEventAt(userId: number): number {
     .prepare("SELECT billing_event_at FROM users WHERE id = ?")
     .get(userId) as Row | undefined;
   return row ? Number(row.billing_event_at || 0) : 0;
+}
+
+export function getBillingPastDueSince(userId: number): number {
+  const row = getDb()
+    .prepare("SELECT billing_past_due_since FROM users WHERE id = ?")
+    .get(userId) as Row | undefined;
+  return row ? Number(row.billing_past_due_since || 0) : 0;
+}
+
+export function setBillingPastDueSince(userId: number, since: number): void {
+  getDb()
+    .prepare("UPDATE users SET billing_past_due_since = ? WHERE id = ?")
+    .run(since, userId);
+}
+
+export function setStripeChargeId(userId: number, chargeId: string): void {
+  if (!chargeId) return;
+  getDb()
+    .prepare("UPDATE users SET stripe_charge_id = ? WHERE id = ?")
+    .run(chargeId, userId);
+}
+
+export function findUserIdByStripeCharge(chargeId: string): number | null {
+  if (!chargeId) return null;
+  const row = getDb()
+    .prepare("SELECT id FROM users WHERE stripe_charge_id = ?")
+    .get(chargeId) as Row | undefined;
+  return row ? Number(row.id) : null;
 }
 
 export function setBillingEventAt(userId: number, eventCreated: number): void {
@@ -2008,12 +2074,17 @@ function cleanConsent(value: string | undefined): string {
   return value && CONSENT_VALUES.has(value) ? value : "unknown";
 }
 
+export const MAX_CLIENTS_PER_SALON = 10_000;
+
 export function createClient(
   userId: number,
   fields: { name: string; phone: string; email?: string; service: string; lastVisit: string; cycleDays: number } & ClientConsentFields,
 ): Client {
   // Consent only ever arrives as an explicit imported value; a phone or
   // email on the row never implies opt-in (defaults stay "unknown").
+  if (countClients(userId) >= MAX_CLIENTS_PER_SALON) {
+    throw new Error("client_limit_reached");
+  }
   const sms = cleanConsent(fields.consentSms);
   const emailConsent = cleanConsent(fields.consentEmail);
   const info = getDb()
@@ -2428,6 +2499,23 @@ function recordConsentSignupInner(input: {
       unsubscribeToken: "", clientId: Number(existing.id),
     };
   }
+  // Adding a NEW contact to an existing record requires the matched
+  // channel to already be confirmed. Otherwise anyone who knows a
+  // client's phone could attach their own email, confirm it, and take
+  // over the record (and its discount code).
+  if (existing) {
+    const addsPhone = Boolean(input.phone && !String(existing.phone ?? ""));
+    const addsEmail = Boolean(input.email && !String(existing.email ?? ""));
+    const matchedConfirmed =
+      (byPhone && String(existing.consent_sms ?? "") === "confirmed") ||
+      (byEmail && String(existing.consent_email ?? "") === "confirmed");
+    if ((addsPhone || addsEmail) && !matchedConfirmed) {
+      return {
+        status: "already", discountCode: "", confirmToken: "",
+        unsubscribeToken: "", clientId: Number(existing.id),
+      };
+    }
+  }
   // Channel-split consent (Klaviyo/Attentive standard): SMS and email are
   // separate permissions, each with its own timestamp + ledger event.
   // SMS stays pending until a provider double opt-in (reply YES) exists;
@@ -2436,23 +2524,34 @@ function recordConsentSignupInner(input: {
   const prevEmail = String(existing?.consent_email ?? "unknown");
   const wantsSms = Boolean(input.phone && input.smsConsent);
   const wantsEmail = Boolean(input.email && input.emailConsent);
-  const smsStatus = !wantsSms ? prevSms : prevSms === "confirmed" ? "confirmed" : "pending";
+  const smsStatus = !wantsSms
+    ? prevSms
+    : prevSms === "confirmed"
+      ? "confirmed"
+      : prevSms === "opted_out"
+        ? "opted_out"
+        : "pending";
   const emailStatus = !wantsEmail
     ? prevEmail
     : prevEmail === "confirmed"
       ? "confirmed"
-      : "pending";
+      : prevEmail === "opted_out"
+        ? "opted_out"
+        : "pending";
   const status =
     smsStatus === "confirmed" || emailStatus === "confirmed"
       ? "confirmed"
       : smsStatus === "pending" || emailStatus === "pending"
         ? "pending"
-        : String(existing?.consent_status ?? "pending");
+        : smsStatus === "opted_out" || emailStatus === "opted_out"
+          ? "opted_out"
+          : String(existing?.consent_status ?? "pending");
   // A NEW channel consent (or re-consent after opt-out) is recorded even
   // when the other channel was already confirmed — no early return.
   const smsChanged = wantsSms && prevSms !== smsStatus;
   const emailChanged = wantsEmail && prevEmail !== emailStatus;
-  const needsConfirmEmail = wantsEmail && emailStatus === "pending";
+  const needsConfirmEmail =
+    wantsEmail && (emailStatus === "pending" || emailStatus === "opted_out");
   if (
     existing &&
     String(existing.consent_status) === "confirmed" &&
@@ -2468,7 +2567,14 @@ function recordConsentSignupInner(input: {
       clientId: Number(existing.id),
     };
   }
-  const confirmToken = needsConfirmEmail ? randomBytes(24).toString("base64url") : "";
+  const recentConfirm =
+    Boolean(existing?.confirm_token_hash) &&
+    String(existing?.confirm_expires_at ?? "") > now &&
+    Date.now() - Date.parse(String(existing?.consent_at ?? "")) < 15 * 60_000;
+  const confirmToken =
+    needsConfirmEmail && !recentConfirm
+      ? randomBytes(24).toString("base64url")
+      : "";
   const legacyUnsubscribeToken = String(existing?.unsubscribe_token ?? "");
   const unsubscribeToken = existing
     ? legacyUnsubscribeToken
@@ -2574,7 +2680,7 @@ function confirmConsentByTokenInner(
     .prepare(
       `SELECT c.*, p.salon_name, p.join_discount_percent FROM clients c
        JOIN profiles p ON p.user_id = c.user_id
-       WHERE c.confirm_token_hash = ? AND c.consent_email = 'pending'`,
+       WHERE c.confirm_token_hash = ? AND c.consent_email IN ('pending', 'opted_out')`,
     )
     .get(hash) as Row | undefined;
   if (!row || String(row.confirm_expires_at) < new Date().toISOString()) return null;
@@ -2584,7 +2690,7 @@ function confirmConsentByTokenInner(
     `UPDATE clients SET consent_status = 'confirmed', consent_email = 'confirmed',
        consent_email_at = ?, consent_confirmed_at = ?,
        confirm_token_hash = '', confirm_expires_at = ''
-     WHERE id = ? AND confirm_token_hash = ? AND consent_email = 'pending'`,
+     WHERE id = ? AND confirm_token_hash = ? AND consent_email IN ('pending', 'opted_out')`,
   ).run(now, now, Number(row.id), hash);
   if (Number(info.changes) === 0) return null;
   recordConsentEvent({
@@ -2688,8 +2794,14 @@ export function addToWaitlist(email: string, salonName: string, city: string): b
 export function referralCount(userId: number): number {
   const db = getDb();
   const row = db
-    .prepare("SELECT COUNT(*) n FROM users WHERE referred_by = ? AND is_guest = 0")
-    .get(userId) as Row;
+    .prepare(
+      `SELECT COUNT(DISTINCT invited.canonical_email_hash) n
+       FROM users invited
+       JOIN users owner ON owner.id = ?
+       WHERE invited.referred_by = ? AND invited.is_guest = 0
+         AND invited.canonical_email_hash != owner.canonical_email_hash`,
+    )
+    .get(userId, userId) as Row;
   return Number(row.n);
 }
 
@@ -2705,18 +2817,35 @@ export function referralBonus(userId: number): number {
     process.env.RESEND_API_KEY && process.env.EMAIL_FROM,
   );
   const verified = requireVerified ? "AND email_verified_at != ''" : "";
+  // One bonus per distinct inbox: plus-tag/Gmail-dot aliases of the owner
+  // or of an earlier account never farm extra generations.
   const referrals = db
     .prepare(
-      `SELECT COUNT(*) n FROM users
-       WHERE referred_by = ? AND is_guest = 0 ${verified}`,
+      `SELECT COUNT(DISTINCT invited.canonical_email_hash) n
+       FROM users invited
+       JOIN users owner ON owner.id = ?
+       WHERE invited.referred_by = ? AND invited.is_guest = 0
+         AND invited.canonical_email_hash != owner.canonical_email_hash
+         ${verified.replaceAll("email_verified_at", "invited.email_verified_at")}
+         AND NOT EXISTS (
+           SELECT 1 FROM users earlier
+           WHERE earlier.canonical_email_hash = invited.canonical_email_hash
+             AND earlier.is_guest = 0 AND earlier.id < invited.id
+         )`,
     )
-    .get(userId) as Row;
+    .get(userId, userId) as Row;
   const self = db
     .prepare(
       `SELECT COUNT(*) n FROM users me
        JOIN users referrer ON referrer.id = me.referred_by
        WHERE me.id = ? AND me.is_guest = 0 AND referrer.is_guest = 0
-         ${requireVerified ? "AND me.email_verified_at != ''" : ""}`,
+         AND me.canonical_email_hash != referrer.canonical_email_hash
+         ${requireVerified ? "AND me.email_verified_at != ''" : ""}
+         AND NOT EXISTS (
+           SELECT 1 FROM users earlier
+           WHERE earlier.canonical_email_hash = me.canonical_email_hash
+             AND earlier.is_guest = 0 AND earlier.id < me.id
+         )`,
     )
     .get(userId) as Row;
   return referralBonusFor({
@@ -3261,11 +3390,32 @@ export function transitionPublishJob(
 
 // Uploaded publish photos: stored as blobs, served only via signed expiring
 // URLs for the provider to fetch, deleted after a successful post.
-export function createPublishMedia(userId: number, id: string, mime: string, data: Buffer): void {
+export const PUBLISH_MEDIA_MAX_COUNT = 50;
+export const PUBLISH_MEDIA_MAX_BYTES = 100 * 1024 * 1024;
+
+export function createPublishMedia(userId: number, id: string, mime: string, data: Buffer): boolean {
   const now = new Date();
-  getDb().prepare(
-    "INSERT INTO publish_media (id, user_id, mime, size, data, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-  ).run(id, userId, mime, data.length, data, now.toISOString(), new Date(now.getTime() + 7 * 24 * 3600_000).toISOString());
+  return withImmediateTransaction(() => {
+    // Expired, unattached photos never count against the owner.
+    getDb().prepare(
+      `DELETE FROM publish_media
+       WHERE user_id = ? AND expires_at <= ?
+         AND NOT EXISTS (SELECT 1 FROM publish_jobs
+           WHERE publish_jobs.media_id = publish_media.id
+             AND publish_jobs.status IN ('pending_approval','approved','publishing','failed','uncertain'))`,
+    ).run(userId, now.toISOString());
+    const usage = getDb().prepare(
+      "SELECT COUNT(*) n, COALESCE(SUM(size),0) bytes FROM publish_media WHERE user_id = ?",
+    ).get(userId) as Row;
+    if (
+      Number(usage.n) >= PUBLISH_MEDIA_MAX_COUNT ||
+      Number(usage.bytes) + data.length > PUBLISH_MEDIA_MAX_BYTES
+    ) return false;
+    getDb().prepare(
+      "INSERT INTO publish_media (id, user_id, mime, size, data, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    ).run(id, userId, mime, data.length, data, now.toISOString(), new Date(now.getTime() + 7 * 24 * 3600_000).toISOString());
+    return true;
+  });
 }
 export function getPublishMedia(id: string): { userId: number; mime: string; data: Buffer; expiresAt: string } | null {
   const row = getDb().prepare("SELECT * FROM publish_media WHERE id = ?").get(id) as Row | undefined;

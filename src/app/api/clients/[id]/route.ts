@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { deleteClient, markClientBooked, markReviewAsked, updateClient } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { isIsoDate, todayIso } from "@/lib/dates";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function PATCH(
   req: Request,
@@ -12,6 +13,8 @@ export async function PATCH(
   if (!user) {
     return NextResponse.json({ error: "unauthorized", message: "Please log in." }, { status: 401 });
   }
+  const limited = checkRateLimit(`client-edit:${user.id}`, 180, 5 * 60 * 1000);
+  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
   const { id } = await params;
   const clientId = Number(id);
   if (!Number.isInteger(clientId) || clientId <= 0) {
@@ -54,6 +57,8 @@ export async function DELETE(
   if (!user) {
     return NextResponse.json({ error: "unauthorized", message: "Please log in." }, { status: 401 });
   }
+  const limited = checkRateLimit(`client-edit:${user.id}`, 180, 5 * 60 * 1000);
+  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
   const { id } = await params;
   const clientId = Number(id);
   if (!Number.isInteger(clientId) || clientId <= 0 || !deleteClient(user.id, clientId)) {

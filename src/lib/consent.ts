@@ -43,7 +43,10 @@ export function discountCodeFor(percent: number, random: string): string {
 
 export function clampDiscountPercent(value: number): number {
   if (!Number.isFinite(value)) return 10;
-  return Math.min(50, Math.max(5, Math.round(value)));
+  // Hard server ceiling: at a 62/38 split the owner keeps 38% before the
+  // discount they absorb alone, so anything past 30% leaves almost
+  // nothing after supplies/fees. UI margin warnings sit below this.
+  return Math.min(30, Math.max(5, Math.round(value)));
 }
 
 /** Line appended to auto-posted captions when the join offer is enabled. */

@@ -20,9 +20,29 @@ export async function generateMetadata() {
 export default async function CreatePage({
   searchParams,
 }: {
-  searchParams: Promise<{ mode?: string }>;
+  searchParams: Promise<{ mode?: string; plan?: string }>;
 }) {
-  const { mode } = await searchParams;
+  const { mode, plan } = await searchParams;
+  // Dashboard weekly-plan CTA carries its theme over: goal + notes are
+  // prefilled so the owner does not re-decide what the plan already chose.
+  const planPreset = {
+    fill_and_return: {
+      goal: "fill_slow_days" as const,
+      notes: "Follow this week's plan: fill quiet weekday chairs and bring regulars back.",
+    },
+    showcase_and_reviews: {
+      goal: "grow_instagram" as const,
+      notes: "Follow this week's plan: showcase fresh work and ask for honest Google reviews.",
+    },
+    seasonal: {
+      goal: "holiday" as const,
+      notes: "Follow this week's seasonal plan.",
+    },
+    steady_growth: {
+      goal: "more_bookings" as const,
+      notes: "Follow this week's steady-growth plan.",
+    },
+  }[plan ?? ""];
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
@@ -47,6 +67,8 @@ export default async function CreatePage({
               defaultStartDate={todayIso()}
               initialUsage={{ used, limit }}
               planLabel={planName(user.plan)}
+              initialGoal={planPreset?.goal}
+              initialNotes={planPreset?.notes ?? ""}
             />
           ),
         },

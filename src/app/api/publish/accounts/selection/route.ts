@@ -7,6 +7,7 @@ import {
   recordConsentEvent,
 } from "@/lib/db";
 import { readJsonObject } from "@/lib/http";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 /**
  * Post-OAuth channel selection. Discovered channels stay
@@ -17,6 +18,8 @@ export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (user.isGuest) return NextResponse.json({ error: "demo" }, { status: 403 });
+  const limited = checkRateLimit(`channel-selection:${user.id}`, 30, 5 * 60 * 1000);
+  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
   const body = await readJsonObject(req);
   if (!body) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   const grantId = typeof body.grantId === "string" ? body.grantId.slice(0, 80) : "";
@@ -27,7 +30,7 @@ export async function POST(req: Request) {
   }
   if (body.action === "cancel") {
     const removed = cancelChannelSelection(user.id, grantId);
-    recordConsentEvent({
+    if (removed > 0) recordConsentEvent({
       userId: user.id,
       domain: "owner_connect",
       action: "declined",

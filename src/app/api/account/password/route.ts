@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  AuthBusyError,
   attachSessionCookie,
   createSessionForUser,
   getCurrentUser,
@@ -61,13 +62,26 @@ export async function PUT(req: Request) {
   }
 
   const found = getUserWithHash(user.email);
-  if (!found || !(await verifyPassword(currentPassword, found.passwordHash))) {
+  let currentOk = false;
+  let sameAsCurrent = false;
+  let newHash = "";
+  try {
+    currentOk = Boolean(found) && (await verifyPassword(currentPassword, found!.passwordHash));
+    if (currentOk) {
+      sameAsCurrent = await verifyPassword(newPassword, found!.passwordHash);
+      if (!sameAsCurrent) newHash = await hashPassword(newPassword);
+    }
+  } catch (error) {
+    if (error instanceof AuthBusyError) return rateLimitResponse(30);
+    throw error;
+  }
+  if (!found || !currentOk) {
     return NextResponse.json(
       { error: "invalid_credentials", message: "Current password is incorrect." },
       { status: 401 },
     );
   }
-  if (await verifyPassword(newPassword, found.passwordHash)) {
+  if (sameAsCurrent) {
     return NextResponse.json(
       {
         error: "same_password",
@@ -77,7 +91,7 @@ export async function PUT(req: Request) {
     );
   }
 
-  updatePassword(user.id, await hashPassword(newPassword));
+  updatePassword(user.id, newHash);
   // Revoke every existing session (a stolen cookie must die with the old
   // password) and issue a fresh one for this device.
   deleteUserSessions(user.id);

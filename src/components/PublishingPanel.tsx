@@ -88,7 +88,7 @@ export default function PublishingPanel({
   function askConsent(kind: "meta" | "google" | "automation" | "autoApprove") { setConsentFor(kind); }
   function grantConsent() {
     const kind = consentFor; setConsentFor(null);
-    if (kind === "meta" || kind === "google") return; // rendered as a real link below (full-page OAuth)
+    if (kind === "meta" || kind === "google") return; // consent dialog renders a real OAuth link
     else if (kind === "automation") void saveRule({ ...rule, enabled: true }, { scheduled: true });
     else if (kind === "autoApprove") void saveRule({ ...rule, enabled: true, autoApprove: true }, { scheduled: true, autonomous: true });
   }
@@ -112,9 +112,20 @@ export default function PublishingPanel({
         }),
       });
       if (res.ok) {
+        const chosen = [...pickedIds];
         setPickedIds([]);
         await load();
-        await loadAutomation();
+        if (action === "confirm" && chosen.length) {
+          // Channels the owner just explicitly picked become the automation
+          // default too — no second round of ticking the same boxes.
+          // Automation itself stays off until its own consent.
+          await saveRule({
+            ...rule,
+            defaultAccountIds: [...new Set([...rule.defaultAccountIds, ...chosen])],
+          });
+        } else {
+          await loadAutomation();
+        }
       }
     } finally {
       setSelectionBusy(false);
@@ -532,7 +543,13 @@ export default function PublishingPanel({
             <li>{vi ? "Thu hồi bất cứ lúc nào: bấm Ngắt kết nối ở đây, hoặc gỡ quyền trong Facebook/Google. Token được mã hoá, không ai xem được." : "Revoke anytime: tap Disconnect here, or remove access in Facebook/Google. Tokens are encrypted and never shown."}</li>
           </ul>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className="btn-primary btn-sm" onClick={grantConsent}>{vi ? "Đồng ý, tiếp tục" : "I agree, continue"}</button>
+            {consentFor === "meta" || consentFor === "google" ? (
+              <a href={`/api/publish/connect/${consentFor}/start`} className="btn-primary btn-sm">
+                {vi ? "Đồng ý, tiếp tục" : "I agree, continue"}
+              </a>
+            ) : (
+              <button type="button" className="btn-primary btn-sm" onClick={grantConsent}>{vi ? "Đồng ý, tiếp tục" : "I agree, continue"}</button>
+            )}
             <button type="button" className="btn-ghost btn-sm" onClick={() => setConsentFor(null)}>{vi ? "Chưa đồng ý" : "Not now"}</button>
           </div>
         </div>

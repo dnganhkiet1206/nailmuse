@@ -7,7 +7,7 @@ import type { WaitlistEntry } from "./db.ts";
  * (anyone can sign up with a salon name like "=HYPERLINK(...)").
  */
 export function escapeCsvCell(value: string): string {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  const safe = /^\s*[=+\-@]/.test(value) || /^[\t\r]/.test(value) ? `'${value}` : value;
   return `"${safe.replace(/"/g, '""')}"`;
 }
 

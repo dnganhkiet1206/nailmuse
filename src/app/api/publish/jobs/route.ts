@@ -81,6 +81,11 @@ export async function POST(req: Request) {
     try {
       const parsed = new URL(mediaUrl);
       if (parsed.protocol !== "https:") throw new Error("https only");
+      const host = parsed.hostname.toLowerCase();
+      if (
+        host === "localhost" || host.endsWith(".local") ||
+        /^\d+\.\d+\.\d+\.\d+$/.test(host) || host.includes(":")
+      ) throw new Error("public host only");
     } catch {
       return NextResponse.json(
         { error: "invalid_media_url", message: "Image URL must be https." },

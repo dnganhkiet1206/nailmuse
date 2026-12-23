@@ -81,22 +81,14 @@ export default async function SettingsPage({
         className="flex flex-wrap gap-2"
       >
         <a href="#profile" className="chip">{t.page.nav.profile}</a>
+        <a href="#publishing" className="chip">{t.page.nav.publishing}</a>
+        <a href="#plan" className="chip">{t.page.nav.plan}</a>
         <a href="#password" className="chip">{t.page.nav.password}</a>
         <a href="#email" className="chip">{t.page.nav.email}</a>
-        <a href="#plan" className="chip">{t.page.nav.plan}</a>
-        <a href="#publishing" className="chip">{t.page.nav.publishing}</a>
       </nav>
 
       <section id="profile" className="scroll-mt-24">
         <SettingsForm initialProfile={profile} />
-      </section>
-
-      <section id="password" className="scroll-mt-24">
-        <PasswordForm isDemo={isDemo} />
-      </section>
-
-      <section id="email" className="scroll-mt-24">
-        <EmailChangeForm currentEmail={user.email} isDemo={isDemo} />
       </section>
 
       <section id="publishing" className="scroll-mt-24">
@@ -117,6 +109,15 @@ export default async function SettingsPage({
         trialUsed={hasUsedTrial(user.id, user.email)}
       />
       </section>
+
+      <section id="password" className="scroll-mt-24">
+        <PasswordForm isDemo={isDemo} />
+      </section>
+
+      <section id="email" className="scroll-mt-24">
+        <EmailChangeForm currentEmail={user.email} isDemo={isDemo} />
+      </section>
+
     </div>
   );
 }

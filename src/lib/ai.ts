@@ -130,6 +130,9 @@ function parseJsonLoose(content: unknown): unknown {
 let aiActive = 0;
 const aiQueue: Array<() => void> = [];
 const AI_MAX_CONCURRENT = 6;
+// Fail over to templates when the wait queue is full; an unbounded queue
+// lets a signup flood pin memory and hold generation locks indefinitely.
+const AI_QUEUE_MAX = 24;
 let aiDay = "";
 let aiCallsToday = 0;
 
@@ -145,6 +148,10 @@ async function acquireAiSlot(): Promise<boolean> {
   );
   if (aiCallsToday >= dailyLimit) {
     console.warn("[ai] daily call limit reached; using templates");
+    return false;
+  }
+  if (aiActive >= AI_MAX_CONCURRENT && aiQueue.length >= AI_QUEUE_MAX) {
+    console.warn("[ai] provider queue full; using templates");
     return false;
   }
   aiCallsToday += 1;
@@ -551,7 +558,7 @@ export async function generateReviewReply(
       );
       const reply = normalizeReply(raw);
       if (reply && isSafeReviewReply(reply)
-          && guardOk(reply, factsFromProfile(profile, input.reviewText), "generic")) {
+          && guardOk(reply, factsFromProfile(profile), "generic")) {
         return { reply: { reply }, source: "ai" };
       }
       console.warn("[ai] review reply failed safety check; using template");
@@ -602,7 +609,7 @@ async function generateCalendarBase(
         const template = buildTemplateCalendar(profile, input);
         let replaced = 0;
         const checked = posts.map((post, i) => {
-          if (guardOk(`${post.hook}\n${post.caption}\n${post.cta}`, facts, "post")) return post;
+          if (guardOk(`${post.hook}\n${post.caption}\n${post.cta}\n${post.hashtags.join(" ")}\n${post.visualIdea}\n${post.bestTime}`, facts, "post")) return post;
           replaced += 1;
           return template[i % template.length];
         });
@@ -675,7 +682,7 @@ export async function generateCampaign(
       );
       const campaign = normalizeCampaign(raw, input);
       if (campaign && guardOk(
-        `${campaign.headline}\n${campaign.body}\n${campaign.cta}`,
+        `${campaign.title}\n${campaign.headline}\n${campaign.body}\n${campaign.cta}\n${campaign.tips.join("\n")}`,
         factsFromProfile(profile, `${input.offer}\n${input.notes}`),
         "campaign",
         input.campaignType === "rebook",
@@ -767,7 +774,7 @@ export async function generatePhotoCaption(
         input.imageDataUrl,
       );
       const post = normalizePhotoCaption(raw);
-      if (post && guardOk(`${post.hook}\n${post.caption}`, factsFromProfile(profile, input.note), "caption")) {
+      if (post && guardOk(`${post.hook}\n${post.caption}\n${post.hashtags.join(" ")}`, factsFromProfile(profile, input.note), "caption")) {
         return { post, source: "ai" };
       }
       return {
@@ -836,7 +843,7 @@ export async function generateVariation(
       );
       const variation = normalizeVariation(raw, fallback);
       if (variation && guardOk(
-        `${variation.hook}\n${variation.body}`,
+        `${variation.hook}\n${variation.body}\n${variation.hashtags.join(" ")}`,
         factsFromProfile(profile, `${fallback.hook}\n${fallback.body}`),
         "generic",
       )) return { variation, source: "ai" };
@@ -908,7 +915,7 @@ export async function generateRescueBundle(
       );
       const bundle = normalizeRescue(raw);
       if (bundle && guardOk(
-        `${bundle.post.hook}\n${bundle.post.body}\n${bundle.sms}\n${bundle.story}`,
+        `${bundle.post.hook}\n${bundle.post.body}\n${bundle.post.hashtags.join(" ")}\n${bundle.sms}\n${bundle.story}`,
         factsFromProfile(profile, `${input.when} ${input.service} ${input.incentive}`),
         "campaign",
       )) return { bundle, source: "ai" };
@@ -978,7 +985,7 @@ export async function generateReviewBooster(
       );
       const kit = normalizeBooster(raw);
       if (kit && guardOk(
-        `${kit.counterCard}\n${kit.sms}\n${kit.thankYouPost.hook}\n${kit.thankYouPost.body}`,
+        `${kit.counterCard}\n${kit.sms}\n${kit.thankYouPost.hook}\n${kit.thankYouPost.body}\n${kit.thankYouPost.hashtags.join(" ")}`,
         factsFromProfile(profile),
         "campaign",
       )) return { kit, source: "ai" };
@@ -1021,8 +1028,8 @@ export async function generateRebookMessage(
       const message = typeof obj?.message === "string" ? obj.message.trim().slice(0, channel === "email" ? 900 : 400) : "";
       const aiSubject = typeof obj?.subject === "string" ? obj.subject.trim().slice(0, 120) : "";
       if (message && guardOk(
-        message,
-        factsFromProfile(profile, `${client.name} ${client.service} ${client.weeks} weeks`),
+        `${aiSubject}\n${message}`,
+        factsFromProfile(profile, `${client.weeks} weeks`),
         channel,
         true,
       )) {

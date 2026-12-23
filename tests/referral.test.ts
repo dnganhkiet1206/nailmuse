@@ -54,3 +54,34 @@ test("unverified referrals stop counting once email sending is on", () => {
   }
   assert.equal(db.referralBonus(referrer.id), 5);
 });
+
+test("plus-tag and Gmail-dot aliases cannot farm referral generations", () => {
+  const owner = db.createUser("owner@gmail.com", "hash", "free");
+  const selfAlias = db.createUser(
+    "o.w.n.e.r+farm@googlemail.com",
+    "hash",
+    "free",
+    false,
+    owner.id,
+  );
+  const invited = db.createUser(
+    "friend@gmail.com",
+    "hash",
+    "free",
+    false,
+    owner.id,
+  );
+  const invitedAlias = db.createUser(
+    "f.r.i.e.n.d+again@gmail.com",
+    "hash",
+    "free",
+    false,
+    owner.id,
+  );
+
+  assert.equal(db.referralBonus(owner.id), 5);
+  assert.equal(db.referralCount(owner.id), 1);
+  assert.equal(db.referralBonus(selfAlias.id), 0);
+  assert.equal(db.referralBonus(invited.id), 5);
+  assert.equal(db.referralBonus(invitedAlias.id), 0);
+});

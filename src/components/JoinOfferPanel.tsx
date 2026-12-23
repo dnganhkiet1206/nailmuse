@@ -73,7 +73,7 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function save(patch: Partial<Pick<OfferPayload, "enabled" | "discountPercent">>) {
+  async function save(patch: Partial<Pick<OfferPayload, "enabled" | "discountPercent">> & { confirmMarginRisk?: boolean }) {
     if (!offer) return;
     const previous = offer;
     setOffer({ ...offer, ...patch });
@@ -110,7 +110,7 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
 
   function choosePercent(percent: number) {
     const m = computeMargin({ ticket, discountPercent: percent, techPercent: split.techPercent, floorPercent: floor });
-    if (m.level === "danger") {
+    if (m.level === "danger" || percent > 20) {
       // Not blocked — but the owner must confirm with the real numbers visible.
       setPending({ percent, enable: false });
     } else {
@@ -119,7 +119,7 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
   }
 
   function toggleEnabled(enabled: boolean) {
-    if (enabled && margin.level === "danger" && !pending) {
+    if (enabled && (margin.level === "danger" || offer!.discountPercent > 20) && !pending) {
       setPending({ percent: offer!.discountPercent, enable: true });
       return;
     }
@@ -153,6 +153,39 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
         />
       </div>
 
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            checked={offer.enabled}
+            onChange={(event) => toggleEnabled(event.target.checked)}
+            className="h-5 w-5 accent-[#c9a45c]"
+          />
+          {t.enable}
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          {t.discount}
+          <select
+            className="input w-auto"
+            value={shownPercent}
+            onChange={(event) => choosePercent(Number(event.target.value))}
+          >
+            {percentOptions.map((percent) => (
+              <option key={percent} value={percent}>
+                {percent}%
+              </option>
+            ))}
+          </select>
+        </label>
+        <CopyButton text={offer.url} label={t.copyLink} />
+        <a
+          href={offer.qrDataUrl}
+          download="polisha-join-qr.png"
+          className="btn-secondary btn-sm"
+        >
+          {t.downloadQr}
+        </a>
+      </div>
       <div className={`mt-4 rounded-2xl border ${level.border} p-4`}>
         <h3 className="text-sm font-semibold">{t.marginTitle}</h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -270,6 +303,7 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
               className="btn-secondary btn-sm flex-1 justify-center sm:flex-none"
               onClick={() =>
                 save({
+                  confirmMarginRisk: true,
                   discountPercent: pending.percent,
                   ...(pending.enable ? { enabled: true } : {}),
                 })
@@ -288,39 +322,6 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={offer.enabled}
-            onChange={(event) => toggleEnabled(event.target.checked)}
-            className="h-5 w-5 accent-[#c9a45c]"
-          />
-          {t.enable}
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          {t.discount}
-          <select
-            className="input w-auto"
-            value={shownPercent}
-            onChange={(event) => choosePercent(Number(event.target.value))}
-          >
-            {percentOptions.map((percent) => (
-              <option key={percent} value={percent}>
-                {percent}%
-              </option>
-            ))}
-          </select>
-        </label>
-        <CopyButton text={offer.url} label={t.copyLink} />
-        <a
-          href={offer.qrDataUrl}
-          download="polisha-join-qr.png"
-          className="btn-secondary btn-sm"
-        >
-          {t.downloadQr}
-        </a>
-      </div>
       <p className="mt-3 break-all text-xs opacity-70">{offer.url}</p>
       <p className="mt-1 text-xs opacity-70">{t.note}</p>
       {error && (

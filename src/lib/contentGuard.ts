@@ -142,12 +142,16 @@ export function evaluateContent(
     const value = m[1] ?? m[2];
     if (value) factPercents.add(Number(value));
   }
+  for (const m of facts.matchAll(/\b(five|ten|fifteen|twenty(?:[- ]five)?|thirty|forty|fifty)\s+percent\b/gi)) {
+    factPercents.add(WORD_NUMBERS[m[1].toLowerCase().replace(/[- ]/g, "")] ?? 0);
+  }
   const discountHits: Array<{ pct: number; label: string }> = [];
   for (const m of text.matchAll(/\b(\d+(?:\.\d+)?)\s*(?:%|percent|phần trăm)\s*(?:off|discount|savings?|giảm)|(?:^|\s)(?:save|discount|giảm(?:\s+giá)?|ưu đãi)\s*(?:tới\s*|đến\s*|up to\s*)?(\d+(?:\.\d+)?)\s*(?:%|percent|phần trăm)|\bup to\s*(\d+(?:\.\d+)?)\s*(?:%|percent)\s*off/gi)) {
     discountHits.push({ pct: Number(m[1] ?? m[2] ?? m[3]), label: m[0] });
   }
-  for (const m of text.matchAll(/\b(five|ten|fifteen|twenty(?:[- ]five)?|thirty|forty|fifty)\s+percent\s+off\b/gi)) {
-    discountHits.push({ pct: WORD_NUMBERS[m[1].toLowerCase().replace(/[- ]/g, "")] ?? 0, label: m[0] });
+  for (const m of text.matchAll(/\b(?:save|discount|get|take)\s+(five|ten|fifteen|twenty(?:[- ]five)?|thirty|forty|fifty)\s+percent\b|\b(five|ten|fifteen|twenty(?:[- ]five)?|thirty|forty|fifty)\s+percent\s+(?:off|discount|savings?)\b/gi)) {
+    const word = m[1] ?? m[2];
+    discountHits.push({ pct: WORD_NUMBERS[word.toLowerCase().replace(/[- ]/g, "")] ?? 0, label: m[0] });
   }
   const VI_WORD_PERCENTS: Record<string, number> = {
     "mười": 10, "mười lăm": 15, "hai mươi": 20, "hai mươi lăm": 25,
@@ -176,7 +180,10 @@ export function evaluateContent(
     [/\bpercent\s+off\b/i, "percent off"],
     [/\bhalf\s+(?:off|price)\b/i, "half off"],
     [/\bbuy\s+one\s+get\s+one\b|\bbogo\b/i, "BOGO"],
-    [/\bfree\s+(?:set|manicure|pedicure|gel|nails?|fill|service|appointment|visit)\b/i, "free service"],
+    [/\bfree\s+(?:full\s+|complete\s+)?(?:set|manicure|pedicure|gel|nails?|fill|service|appointment|visit)\b/i, "free service"],
+    [/\b(?:1\/3|one[- ]third|a\s+third)\s+off\b/i, "third off"],
+    [/\b(?:1\/4|one[- ]quarter|a\s+quarter)\s+off\b/i, "quarter off"],
+    [/\b(?:2\/3|two[- ]thirds?)\s+off\b/i, "two thirds off"],
     [/\bmiễn\s+phí\s+(?:bộ|móng|sơn|gel)/i, "miễn phí dịch vụ"],
     [/nửa\s+giá/i, "nửa giá"],
     [/mua\s+(?:1|một)\s+tặng\s+(?:1|một)/i, "mua 1 tặng 1"],

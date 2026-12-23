@@ -19,7 +19,7 @@ const en = {
     consentEmail: (salon: string) =>
       `Yes, email me marketing offers and openings from ${salon}. Every email includes an unsubscribe link. Consent is not a condition of purchase.`,
     pendingSmsNote:
-      "Your code is ready. Marketing texts start only after a confirmation text once texting is enabled.",
+      "Almost there — your code is revealed after you confirm by text once texting is enabled. No marketing texts before that.",
     submit: "Claim my offer",
     submitting: "Sending…",
     needContact: "Enter a valid US mobile number or an email.",
@@ -114,7 +114,7 @@ const vi: typeof en = {
     consentEmail: (salon: string) =>
       `Đồng ý gửi email quảng cáo ưu đãi và lịch trống từ ${salon}. Mọi email đều có link huỷ đăng ký. Đồng ý không phải điều kiện để mua hàng.`,
     pendingSmsNote:
-      "Mã của bạn đã sẵn sàng. Tin quảng cáo chỉ bắt đầu sau tin xác nhận khi tính năng nhắn tin được bật.",
+      "Sắp xong — mã sẽ hiện sau khi bạn xác nhận bằng tin nhắn khi tính năng nhắn tin được bật. Chưa có tin quảng cáo nào trước đó.",
     submit: "Nhận ưu đãi",
     submitting: "Đang gửi…",
     needContact: "Nhập số di động Mỹ hợp lệ hoặc email.",

@@ -94,14 +94,18 @@ export default function JoinForm({
           {state.already ? t.alreadyTitle : t.successTitle}
         </h2>
         <p className="mt-2 text-sm opacity-80">
-          {state.already ? t.alreadyBody : t.successBody(discountPercent)}
+          {state.already
+            ? t.alreadyBody
+            : state.pendingSms
+              ? t.pendingSmsNote
+              : t.successBody(discountPercent)}
         </p>
-        <p className="mt-4 text-2xl font-bold tracking-widest text-[#e8c987]">
-          {state.code}
-        </p>
-        {state.pendingSms && (
-          <p className="mt-3 text-xs opacity-70">{t.pendingSmsNote}</p>
+        {state.code && (
+          <p className="mt-4 text-2xl font-bold tracking-widest text-[#e8c987]">
+            {state.code}
+          </p>
         )}
+
       </div>
     );
   }

@@ -55,13 +55,21 @@ export async function POST(req: Request) {
   const service = getStr(body, "service", 80).trim();
   // Chủ chọn tay thắng; không chọn/không hợp lệ thì suy theo dịch vụ.
   const cycleDays = isCycleDays(cycleRaw) ? cycleRaw : cycleForService(service, 21);
-  const client = createClient(user.id, {
+  let client;
+  try {
+    client = createClient(user.id, {
     name,
     phone,
     email,
     service,
     lastVisit,
-    cycleDays,
-  });
+      cycleDays,
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "client_limit", message: "Client list is full (10,000). Delete old clients first." },
+      { status: 413 },
+    );
+  }
   return NextResponse.json({ client }, { status: 201 });
 }

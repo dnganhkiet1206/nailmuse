@@ -915,3 +915,42 @@ test("shared publish media survives until no live job references it", () => {
   db.deletePublishMedia(mediaId);
   assert.equal(db.getPublishMedia(mediaId), null);
 });
+
+test("webhook past_due grace expires; refund and dispute downgrade", async () => {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const subEvent = (customer: string, sub: string, status: string, created: number) => ({
+    type: "customer.subscription.updated",
+    created,
+    data: { object: {
+      id: sub, customer, status,
+      items: { data: [{ price: { id: "price_starter" } }] },
+    } },
+  });
+
+  const pastDue = makeUser();
+  db.applySubscription(pastDue.id, "starter", "cus_pd", "sub_pd");
+  await deliver(subEvent("cus_pd", "sub_pd", "past_due", nowSec));
+  assert.equal(db.getBillingInfo(pastDue.id)?.plan, "starter");
+  await deliver(subEvent("cus_pd", "sub_pd", "past_due", nowSec + 8 * 24 * 3600));
+  assert.equal(db.getBillingInfo(pastDue.id)?.plan, "free");
+
+  const refunded = makeUser();
+  db.applySubscription(refunded.id, "pro", "cus_rf", "sub_rf");
+  await deliver({
+    type: "charge.refunded",
+    data: { object: { id: "ch_rf", customer: "cus_rf", amount: 1900, amount_refunded: 1900 } },
+  });
+  assert.equal(db.getBillingInfo(refunded.id)?.plan, "free");
+
+  const disputed = makeUser();
+  db.applySubscription(disputed.id, "pro", "cus_dp", "sub_dp");
+  await deliver({
+    type: "invoice.paid",
+    data: { object: { id: "in_dp", customer: "cus_dp", charge: "ch_dp" } },
+  });
+  await deliver({
+    type: "charge.dispute.created",
+    data: { object: { id: "dp_1", charge: "ch_dp", amount: 1900 } },
+  });
+  assert.equal(db.getBillingInfo(disputed.id)?.plan, "free");
+});

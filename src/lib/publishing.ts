@@ -150,9 +150,12 @@ function tokenKey(): Buffer | null {
   if (!raw) return null;
   // Accept a 32-byte key as base64 or hex; anything else is hashed so a
   // long random passphrase also works (documented in docs/PUBLISHING.md).
-  const b64 = Buffer.from(raw, "base64");
-  if (b64.length === 32) return b64;
   if (/^[0-9a-fA-F]{64}$/.test(raw)) return Buffer.from(raw, "hex");
+  const b64 = Buffer.from(raw, "base64");
+  if (b64.length === 32 && raw.length >= 43) return b64;
+  // Fail closed on weak passphrases: a short key makes offline
+  // brute-force of leaked OAuth tokens practical.
+  if (raw.length < 32) return null;
   return createHash("sha256").update(raw).digest();
 }
 
