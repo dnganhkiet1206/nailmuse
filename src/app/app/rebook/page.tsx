@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import RebookStudio from "@/components/RebookStudio";
 import { getCurrentUser } from "@/lib/auth";
-import { getAvgTicketCents, getProfile, listClients } from "@/lib/db";
+import { getAvgTicketCents, getProfile, listAllClients } from "@/lib/db";
 import { isRescueBucket } from "@/lib/januaryRescue";
 import { joinOfferPayload } from "@/lib/joinOffer";
 import { getRequestLocale } from "@/lib/locale.server";
@@ -23,7 +23,7 @@ export default async function RebookPage({
   const profile = getProfile(user.id);
   return (
     <RebookStudio
-      initialClients={listClients(user.id)}
+      initialClients={listAllClients(user.id)}
       salonName={profile.salonName}
       bookingLink={profile.bookingLink}
       reviewLink={profile.reviewLink}

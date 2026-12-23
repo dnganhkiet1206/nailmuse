@@ -19,6 +19,9 @@ import { getBoosterDictionary } from "../src/lib/messages/booster.ts";
 import { getSeasonalDictionary } from "../src/lib/messages/seasonal.ts";
 import { getPhotoDictionary } from "../src/lib/messages/photo.ts";
 import { getRebookDictionary } from "../src/lib/messages/rebook.ts";
+import { getGrowthDictionary } from "../src/lib/messages/growth.ts";
+import { getJoinDictionary } from "../src/lib/messages/join.ts";
+import { getPublishingDictionary } from "../src/lib/messages/publishing.ts";
 
 test("request locale precedence: explicit ?lang, saved cookie, Accept-Language", () => {
   assert.equal(LOCALE_COOKIE, "polisha_locale");
@@ -80,6 +83,9 @@ const DICTIONARIES = {
   seasonal: [getSeasonalDictionary, getSeasonalDictionary],
   photo: [getPhotoDictionary, getPhotoDictionary],
   rebook: [getRebookDictionary, getRebookDictionary],
+  growth: [getGrowthDictionary, getGrowthDictionary],
+  join: [getJoinDictionary, getJoinDictionary],
+  publishing: [getPublishingDictionary, getPublishingDictionary],
 } as const;
 
 test("app dictionaries keep the same EN and VI structure", () => {

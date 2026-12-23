@@ -180,7 +180,16 @@ export async function handleStripeWebhook(req: Request): Promise<WebhookResult> 
       const customerId = str(object.customer);
       const chargeId = type === "invoice.paid" ? str(object.charge) : str(object.id);
       const userId = customerId ? findUserIdByStripeCustomer(customerId) : null;
-      if (userId && chargeId) setStripeChargeId(userId, chargeId);
+      if (userId && chargeId) {
+        // Watermark guard: a late invoice.paid for an OLD charge must not
+        // overwrite the current charge id, or the real charge's refund
+        // would look "stale" and never downgrade the plan.
+        if (eventCreated && eventCreated < getBillingEventAt(userId)) {
+          return "stale_charge_event";
+        }
+        setStripeChargeId(userId, chargeId);
+        if (eventCreated) setBillingEventAt(userId, eventCreated);
+      }
       return "recorded";
     }
 

@@ -8,6 +8,7 @@ import { isSessionIdle, shouldTouchSession } from "./session.ts";
 import { trialEmailHash } from "./trial.ts";
 import { RESCUE_BUCKETS, rescueBucketFor, type RescueBucket } from "./januaryRescue.ts";
 import { REVIEW_ASK_COOLDOWN_DAYS } from "./rescueFollowUp.ts";
+import { todayIso } from "./dates.ts";
 import type {
   ContentFeedback,
   ContentItem,
@@ -419,6 +420,21 @@ function openDb(): DatabaseSync {
       "ALTER TABLE users ADD COLUMN canonical_email_hash TEXT NOT NULL DEFAULT '';",
     );
   }
+  // Canonicalization grew (Proton dots/domains, Yahoo disposable): refresh
+  // stored hashes for those inboxes so old rows match new aliases.
+  const recanon = db.prepare(
+    `SELECT id, email, canonical_email_hash FROM users
+     WHERE email LIKE '%@proton.me' OR email LIKE '%@protonmail.com'
+        OR email LIKE '%@pm.me' OR email LIKE '%@yahoo.com'
+        OR email LIKE '%@ymail.com'`,
+  ).all() as Row[];
+  if (recanon.length) {
+    const setHash2 = db.prepare("UPDATE users SET canonical_email_hash = ? WHERE id = ?");
+    for (const row of recanon) {
+      const hash = trialEmailHash(String(row.email));
+      if (hash !== String(row.canonical_email_hash)) setHash2.run(hash, Number(row.id));
+    }
+  }
   // Backfill inbox identity hashes (plus-tag/Gmail-dot aliases collapse).
   // Only empty rows are touched, so steady-state startup is one indexed probe.
   const unhashed = db
@@ -586,6 +602,11 @@ function seedQuotaHistory(userId: number, email: string): void {
   const row = getDb().prepare("SELECT used FROM quota_history WHERE email_hash=? AND month=?").get(trialEmailHash(email), month) as Row|undefined;
   if (row && Number(row.used)>0) getDb().prepare("INSERT INTO usage(user_id,month,count) VALUES(?,?,?) ON CONFLICT(user_id,month) DO UPDATE SET count=MAX(count,excluded.count)").run(userId,month,Number(row.used));
 }
+export function aiDailyCallsToday(): number {
+  const day = new Date().toISOString().slice(0, 10);
+  const row = getDb().prepare("SELECT calls FROM ai_daily_usage WHERE day=?").get(day) as Row | undefined;
+  return row ? Number(row.calls) : 0;
+}
 export function claimAiDailyCall(limit:number):boolean{
  const db=getDb(); const day=new Date().toISOString().slice(0,10);
  db.exec("BEGIN IMMEDIATE"); try{
@@ -751,9 +772,19 @@ export function exportUserData(userId: number) {
 }
 
 export function updatePassword(userId: number, passwordHash: string): void {
-  getDb()
-    .prepare("UPDATE users SET password_hash = ? WHERE id = ?")
-    .run(passwordHash, userId);
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(passwordHash, userId);
+    // A password change kills every sibling reset/verification link: an
+    // older emailed link must never resurrect access after the change.
+    db.prepare("DELETE FROM password_resets WHERE user_id = ?").run(userId);
+    db.prepare("DELETE FROM email_verifications WHERE user_id = ?").run(userId);
+    db.exec("COMMIT");
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch { /* ignore */ }
+    throw error;
+  }
 }
 
 /** Removes guest (demo) workspaces older than the cutoff date. */
@@ -1197,16 +1228,28 @@ export function savePasswordReset(
 /** Atomically consumes a reset token. Returns the user id, or null. */
 export function consumePasswordReset(tokenHash: string): number | null {
   const db = getDb();
-  const row = db
-    .prepare(
-      `UPDATE password_resets SET used_at = ?
-       WHERE token = ? AND used_at = '' AND expires_at > ?
-       RETURNING user_id`,
-    )
-    .get(new Date().toISOString(), tokenHash, new Date().toISOString()) as
-    | Row
-    | undefined;
-  return row ? Number(row.user_id) : null;
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const now = new Date().toISOString();
+    const row = db
+      .prepare(
+        `UPDATE password_resets SET used_at = ?
+         WHERE token = ? AND used_at = '' AND expires_at > ?
+         RETURNING user_id`,
+      )
+      .get(now, tokenHash, now) as Row | undefined;
+    if (!row) { db.exec("ROLLBACK"); return null; }
+    const userId = Number(row.user_id);
+    // Sibling links die with the consumed one (reset + verification):
+    // only the link that was actually used may change the password.
+    db.prepare("DELETE FROM password_resets WHERE user_id = ?").run(userId);
+    db.prepare("DELETE FROM email_verifications WHERE user_id = ?").run(userId);
+    db.exec("COMMIT");
+    return userId;
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch { /* ignore */ }
+    throw error;
+  }
 }
 
 export function deleteUserSessions(userId: number): void {
@@ -1714,6 +1757,29 @@ export function setBillingPastDueSince(userId: number, since: number): void {
     .run(since, userId);
 }
 
+/**
+ * Past-due grace sweeper: a paid plan whose card has been failing for
+ * more than 7 days downgrades even if Stripe sends no further webhook
+ * (the subscription.updated path only fires on new events). Keeps the
+ * subscription id so checkout cannot create a second live subscription,
+ * and advances the billing watermark so a stale "active" event cannot
+ * resurrect the plan. Returns how many accounts were downgraded.
+ */
+export function sweepPastDueGrace(nowSec: number = Math.floor(Date.now() / 1000)): number {
+  const db = getDb();
+  const cutoff = nowSec - 7 * 24 * 3600;
+  const rows = db.prepare(
+    `SELECT id FROM users WHERE plan IN ('starter','pro')
+       AND billing_past_due_since > 0 AND billing_past_due_since < ?`,
+  ).all(cutoff) as Row[];
+  for (const row of rows) {
+    const userId = Number(row.id);
+    db.prepare("UPDATE users SET plan = 'free', billing_past_due_since = 0 WHERE id = ?").run(userId);
+    setBillingEventAt(userId, nowSec);
+  }
+  return rows.length;
+}
+
 export function setStripeChargeId(userId: number, chargeId: string): void {
   if (!chargeId) return;
   getDb()
@@ -1825,10 +1891,32 @@ export function adminStats(): AdminStats {
 
 export type OutcomeKind = "chair_filled" | "client_returned" | "review_received";
 
-export function recordOutcome(userId: number, kind: OutcomeKind, source = ""): void {
-  getDb()
-    .prepare("INSERT INTO outcome_events (user_id, kind, source, created_at) VALUES (?, ?, ?, ?)")
-    .run(userId, kind, source.slice(0, 40), new Date().toISOString());
+/** Hard daily ceiling so outcome spam cannot inflate the money report. */
+export const OUTCOME_DAILY_CAP = 200;
+
+export function recordOutcome(userId: number, kind: OutcomeKind, source = ""): boolean {
+  const db = getDb();
+  const now = new Date().toISOString();
+  // Callers like markClientBooked already hold a transaction; join it
+  // instead of nesting BEGIN (which SQLite rejects).
+  const ownTxn = !db.isTransaction;
+  if (ownTxn) db.exec("BEGIN IMMEDIATE");
+  try {
+    const row = db.prepare(
+      "SELECT COUNT(*) n FROM outcome_events WHERE user_id = ? AND created_at >= ?",
+    ).get(userId, `${now.slice(0, 10)}T00:00:00.000Z`) as Row;
+    if (Number(row.n) >= OUTCOME_DAILY_CAP) {
+      if (ownTxn) db.exec("ROLLBACK");
+      return false;
+    }
+    db.prepare("INSERT INTO outcome_events (user_id, kind, source, created_at) VALUES (?, ?, ?, ?)")
+      .run(userId, kind, source.slice(0, 40), now);
+    if (ownTxn) db.exec("COMMIT");
+    return true;
+  } catch (error) {
+    if (ownTxn) { try { db.exec("ROLLBACK"); } catch { /* ignore */ } }
+    throw error;
+  }
 }
 
 /** Undo the owner's most recent logged outcome (mistap protection). */
@@ -2245,17 +2333,23 @@ export function markClientBooked(
   userId: number,
   id: number,
   now: Date = new Date(),
+  localToday?: string,
 ): { client: Client; bucket: RescueBucket | null; recorded: boolean } | null {
   const db = getDb();
   db.exec("BEGIN IMMEDIATE");
   try {
     const current = getClient(userId, id);
     if (!current) { db.exec("ROLLBACK"); return null; }
-    const today = now.toISOString().slice(0, 10);
-    const bucket = rescueBucketFor(current, now);
-    const recorded = current.lastVisit !== today;
+    // The salon's local calendar day (client-sent, validated by the route
+    // to ±1 day), never UTC: a Chicago evening booking is still "today"
+    // locally even though UTC has rolled over, so it cannot double-count.
+    const today = localToday && /^\d{4}-\d{2}-\d{2}$/.test(localToday)
+      ? localToday
+      : todayIso(now);
+    const bucket = rescueBucketFor(current, new Date(`${today}T12:00:00Z`));
+    let recorded = current.lastVisit !== today;
     if (recorded) {
-      recordOutcome(userId, "client_returned", bucket ? `rescue:${bucket}` : "rebook");
+      recorded = recordOutcome(userId, "client_returned", bucket ? `rescue:${bucket}` : "rebook");
     }
     const client = updateClient(userId, id, { lastVisit: today, lastContactedAt: "" });
     db.exec("COMMIT");
@@ -2510,6 +2604,13 @@ function recordConsentSignupInner(input: {
 }): ConsentSignupResult {
   const db = getDb();
   const now = new Date().toISOString();
+  // Only the ticked channel is stored: a phone typed but not consented
+  // (or vice versa) is dropped, never kept "just in case".
+  if (!input.smsConsent) input = { ...input, phone: "" };
+  if (!input.emailConsent) input = { ...input, email: "" };
+  if (!input.phone && !input.email) {
+    return { status: "already", discountCode: "", confirmToken: "", unsubscribeToken: "", clientId: 0 };
+  }
   const byPhone = input.phone
     ? (db.prepare("SELECT * FROM clients WHERE user_id = ? AND phone = ? ORDER BY id ASC LIMIT 1")
         .get(input.salonUserId, input.phone) as Row | undefined)
@@ -2521,7 +2622,16 @@ function recordConsentSignupInner(input: {
   if (input.email && !byEmail) {
     // Alias minting: a+1@ / a+2@ / Gmail dots are one inbox, one code.
     const domain = input.email.split("@")[1] ?? "";
-    const candidates = db.prepare("SELECT * FROM clients WHERE user_id=? AND email LIKE ? ORDER BY id ASC LIMIT 1000").all(input.salonUserId, `%@${domain}`) as Row[];
+    // Alias families span domains (Proton/Yahoo): search the whole family
+    // or a pm.me signup would mint a second code for a proton.me client.
+    const family = ["proton.me", "protonmail.com", "pm.me"].includes(domain)
+      ? ["proton.me", "protonmail.com", "pm.me"]
+      : ["yahoo.com", "ymail.com"].includes(domain)
+        ? ["yahoo.com", "ymail.com"]
+        : [domain];
+    const candidates = family.flatMap((d) =>
+      db.prepare("SELECT * FROM clients WHERE user_id=? AND email LIKE ? ORDER BY id ASC LIMIT 1000").all(input.salonUserId, `%@${d}`) as Row[],
+    );
     byEmail = candidates.find((r)=>trialEmailHash(String(r.email))===trialEmailHash(input.email));
   }
   // Phone and email are unverified identifiers at this public endpoint.
@@ -2876,7 +2986,7 @@ export function referralBonus(userId: number): number {
        WHERE invited.referred_by = ? AND invited.is_guest = 0
          AND invited.canonical_email_hash != owner.canonical_email_hash
          AND NOT EXISTS (SELECT 1 FROM referral_history rh WHERE rh.email_hash=invited.canonical_email_hash)
-         AND (invited.plan IN ('starter','pro') OR (invited.created_at <= datetime('now','-30 days') AND EXISTS (SELECT 1 FROM usage u WHERE u.user_id=invited.id AND u.count>0)))
+         AND (invited.plan IN ('starter','pro') OR (invited.created_at <= datetime('now','-30 days') AND EXISTS (SELECT 1 FROM usage u WHERE u.user_id=invited.id AND u.count>0 AND u.month >= strftime('%Y-%m','now','-30 days'))))
          ${verified.replaceAll("email_verified_at", "invited.email_verified_at")}
          AND NOT EXISTS (
            SELECT 1 FROM users earlier
@@ -2892,7 +3002,7 @@ export function referralBonus(userId: number): number {
        WHERE me.id = ? AND me.is_guest = 0 AND referrer.is_guest = 0
          AND me.canonical_email_hash != referrer.canonical_email_hash
          AND NOT EXISTS (SELECT 1 FROM referral_history rh WHERE rh.email_hash=me.canonical_email_hash)
-         AND (me.plan IN ('starter','pro') OR (me.created_at <= datetime('now','-30 days') AND EXISTS (SELECT 1 FROM usage u WHERE u.user_id=me.id AND u.count>0)))
+         AND (me.plan IN ('starter','pro') OR (me.created_at <= datetime('now','-30 days') AND EXISTS (SELECT 1 FROM usage u WHERE u.user_id=me.id AND u.count>0 AND u.month >= strftime('%Y-%m','now','-30 days'))))
          ${requireVerified ? "AND me.email_verified_at != ''" : ""}
          AND NOT EXISTS (
            SELECT 1 FROM users earlier

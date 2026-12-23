@@ -13,6 +13,20 @@
 
 export type MetricSource = "system_observed" | "self_reported" | "estimate";
 
+/**
+ * Who may mint a public /r/<code> redirect: never demo guests, and —
+ * when email sending is configured so verification is actually possible
+ * — never unverified accounts. Minting is an open-redirect surface.
+ */
+export function attributionMintBlock(
+  user: { isGuest: boolean; email: string; emailVerified: boolean },
+  emailConfigured: boolean,
+): "demo" | "email_unverified" | null {
+  if (user.isGuest || /^demo(\+[a-f0-9]+)?@polisha\.app$/i.test(user.email)) return "demo";
+  if (emailConfigured && !user.emailVerified) return "email_unverified";
+  return null;
+}
+
 export const ATTRIBUTION_SOURCES = [
   "instagram",
   "facebook",

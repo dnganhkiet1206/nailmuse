@@ -1,6 +1,10 @@
 # CURRENT_STATUS — Trạng thái Polisha AI
 
-Cập nhật lần cuối: 21/12/2026 (main `ccd1adf`, PR #52).
+Cập nhật lần cuối: 23/12/2026 (main `2a7671d`, PR #151; vòng sâu 3 security/UX đang triển khai trên branch `feat/security-ux-round3`).
+
+## Vòng sâu 3 (23/12/2026, branch `feat/security-ux-round3`)
+
+Bảo mật/doanh thu: guest/unverified không mint link attribution (403); canonical Proton (bỏ chấm, 3 domain một identity) + Yahoo disposable (cắt -keyword); AI daily budget chỉ claim khi đã giữ slot (queue đầy không đốt ledger); past-due grace sweeper trong publish cron (quá 7 ngày hạ gói dù không có webhook mới); consume reset/đổi mật khẩu xóa toàn bộ token anh em; invoice.paid muộn không ghi đè chargeId (watermark); referral chỉ tính paid/trialing hoặc mule ≥30 ngày có usage trong 30 ngày gần nhất; trần outcome_events 200/user/ngày. Code/UX: timezone hôm nay thống nhất theo ngày local của tiệm (client gửi localDate, validate ±1 ngày); Settings không chặn render bởi publish runner (after() + throttle 60s); Rebook nạp đủ khách (listAllClients, hiện tổng); free tools dùng CopyButton chung; gộp bước caption-ảnh→đăng IG (không upload lại, upload chỉ khi Approve/Queue), Rebook một khối giờ/perk/margin + toggle kênh ở header + clients=0 add/import lên trên mở sẵn, một nguồn ticket/split, lưu Google review link tại chỗ, WeekQueue cạnh Copy all, Join chỉ lưu kênh tick, onboarding activation đi thẳng đích không tốn generation. Chưa deploy/chi tiền/khóa thật/gửi đăng thật; không lấy tiền khách tiệm trước.
 
 ## Tình trạng hiện tại
 

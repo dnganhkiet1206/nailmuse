@@ -26,8 +26,10 @@ export async function POST(
   // Explicit, unchecked-by-default, channel-split consent (TCPA/Klaviyo).
   const smsConsent = body.smsConsent === true;
   const emailConsent = body.emailConsent === true;
-  const phoneRaw = getStr(body, "phone", 40);
-  const emailRaw = getStr(body, "email", 200);
+  // Only the ticked channel's contact is kept; the other is dropped
+  // before validation, rate limits and storage.
+  const phoneRaw = smsConsent ? getStr(body, "phone", 40) : "";
+  const emailRaw = emailConsent ? getStr(body, "email", 200) : "";
   const phone = phoneRaw ? normalizeUsPhone(phoneRaw) : "";
   const email = emailRaw ? normalizeEmail(emailRaw) : "";
   if ((phoneRaw && !phone) || (emailRaw && (!email || isDisposableEmail(email)))) {
@@ -35,9 +37,6 @@ export async function POST(
   }
   if (!phone && !email) {
     return NextResponse.json({ error: "invalid_contact" }, { status: 400 });
-  }
-  if ((phone && !smsConsent) || (email && !emailConsent)) {
-    return NextResponse.json({ error: "consent_required" }, { status: 400 });
   }
   // Per-target ceilings stop email/SMS bombing one victim from many IPs.
   if (email) {

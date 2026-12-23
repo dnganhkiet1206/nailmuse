@@ -1,9 +1,11 @@
 "use client";
 
+import CopyButton from "@/components/CopyButton";
+
 import { useMemo, useState } from "react";
 import { freeToolSignupHref } from "@/lib/freeToolActivation";
 import Link from "next/link";
-import { CheckIcon, StarIcon } from "@/components/icons";
+import { StarIcon } from "@/components/icons";
 
 function replies(salon: string, stars: number, seed: number): string[] {
   const name = salon.trim() || "our salon";
@@ -32,17 +34,8 @@ export default function FreeReviewTool() {
   const [salon, setSalon] = useState("");
   const [stars, setStars] = useState(5);
   const [seed, setSeed] = useState(0);
-  const [copied, setCopied] = useState(-1);
   const results = useMemo(() => replies(salon, stars, seed), [salon, stars, seed]);
 
-  async function copy(text: string, i: number) {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(i);
-    } catch {
-      setCopied(-1);
-    }
-  }
 
   return (
     <div>
@@ -68,10 +61,7 @@ export default function FreeReviewTool() {
         {results.map((text, i) => (
           <div key={`${seed}-${stars}-${i}`} className="card p-5">
             <p className="text-sm leading-relaxed">{text}</p>
-            <button type="button" className="btn-primary min-h-12 mt-4 w-full sm:w-auto"
-              onClick={() => copy(text, i)}>
-              {copied === i ? (<><CheckIcon className="h-4 w-4" /> Copied</>) : "Copy reply"}
-            </button>
+            <CopyButton text={text} label="Copy reply" className="btn-primary min-h-12 mt-4 w-full sm:w-auto" />
           </div>
         ))}
       </div>

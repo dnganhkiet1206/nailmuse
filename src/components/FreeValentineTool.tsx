@@ -1,9 +1,10 @@
 "use client";
 
+import CopyButton from "@/components/CopyButton";
+
 import { useMemo, useState } from "react";
 import { freeToolSignupHref } from "@/lib/freeToolActivation";
 import Link from "next/link";
-import { CheckIcon } from "@/components/icons";
 import {
   VALENTINE_SEGMENTS,
   buildValentineTexts,
@@ -18,7 +19,6 @@ export default function FreeValentineTool() {
   const [bookingLink, setBookingLink] = useState("");
   const [segment, setSegment] = useState<ValentineSegment>("regular-first-pick");
   const [seed, setSeed] = useState(0);
-  const [copied, setCopied] = useState(-1);
   const results = useMemo(
     () =>
       buildValentineTexts({
@@ -33,14 +33,6 @@ export default function FreeValentineTool() {
     [salon, service, timeA, timeB, bookingLink, segment, seed],
   );
 
-  async function copy(text: string, i: number) {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(i);
-    } catch {
-      setCopied(-1);
-    }
-  }
 
   return (
     <div>
@@ -75,10 +67,7 @@ export default function FreeValentineTool() {
           <div key={`${seed}-${segment}-${i}`} className="card p-5">
             <p className="text-sm leading-relaxed">{text}</p>
             <p className="meta-line mt-3">{text.length} characters</p>
-            <button type="button" className="btn-primary min-h-12 mt-4 w-full sm:w-auto"
-              onClick={() => copy(text, i)}>
-              {copied === i ? (<><CheckIcon className="h-4 w-4" /> Copied</>) : "Copy text"}
-            </button>
+            <CopyButton text={text} label="Copy text" className="btn-primary min-h-12 mt-4 w-full sm:w-auto" />
           </div>
         ))}
       </div>

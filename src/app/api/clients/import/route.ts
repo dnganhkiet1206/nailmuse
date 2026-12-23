@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { applyImportedConsent, createClient, listAllClients, listClients, MAX_CLIENTS_PER_SALON, withImmediateTransaction } from "@/lib/db";
+import { applyImportedConsent, createClient, listAllClients, MAX_CLIENTS_PER_SALON, withImmediateTransaction } from "@/lib/db";
+import { plausibleLocalToday, todayIso } from "@/lib/dates";
 import { getStr, readJsonObject } from "@/lib/http";
 import { previewClientImport } from "@/lib/clientImport";
 import { isCycleDays } from "@/lib/serviceCycles";
@@ -34,7 +35,8 @@ export async function POST(req: Request) {
   const existing = listAllClients(user.id);
   const preview = previewClientImport(
     text,
-    new Date().toISOString().slice(0, 10),
+    // Salon-local today from the browser (validated ±1 day), not UTC.
+    plausibleLocalToday(getStr(body, "localDate", 10).trim()) ?? todayIso(),
     isCycleDays(cycleRaw) ? cycleRaw : 21,
     existing,
   );
@@ -93,6 +95,6 @@ export async function POST(req: Request) {
     consentUpdated,
     duplicates: preview.counts.duplicate,
     skipped: preview.counts.error,
-    clients: listClients(user.id),
+    clients: listAllClients(user.id),
   });
 }

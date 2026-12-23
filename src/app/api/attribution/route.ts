@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import {
   buildTrackedLink,
   campaignCode,
+  attributionMintBlock,
   isAttributionSource,
   presentCampaignLink,
 } from "@/lib/attribution";
@@ -18,6 +19,7 @@ import {
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import { siteUrl } from "@/lib/site";
+import { isEmailConfigured } from "@/lib/email";
 
 /**
  * Attribution trung thực: link theo dõi /r/<code> → booking link của tiệm
@@ -46,6 +48,16 @@ export async function GET() {
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  // Minting a public /r/<code> redirect is an open-redirect/phishing
+  // surface: demo guests never mint one, and (when email sending is
+  // configured, mirroring AI/join rules) neither do unverified accounts.
+  const mintBlock = attributionMintBlock(user, isEmailConfigured());
+  if (mintBlock) {
+    return NextResponse.json(
+      { error: mintBlock, message: mintBlock === "demo" ? "Create your account before creating tracking links." : "Verify your email before creating tracking links." },
+      { status: 403 },
+    );
+  }
   const limited = checkRateLimit(`attribution:${user.id}`, 60, 5 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
   const body = await readJsonObject(req);

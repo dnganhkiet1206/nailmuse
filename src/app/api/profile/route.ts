@@ -27,9 +27,16 @@ export async function PUT(req: Request) {
     );
   }
 
+  const existing = getProfile(user.id);
   const toneRaw = getStr(body, "tone", 30);
-  const bookingLink = normalizeBookingLink(getStr(body, "bookingLink", 300));
-  const reviewLink = normalizeBookingLink(getStr(body, "reviewLink", 300));
+  // Absent field = keep existing, so an inline save (e.g. pasting the
+  // Google review link in ReviewBooster) never wipes the rest.
+  const bookingLink = "bookingLink" in body
+    ? normalizeBookingLink(getStr(body, "bookingLink", 300))
+    : existing.bookingLink;
+  const reviewLink = "reviewLink" in body
+    ? normalizeBookingLink(getStr(body, "reviewLink", 300))
+    : existing.reviewLink;
   const validLink = (value: string) => {
     try {
       const url = new URL(value);
@@ -61,17 +68,18 @@ export async function PUT(req: Request) {
 
   // Brand memory: field vắng mặt = giữ nguyên (onboarding tối thiểu không
   // được xoá bảng giá/giờ chủ đã nhập); có mặt = chuẩn hoá rồi lưu.
-  const existing = getProfile(user.id);
+  const keep = (key: string, max: number, fallback: string) =>
+    key in body ? getStr(body, key, max) : fallback;
   updateProfile(user.id, {
-    salonName: getStr(body, "salonName", 120),
-    city: getStr(body, "city", 120),
-    services: getStr(body, "services", 3000),
-    specialties: getStr(body, "specialties", 1000),
-    tone: isTone(toneRaw) ? toneRaw : "friendly",
+    salonName: keep("salonName", 120, existing.salonName),
+    city: keep("city", 120, existing.city),
+    services: keep("services", 3000, existing.services),
+    specialties: keep("specialties", 1000, existing.specialties),
+    tone: "tone" in body ? (isTone(toneRaw) ? toneRaw : "friendly") : existing.tone,
     bookingLink,
     reviewLink,
-    audience: getStr(body, "audience", 1000),
-    offer: getStr(body, "offer", 300),
+    audience: keep("audience", 1000, existing.audience),
+    offer: keep("offer", 300, existing.offer),
     priceList:
       "priceList" in body
         ? normalizePriceList(getStr(body, "priceList", 3000))

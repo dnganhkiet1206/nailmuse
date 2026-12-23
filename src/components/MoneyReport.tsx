@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useTicketSplit } from "./useTicketSplit";
 import { useLocale } from "./LocaleProvider";
 import type { MoneyReport as Report, OutcomeKind } from "@/lib/db";
 
@@ -21,6 +22,17 @@ export default function MoneyReport({
   const [ticket, setTicket] = useState(
     month.avgTicketCents ? String(month.avgTicketCents / 100) : "",
   );
+  // Same ticket the margin surfaces use: saving here updates them, and a
+  // ticket typed there prefills here when the server has none yet.
+  const { ticket: sharedTicket, setTicket: setSharedTicket } =
+    useTicketSplit(month.avgTicketCents ? month.avgTicketCents / 100 : 0);
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (!prefilled.current && !month.avgTicketCents && sharedTicket > 0) {
+      prefilled.current = true;
+      setTicket(String(sharedTicket));
+    }
+  }, [sharedTicket, month.avgTicketCents]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const r = reports[period];
@@ -163,7 +175,7 @@ export default function MoneyReport({
             onBlur={() => {
               if (!ticket.trim()) return;
               const v = Number(ticket);
-              if (Number.isFinite(v) && v > 0) post({ avgTicketDollars: v });
+              if (Number.isFinite(v) && v > 0) { setSharedTicket(v); post({ avgTicketDollars: v }); }
             }}
             placeholder="45"
             className="w-20 rounded-full border border-line bg-transparent px-3 py-2 text-ink"

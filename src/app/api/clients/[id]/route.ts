@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { deleteClient, markClientBooked, markReviewAsked, updateClient } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
-import { isIsoDate, todayIso } from "@/lib/dates";
+import { isIsoDate, plausibleLocalToday, todayIso } from "@/lib/dates";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function PATCH(
@@ -25,7 +25,8 @@ export async function PATCH(
     return NextResponse.json({ error: "invalid_request", message: "Invalid request." }, { status: 400 });
   }
   if (body.action === "booked") {
-    const result = markClientBooked(user.id, clientId);
+    const localToday = plausibleLocalToday(getStr(body, "localDate", 10).trim()) ?? undefined;
+    const result = markClientBooked(user.id, clientId, new Date(), localToday);
     if (!result) {
       return NextResponse.json({ error: "not_found", message: "Client not found." }, { status: 404 });
     }

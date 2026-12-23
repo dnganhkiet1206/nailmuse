@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import CopyButton from "./CopyButton";
+import WeekQueueActions from "./WeekQueueActions";
 import FeedbackPrompt from "./FeedbackPrompt";
 import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
@@ -567,6 +568,7 @@ export default function CalendarStudio({
                 label={t.results.copyAll}
                 className="btn-secondary btn-sm"
               />
+              <WeekQueueActions />
             </div>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">

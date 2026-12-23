@@ -10,10 +10,10 @@ import {
   LOW_COST_PERKS,
   OWNER_FLOOR_OPTIONS,
   SPLIT_OPTIONS,
-  type SplitId,
 } from "@/lib/marginGuard";
 
 import type { JoinOfferPayload as OfferPayload } from "@/lib/joinOffer";
+import { useTicketSplit } from "./useTicketSplit";
 
 const money = (n: number) =>
   `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -29,9 +29,8 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
   const t = getJoinDictionary(locale).panel;
   const [offer, setOffer] = useState<OfferPayload | null>(initialOffer);
   const [error, setError] = useState("");
-  // Margin inputs are owner-local (no schema change): remembered on device.
-  const [ticket, setTicket] = useState(60);
-  const [splitId, setSplitId] = useState<SplitId>("60/40");
+  // Ticket/split come from the one shared source (MoneyReport/Rebook too).
+  const { ticket, setTicket, splitId, setSplitId } = useTicketSplit();
   const [floor, setFloor] = useState<number>(DEFAULT_OWNER_FLOOR_PERCENT);
   // A dangerous discount is staged here, never saved on first tap.
   const [pending, setPending] = useState<{ percent: number; enable: boolean } | null>(null);
@@ -41,20 +40,19 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
     // Device-local margin inputs load after mount (SSR has no localStorage).
     try {
       const saved = JSON.parse(localStorage.getItem("polisha-margin") || "{}") as {
-        ticket?: number; splitId?: SplitId; floor?: number;
+        floor?: number;
       };
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (saved.ticket && saved.ticket > 0) setTicket(saved.ticket);
-      if (saved.splitId && SPLIT_OPTIONS.some((s) => s.id === saved.splitId)) setSplitId(saved.splitId);
       if (saved.floor && (OWNER_FLOOR_OPTIONS as readonly number[]).includes(saved.floor)) setFloor(saved.floor);
     } catch { /* defaults stand */ }
   }, []);
 
   useEffect(() => {
     try {
-      localStorage.setItem("polisha-margin", JSON.stringify({ ticket, splitId, floor }));
+      const saved = JSON.parse(localStorage.getItem("polisha-margin") || "{}") as Record<string, unknown>;
+      localStorage.setItem("polisha-margin", JSON.stringify({ ...saved, floor }));
     } catch { /* private mode */ }
-  }, [ticket, splitId, floor]);
+  }, [floor]);
 
   useEffect(() => {
     if (initialOffer) return;
