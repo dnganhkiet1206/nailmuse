@@ -118,6 +118,22 @@ export default function MoneyReport({
         </p>
       </div>
 
+      {Object.values(r.rescueBooked).some((n) => n > 0) ? (
+        <p className="text-sm text-muted">
+          {vi ? "Từ danh sách cứu lịch: " : "From your rescue list: "}
+          {([
+            ["prebook", vi ? "chốt tại ghế" : "pre-booked at chair"],
+            ["due", vi ? "đến kỳ" : "due"],
+            ["overdue", vi ? "quá kỳ" : "overdue"],
+            ["lapsed", vi ? "vắng 60–90 ngày" : "gone 60–90 days"],
+          ] as const)
+            .filter(([bucket]) => r.rescueBooked[bucket] > 0)
+            .map(([bucket, label]) => `${r.rescueBooked[bucket]} ${label}`)
+            .join(" · ")}
+          {vi ? " — đã tính trong khách quay lại ở trên." : " — already counted in clients returned above."}
+        </p>
+      ) : null}
+
       <div className="flex flex-wrap gap-2">
         {logButtons.map((b) => (
           <button

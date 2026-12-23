@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { deleteClient, updateClient } from "@/lib/db";
+import { deleteClient, markClientBooked, updateClient } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { isIsoDate, todayIso } from "@/lib/dates";
 
@@ -21,12 +21,15 @@ export async function PATCH(
   if (!body) {
     return NextResponse.json({ error: "invalid_request", message: "Invalid request." }, { status: 400 });
   }
+  if (body.action === "booked") {
+    const result = markClientBooked(user.id, clientId);
+    if (!result) {
+      return NextResponse.json({ error: "not_found", message: "Client not found." }, { status: 404 });
+    }
+    return NextResponse.json({ client: result.client, bucket: result.bucket, recorded: result.recorded });
+  }
   const fields: Parameters<typeof updateClient>[2] = {};
   if (body.action === "contacted") fields.lastContactedAt = new Date().toISOString();
-  if (body.action === "booked") {
-    fields.lastVisit = new Date().toISOString().slice(0, 10);
-    fields.lastContactedAt = "";
-  }
   const lastVisit = getStr(body, "lastVisit", 10).trim();
   if (lastVisit && isIsoDate(lastVisit) && lastVisit <= todayIso()) fields.lastVisit = lastVisit;
   const client = updateClient(user.id, clientId, fields);

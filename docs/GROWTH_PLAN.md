@@ -163,3 +163,15 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   from+salon qua signup (điền sẵn tên tiệm) → welcome → thẳng danh sách
   rescue/campaign, hết nhập lại từ đầu. Không cọc/gói trả trước/gift
   card, không bịa số/khan hiếm, không gửi tự động.
+
+- Vòng kết quả đặt lịch theo nhóm cứu lịch (22/12/2026): nghiên cứu
+  web cùng ngày (Ruta/KIM-PBA: tháng 1 doanh số thấp hơn tháng 12
+  ~11,9% ở salon chia thợ, tiền mất là lượt khách không xảy ra; thắng
+  bằng nhắn cá nhân đúng chu kỳ + giờ thật, đếm chỉ lượt đặt thật).
+  Trước đây nút "Đã đặt lịch" chỉ dời ngày khách, MoneyReport không
+  biết kết quả đến từ nhóm nào nên chủ tiệm không thấy Polisha ra
+  tiền ở đâu. Nay một chạm đó ghi luôn kết quả theo nhóm lúc bấm
+  (chốt tại ghế/đến kỳ/quá kỳ/vắng 60–90, transaction, bấm đúp cùng
+  ngày không ghi thêm) và MoneyReport hiện breakdown — đã nằm trong
+  "khách quay lại", không cộng đôi doanh thu ước tính. Đây là bằng
+  chứng tiền để giữ chân/trả $19: chủ thấy nhóm nào kéo khách về.

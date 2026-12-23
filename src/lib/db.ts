@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { monthlyLimit, referralBonusFor } from "./plans.ts";
 import { isSessionIdle, shouldTouchSession } from "./session.ts";
 import { trialEmailHash } from "./trial.ts";
+import { RESCUE_BUCKETS, rescueBucketFor, type RescueBucket } from "./januaryRescue.ts";
 import type {
   ContentFeedback,
   ContentItem,
@@ -194,6 +195,7 @@ function openDb(): DatabaseSync {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       kind TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_outcomes_user ON outcome_events(user_id, created_at);
@@ -258,6 +260,10 @@ function openDb(): DatabaseSync {
       ON attribution_events(link_id, kind);
   `);
 
+  const outcomeColumns = db.prepare("PRAGMA table_info(outcome_events)").all() as Row[];
+  if (!outcomeColumns.some((col) => col.name === "source")) {
+    db.exec("ALTER TABLE outcome_events ADD COLUMN source TEXT NOT NULL DEFAULT '';");
+  }
   const jobColumns = db.prepare("PRAGMA table_info(publish_jobs)").all() as Row[];
   if (!jobColumns.some((col) => col.name === "attempts")) {
     db.exec("ALTER TABLE publish_jobs ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;");
@@ -1740,10 +1746,10 @@ export function adminStats(): AdminStats {
 
 export type OutcomeKind = "chair_filled" | "client_returned" | "review_received";
 
-export function recordOutcome(userId: number, kind: OutcomeKind): void {
+export function recordOutcome(userId: number, kind: OutcomeKind, source = ""): void {
   getDb()
-    .prepare("INSERT INTO outcome_events (user_id, kind, created_at) VALUES (?, ?, ?)")
-    .run(userId, kind, new Date().toISOString());
+    .prepare("INSERT INTO outcome_events (user_id, kind, source, created_at) VALUES (?, ?, ?, ?)")
+    .run(userId, kind, source.slice(0, 40), new Date().toISOString());
 }
 
 /** Undo the owner's most recent logged outcome (mistap protection). */
@@ -1779,6 +1785,8 @@ export interface MoneyReport {
   reviewsReceived: number;
   avgTicketCents: number;
   estimatedGrossCents: number;
+  /** Lượt "Đã đặt lịch" từ danh sách cứu lịch, theo nhóm lúc bấm (đã nằm trong clientsReturned, không cộng đôi). */
+  rescueBooked: Record<RescueBucket, number>;
 }
 
 export function moneyReport(userId: number, days: number): MoneyReport {
@@ -1799,6 +1807,15 @@ export function moneyReport(userId: number, days: number): MoneyReport {
   const clientsReturned = outcome("client_returned");
   const reviewsReceived = outcome("review_received");
   const avgTicketCents = getAvgTicketCents(userId);
+  const rescueBooked = Object.fromEntries(
+    RESCUE_BUCKETS.map((bucket) => [
+      bucket,
+      one(
+        "SELECT COUNT(*) n FROM outcome_events WHERE user_id = ? AND kind = 'client_returned' AND source = ? AND created_at >= ?",
+        userId, `rescue:${bucket}`, since,
+      ),
+    ]),
+  ) as Record<RescueBucket, number>;
   return {
     days,
     postsPublished,
@@ -1807,6 +1824,7 @@ export function moneyReport(userId: number, days: number): MoneyReport {
     reviewsReceived,
     avgTicketCents,
     estimatedGrossCents: (chairsFilled + clientsReturned) * avgTicketCents,
+    rescueBooked,
   };
 }
 
@@ -2043,6 +2061,37 @@ export function updateClient(
       userId,
     );
   return getClient(userId, id);
+}
+
+/**
+ * Một chạm "Đã đặt lịch": dời ngày khách về hôm nay VÀ ghi kết quả tiền
+ * theo nhóm cứu lịch tại thời điểm bấm (trước khi dời ngày), trong cùng
+ * transaction. Bấm lại khi ngày đã là hôm nay không ghi thêm (chống đúp).
+ * Số này là chủ tự ghi — nằm trong clientsReturned, không cộng đôi.
+ */
+export function markClientBooked(
+  userId: number,
+  id: number,
+  now: Date = new Date(),
+): { client: Client; bucket: RescueBucket | null; recorded: boolean } | null {
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const current = getClient(userId, id);
+    if (!current) { db.exec("ROLLBACK"); return null; }
+    const today = now.toISOString().slice(0, 10);
+    const bucket = rescueBucketFor(current, now);
+    const recorded = current.lastVisit !== today;
+    if (recorded) {
+      recordOutcome(userId, "client_returned", bucket ? `rescue:${bucket}` : "rebook");
+    }
+    const client = updateClient(userId, id, { lastVisit: today, lastContactedAt: "" });
+    db.exec("COMMIT");
+    return client ? { client, bucket, recorded } : null;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
 }
 
 export function deleteClient(userId: number, id: number): boolean {
