@@ -4,6 +4,7 @@ import { createClient, listClients } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import { isIsoDate, todayIso } from "@/lib/dates";
+import { normalizeEmail, normalizeUsPhone } from "@/lib/consent";
 import { cycleForService, isCycleDays } from "@/lib/serviceCycles";
 
 export async function GET() {
@@ -34,13 +35,30 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+  const rawPhone = getStr(body, "phone", 30).trim();
+  const phone = rawPhone ? normalizeUsPhone(rawPhone) : "";
+  if (rawPhone && !phone) {
+    return NextResponse.json(
+      { error: "invalid_phone", message: "Enter a valid US phone number." },
+      { status: 400 },
+    );
+  }
+  const rawEmail = getStr(body, "email", 200).trim();
+  const email = rawEmail ? normalizeEmail(rawEmail) : "";
+  if (rawEmail && !email) {
+    return NextResponse.json(
+      { error: "invalid_email", message: "Enter a valid email address." },
+      { status: 400 },
+    );
+  }
   const cycleRaw = Number(body.cycleDays);
   const service = getStr(body, "service", 80).trim();
   // Chủ chọn tay thắng; không chọn/không hợp lệ thì suy theo dịch vụ.
   const cycleDays = isCycleDays(cycleRaw) ? cycleRaw : cycleForService(service, 21);
   const client = createClient(user.id, {
     name,
-    phone: getStr(body, "phone", 30).trim(),
+    phone,
+    email,
     service,
     lastVisit,
     cycleDays,

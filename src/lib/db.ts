@@ -1921,14 +1921,14 @@ export function listAllClients(
 
 export function createClient(
   userId: number,
-  fields: { name: string; phone: string; service: string; lastVisit: string; cycleDays: number },
+  fields: { name: string; phone: string; email?: string; service: string; lastVisit: string; cycleDays: number },
 ): Client {
   const info = getDb()
     .prepare(
-      `INSERT INTO clients (user_id, name, phone, service, last_visit, cycle_days, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO clients (user_id, name, phone, email, service, last_visit, cycle_days, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(userId, fields.name, fields.phone, fields.service, fields.lastVisit, fields.cycleDays, new Date().toISOString());
+    .run(userId, fields.name, fields.phone, fields.email ?? "", fields.service, fields.lastVisit, fields.cycleDays, new Date().toISOString());
   const row = getDb().prepare("SELECT * FROM clients WHERE id = ?").get(Number(info.lastInsertRowid)) as Row;
   return mapClient(row);
 }

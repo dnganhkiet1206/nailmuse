@@ -63,7 +63,7 @@ const vi: ShellDictionary = {
     campaigns: "Gửi",
     reviews: "Review",
     rebook: "Nhắc lại",
-    library: "Thư viện",
+    library: "Kho bài",
     settings: "Cài đặt",
   },
   navPrimary: "Điều hướng chính",

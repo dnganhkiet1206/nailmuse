@@ -47,7 +47,7 @@ function collect(): HTMLElement[] {
     if (el.querySelector("[role='dialog'], .anim-backdrop, .anim-toast")) {
       return false;
     }
-    return el.offsetHeight > 0;
+    return el.offsetHeight > 0 && el.offsetHeight <= window.innerHeight * 1.5;
   });
   // Outermost auto block wins; descendants ride along with it.
   const outermost = auto.filter(
@@ -61,9 +61,23 @@ export default function RevealObserver() {
   const pathname = usePathname();
 
   useEffect(() => {
+    const updateSticky = () => {
+      document
+        .querySelectorAll(".sticky-cta")
+        .forEach((el) =>
+          el.classList.toggle("sticky-cta-visible", window.scrollY > 620),
+        );
+    };
+    updateSticky();
+    window.addEventListener("scroll", updateSticky, { passive: true });
+    window.addEventListener("resize", updateSticky);
+    const stopSticky = () => {
+      window.removeEventListener("scroll", updateSticky);
+      window.removeEventListener("resize", updateSticky);
+    };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       collect().forEach((el) => el.classList.add("inview"));
-      return;
+      return stopSticky;
     }
     document.documentElement.classList.add("js-reveal");
     const io = new IntersectionObserver(
@@ -77,10 +91,13 @@ export default function RevealObserver() {
           const index = Math.max(0, siblings.indexOf(el));
           el.style.transitionDelay = `${Math.min(index, 5) * 90}ms`;
           el.classList.add("inview");
+          window.setTimeout(() => {
+            el.style.transitionDelay = "";
+          }, 1250);
           io.unobserve(el);
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0, rootMargin: "0px 0px -4% 0px" },
     );
     const scan = () => collect().forEach((el) => io.observe(el));
     scan();
@@ -99,6 +116,7 @@ export default function RevealObserver() {
     });
     mo.observe(document.body, { childList: true, subtree: true });
     return () => {
+      stopSticky();
       io.disconnect();
       mo.disconnect();
     };

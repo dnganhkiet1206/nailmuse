@@ -8,6 +8,7 @@ import { contentToText } from "@/lib/format";
 import { getPublishingDictionary } from "@/lib/messages/publishing";
 import type { ConnectedAccount } from "@/lib/publishing";
 import type { ContentItem } from "@/lib/types";
+import { useFocusTrap } from "./useFocusTrap";
 
 export default function PublishDialog({
   item,
@@ -28,6 +29,13 @@ export default function PublishDialog({
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const [createdJobId, setCreatedJobId] = useState<number | null>(null);
+  const [minWhen] = useState(() => {
+    const d = new Date(Date.now() + 60_000);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  });
+  const dialogRef = useFocusTrap<HTMLDivElement>(true);
 
   const preview = contentToText(item);
 
@@ -56,12 +64,48 @@ export default function PublishDialog({
 
   const selected = accounts?.find((a) => a.id === accountId);
 
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose]);
+
   async function submit(approveNow = false) {
     if (accountId) localStorage.setItem("polisha-publish-account", String(accountId));
     if (!accountId || busy) return;
+    if (schedule && (!when || Date.parse(when) <= Date.now())) {
+      setError(
+        locale === "vi"
+          ? "Chọn giờ đăng trong tương lai."
+          : "Choose a future publish time.",
+      );
+      return;
+    }
     setBusy(true);
     setError("");
     try {
+      if (createdJobId) {
+        if (!approveNow) {
+          setDone(true);
+          return;
+        }
+        const retry = await fetch(`/api/publish/jobs/${createdJobId}/approve`, {
+          method: "POST",
+        });
+        if (!retry.ok) {
+          setError(t.dialog.failed);
+          return;
+        }
+        setDone(true);
+        return;
+      }
       const res = await fetch("/api/publish/jobs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -81,12 +125,17 @@ export default function PublishDialog({
       // One action: the owner is looking at the preview and choosing the
       // channel/time, so "approve & post" approves in the same tap instead
       // of sending them to Settings to approve again.
+      if (data?.job?.id) setCreatedJobId(Number(data.job.id));
       if (approveNow && data?.job?.id) {
         const approveRes = await fetch(`/api/publish/jobs/${data.job.id}/approve`, {
           method: "POST",
         });
         if (!approveRes.ok) {
-          setError(t.dialog.failed);
+          setError(
+            locale === "vi"
+              ? "Bài đã vào hàng chờ nhưng duyệt chưa thành công. Bấm lại để duyệt đúng bài đó, không tạo bài trùng."
+              : "The post is queued but approval failed. Tap again to approve that same post without creating a duplicate.",
+          );
           return;
         }
       }
@@ -107,6 +156,8 @@ export default function PublishDialog({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="card anim-dialog max-h-[90dvh] w-full max-w-lg overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
@@ -184,6 +235,7 @@ export default function PublishDialog({
                   type="datetime-local"
                   className="input mt-2"
                   value={when}
+                  min={minWhen}
                   onChange={(e) => setWhen(e.target.value)}
                   aria-label={t.dialog.schedule}
                 />

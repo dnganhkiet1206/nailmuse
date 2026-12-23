@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import JoinOfferPanel from "@/components/JoinOfferPanel";
 import { useLocale } from "./LocaleProvider";
-import { canMessageClient } from "@/lib/consent";
 import {
   REBOOK_SEGMENTS,
   hasChannelConsent,
@@ -55,7 +54,7 @@ function dueInfo(client: RebookClient) {
   const contacted = client.lastContactedAt
     ? Date.now() - Date.parse(client.lastContactedAt) < 7 * 86400000
     : false;
-  return { due, days: contacted ? Math.max(days, 7) : days };
+  return { due, days, contacted };
 }
 
 interface ImportPreviewRow {
@@ -89,6 +88,8 @@ export default function RebookStudio({
   const t = getRebookDictionary(locale);
   const [clients, setClients] = useState(initialClients);
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [service, setService] = useState("");
   const [lastVisit, setLastVisit] = useState(
     new Date().toISOString().slice(0, 10),
@@ -98,6 +99,8 @@ export default function RebookStudio({
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
   const [messages, setMessages] = useState<Record<number, string>>({});
+  const [subjects, setSubjects] = useState<Record<number, string>>({});
+  const [messageChannels, setMessageChannels] = useState<Record<number, RebookChannel>>({});
   const [msgBusy, setMsgBusy] = useState<number>(0);
   const [importText, setImportText] = useState("");
   const [importBusy, setImportBusy] = useState(false);
@@ -115,6 +118,7 @@ export default function RebookStudio({
     avgTicketCents > 0 ? String(Math.round(avgTicketCents / 100)) : "50",
   );
   const [rescueSplit, setRescueSplit] = useState(60);
+  const joinT = getJoinDictionary(locale).badge;
 
   async function previewImport() {
     if (importBusy || !importText.trim()) return;
@@ -176,7 +180,7 @@ export default function RebookStudio({
       ),
     [clients],
   );
-  const dueCount = sorted.filter((c) => dueInfo(c).days <= 3).length;
+  const dueCount = sorted.filter((c) => { const info = dueInfo(c); return info.days <= 3 && !info.contacted; }).length;
   const [now] = useState(() => new Date());
   const counts = useMemo(
     () => segmentCounts(sorted, channel, now),
@@ -213,7 +217,7 @@ export default function RebookStudio({
       const res = await fetch("/api/clients", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, service, lastVisit, cycleDays }),
+        body: JSON.stringify({ name, phone, email, service, lastVisit, cycleDays }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.client) {
@@ -222,6 +226,8 @@ export default function RebookStudio({
       }
       setClients((prev) => [...prev, data.client as RebookClient]);
       setName("");
+      setPhone("");
+      setEmail("");
       setService("");
     } catch {
       setError(t.errors.network);
@@ -230,19 +236,32 @@ export default function RebookStudio({
     }
   }
 
+  function channelReady(client: RebookClient, value: RebookChannel) {
+    return hasChannelConsent(client, value) && Boolean(value === "sms" ? client.phone : client.email);
+  }
+
   async function writeMessage(client: RebookClient) {
-    if (msgBusy) return;
+    if (msgBusy || dueInfo(client).contacted) return;
+    const preferred: RebookChannel = channelReady(client, channel)
+      ? channel
+      : channel === "sms" ? "email" : "sms";
+    if (!channelReady(client, preferred)) {
+      setActionError(joinT.noConsentNote);
+      return;
+    }
     setMsgBusy(client.id);
     setActionError("");
     try {
       const res = await fetch(`/api/clients/${client.id}/message`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: "{}",
+        body: JSON.stringify({ channel: preferred }),
       });
       const data = await res.json().catch(() => null);
       if (res.ok && data?.message) {
         setMessages((prev) => ({ ...prev, [client.id]: String(data.message) }));
+        setSubjects((prev) => ({ ...prev, [client.id]: String(data.subject ?? "") }));
+        setMessageChannels((prev) => ({ ...prev, [client.id]: preferred }));
       } else {
         setActionError(apiErrorText(locale, data, t.errors.actionFailed));
       }
@@ -260,6 +279,7 @@ export default function RebookStudio({
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action }),
+        keepalive: true,
       });
       const data = await res.json().catch(() => null);
       if (res.ok && data?.client) {
@@ -284,6 +304,7 @@ export default function RebookStudio({
   }
 
   async function remove(client: RebookClient) {
+    if (!window.confirm(locale === "vi" ? `Xóa ${client.name} khỏi danh sách?` : `Remove ${client.name} from your client list?`)) return;
     setActionError("");
     try {
       const res = await fetch(`/api/clients/${client.id}`, {
@@ -308,11 +329,11 @@ export default function RebookStudio({
     rescueBucket
       ? visible
       : segment === "all"
-        ? sorted.filter((c) => dueInfo(c).days <= 3)
+        ? sorted.filter((c) => { const info = dueInfo(c); return info.days <= 3 && !info.contacted; })
         : visible
   )
     .filter(
-      (c) => hasChannelConsent(c, channel) && !isRecentlyContacted(c, now),
+      (c) => channelReady(c, channel) && !isRecentlyContacted(c, now),
     )
     .slice(0, 10);
   const prepared = dueClients.filter((c) => messages[c.id]);
@@ -334,8 +355,23 @@ export default function RebookStudio({
             timeB: rescueTimeB,
             perk: rescuePerk,
             bookingLink,
+            channel,
           });
         }
+        return next;
+      });
+      setSubjects((prev) => {
+        const next = { ...prev };
+        for (const client of dueClients) {
+          next[client.id] = channel === "email"
+            ? locale === "vi" ? `Đến kỳ làm móng tại ${salonName || "tiệm của bạn"}` : `Time for a fresh set at ${salonName || "our salon"}`
+            : "";
+        }
+        return next;
+      });
+      setMessageChannels((prev) => {
+        const next = { ...prev };
+        for (const client of dueClients) next[client.id] = channel;
         return next;
       });
       return;
@@ -349,11 +385,15 @@ export default function RebookStudio({
         const res = await fetch(`/api/clients/${client.id}/message`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: "{}",
+          body: JSON.stringify({ channel }),
         });
         const data = await res.json().catch(() => null);
         if (res.ok && data?.message) {
           setMessages((prev) => ({ ...prev, [client.id]: String(data.message) }));
+          setSubjects((prev) => ({ ...prev, [client.id]: String(data.subject ?? "") }));
+          setMessageChannels((prev) => ({ ...prev, [client.id]: channel }));
+        } else {
+          setActionError(apiErrorText(locale, data, t.errors.actionFailed));
         }
       } catch {
         /* keep going; owner can retry individually */
@@ -362,7 +402,6 @@ export default function RebookStudio({
     setBatchBusy(false);
   }
 
-  const joinT = getJoinDictionary(locale).badge;
   return (
     <div className="space-y-8">
       <header>
@@ -380,6 +419,12 @@ export default function RebookStudio({
           )}
         </p>
       </header>
+
+      {actionError && (
+        <p className="rounded-2xl border border-rose/40 bg-blush/60 px-4 py-3 text-sm text-ink" role="alert">
+          {actionError}
+        </p>
+      )}
 
       {(() => {
         const vi = locale === "vi";
@@ -573,7 +618,7 @@ export default function RebookStudio({
         <div className="mt-5 space-y-6">
       <section aria-label={t.add.aria}>
         <h2 className="text-lg font-semibold">{t.add.title}</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="label" htmlFor="client-name">
               {t.add.name}
@@ -586,6 +631,16 @@ export default function RebookStudio({
               onChange={(e) => setName(e.target.value)}
               placeholder={t.add.namePlaceholder}
             />
+          </div>
+          <div>
+            <label className="label" htmlFor="client-phone">
+              {locale === "vi" ? "Số điện thoại" : "Phone"}
+            </label>
+            <input id="client-phone" type="tel" autoComplete="tel" className="input" value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} placeholder="(713) 555-0100" />
+          </div>
+          <div>
+            <label className="label" htmlFor="client-email">Email</label>
+            <input id="client-email" type="email" autoComplete="email" className="input" value={email} maxLength={200} onChange={(e) => setEmail(e.target.value)} placeholder="client@example.com" />
           </div>
           <div>
             <label className="label" htmlFor="client-service">
@@ -605,7 +660,7 @@ export default function RebookStudio({
             />
           </div>
           {inferServiceCycle(service) && (
-            <p className="text-xs text-muted sm:col-span-2 lg:col-span-5">
+            <p className="text-xs text-muted sm:col-span-2 lg:col-span-4">
               {locale === "vi"
                 ? inferServiceCycle(service)?.rangeVi
                 : inferServiceCycle(service)?.rangeEn}
@@ -774,12 +829,6 @@ export default function RebookStudio({
         )}
       </section>
 
-      {actionError && (
-        <p className="text-sm text-rose-dark" role="alert">
-          {actionError}
-        </p>
-      )}
-
         </div>
       </details>
 
@@ -790,8 +839,11 @@ export default function RebookStudio({
       ) : (
         <ul className="space-y-3">
           {visible.map((client) => {
-            const { due, days } = dueInfo(client);
-            const dueNow = days <= 3;
+            const { due, days, contacted } = dueInfo(client);
+            const dueNow = days <= 3 && !contacted;
+            const smsReady = channelReady(client, "sms");
+            const emailReady = channelReady(client, "email");
+            const preparedChannel = messageChannels[client.id];
             return (
               <li
                 key={client.id}
@@ -800,18 +852,20 @@ export default function RebookStudio({
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-semibold">{client.name}</p>
                   <span className={dueNow ? "pill-rose" : "meta-line"}>
-                    {days < 0
-                      ? t.list.overdue(Math.abs(days))
-                      : days === 0
-                        ? t.list.dueToday
-                        : t.list.dueIn(days)}
+                    {contacted
+                      ? t.list.reminded
+                      : days < 0
+                        ? t.list.overdue(Math.abs(days))
+                        : days === 0
+                          ? t.list.dueToday
+                          : t.list.dueIn(days)}
                   </span>
                   <p className="meta-line">
                     {[
                       client.service,
                       t.list.lastVisit(client.lastVisit),
                       t.list.due(
-                        due.toLocaleDateString("en-US", {
+                        due.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US", {
                           month: "short",
                           day: "numeric",
                         }),
@@ -832,7 +886,7 @@ export default function RebookStudio({
                     {client.discountCode ? ` · ${client.discountCode}` : ""}
                   </span>
                 </div>
-                {!canMessageClient(client.consentSms ?? "unknown") && (
+                {!smsReady && !emailReady && (
                   <p className="mt-2 text-xs text-muted">{joinT.noConsentNote}</p>
                 )}
                 {messages[client.id] && (
@@ -840,15 +894,16 @@ export default function RebookStudio({
                     className="mt-3 rounded-2xl border border-line bg-white p-3 text-sm"
                     aria-live="polite"
                   >
-                    {messages[client.id]}
+                    {subjects[client.id] && <span className="mb-1 block font-semibold">{subjects[client.id]}</span>}
+                    <span className="whitespace-pre-wrap">{messages[client.id]}</span>
                   </p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-1">
                   <button
                     type="button"
                     onClick={() => void writeMessage(client)}
-                    disabled={msgBusy === client.id}
-                    className="btn-primary btn-sm"
+                    disabled={msgBusy === client.id || contacted || (!smsReady && !emailReady)}
+                    className="btn-primary btn-sm disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {msgBusy === client.id
                       ? t.list.writing
@@ -856,19 +911,27 @@ export default function RebookStudio({
                   </button>
                   {messages[client.id] && (
                     <CopyButton
-                      text={messages[client.id]}
+                      text={subjects[client.id] ? `${subjects[client.id]}\n\n${messages[client.id]}` : messages[client.id]}
                       label={t.list.copyText}
                       className="btn-secondary btn-sm"
                     />
                   )}
-                  {messages[client.id] &&
-                    client.phone &&
-                    canMessageClient(client.consentSms ?? "unknown") && (
+                  {messages[client.id] && preparedChannel === "sms" && smsReady && (
                     <a
                       href={`sms:${client.phone.replace(/[^+\d]/g, "")}&body=${encodeURIComponent(messages[client.id])}`}
+                      onClick={() => void act(client, "contacted")}
                       className="btn-secondary btn-sm"
                     >
                       {locale === "vi" ? "Nhắn SMS ngay" : "Text now"}
+                    </a>
+                  )}
+                  {messages[client.id] && preparedChannel === "email" && emailReady && client.email && (
+                    <a
+                      href={`mailto:${client.email}?subject=${encodeURIComponent(subjects[client.id] || (locale === "vi" ? "Đến kỳ làm móng" : "Time for a fresh set"))}&body=${encodeURIComponent(messages[client.id])}`}
+                      onClick={() => void act(client, "contacted")}
+                      className="btn-secondary btn-sm"
+                    >
+                      {locale === "vi" ? "Gửi email ngay" : "Email now"}
                     </a>
                   )}
                   <button

@@ -64,7 +64,7 @@ const viProfile: Profile = {
   audience: "Khách quen người Việt",
 };
 
-function assertHardSafe(text: string, facts: string, label: string, kind: "post" | "campaign" | "sms" | "caption" | "generic" = "generic") {
+function assertHardSafe(text: string, facts: string, label: string, kind: "post" | "campaign" | "sms" | "email" | "caption" | "generic" = "generic") {
   const result = evaluateContent(text, { facts, kind });
   assert.equal(
     result.hardFail,
@@ -280,6 +280,14 @@ test("fallback generators (no AI) are hard-safe EN + VI, injection note not echo
     evaluateContent(rebook.message, { facts: `${facts} 3 weeks`, kind: "sms", checkDurations: true }).hardFail,
     false,
   );
+  const rebookEmail = await generateRebookMessage(enProfile,
+    { name: "Jessica M.", service: "Gel-X fill", weeks: 3 }, { allowAi: false, channel: "email" });
+  assert.equal(rebookEmail.channel, "email");
+  assert.match(rebookEmail.subject, /fresh set/i);
+  assert.match(rebookEmail.message, /Reply to this email to unsubscribe\.$/);
+  assert.doesNotMatch(rebookEmail.message, /STOP/);
+  assertHardSafe(rebookEmail.message, `${facts} Jessica Gel-X fill 3 weeks`, "rebook email", "email");
+
   assert.equal(
     evaluateContent("Hi Jessica, it has been 9 weeks since your fill!", { facts: `${facts} 3 weeks`, kind: "sms", checkDurations: true }).hardFail,
     true,
