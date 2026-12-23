@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { freeToolSignupHref } from "@/lib/freeToolActivation";
 import { CheckIcon } from "@/components/icons";
 import {
   SLOW_DAY_MOMENTS,
@@ -99,7 +100,7 @@ export default function FreeSlowDayTool() {
       <p className="mt-4 text-sm text-muted">
         Want Polisha to spot your quiet hours and write the whole week —
         posts, rebook reminders, win-back texts and review replies?{" "}
-        <Link href="/signup" className="font-semibold text-rose-dark hover:underline">
+        <Link href={freeToolSignupHref("slow-day", salon)} className="font-semibold text-rose-dark hover:underline">
           Start free with Polisha AI
         </Link>.
       </p>

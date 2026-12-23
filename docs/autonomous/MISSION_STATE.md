@@ -1,12 +1,12 @@
 # Mission State
-- Phase: attribution-brand-weekly-ops (honest attribution + brand memory + smart weekly plan + ops readiness)
-- Current task: autonomous/attribution-brand-weekly-ops — implemented + verified, PR + CI + merge
-- Last completed: uncertain-reconcile-ux merged at 857333b (PR #129); competitor-intelligence 9942e34 (PR #128) before it
-- Last verified commit: 857333b main merged into attribution-brand-weekly-ops branch
-- Working branch: autonomous/attribution-brand-weekly-ops
-- Tests: 219 tests (incl. PR #129 reconcile tests after main merge) (14 new attribution/brand/weekly/ops), smoke 46/46, pentest 19/19 (prod build ports 3202/3203, tmp DB), contrast 0 violations / 0 light surfaces
+- Phase: january-rescue-activation (free tools -> in-app activation, service-cycle rebook, perk-over-discount)
+- Current task: feat/january-rescue-activation — implemented + verified, PR + CI + merge
+- Last completed: referral free tool merged at dd247fa (PR #135); margin guardrail 55ccead (PR #134) before it
+- Last verified commit: dd247fa main + january-rescue-activation branch (verify green locally)
+- Working branch: feat/january-rescue-activation
+- Tests: 244 tests (7 new january-rescue: service cycles EN/VI, per-row import cycles, rescue buckets, consent+frequency cap, rescue text STOP/no-prepay, perk margin warning, free-tool activation), smoke 50/50, pentest 17/17 (prod build port 3206, tmp DB), contrast 0 violations / 0 light surfaces (desktop+mobile)
 - Known failures: none
 - Unfinished: see NEXT_ACTIONS.md (SMS provider/10DLC + Meta/Google app review external; Turnstile widget + alert webhook + backup cron at deploy)
 - Blockers: no deploy/spend/live keys (owner boundary); Meta/Google app review, SMS provider + 10DLC external
-- App reachable: localhost:3001 is owner's Mac; local prod checks on 3200-3204, visual script boots 3300
+- App reachable: localhost:3001 is owner's Mac; local prod checks on 3200-3206, visual script boots 3300
 - Lock: single coordinator execution; no concurrent repo writers

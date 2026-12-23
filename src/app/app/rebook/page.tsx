@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import RebookStudio from "@/components/RebookStudio";
 import { getCurrentUser } from "@/lib/auth";
-import { listClients } from "@/lib/db";
+import { getAvgTicketCents, getProfile, listClients } from "@/lib/db";
+import { isRescueBucket } from "@/lib/januaryRescue";
 import { getRequestLocale } from "@/lib/locale.server";
 import { getMetaDictionary } from "@/lib/messages/meta";
 
@@ -10,8 +11,22 @@ export async function generateMetadata() {
   return { title: getMetaDictionary(locale).rebook };
 }
 
-export default async function RebookPage() {
+export default async function RebookPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ rescue?: string }>;
+}) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  return <RebookStudio initialClients={listClients(user.id)} />;
+  const { rescue } = await searchParams;
+  const profile = getProfile(user.id);
+  return (
+    <RebookStudio
+      initialClients={listClients(user.id)}
+      salonName={profile.salonName}
+      bookingLink={profile.bookingLink}
+      avgTicketCents={getAvgTicketCents(user.id)}
+      initialRescue={rescue && isRescueBucket(rescue) ? rescue : null}
+    />
+  );
 }

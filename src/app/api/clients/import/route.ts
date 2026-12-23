@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { createClient, listAllClients, listClients, withImmediateTransaction } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { previewClientImport } from "@/lib/clientImport";
+import { isCycleDays } from "@/lib/serviceCycles";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 // Two-step import: mode "preview" (default) parses and classifies every row
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
   const preview = previewClientImport(
     text,
     new Date().toISOString().slice(0, 10),
-    [14, 21, 28].includes(cycleRaw) ? cycleRaw : 21,
+    isCycleDays(cycleRaw) ? cycleRaw : 21,
     existing,
   );
 

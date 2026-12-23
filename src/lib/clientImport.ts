@@ -1,4 +1,5 @@
 import { isIsoDate } from "./dates.ts";
+import { cycleForService, isCycleDays } from "./serviceCycles.ts";
 
 export interface ImportedClient {
   name: string;
@@ -131,7 +132,7 @@ export function previewClientImport(
   const clients: ImportedClient[] = [];
   const counts = { valid: 0, duplicate: 0, error: 0, header: 0 };
   const seen = new Set(existing.flatMap(dedupeKeys));
-  const cycleDays = [14, 21, 28].includes(defaultCycleDays) ? defaultCycleDays : 21;
+  const cycleDays = isCycleDays(defaultCycleDays) ? defaultCycleDays : 21;
 
   for (const record of parseDelimitedRecordsWithMeta(text)) {
     const fields = record.fields.map((f) => f.trim()).filter(Boolean);
@@ -183,12 +184,15 @@ export function previewClientImport(
     const dateUsable = date !== null && isIsoDate(date) && date <= fallbackDate;
     if (!dateUsable) warnings.push(date || sawDateLike ? "date_invalid" : "date_missing");
     if (!phone) warnings.push("no_phone");
+    const service = (cleaned[1] ?? "").slice(0, 80);
     const client: ImportedClient = {
       name,
       phone,
-      service: (cleaned[1] ?? "").slice(0, 80),
+      service,
       lastVisit: dateUsable ? (date as string) : fallbackDate,
-      cycleDays,
+      // Chu kỳ theo dịch vụ từng dòng (gel 18d, dip 25d...); dịch vụ lạ
+      // mới dùng mặc định chủ chọn — nhắc đúng lúc mới ra tiền.
+      cycleDays: cycleForService(service, cycleDays),
     };
     const keys = dedupeKeys(client);
     if (keys.some((k) => seen.has(k))) {

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { freeToolSignupHref } from "@/lib/freeToolActivation";
 import { CheckIcon } from "@/components/icons";
 import {
   WINBACK_SEGMENTS,
@@ -96,7 +97,7 @@ export default function FreeWinBackTool() {
       <p className="mt-4 text-sm text-muted">
         Want Polisha to keep your whole client list on cycle — rebook
         reminders, win-back texts and review replies written for you?{" "}
-        <Link href="/signup" className="font-semibold text-rose-dark hover:underline">
+        <Link href={freeToolSignupHref("win-back", salon)} className="font-semibold text-rose-dark hover:underline">
           Start free with Polisha AI
         </Link>.
       </p>

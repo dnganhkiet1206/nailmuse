@@ -4,6 +4,7 @@ import { createClient, listClients } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import { isIsoDate, todayIso } from "@/lib/dates";
+import { cycleForService, isCycleDays } from "@/lib/serviceCycles";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -34,11 +35,13 @@ export async function POST(req: Request) {
     );
   }
   const cycleRaw = Number(body.cycleDays);
-  const cycleDays = [14, 21, 28].includes(cycleRaw) ? cycleRaw : 21;
+  const service = getStr(body, "service", 80).trim();
+  // Chủ chọn tay thắng; không chọn/không hợp lệ thì suy theo dịch vụ.
+  const cycleDays = isCycleDays(cycleRaw) ? cycleRaw : cycleForService(service, 21);
   const client = createClient(user.id, {
     name,
     phone: getStr(body, "phone", 30).trim(),
-    service: getStr(body, "service", 80).trim(),
+    service,
     lastVisit,
     cycleDays,
   });

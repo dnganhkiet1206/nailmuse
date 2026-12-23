@@ -5,17 +5,32 @@ import { countContentByKind, getProfile } from "@/lib/db";
 import { getRequestLocale } from "@/lib/locale.server";
 import { getGrowthDictionary } from "@/lib/messages/growth";
 import { needsOnboarding } from "@/lib/onboarding";
+import { activationNextHref, isActivationSource } from "@/lib/freeToolActivation";
 
 export async function generateMetadata() {
   const locale = await getRequestLocale();
   return { title: getGrowthDictionary(locale).welcome.title };
 }
 
-export default async function WelcomePage() {
+export default async function WelcomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string }>;
+}) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const profile = getProfile(user.id);
   // Established salons never see onboarding again.
-  if (!needsOnboarding(profile, countContentByKind(user.id))) redirect("/app");
-  return <WelcomeForm profile={profile} />;
+  const { from } = await searchParams;
+  const nextHref = activationNextHref(from);
+  if (!needsOnboarding(profile, countContentByKind(user.id))) {
+    redirect(nextHref ?? "/app");
+  }
+  return (
+    <WelcomeForm
+      profile={profile}
+      nextHref={nextHref ?? undefined}
+      activationSource={isActivationSource(from) ? from : undefined}
+    />
+  );
 }

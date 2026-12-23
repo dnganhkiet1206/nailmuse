@@ -1,0 +1,52 @@
+/**
+ * Free tool -> activation: giữ ngữ cảnh qua signup thay vì thả chủ tiệm
+ * vào form trống. Free tool nào cũng hỏi tên tiệm; CTA mang theo
+ * `from` (whitelist) + salon để signup điền sẵn và welcome dẫn thẳng
+ * tới hành động tiền đầu tiên (January Rescue / rebook), giảm thao tác
+ * và tăng activation. Không mang dữ liệu khách, không tracking người.
+ */
+
+export const ACTIVATION_SOURCES = [
+  "january",
+  "slow-day",
+  "birthday",
+  "referral",
+  "win-back",
+  "appointment",
+] as const;
+export type ActivationSource = (typeof ACTIVATION_SOURCES)[number];
+
+export function isActivationSource(value: string | undefined | null): value is ActivationSource {
+  return !!value && (ACTIVATION_SOURCES as readonly string[]).includes(value);
+}
+
+/** Đích hành động tiền đầu tiên sau welcome, theo free tool đã dùng. */
+export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
+  january: "/app/rebook?rescue=due",
+  "slow-day": "/app/rebook?rescue=due",
+  birthday: "/app/campaigns?type=birthday",
+  referral: "/app/campaigns?type=referral",
+  "win-back": "/app/rebook?rescue=lapsed",
+  appointment: "/app/campaigns?type=appointment_confirmation",
+};
+
+export function activationNextHref(source: string | undefined | null): string | null {
+  return isActivationSource(source) ? ACTIVATION_NEXT[source] : null;
+}
+
+function cleanParam(value: string, max: number): string {
+  return (value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+/** CTA signup từ free tool: from + salon (nếu chủ đã gõ). */
+export function freeToolSignupHref(source: ActivationSource, salon = ""): string {
+  const params = new URLSearchParams({ from: source });
+  const name = cleanParam(salon, 60);
+  if (name) params.set("salon", name);
+  return `/signup?${params.toString()}`;
+}
+
+/** Sanitize salon từ query trước khi điền sẵn form (chống XSS/độ dài). */
+export function sanitizeSalonParam(value: string | undefined | null): string {
+  return cleanParam(value ?? "", 60).replace(/[<>"']/g, "");
+}

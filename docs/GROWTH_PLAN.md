@@ -144,3 +144,22 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   hôm sau, rủ bạn đi cùng hai ghế, cảm ơn khi bạn đã đặt; quà do chủ
   tiệm tự ghi, không bịa số tiền, không gói trả trước/gift card), phô
   diễn campaign referral trả phí trong app, dẫn về waitlist/trial.
+
+- January Rescue activation (22/12/2026): nghiên cứu bổ sung — doanh số
+  salon tháng 1 thấp hơn tháng 12 ~11,9% (KIM/PBA qua Ruta), tiền mất là
+  lượt khách không xảy ra; EMS/KL nhấn chu kỳ gel 2–3 tuần, dip 3–4,
+  acrylic fill 2–3, phân nhóm khách mới lễ/quá chu kỳ/60–90 ngày, perk
+  giờ vắng + tính biên. Đã nối free tools thành activation trong app:
+  (1) chu kỳ theo dịch vụ tự suy khi thêm/import (gel/acrylic 18d, dip
+  25d, Gel-X/builder 21d, pedicure 35d, EN/VI có/không dấu, chủ sửa tay
+  được); (2) panel January Rescue ở /app/rebook + thẻ dashboard: 4 nhóm
+  chốt-tại-ghế/đến-kỳ/quá-kỳ/vắng-60–90, đếm khách hành động được
+  (consent kênh + chưa nhắc 7 ngày), tiền "nếu đặt lịch" chỉ khi chủ đã
+  nhập giá vé TB; (3) 1 chạm soạn tin cá nhân hoá tên+dịch vụ+2 giờ thật
+  + perk nhỏ + STOP (không tốn lượt AI, chủ tự gửi/đánh dấu đã nhắc/đã
+  đặt), perk là giảm %/$ thì cảnh báo biên thật theo marginGuard (chủ
+  chịu toàn bộ, thợ ăn giá gốc, chia 5/5–6/4–62/38); (4) free tools
+  January/slow-day/birthday/referral/win-back/appointment mang
+  from+salon qua signup (điền sẵn tên tiệm) → welcome → thẳng danh sách
+  rescue/campaign, hết nhập lại từ đầu. Không cọc/gói trả trước/gift
+  card, không bịa số/khan hiếm, không gửi tự động.
