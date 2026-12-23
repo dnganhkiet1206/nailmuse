@@ -16,6 +16,7 @@ const TOOLS = [
   { href: "/free-referral-text-generator", label: "Free referral texts" },
   { href: "/free-first-visit-follow-up-text-generator", label: "Free first-visit follow-ups" },
   { href: "/free-price-inquiry-text-generator", label: "Free price inquiry texts" },
+  { href: "/free-google-review-request-text-generator", label: "Free Google review request texts" },
 ];
 
 /** Cross-links between free tools so one visit can become three. */
