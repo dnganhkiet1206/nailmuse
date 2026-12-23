@@ -91,10 +91,6 @@ export function parseDelimitedRecordsWithMeta(text: string): DelimitedRecord[] {
   return records;
 }
 
-export function parseDelimitedRecords(text: string): string[][] {
-  return parseDelimitedRecordsWithMeta(text).map((r) => r.fields);
-}
-
 export type ImportRowStatus = "valid" | "duplicate" | "error";
 export type ImportRowReason = "missing_name" | "unclosed_quote" | "too_many";
 export type ImportRowWarning =

@@ -1,4 +1,4 @@
-import type { ContentItem, GeneratedCampaign, GeneratedPost } from "./types";
+import type { ContentItem } from "./types";
 
 export function formatPostText(post: {
   day?: string;
@@ -25,20 +25,6 @@ export function formatPostText(post: {
   return lines.join("\n");
 }
 
-export function formatGeneratedPost(post: GeneratedPost): string {
-  return formatPostText({
-    day: post.day,
-    platform: post.platform,
-    format: post.format,
-    hook: post.hook,
-    caption: post.caption,
-    hashtags: post.hashtags,
-    cta: post.cta,
-    visualIdea: post.visualIdea,
-    bestTime: post.bestTime,
-  });
-}
-
 export function formatCampaignText(campaign: {
   channel?: string;
   headline: string;
@@ -59,16 +45,6 @@ export function formatCampaignText(campaign: {
     for (const tip of campaign.tips) lines.push(`- ${tip}`);
   }
   return lines.join("\n");
-}
-
-export function formatGeneratedCampaign(campaign: GeneratedCampaign): string {
-  return formatCampaignText({
-    channel: campaign.channel,
-    headline: campaign.headline,
-    body: campaign.body,
-    cta: campaign.cta,
-    tips: campaign.tips,
-  });
 }
 
 /** What the owner pastes to clients: no internal channel/tips/CTA labels. */

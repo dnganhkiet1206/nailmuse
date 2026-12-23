@@ -43,8 +43,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Technical basics:</strong> a session cookie so you stay
             logged in, a language cookie that remembers English or Vietnamese,
-            plus standard server logs (such as IP address and request time)
-            kept for security and troubleshooting.
+            a short-lived security cookie set only while you connect a
+            Facebook, Instagram or Google account for publishing, plus
+            standard server logs (such as IP address and request time) kept
+            for security and troubleshooting.
           </li>
         </ul>
         <p>
@@ -167,9 +169,11 @@ export default function PrivacyPage() {
       <section>
         <h2>8. Cookies</h2>
         <p>
-          We use two functional cookies: a session cookie to keep you logged
-          in, and a language cookie (polisha_locale) that remembers whether you chose
-          English or Vietnamese. We do not use advertising cookies or
+          We use functional cookies only: a session cookie to keep you logged
+          in, a language cookie (polisha_locale) that remembers whether you chose
+          English or Vietnamese, and a short-lived security cookie
+          (nm_oauth_state) set only while you connect a Facebook, Instagram
+          or Google account for publishing and cleared when that flow ends. We do not use advertising cookies or
           third-party tracking pixels on this site. If a salon shares a
           Polisha campaign tracking link, we count total clicks on that link
           for the salon — aggregate counts only, with no IP address, device
