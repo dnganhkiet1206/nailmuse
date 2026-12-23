@@ -177,7 +177,13 @@ export default function CampaignStudio({
   const t = getCampaignDictionary(locale);
   const [campaignType, setCampaignType] =
     useState<CampaignTypeValue>(initialType ?? "slow_day");
-  const [channel, setChannel] = useState<CampaignChannel>("SMS");
+  const [channel, setChannel] = useState<CampaignChannel>(() =>
+    initialType === "price_increase"
+      ? "Email"
+      : initialType && ["holiday", "new_service", "referral", "tech_spotlight", "add_on_upsell", "group_party"].includes(initialType)
+        ? "Instagram DM"
+        : "SMS",
+  );
   const [offer, setOffer] = useState(defaultOffer);
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
@@ -324,7 +330,7 @@ export default function CampaignStudio({
           <p className="text-sm text-ink">
             {t.salonPrompt.body}
           </p>
-          <Link href="/app/settings" className="btn-secondary btn-sm shrink-0">
+          <Link href="/app/settings#profile" className="btn-secondary btn-sm shrink-0">
             {t.salonPrompt.cta}
           </Link>
         </div>
@@ -431,7 +437,7 @@ export default function CampaignStudio({
           >
             {error}
             {limitReached && (
-              <Link href="/app/settings" className="ml-2 font-semibold underline">
+              <Link href="/app/settings#plan" className="ml-2 font-semibold underline">
                 {t.errors.seePlans}
               </Link>
             )}
@@ -440,7 +446,7 @@ export default function CampaignStudio({
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           {remaining === 0 ? (
-            <Link href="/app/settings" className="btn-primary px-6 py-3 text-base">
+            <Link href="/app/settings#plan" className="btn-primary px-6 py-3 text-base">
               <SparklesIcon className="h-4 w-4" />
               {t.actions.upgrade}
             </Link>

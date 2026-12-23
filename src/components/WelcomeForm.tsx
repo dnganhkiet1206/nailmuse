@@ -228,7 +228,7 @@ export default function WelcomeForm({
             <ArrowRightIcon className="h-4 w-4" />
           </button>
           <Link
-            href="/app"
+            href={nextHref ?? "/app"}
             className="btn-secondary min-h-14 justify-center px-6"
           >
             {t.skip}

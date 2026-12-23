@@ -15,14 +15,14 @@ export async function generateMetadata() {
 export default async function WelcomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string }>;
+  searchParams: Promise<{ from?: string; plan?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const profile = getProfile(user.id);
   // Established salons never see onboarding again.
-  const { from } = await searchParams;
-  const nextHref = activationNextHref(from);
+  const { from, plan } = await searchParams;
+  const nextHref = activationNextHref(from) ?? (plan === "starter" || plan === "pro" ? "/app/settings#plan" : null);
   if (!needsOnboarding(profile, countContentByKind(user.id))) {
     redirect(nextHref ?? "/app");
   }

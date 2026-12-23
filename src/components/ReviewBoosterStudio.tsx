@@ -63,7 +63,7 @@ export default function ReviewBoosterStudio({
       {!hasReviewLink && (
         <p className="mt-2 text-sm text-rose-dark">
           {t.missingLinkLead}{" "}
-          <Link href="/app/settings" className="font-semibold underline">
+          <Link href="/app/settings#profile" className="font-semibold underline">
             {t.missingLinkLabel}
           </Link>{" "}
           {t.missingLinkRest}

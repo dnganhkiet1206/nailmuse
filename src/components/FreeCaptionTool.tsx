@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { freeToolSignupHref } from "@/lib/freeToolActivation";
 import Link from "next/link";
 import { CheckIcon } from "@/components/icons";
 
@@ -93,7 +94,7 @@ export default function FreeCaptionTool() {
       <p className="mt-8 text-sm text-muted">
         Want a whole week of posts, client reminders and review requests written for
         your salon automatically?{" "}
-        <Link href="/signup" className="font-semibold text-rose-dark hover:underline">
+        <Link href={freeToolSignupHref("caption", salon)} className="font-semibold text-rose-dark hover:underline">
           Start free with Polisha AI
         </Link>{" "}
         — 14-day trial on paid plans, cancel anytime.

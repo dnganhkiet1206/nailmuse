@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { freeToolSignupHref } from "@/lib/freeToolActivation";
 import Link from "next/link";
 import { CheckIcon } from "@/components/icons";
 import {
@@ -89,7 +90,7 @@ export default function FreeMissedCallTool() {
       <p className="mt-4 text-sm text-muted">
         Want Polisha to write the whole week for you — posts, rebook
         reminders, win-back texts and review replies?{" "}
-        <Link href="/signup" className="font-semibold text-rose-dark hover:underline">
+        <Link href={freeToolSignupHref("missed-call", salon)} className="font-semibold text-rose-dark hover:underline">
           Start free with Polisha AI
         </Link>.
       </p>

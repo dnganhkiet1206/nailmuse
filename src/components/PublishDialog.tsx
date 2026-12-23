@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLocale } from "./LocaleProvider";
 import { apiErrorText } from "@/lib/messages/common";
-import { captionWithTags } from "@/lib/format";
+import { contentToText } from "@/lib/format";
 import { getPublishingDictionary } from "@/lib/messages/publishing";
 import type { ConnectedAccount } from "@/lib/publishing";
 import type { ContentItem } from "@/lib/types";
@@ -29,10 +29,7 @@ export default function PublishDialog({
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
 
-  const preview =
-    item.kind === "post"
-      ? [item.hook, captionWithTags(item.body, item.hashtags)].filter(Boolean).join("\n\n")
-      : item.body;
+  const preview = contentToText(item);
 
   useEffect(() => {
     let cancelled = false;

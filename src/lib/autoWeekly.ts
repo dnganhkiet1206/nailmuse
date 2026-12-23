@@ -22,7 +22,6 @@ import {
   type AutomationRule,
 } from "./db.ts";
 import { aiRequiresVerification, sendEmail } from "./email.ts";
-import { captionWithTags } from "./format.ts";
 import type { Platform } from "./options.ts";
 import { monthKey } from "./plans.ts";
 import { sendAlert } from "./ops.ts";
@@ -215,7 +214,7 @@ const CAPTION_LIMIT: Record<ConnectedAccount["channel"], number> = {
  */
 export function queuePostsForAccounts(
   userId: number,
-  posts: Pick<ContentItem, "id" | "hook" | "body" | "hashtags">[],
+  posts: Pick<ContentItem, "id" | "hook" | "body" | "hashtags" | "cta">[],
   accounts: ConnectedAccount[],
   rule: AutomationRule,
   now: Date,
@@ -249,7 +248,7 @@ export function queuePostsForAccounts(
   let captionSkipped = 0;
   for (const { postIndex, account, mediaId } of assignments) {
     const post = posts[postIndex];
-    const body = [post.hook, captionWithTags(post.body, post.hashtags), joinLine]
+    const body = [post.hook, post.body, post.cta, post.hashtags.join(" "), joinLine]
       .filter(Boolean)
       .join("\n\n");
     // Never queue a caption the channel will reject or silently truncate.

@@ -9,7 +9,7 @@ import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 const EditContentDialog = lazy(() => import("./EditContentDialog"));
 import { ArrowRightIcon, LoaderIcon, SparklesIcon } from "./icons";
 import { useLocale } from "./LocaleProvider";
-import { captionWithTags, contentToText } from "@/lib/format";
+import { contentToText } from "@/lib/format";
 import { apiErrorText, noticeText, goalText, toneText } from "@/lib/messages/common";
 import {
   getCalendarDictionary,
@@ -120,7 +120,7 @@ function PostCard({
 
       <div className="mt-auto flex flex-wrap items-center gap-1 pt-4">
         <CopyButton
-          text={captionWithTags(post.body, post.hashtags)}
+          text={contentToText(post)}
           label={t.card.copyCaption}
           className="btn-secondary btn-sm"
         />
@@ -317,7 +317,7 @@ export default function CalendarStudio({
           <p className="text-sm text-ink">
             {t.salonPrompt.body}
           </p>
-          <Link href="/app/settings" className="btn-secondary btn-sm shrink-0">
+          <Link href="/app/settings#profile" className="btn-secondary btn-sm shrink-0">
             {t.salonPrompt.cta}
             <ArrowRightIcon className="h-3.5 w-3.5" />
           </Link>
@@ -336,7 +336,7 @@ export default function CalendarStudio({
           </p>
         </div>
         {remaining === 0 ? (
-          <Link href="/app/settings" className="btn-primary shrink-0 px-6 py-3 text-base">
+          <Link href="/app/settings#plan" className="btn-primary shrink-0 px-6 py-3 text-base">
             <SparklesIcon className="h-4 w-4" />
             {t.actions.upgrade}
           </Link>
@@ -466,7 +466,7 @@ export default function CalendarStudio({
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             {remaining === 0 ? (
-              <Link href="/app/settings" className="btn-primary px-6 py-3 text-base">
+              <Link href="/app/settings#plan" className="btn-primary px-6 py-3 text-base">
                 <SparklesIcon className="h-4 w-4" />
                 {t.actions.upgrade}
               </Link>
@@ -497,7 +497,7 @@ export default function CalendarStudio({
             {error}
             {limitReached && (
               <Link
-                href="/app/settings"
+                href="/app/settings#plan"
                 className="ml-2 font-semibold underline"
               >
                 {t.errors.seePlans}

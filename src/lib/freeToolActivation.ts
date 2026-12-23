@@ -13,6 +13,13 @@ export const ACTIVATION_SOURCES = [
   "referral",
   "win-back",
   "appointment",
+  "cancellation",
+  "caption",
+  "gbp",
+  "missed-call",
+  "review",
+  "valentine",
+  "empty-chair",
 ] as const;
 export type ActivationSource = (typeof ACTIVATION_SOURCES)[number];
 
@@ -28,6 +35,13 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   referral: "/app/campaigns?type=referral",
   "win-back": "/app/rebook?rescue=lapsed",
   appointment: "/app/campaigns?type=appointment_confirmation",
+  cancellation: "/app/campaigns?type=cancellation_fill",
+  caption: "/app/create",
+  gbp: "/app/create",
+  "missed-call": "/app/rebook",
+  review: "/app/reviews",
+  valentine: "/app/campaigns?type=valentine_prebook",
+  "empty-chair": "/app/rebook?rescue=due",
 };
 
 export function activationNextHref(source: string | undefined | null): string | null {
@@ -49,4 +63,13 @@ export function freeToolSignupHref(source: ActivationSource, salon = ""): string
 /** Sanitize salon từ query trước khi điền sẵn form (chống XSS/độ dài). */
 export function sanitizeSalonParam(value: string | undefined | null): string {
   return cleanParam(value ?? "", 60).replace(/[<>"']/g, "");
+}
+
+/** Sau signup luôn qua welcome (onboarding) rồi mới tới đích activation/gói. */
+export function postSignupHref(source: string | undefined | null, plan: string | undefined | null): string {
+  const params = new URLSearchParams();
+  if (isActivationSource(source)) params.set("from", source);
+  if (plan === "starter" || plan === "pro") params.set("plan", plan);
+  const q = params.toString();
+  return q ? `/app/welcome?${q}` : "/app/welcome";
 }

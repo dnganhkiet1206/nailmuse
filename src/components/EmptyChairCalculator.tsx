@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { freeToolSignupHref } from "@/lib/freeToolActivation";
 import Link from "next/link";
 
 export default function EmptyChairCalculator() {
@@ -58,7 +59,7 @@ export default function EmptyChairCalculator() {
       <p className="mt-6 text-sm text-muted">
         Fill those hours with weekday posts, rebook reminders and Google review
         requests — written for you in one tap.{" "}
-        <Link href="/signup" className="font-semibold text-rose-dark hover:underline">
+        <Link href={freeToolSignupHref("empty-chair")} className="font-semibold text-rose-dark hover:underline">
           Start free
         </Link>{" "}
         or try the{" "}
