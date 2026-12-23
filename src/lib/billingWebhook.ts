@@ -188,12 +188,15 @@ export async function handleStripeWebhook(req: Request): Promise<WebhookResult> 
       const customerId = str(object.customer);
       const amount = Number(object.amount || 0);
       const refunded = Number(object.amount_refunded || 0);
-      if (!customerId || amount <= 0 || refunded < amount) return "ignored";
+      if (!customerId || amount <= 0 || refunded < amount * 0.9) return "ignored";
       const userId = findUserIdByStripeCustomer(customerId);
       if (!userId) return "identity";
       const billing = getBillingInfo(userId);
       if (!billing) return "identity";
-      applyIfNewer(userId, "free", customerId, "");
+      // Old charge refund must not kill a newer subscription; keep sub id
+      // so checkout cannot create a second live subscription.
+      if (billing.stripeChargeId && str(object.id) && billing.stripeChargeId !== str(object.id)) return "stale_charge";
+      applyIfNewer(userId, "free", customerId, billing.stripeSubscriptionId);
       return "applied";
     }
 
@@ -202,7 +205,7 @@ export async function handleStripeWebhook(req: Request): Promise<WebhookResult> 
       if (!userId) return "identity";
       const billing = getBillingInfo(userId);
       if (!billing) return "identity";
-      applyIfNewer(userId, "free", billing.stripeCustomerId, "");
+      applyIfNewer(userId, "free", billing.stripeCustomerId, billing.stripeSubscriptionId);
       return "applied";
     }
 
@@ -261,7 +264,7 @@ export async function handleStripeWebhook(req: Request): Promise<WebhookResult> 
           if (eventCreated) setBillingEventAt(userId, eventCreated);
           return "past_due_grace";
         }
-        applyIfNewer(userId, "free", customerId, "");
+        applyIfNewer(userId, "free", customerId, subscriptionId);
         return "applied";
       }
       if (status === "active" || status === "trialing") {
@@ -276,7 +279,7 @@ export async function handleStripeWebhook(req: Request): Promise<WebhookResult> 
         Number(object.trial_end) > 0 ||
         Number(str(obj(object.metadata).trial_days)) > 0;
       if (!active) {
-        applyIfNewer(userId, "free", customerId, "", hasTrial);
+        applyIfNewer(userId, "free", customerId, type === "customer.subscription.deleted" ? "" : subscriptionId, hasTrial);
         return "applied";
       }
       // Only a configured Polisha price grants a paid plan. An unknown

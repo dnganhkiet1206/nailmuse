@@ -27,7 +27,7 @@ test("both salons earn bonus generations, guests never do", () => {
   const invited = db.createUser(
     "invited@salon.example",
     "hash",
-    "free",
+    "starter",
     false,
     referrer.id,
   );
@@ -43,7 +43,7 @@ test("both salons earn bonus generations, guests never do", () => {
 
 test("unverified referrals stop counting once email sending is on", () => {
   const referrer = db.createUser("host@salon.example", "hash", "free");
-  db.createUser("pending@salon.example", "hash", "free", false, referrer.id);
+  db.createUser("pending@salon.example", "hash", "starter", false, referrer.id);
   process.env.RESEND_API_KEY = "test-key";
   process.env.EMAIL_FROM = "Polisha <hello@polisha.example>";
   try {
@@ -67,14 +67,14 @@ test("plus-tag and Gmail-dot aliases cannot farm referral generations", () => {
   const invited = db.createUser(
     "friend@gmail.com",
     "hash",
-    "free",
+    "starter",
     false,
     owner.id,
   );
   const invitedAlias = db.createUser(
     "f.r.i.e.n.d+again@gmail.com",
     "hash",
-    "free",
+    "starter",
     false,
     owner.id,
   );

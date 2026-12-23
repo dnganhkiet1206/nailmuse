@@ -2,11 +2,13 @@
 
 import { useRef, useState } from "react";
 import CopyButton from "@/components/CopyButton";
+import ReadyPostActions from "@/components/ReadyPostActions";
+import type { ContentItem } from "@/lib/types";
 import { useLocale } from "./LocaleProvider";
 import { apiErrorText, noticeText } from "@/lib/messages/common";
 import { getPhotoDictionary } from "@/lib/messages/photo";
 
-interface PhotoPost {
+interface PhotoPost extends Partial<ContentItem> {
   hook: string;
   body: string;
   hashtags: string[];
@@ -192,7 +194,7 @@ export default function PhotoCaptionStudio() {
             <p className="meta-line mt-3">{noticeText(locale, notice)}</p>
           )}
           <div className="mt-3">
-            <CopyButton text={copyText} label={t.copy} />
+            {post.id ? <ReadyPostActions item={post as ContentItem} caption={copyText} copyLabel={t.copy} publishState="none" /> : <CopyButton text={copyText} label={t.copy} />}
           </div>
         </div>
       )}

@@ -104,7 +104,8 @@ export async function PUT(req: Request) {
   ) {
     return NextResponse.json({ error: "consent_required", domain: "owner_scheduled", message: "Please confirm you agree to let Polisha queue scheduled posts to your connected channels first." }, { status: 400 });
   }
-  if (autoApprove && !current.autoApprove && !autonomousConsent) {
+  const widening = autoApprove && current.autoApprove && defaultAccountIds.some((id)=>!current.defaultAccountIds.includes(id));
+  if (((autoApprove && !current.autoApprove) || widening) && !autonomousConsent) {
     return NextResponse.json({ error: "consent_required", domain: "owner_autonomous", message: "Auto-posting without asking needs its own explicit agreement." }, { status: 400 });
   }
   if (
@@ -134,7 +135,7 @@ export async function PUT(req: Request) {
       source: "automation_settings",
     });
   }
-  if (autoApprove && !current.autoApprove && autonomousConsent) {
+  if (autoApprove && (!current.autoApprove || widening) && autonomousConsent) {
     recordConsentEvent({
       userId: user.id, domain: "owner_autonomous", action: "granted",
       source: "automation_settings",

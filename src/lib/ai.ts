@@ -20,6 +20,7 @@ import type {
   ReviewReplyInput,
 } from "./types";
 import { log } from "./logger.ts";
+import { claimAiDailyCall } from "./db.ts";
 import { evaluateContent, factsFromProfile } from "./contentGuard.ts";
 import { BRAND_MEMORY_RULE, brandMemoryForPrompt } from "./brandMemory.ts";
 
@@ -133,20 +134,11 @@ const AI_MAX_CONCURRENT = 6;
 // Fail over to templates when the wait queue is full; an unbounded queue
 // lets a signup flood pin memory and hold generation locks indefinitely.
 const AI_QUEUE_MAX = 24;
-let aiDay = "";
-let aiCallsToday = 0;
 
 async function acquireAiSlot(): Promise<boolean> {
-  const today = new Date().toISOString().slice(0, 10);
-  if (today !== aiDay) {
-    aiDay = today;
-    aiCallsToday = 0;
-  }
-  const dailyLimit = Math.max(
-    0,
-    Number(process.env.AI_DAILY_CALL_LIMIT || 2000),
-  );
-  if (aiCallsToday >= dailyLimit) {
+  const dailyLimit = Math.max(0, Number(process.env.AI_DAILY_CALL_LIMIT || 2000));
+  // Persistent ledger: restart/deploy/multi-process on same DB cannot reset cap.
+  if (!claimAiDailyCall(dailyLimit)) {
     console.warn("[ai] daily call limit reached; using templates");
     return false;
   }
@@ -154,7 +146,6 @@ async function acquireAiSlot(): Promise<boolean> {
     console.warn("[ai] provider queue full; using templates");
     return false;
   }
-  aiCallsToday += 1;
   if (aiActive >= AI_MAX_CONCURRENT) {
     await new Promise<void>((resolve) => aiQueue.push(resolve));
   }

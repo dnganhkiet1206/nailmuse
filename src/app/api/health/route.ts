@@ -5,6 +5,7 @@ import { isAiConfigured } from "@/lib/ai";
 import { isEmailConfigured } from "@/lib/email";
 import { isBillingConfigured } from "@/lib/stripe";
 import { opsReadiness } from "@/lib/ops";
+import { checkRateLimit, clientIp } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,8 @@ function dbHealthy(): boolean {
 
 export function GET(req: Request) {
   const dbOk = dbHealthy();
-  const detailed = adminTokenMatches(req.headers.get("x-health-token"));
+  const token = req.headers.get("x-health-token");
+  const detailed = Boolean(token) && checkRateLimit(`health-detail:${clientIp(req)}`,30,15*60*1000).ok && adminTokenMatches(token);
   return NextResponse.json(
     {
       ok: dbOk,
