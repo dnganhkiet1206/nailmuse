@@ -2,9 +2,12 @@
 // trên mọi trang, tính contrast ratio so nền thật (composite ancestor backgrounds).
 // Usage: node contrast-audit.mjs [out.json] [--shots dir]
 import { spawn } from 'node:child_process';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
-const CHROME = process.env.HOME + '/workspace/.chrome/opt/google/chrome/chrome';
+const CHROME = [process.env.CHROME_PATH, process.env.HOME + '/workspace/.chrome/opt/google/chrome/chrome', '/opt/meta-chromium/chrome'].filter(Boolean).find((p) => existsSync(p));
+if (!CHROME) { console.error('contrast: không tìm thấy Chrome (đặt CHROME_PATH)'); process.exit(2); }
 const BASE = process.env.BASE || 'http://127.0.0.1:3000';
 const OUT = process.argv[2] || '/tmp/contrast-audit.json';
 const shotsIdx = process.argv.indexOf('--shots');
@@ -27,16 +30,39 @@ const PUBLIC = [
 ];
 const APP = ['/app', '/app/create', '/app/campaigns', '/app/reviews', '/app/rebook', '/app/library', '/app/settings', '/app/welcome'];
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const chromeTmp = mkdtempSync(path.join(tmpdir(), 'polisha-contrast-chrome-'));
 const chrome = spawn(CHROME, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
   '--remote-debugging-port=9231', '--window-size=1440,1000',
-  '--user-data-dir=/tmp/polisha-contrast-chrome', 'about:blank',
+  `--user-data-dir=${chromeTmp}`, 'about:blank',
 ], { stdio: 'ignore' });
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-await sleep(2500);
-const targets = await (await fetch('http://127.0.0.1:9231/json')).json();
-const ws = new WebSocket(targets[0].webSocketDebuggerUrl);
-await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+let ws = null;
+let cleaned = false;
+function cleanup() {
+  if (cleaned) return;
+  cleaned = true;
+  try { ws?.close(); } catch { /* already closed */ }
+  try { chrome.kill('SIGTERM'); } catch { /* already gone */ }
+  rmSync(chromeTmp, { recursive: true, force: true });
+}
+process.once('exit', cleanup);
+for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { cleanup(); process.exit(130); });
+let targets = null;
+for (let i = 0; i < 60 && !targets; i += 1) {
+  try {
+    const res = await fetch('http://127.0.0.1:9231/json');
+    if (res.ok) { const list = await res.json(); if (list[0]?.webSocketDebuggerUrl) targets = list; }
+  } catch { /* Chrome chưa lên */ }
+  if (!targets) await sleep(500);
+}
+if (!targets) { console.error('contrast: Chrome CDP không lên sau 30s'); cleanup(); process.exit(2); }
+ws = new WebSocket(targets[0].webSocketDebuggerUrl);
+await new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(new Error('CDP websocket timeout')), 15000);
+  ws.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
+  ws.addEventListener('error', (e) => { clearTimeout(timer); reject(e); }, { once: true });
+});
 let id = 0; const pending = new Map();
 ws.addEventListener('message', (e) => {
   const m = JSON.parse(e.data);
@@ -46,7 +72,7 @@ const send = (method, params = {}) => new Promise((res) => {
   const i = ++id; pending.set(i, res);
   ws.send(JSON.stringify({ id: i, method, params }));
 });
-await send('Page.enable'); await send('Runtime.enable');
+await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
 async function evalJs(expression) {
   const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
   if (r?.exceptionDetails) console.error('eval error', JSON.stringify(r.exceptionDetails).slice(0, 300));
@@ -56,7 +82,7 @@ async function go(path) {
   await send('Page.navigate', { url: BASE + path });
   await sleep(1600);
   // cuộn hết trang để reveal animation chạy xong, rồi về đầu
-  await evalJs(`(()=>{const st=document.createElement('style');st.textContent='.reveal,.sticky-cta,.hero-in{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}';document.head.appendChild(st)})()`);
+  await evalJs(`(()=>{const st=document.createElement('style');st.textContent='.reveal,.hero-in{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}';document.head.appendChild(st)})()`);
   await sleep(300);
 }
 
@@ -121,8 +147,9 @@ const SCAN = `(() => {
       // pill/chip nền sáng lạc tông kể cả không chữ trực tiếp
       if (!/(chip|pill|btn-secondary)/.test(cls)) continue;
     }
-    const { bg, gradient } = bgOf(el);
     const op = opacityChain(el);
+    if (op < 0.05) continue; // intentionally hidden (e.g. sticky CTA before scroll)
+    const { bg, gradient } = bgOf(el);
     const fontSize = parseFloat(cs.fontSize);
     const bold = parseInt(cs.fontWeight) >= 700;
     const large = fontSize >= 24 || (fontSize >= 18.66 && bold);
@@ -182,8 +209,15 @@ for (const [label, w, h, mobile] of [['desktop',1440,1000,false],['mobile',390,8
   console.log(label, 'demo', demo);
   await scanAll(label, APP);
 }
+// Vietnamese at Safari/MacBook + small-phone widths on key pages.
+for (const [label, w, h, mobile] of [['w320',320,780,true],['w768',768,900,false],['w1024',1024,900,false],['w1280',1280,900,false]]) {
+  await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile });
+  await send('Network.setCookie', { name:'polisha_locale', value:'vi', url: BASE });
+  await scanAll(`${label}-vi`, ['/', '/login', '/app', '/app/rebook', '/app/settings']);
+}
 writeFileSync(OUT, JSON.stringify(results, null, 1));
 let tc=0, tl=0;
 for (const v of Object.values(results)) { tc += v.filter(x=>x.kind!=='light-surface').length; tl += v.filter(x=>x.kind==='light-surface').length; }
 console.log('TOTAL contrast violations:', tc, 'light surfaces:', tl);
-ws.close(); chrome.kill();
+cleanup();
+process.exit(tc > 0 || tl > 0 ? 1 : 0);

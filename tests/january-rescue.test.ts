@@ -139,3 +139,12 @@ test("perk warning: percent wording warns, priced perk does not", () => {
   assert.equal(perkMarginWarning("20 percent off", 50, 62)?.ownerKeeps, 9);
   assert.equal(perkMarginWarning("$5 accent nail", 50, 62), null);
 });
+
+test("rescue email copy has unsubscribe language, never SMS STOP", () => {
+  const email = buildRescueText({
+    bucket: "due", salon: "Luxe Nails", clientName: "Anna",
+    service: "gel fill", timeA: "Thu 2pm", channel: "email",
+  });
+  assert.match(email, /Reply to this email to unsubscribe\.$/);
+  assert.doesNotMatch(email, /STOP/);
+});

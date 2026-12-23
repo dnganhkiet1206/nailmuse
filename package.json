@@ -14,7 +14,8 @@
     "test": "node --test \"tests/*.test.ts\"",
     "visual": "node scripts/visual-regression.mjs",
     "evals": "node --test tests/ai-evals.test.ts",
-    "restore-drill": "node scripts/restore-drill.mjs"
+    "restore-drill": "node scripts/restore-drill.mjs",
+    "contrast": "node scripts/contrast-audit.mjs"
   },
   "dependencies": {
     "heic-decode": "^2.1.0",

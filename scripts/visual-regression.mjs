@@ -52,6 +52,12 @@ const VIEWPORTS = [
   ["desktop", 1440, 1000, false],
   ["mobile", 390, 844, true],
 ];
+// Safari/MacBook + small-phone widths get a layout sweep on key pages;
+// fingerprints stay on the two baseline viewports so the baseline is stable.
+const WIDTH_SWEEP = [320, 360, 768, 1024, 1100, 1200, 1280].map((w) => [
+  `w${w}`, w, w < 500 ? 780 : 900, w < 500,
+]);
+const SWEEP_PAGES = ["/", "/login", "/app", "/app/rebook", "/app/settings"];
 // Ngưỡng lệch fingerprint (thang 0-255): ngày tháng/demo data đổi nhẹ thì
 // vẫn qua; đổi bố cục/màu lớn thì báo.
 const DIFF_THRESHOLD = 7;
@@ -61,6 +67,23 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // --- boot prod server nếu không có BASE ---
 let server = null;
 let tmp = null;
+let chrome = null;
+let chromeTmp = null;
+let ws = null;
+let cleaned = false;
+function cleanup() {
+  if (cleaned) return;
+  cleaned = true;
+  try { ws?.close(); } catch { /* already closed */ }
+  try { chrome?.kill("SIGTERM"); } catch { /* already gone */ }
+  if (server) { try { process.kill(-server.pid, "SIGTERM"); } catch { /* already gone */ } }
+  if (tmp) rmSync(tmp, { recursive: true, force: true });
+  if (chromeTmp) rmSync(chromeTmp, { recursive: true, force: true });
+}
+process.once("exit", cleanup);
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.once(signal, () => { cleanup(); process.exit(130); });
+}
 let BASE = process.env.BASE || "";
 if (!BASE) {
   const PORT = 3300;
@@ -83,21 +106,36 @@ if (!BASE) {
     try { up = (await fetch(`${BASE}/api/health`)).ok; } catch { /* chưa lên */ }
     if (!up) await sleep(500);
   }
-  if (!up) { console.error("visual: server không lên"); process.exit(2); }
+  if (!up) { console.error("visual: server không lên"); cleanup(); process.exit(2); }
 }
 
 // --- Chrome qua CDP (cùng cách với contrast-audit) ---
-const chrome = spawn(CHROME, [
+chromeTmp = mkdtempSync(path.join(tmpdir(), "polisha-visual-chrome-"));
+chrome = spawn(CHROME, [
   "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
   "--force-prefers-reduced-motion",
   "--remote-debugging-port=9232", "--window-size=1440,1000",
-  `--user-data-dir=${mkdtempSync(path.join(tmpdir(), "polisha-visual-chrome-"))}`,
+  `--user-data-dir=${chromeTmp}`,
   "about:blank",
 ], { stdio: "ignore" });
-await sleep(2500);
-const targets = await (await fetch("http://127.0.0.1:9232/json")).json();
-const ws = new WebSocket(targets[0].webSocketDebuggerUrl);
-await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+let targets = null;
+for (let i = 0; i < 60 && !targets; i += 1) {
+  try {
+    const res = await fetch("http://127.0.0.1:9232/json");
+    if (res.ok) {
+      const list = await res.json();
+      if (list[0]?.webSocketDebuggerUrl) targets = list;
+    }
+  } catch { /* Chrome chưa mở cổng debug */ }
+  if (!targets) await sleep(500);
+}
+if (!targets) { console.error("visual: Chrome CDP không lên sau 30s"); cleanup(); process.exit(2); }
+ws = new WebSocket(targets[0].webSocketDebuggerUrl);
+await new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(new Error("CDP websocket timeout")), 15000);
+  ws.addEventListener("open", () => { clearTimeout(timer); resolve(); }, { once: true });
+  ws.addEventListener("error", (e) => { clearTimeout(timer); reject(e); }, { once: true });
+});
 let id = 0; const pending = new Map();
 ws.addEventListener("message", (e) => {
   const m = JSON.parse(e.data);
@@ -324,6 +362,24 @@ for (const [label, w, h, mobile] of VIEWPORTS) {
   }
 }
 
+// Width sweep (layout only) in Vietnamese: the owner's real language at
+// Safari/MacBook widths, where EN-only desktop/mobile shots hid breakage.
+for (const [label, w, h, mobile] of WIDTH_SWEEP) {
+  await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
+  await send("Network.setCookie", { name: "polisha_locale", value: "vi", url: BASE });
+  for (const p of SWEEP_PAGES) {
+    await go(p);
+    const audit = await evalJs(LAYOUT_AUDIT);
+    const { data } = await send("Page.captureScreenshot", { format: "png" });
+    const name = `${label}-vi${p === "/" ? "-home" : p.replace(/\//g, "-")}.png`;
+    writeFileSync(path.join(OUT, name), Buffer.from(data, "base64"));
+    const errs = audit?.errors ?? [];
+    layoutErrors += errs.length;
+    console.log(`${label} vi ${p}: layout=${errs.length}`);
+    for (const e of errs) console.log(`  [${e.kind}] ${e.detail}`);
+  }
+}
+
 if (UPDATE) {
   mkdirSync(path.dirname(BASELINE_PATH), { recursive: true });
   writeFileSync(BASELINE_PATH, JSON.stringify({
@@ -339,7 +395,5 @@ if (UPDATE) {
   console.log(`Baseline đã ghi: ${Object.keys(results).length} trang -> ${BASELINE_PATH}`);
 }
 console.log(`TOTAL layout errors: ${layoutErrors}, diff failures: ${diffFailures}, shots: ${OUT}`);
-ws.close(); chrome.kill();
-if (server) { try { process.kill(-server.pid, "SIGTERM"); } catch { /* đã tắt */ } }
-if (tmp) rmSync(tmp, { recursive: true, force: true });
+cleanup();
 process.exit(layoutErrors > 0 || diffFailures > 0 ? 1 : 0);

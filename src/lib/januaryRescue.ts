@@ -127,6 +127,7 @@ export interface RescueTextInput {
   /** Perk chủ tự ghi (ưu tiên perk chi phí thấp). Rỗng = không nhắc quà. */
   perk?: string;
   bookingLink?: string;
+  channel?: RebookChannel;
 }
 
 /**
@@ -155,7 +156,9 @@ export function buildRescueText(input: RescueTextInput): string {
     overdue: `${hi} It's ${salon} — we've been thinking of you. No rush at all, but when you're ready for a fresh set, we'd love to see you.${gift}${when}${book}`,
     lapsed: `${hi} ${salon} here 💅 It's been a little while — hope you're doing well! If a quiet, unhurried appointment sounds good, we'd love to welcome you back.${gift}${when}${book}`,
   };
-  return `${body[input.bucket]} Reply STOP to opt out.`;
+  return input.channel === "email"
+    ? `${body[input.bucket]}\n\nReply to this email to unsubscribe.`
+    : `${body[input.bucket]} Reply STOP to opt out.`;
 }
 
 /**
