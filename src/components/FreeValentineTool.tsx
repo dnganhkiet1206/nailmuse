@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { freeToolSignupHref } from "@/lib/freeToolActivation";
 import Link from "next/link";
 import { CheckIcon } from "@/components/icons";
 import {
@@ -90,7 +91,7 @@ export default function FreeValentineTool() {
       <p className="mt-4 text-sm text-muted">
         Want Polisha to write your Valentine&rsquo;s posts, rebook texts and review
         replies for you?{" "}
-        <Link href="/signup" className="font-semibold text-rose-dark hover:underline">
+        <Link href={freeToolSignupHref("valentine", salon)} className="font-semibold text-rose-dark hover:underline">
           Start free with Polisha AI
         </Link>.
       </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { freeToolSignupHref } from "@/lib/freeToolActivation";
 import Link from "next/link";
 import { CheckIcon } from "@/components/icons";
 import { GBP_GOALS, buildGbpPosts, gbpCta, type GbpGoal } from "@/lib/gbpPosts";
@@ -73,7 +74,7 @@ export default function FreeGbpTool() {
       <p className="mt-4 text-sm text-muted">
         Want a whole week of Google, Instagram and Facebook posts written for
         your salon?{" "}
-        <Link href="/signup" className="font-semibold text-rose-dark hover:underline">
+        <Link href={freeToolSignupHref("gbp", salon)} className="font-semibold text-rose-dark hover:underline">
           Start free with Polisha AI
         </Link>.
       </p>

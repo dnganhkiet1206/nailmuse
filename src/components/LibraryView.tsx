@@ -9,7 +9,7 @@ const EditContentDialog = lazy(() => import("./EditContentDialog"));
 const PublishDialog = lazy(() => import("./PublishDialog"));
 import { useLocale } from "./LocaleProvider";
 import { FolderIcon, SparklesIcon } from "./icons";
-import { captionWithTags, contentToText } from "@/lib/format";
+import { contentToText } from "@/lib/format";
 import { apiErrorText, getCommonDictionary, kindText } from "@/lib/messages/common";
 import { getLibraryDictionary } from "@/lib/messages/library";
 import { getPublishingDictionary } from "@/lib/messages/publishing";
@@ -154,11 +154,7 @@ function LibraryCard({
       <div className="mt-auto flex flex-wrap items-center gap-1 pt-4">
         <CopyButton
           text={
-            isPost
-              ? captionWithTags(item.body, item.hashtags)
-              : isReply
-                ? item.body
-                : contentToText(item)
+            contentToText(item)
           }
           label={
             isPost

@@ -251,7 +251,7 @@ export default function ReviewReplyStudio({
       {profileIncomplete && (
         <div className="flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-ink">{t.salonMissing.body}</p>
-          <Link href="/app/settings" className="btn-secondary btn-sm shrink-0">
+          <Link href="/app/settings#profile" className="btn-secondary btn-sm shrink-0">
             {t.salonMissing.cta}
           </Link>
         </div>
@@ -378,7 +378,7 @@ export default function ReviewReplyStudio({
           >
             {error}
             {limitReached && (
-              <Link href="/app/settings" className="ml-2 font-semibold underline">
+              <Link href="/app/settings#plan" className="ml-2 font-semibold underline">
                 {t.form.seePlans}
               </Link>
             )}
@@ -387,7 +387,7 @@ export default function ReviewReplyStudio({
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           {remaining === 0 ? (
-            <Link href="/app/settings" className="btn-primary px-6 py-3 text-base">
+            <Link href="/app/settings#plan" className="btn-primary px-6 py-3 text-base">
               <SparklesIcon className="h-4 w-4" />
               {t.form.upgrade}
             </Link>

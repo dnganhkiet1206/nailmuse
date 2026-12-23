@@ -125,3 +125,12 @@ test("free-tool activation carries source+salon, sanitized, lands on money actio
   assert.equal(sanitizeSalonParam('<script>"x"</script>'), "scriptx/script");
   assert.equal(sanitizeSalonParam("  Luxe   Nails "), "Luxe Nails");
 });
+
+test("post-signup preserves activation and plan through welcome", async () => {
+  const { postSignupHref, activationNextHref } = await import("../src/lib/freeToolActivation.ts");
+  assert.equal(postSignupHref("january", null), "/app/welcome?from=january");
+  assert.equal(postSignupHref("referral", "pro"), "/app/welcome?from=referral&plan=pro");
+  assert.equal(postSignupHref("evil", "enterprise"), "/app/welcome");
+  assert.equal(activationNextHref("cancellation"), "/app/campaigns?type=cancellation_fill");
+  assert.equal(activationNextHref("review"), "/app/reviews");
+});

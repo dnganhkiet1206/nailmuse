@@ -13,6 +13,7 @@ import { useLocale } from "./LocaleProvider";
 import { apiErrorText, getCommonDictionary } from "@/lib/messages/common";
 import { getAuthDictionary } from "@/lib/messages/auth";
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { postSignupHref } from "@/lib/freeToolActivation";
 
 export default function AuthForm({
   mode,
@@ -67,15 +68,11 @@ export default function AuthForm({
         setPending(false);
         return;
       }
-      const chosenPlan = isSignup
-        ? new URLSearchParams(window.location.search).get("plan")
-        : null;
+      const params = new URLSearchParams(window.location.search);
       router.push(
-        chosenPlan === "starter" || chosenPlan === "pro"
-          ? "/app/settings#billing"
-          : isSignup
-            ? "/app/welcome"
-            : "/app",
+        isSignup
+          ? postSignupHref(activationSource ?? params.get("from"), params.get("plan"))
+          : "/app",
       );
       router.refresh();
     } catch {
