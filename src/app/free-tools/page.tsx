@@ -84,6 +84,12 @@ const TOOLS = [
     body: "Turn happy clients into new bookings: ask the day after her visit, thank both sides, track by name — no ad spend.",
   },
   {
+    href: "/free-first-visit-follow-up-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "First-visit follow-up texts",
+    body: "Turn a first visit into a regular: thank her tomorrow, invite her back when her cycle is due, say a warm hello if she goes quiet.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",

@@ -115,6 +115,15 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   nghỉ trưa, rủ bạn lấp 2 ghế; perk chủ tiệm tự ghi, không bịa giảm giá,
   không gói trả trước/gift card), phô diễn campaign slow_day trả phí
   trong app, dẫn về waitlist/trial.
+- First-visit follow-up free tool (22/12/2026): nghiên cứu web cùng ngày —
+  lần đầu là chỗ rò rỉ nhất: khách quay lại lần 2 trung bình ~45% ở tiệm
+  thường, ~70% ở tiệm giỏi (Boulevard), và đến lần 2 thì thường thành khách
+  quen. Thắng bằng chuỗi ngắn không giảm giá: cảm ơn + hỏi thăm ngày hôm sau
+  (bắt lỗi mẻ/lo lắng trước khi thành review xấu), mời lần 2 bằng 2 giờ thật
+  khi đến chu kỳ, chào ấm không guilt khi khách im lặng. Đã thêm free tool
+  evergreen `/free-first-visit-follow-up-text-generator` (3 khoảnh khắc),
+  phô diễn campaign first_visit_followup trả phí trong app, dẫn về
+  waitlist/trial; activation source `first-visit` dẫn thẳng campaign đó.
 ## Kinh tế chia thợ — hàng rào biên lợi nhuận (Kiệt chốt 22/12/2026)
 
 - Tiệm nail chia thợ/chủ thường 5/5, 6/4 hoặc 62/38. Khi giảm giá, **chủ
