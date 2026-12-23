@@ -21,6 +21,12 @@ export async function GET() {
 export async function PUT(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (user.isGuest) {
+    return NextResponse.json(
+      { error: "guest_not_allowed", message: "Create your account before collecting client signups." },
+      { status: 403 },
+    );
+  }
   const body = await readJsonObject(req, 4096);
   if (!body) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   updateJoinOffer(user.id, {

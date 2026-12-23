@@ -1,6 +1,8 @@
 import {
   applySubscription,
   completeCheckoutReservation,
+  deleteStripeEvent,
+  getActiveCheckoutReservation,
   expireCheckoutReservationBySession,
   findUserIdByStripeCustomer,
   findUserIdByStripeSubscription,
@@ -77,13 +79,24 @@ export async function handleStripeWebhook(req: Request): Promise<WebhookResult> 
       plan: string,
       customerId: string,
       subscriptionId: string,
-    ): void {
-      if (eventCreated && eventCreated < getBillingEventAt(userId)) {
+      markTrial = false,
+    ): boolean {
+      const watermark = getBillingEventAt(userId);
+      const current = getBillingInfo(userId);
+      if (eventCreated && eventCreated < watermark) {
         console.warn("[stripe] ignoring out-of-order event", type, eventId);
-        return;
+        return false;
       }
+      // Same-second ordering is ambiguous: a delayed active event must
+      // not resurrect a plan already cancelled in that second.
+      if (
+        eventCreated && eventCreated === watermark && watermark > 0 &&
+        plan !== "free" && current?.plan === "free"
+      ) return false;
+      if (markTrial) markTrialUsed(userId);
       applySubscription(userId, plan, customerId, subscriptionId);
       if (eventCreated) setBillingEventAt(userId, eventCreated);
+      return true;
     }
 
     if (type === "checkout.session.expired") {
@@ -139,12 +152,23 @@ export async function handleStripeWebhook(req: Request): Promise<WebhookResult> 
         console.error("[stripe] customer mismatch for user", userId);
         return "identity";
       }
+      if (reservation.status === "completed") {
+        return billing.stripeSubscriptionId === subscriptionId
+          ? "duplicate_reservation"
+          : "stale_reservation";
+      }
+      if (reservation.status !== "active") {
+        const active = getActiveCheckoutReservation(userId);
+        if ((active && active.id !== reservation.id) ||
+            (billing.stripeSubscriptionId && billing.stripeSubscriptionId !== subscriptionId)) {
+          return "stale_reservation";
+        }
+      }
       // Plan comes from the reservation we claimed, never event metadata.
       const plan = reservation.plan;
       if (plan !== "starter" && plan !== "pro") return "identity";
-      if (reservation.trialDays > 0) markTrialUsed(userId);
-      completeCheckoutReservation(reservation.id);
-      applyIfNewer(userId, plan, customerId, subscriptionId);
+      const applied = applyIfNewer(userId, plan, customerId, subscriptionId, reservation.trialDays > 0);
+      if (applied) completeCheckoutReservation(reservation.id);
       return "applied";
     }
 
@@ -195,16 +219,13 @@ export async function handleStripeWebhook(req: Request): Promise<WebhookResult> 
       const active =
         type !== "customer.subscription.deleted" &&
         (status === "active" || status === "trialing" || status === "past_due");
-      if (
+      const hasTrial =
         status === "trialing" ||
         Number(object.trial_start) > 0 ||
         Number(object.trial_end) > 0 ||
-        Number(str(obj(object.metadata).trial_days)) > 0
-      ) {
-        markTrialUsed(userId);
-      }
+        Number(str(obj(object.metadata).trial_days)) > 0;
       if (!active) {
-        applyIfNewer(userId, "free", customerId, "");
+        applyIfNewer(userId, "free", customerId, "", hasTrial);
         return "applied";
       }
       // Only a configured Polisha price grants a paid plan. An unknown
@@ -213,16 +234,20 @@ export async function handleStripeWebhook(req: Request): Promise<WebhookResult> 
       const paidPlan = planForPriceId(priceId);
       if (!paidPlan) {
         console.warn("[stripe] unknown price, keeping plan", eventId);
-        if (eventCreated) setBillingEventAt(userId, eventCreated);
         return "unknown_price";
       }
-      applyIfNewer(userId, paidPlan, customerId, subscriptionId);
+      applyIfNewer(userId, paidPlan, customerId, subscriptionId, hasTrial);
       return "applied";
     }
 
     return "ignored";
   });
 
+  if (["identity", "unpaid", "unknown_price"].includes(outcome)) {
+    // These can become applicable after config/race fixes or async
+    // payment completion; do not burn the event ID forever.
+    deleteStripeEvent(eventId);
+  }
   return {
     status: 200,
     body:

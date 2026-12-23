@@ -13,7 +13,6 @@ import {
   listJobsNeedingConfirm,
   markConfirmSent,
   reclaimStuckPublishJobs,
-  recordConsentEvent,
   recordFunnelEvent,
   transitionPublishJob,
   updatePublishJobWithLease,
@@ -88,14 +87,8 @@ export async function approvePublishJob(
   );
   if (!moved) return getPublishJob(userId, jobId);
   recordFunnelEvent(userId, "publish_approved");
-  recordConsentEvent({
-    userId,
-    domain: job.scheduledAt ? "owner_scheduled" : "owner_autonomous",
-    action: "granted",
-    channel: job.channel,
-    subject: `job:${jobId}`,
-    source: "approve",
-  });
+  // Approving one job is not automation/autonomous consent; the ledger
+  // domains are only written by the explicit automation settings flow.
   const approved = getPublishJob(userId, jobId) as PublishJob;
   if (isDue(approved)) {
     await runPublishJob(userId, approved);

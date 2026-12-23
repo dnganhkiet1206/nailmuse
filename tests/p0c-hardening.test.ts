@@ -485,7 +485,8 @@ test("customer consent: new channel recorded even when other confirmed; timestam
     salonUserId: user.id, name: "Anna", phone: "", email: "anna2@example.com",
     discountPercent: 15, source: "qr", doubleOptIn: false, emailConsent: true,
   });
-  assert.equal(first.status, "confirmed");
+  assert.equal(first.status, "pending"); // typing an email never confirms it
+  assert.ok(db.confirmConsentByToken(first.confirmToken));
   const client1 = db.listClients(user.id)[0];
   assert.equal(client1.consentEmail, "confirmed");
   assert.ok(client1.consentEmailAt);
@@ -503,7 +504,7 @@ test("customer consent: new channel recorded even when other confirmed; timestam
   assert.ok(client2.consentSmsAt);
   assert.equal(db.listClients(user.id).length, 1);
   const domains = db.listConsentEvents(user.id).map((e) => e.domain).sort();
-  assert.deepEqual(domains, ["customer_email", "customer_sms"]);
+  assert.deepEqual(domains, ["customer_email", "customer_email", "customer_sms"]);
 
   // Identical repeat: already, no duplicate ledger events.
   const third = db.recordConsentSignup({
@@ -512,7 +513,7 @@ test("customer consent: new channel recorded even when other confirmed; timestam
     doubleOptIn: false, smsConsent: true, emailConsent: true,
   });
   assert.equal(third.status, "already");
-  assert.equal(db.listConsentEvents(user.id).length, 2);
+  assert.equal(db.listConsentEvents(user.id).length, 3);
 });
 
 test("unsubscribe per channel via hashed token; other channel untouched", () => {
@@ -524,8 +525,9 @@ test("unsubscribe per channel via hashed token; other channel untouched", () => 
   });
   // Hash stored, not only plaintext.
   const row = db.getDb()
-    .prepare("SELECT unsubscribe_token_hash FROM clients WHERE id = ?")
-    .get(signup.clientId) as { unsubscribe_token_hash: string };
+    .prepare("SELECT unsubscribe_token, unsubscribe_token_hash FROM clients WHERE id = ?")
+    .get(signup.clientId) as { unsubscribe_token: string; unsubscribe_token_hash: string };
+  assert.equal(row.unsubscribe_token, "");
   assert.match(row.unsubscribe_token_hash, /^[0-9a-f]{64}$/);
 
   assert.equal(db.unsubscribeByToken(signup.unsubscribeToken, "email"), true);
@@ -758,7 +760,8 @@ test("webhook checkout: reservation identity, plan from reservation, dedup atomi
       metadata: { user_id: String(user.id), plan: "pro", reservation_id: reservation.id },
     } },
   });
-  assert.equal(replay.body.outcome, "applied"); // same reservation, idempotent plan
+  assert.equal(replay.body.outcome, "stale_reservation");
+  assert.equal(db.getBillingInfo(user.id)?.stripeSubscriptionId, "sub_wh");
   assert.equal(db.getBillingInfo(user.id)?.plan, "starter");
 });
 
@@ -868,4 +871,47 @@ test("webhook checkout.session.expired frees the reservation slot", async () => 
   assert.equal(r.body.outcome, "expired");
   assert.equal(db.getCheckoutReservation(reservation.id)?.status, "expired");
   assert.equal(db.getActiveCheckoutReservation(user.id), null);
+});
+
+test("guest conversion is single-winner and revokes guest sessions", () => {
+  const guest = db.createUser(`guest-${++seq}@example.com`, "hash", "demo", true);
+  db.saveSession("guest-session-hash", guest.id, new Date(Date.now() + 3600_000).toISOString());
+  const converted = db.convertGuestUser(guest.id, `real-${seq}@example.com`, "newhash");
+  assert.equal(converted?.isGuest, false);
+  assert.equal(db.convertGuestUser(guest.id, `other-${seq}@example.com`, "hash2"), null);
+  const sessions = db.getDb().prepare("SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?")
+    .get(guest.id) as { n: number };
+  assert.equal(Number(sessions.n), 0);
+});
+
+test("approving one job does not grant automation consent", async () => {
+  const user = makeUser();
+  const account = connect(user.id);
+  const job = db.createPublishJob(user.id, {
+    contentItemId: null, accountId: account.id, channel: "facebook_page",
+    body: "Scheduled set", mediaUrl: "",
+    scheduledAt: new Date(Date.now() + 3600_000).toISOString(),
+    status: "pending_approval",
+  });
+  await svc.approvePublishJob(user.id, job.id);
+  assert.equal(db.latestConsentAction(user.id, "owner_scheduled"), "");
+  assert.equal(db.latestConsentAction(user.id, "owner_autonomous"), "");
+});
+
+test("shared publish media survives until no live job references it", () => {
+  const user = makeUser();
+  const account = connect(user.id);
+  db.createPublishMedia(user.id, `media-shared-${seq}`, "image/jpeg", Buffer.from("x"));
+  const mediaId = `media-shared-${seq}`;
+  const mk = () => db.createPublishJob(user.id, {
+    contentItemId: null, accountId: account.id, channel: "facebook_page",
+    body: "Same photo", mediaUrl: "", mediaId, scheduledAt: "",
+    status: "pending_approval",
+  });
+  mk(); mk();
+  db.deletePublishMedia(mediaId);
+  assert.ok(db.getPublishMedia(mediaId));
+  db.cancelPublishJobsForAccounts(user.id, [account.id]);
+  db.deletePublishMedia(mediaId);
+  assert.equal(db.getPublishMedia(mediaId), null);
 });

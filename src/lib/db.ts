@@ -567,15 +567,18 @@ export function getUserById(id: number): User | null {
 }
 
 /** Demo -> real account in place: keeps profile, content and clients. */
-export function convertGuestUser(userId: number, email: string, passwordHash: string, referredBy = 0): User {
-  getDb().prepare("UPDATE users SET email=?, password_hash=?, plan='free', is_guest=0, email_verified_at='', referred_by=? WHERE id=? AND is_guest=1")
+export function convertGuestUser(userId: number, email: string, passwordHash: string, referredBy = 0): User | null {
+  const info = getDb().prepare("UPDATE users SET email=?, password_hash=?, plan='free', is_guest=0, email_verified_at='', referred_by=? WHERE id=? AND is_guest=1")
     .run(email, passwordHash, referredBy, userId);
+  if (Number(info.changes) === 0) return null;
+  // A leaked/shared demo session must not become a full-account session.
+  getDb().prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
   // Demo limit (20) is higher than Free (7): never convert into a locked
   // account. Reset this month's usage so the new owner starts fresh.
   const month = new Date().toISOString().slice(0, 7);
   getDb().prepare("DELETE FROM usage WHERE user_id = ? AND month = ?").run(userId, month);
   recordFunnelEvent(userId, "signup");
-  return getUserById(userId)!;
+  return getUserById(userId);
 }
 export function updateUserPlan(userId: number, plan: string): void {
   getDb().prepare("UPDATE users SET plan = ? WHERE id = ?").run(plan, userId);
@@ -2174,15 +2177,35 @@ function recordConsentSignupInner(input: {
 }): ConsentSignupResult {
   const db = getDb();
   const now = new Date().toISOString();
-  const existing = db
-    .prepare(
-      `SELECT * FROM clients WHERE user_id = ? AND (
-         (? != '' AND phone = ?) OR (? != '' AND email = ? COLLATE NOCASE)
-       ) ORDER BY id ASC LIMIT 1`,
-    )
-    .get(input.salonUserId, input.phone, input.phone, input.email, input.email) as
-    | Row
-    | undefined;
+  const byPhone = input.phone
+    ? (db.prepare("SELECT * FROM clients WHERE user_id = ? AND phone = ? ORDER BY id ASC LIMIT 1")
+        .get(input.salonUserId, input.phone) as Row | undefined)
+    : undefined;
+  const byEmail = input.email
+    ? (db.prepare("SELECT * FROM clients WHERE user_id = ? AND email = ? COLLATE NOCASE ORDER BY id ASC LIMIT 1")
+        .get(input.salonUserId, input.email) as Row | undefined)
+    : undefined;
+  // Phone and email are unverified identifiers at this public endpoint.
+  // If they point at different people, never merge/overwrite either row
+  // and never disclose an existing code/token to the submitter.
+  if (byPhone && byEmail && Number(byPhone.id) !== Number(byEmail.id)) {
+    return {
+      status: "already", discountCode: "", confirmToken: "",
+      unsubscribeToken: "", clientId: Number(byPhone.id),
+    };
+  }
+  const existing = byPhone ?? byEmail;
+  const identityConflict =
+    Boolean(existing) &&
+    ((input.phone && String(existing?.phone ?? "") && String(existing?.phone) !== input.phone) ||
+      (input.email && String(existing?.email ?? "") &&
+        String(existing?.email).toLowerCase() !== input.email.toLowerCase()));
+  if (identityConflict && existing) {
+    return {
+      status: "already", discountCode: "", confirmToken: "",
+      unsubscribeToken: "", clientId: Number(existing.id),
+    };
+  }
   // Channel-split consent (Klaviyo/Attentive standard): SMS and email are
   // separate permissions, each with its own timestamp + ledger event.
   // SMS stays pending until a provider double opt-in (reply YES) exists;
@@ -2196,9 +2219,7 @@ function recordConsentSignupInner(input: {
     ? prevEmail
     : prevEmail === "confirmed"
       ? "confirmed"
-      : input.doubleOptIn
-        ? "pending"
-        : "confirmed";
+      : "pending";
   const status =
     smsStatus === "confirmed" || emailStatus === "confirmed"
       ? "confirmed"
@@ -2219,24 +2240,31 @@ function recordConsentSignupInner(input: {
   ) {
     return {
       status: "already",
-      discountCode: String(existing.discount_code ?? ""),
+      discountCode: "",
       confirmToken: "",
-      unsubscribeToken: String(existing.unsubscribe_token ?? ""),
+      unsubscribeToken: "",
       clientId: Number(existing.id),
     };
   }
   const confirmToken = needsConfirmEmail ? randomBytes(24).toString("base64url") : "";
-  const unsubscribeToken =
-    String(existing?.unsubscribe_token ?? "") || randomBytes(24).toString("base64url");
+  const legacyUnsubscribeToken = String(existing?.unsubscribe_token ?? "");
+  const unsubscribeToken = existing
+    ? legacyUnsubscribeToken
+    : randomBytes(24).toString("base64url");
+  const unsubscribeHash = unsubscribeToken
+    ? createHash("sha256").update(unsubscribeToken).digest("hex")
+    : String(existing?.unsubscribe_token_hash ?? "");
   const discountCode =
     String(existing?.discount_code ?? "") ||
     discountCodeFor(input.discountPercent, randomBytes(4).toString("hex"));
   const smsAt = smsChanged ? now : String(existing?.consent_sms_at ?? "");
   const emailAt = emailChanged ? now : String(existing?.consent_email_at ?? "");
   const fields = [
-    input.name || String(existing?.name ?? "") || "Guest",
-    input.phone || String(existing?.phone ?? ""),
-    input.email || String(existing?.email ?? ""),
+    String(existing?.name ?? "") && String(existing?.name) !== "Guest"
+      ? String(existing?.name)
+      : input.name || String(existing?.name ?? "") || "Guest",
+    String(existing?.phone ?? "") || input.phone,
+    String(existing?.email ?? "") || input.email,
     status,
     input.source.slice(0, 60),
     now,
@@ -2248,12 +2276,12 @@ function recordConsentSignupInner(input: {
     confirmToken
       ? new Date(Date.now() + 48 * 3600_000).toISOString()
       : String(existing?.confirm_expires_at ?? ""),
-    unsubscribeToken,
+    "",
     smsStatus,
     emailStatus,
     smsAt,
     emailAt,
-    createHash("sha256").update(unsubscribeToken).digest("hex"),
+    unsubscribeHash,
   ];
   let clientId: number;
   if (existing) {
@@ -2307,7 +2335,10 @@ function recordConsentSignupInner(input: {
         : emailStatus === "pending"
           ? "pending"
           : "pending_sms",
-    discountCode, confirmToken, unsubscribeToken, clientId,
+    discountCode: existing ? "" : discountCode,
+    confirmToken,
+    unsubscribeToken: existing ? "" : unsubscribeToken,
+    clientId,
   };
 }
 
@@ -2384,7 +2415,7 @@ function unsubscribeByTokenInner(
        consent_sms_at = CASE WHEN ? != 'email' THEN ? ELSE consent_sms_at END,
        consent_email_at = CASE WHEN ? != 'sms' THEN ? ELSE consent_email_at END,
        confirm_token_hash = CASE WHEN ? != 'sms' THEN '' ELSE confirm_token_hash END,
-       unsubscribe_token_hash = ?
+       unsubscribe_token_hash = ?, unsubscribe_token = ''
      WHERE id = ?`,
   ).run(status, sms, email, channel, now, channel, now, channel, hash, Number(row.id));
   if (channel !== "email") {
@@ -3020,7 +3051,25 @@ export function getPublishMedia(id: string): { userId: number; mime: string; dat
   return { userId: Number(row.user_id), mime: String(row.mime), data: Buffer.from(row.data as Uint8Array), expiresAt: String(row.expires_at) };
 }
 export function deletePublishMedia(id: string): void {
-  if (id) getDb().prepare("DELETE FROM publish_media WHERE id = ?").run(id);
+  if (!id) return;
+  // Shared media: never delete a photo another live/retryable job needs.
+  getDb().prepare(
+    `DELETE FROM publish_media WHERE id = ?
+     AND NOT EXISTS (SELECT 1 FROM publish_jobs
+       WHERE publish_jobs.media_id = publish_media.id
+         AND publish_jobs.status IN ('pending_approval','approved','publishing','failed','uncertain'))`,
+  ).run(id);
+}
+
+export function cancelPublishJobsForAccounts(userId: number, accountIds: number[]): number {
+  if (!accountIds.length) return 0;
+  const marks = accountIds.map(() => "?").join(",");
+  const info = getDb().prepare(
+    `UPDATE publish_jobs SET status = 'cancelled', lease_token = '', lease_expires_at = ''
+     WHERE user_id = ? AND account_id IN (${marks})
+       AND status IN ('pending_approval','approved','failed')`,
+  ).run(userId, ...accountIds);
+  return Number(info.changes);
 }
 export function cleanupExpiredPublishMedia(nowIso: string): number {
   // Never delete a photo an active/failed job still needs (retry included).
@@ -3257,4 +3306,10 @@ export function markConfirmSent(jobId: number): boolean {
 export function getDbJobOwner(jobId: number): number | null {
   const row = getDb().prepare("SELECT user_id FROM publish_jobs WHERE id = ?").get(jobId) as Row | undefined;
   return row ? Number(row.user_id) : null;
+}
+
+/** Remove a dedup row for a retryable webhook outcome (config/identity). */
+export function deleteStripeEvent(eventId: string): void {
+  if (!eventId) return;
+  getDb().prepare("DELETE FROM stripe_events WHERE event_id = ?").run(eventId);
 }

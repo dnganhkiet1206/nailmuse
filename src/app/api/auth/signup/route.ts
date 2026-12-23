@@ -95,6 +95,7 @@ export async function POST(req: Request) {
     user = current?.isGuest
       ? convertGuestUser(current.id, email, await hashPassword(password), referredBy)
       : createUser(email, await hashPassword(password), "free", false, referredBy);
+    if (!user) throw new Error("guest_already_converted");
   } catch {
     return NextResponse.json(
       {

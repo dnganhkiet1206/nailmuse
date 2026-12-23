@@ -7,7 +7,7 @@ import {
   getPublishMedia,
   listPublishJobs,
 } from "@/lib/db";
-import { captionWithTags } from "@/lib/format";
+import { contentToText } from "@/lib/format";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
@@ -48,13 +48,10 @@ export async function POST(req: Request) {
       ? contentItemIdRaw
       : null;
   let text = getStr(body, "body", 5000);
-  if (!text && contentItemId) {
+  if (contentItemId) {
     const item = getContent(user.id, contentItemId);
     if (!item) return NextResponse.json({ error: "content_not_found" }, { status: 404 });
-    text =
-      item.kind === "post"
-        ? [item.hook, captionWithTags(item.body, item.hashtags)].filter(Boolean).join("\n\n")
-        : item.body;
+    if (!text) text = contentToText(item);
   }
   if (!text.trim()) {
     return NextResponse.json({ error: "empty_body" }, { status: 400 });
@@ -114,6 +111,7 @@ export async function POST(req: Request) {
   // Double-tap guard: identical queued job in the last 2 minutes returns as-is.
   const duplicate = listPublishJobs(user.id, 20).find(
     (j) => j.accountId === accountId && j.body === text.trim() && j.scheduledAt === scheduledAt &&
+      j.mediaId === mediaId && j.mediaUrl === mediaUrl && j.contentItemId === contentItemId &&
       (j.status === "pending_approval" || j.status === "approved") &&
       Date.now() - new Date(j.createdAt).getTime() < 2 * 60_000,
   );
