@@ -68,9 +68,9 @@ export function buildFirstVisitTexts(input: FirstVisitTextInput): string[] {
       `${hi} Your chair at ${salon} misses you 💅 When you're ready for a refresh, we'd love to do${did} again.${when}${book}`,
     ],
     "gone-quiet": [
-      `${hi} ${salon} here — we were just thinking of you and hope you're doing well 💅 No rush at all, but whenever${did} need a refresh, your chair is here.${when}${book}`,
+      `${hi} ${salon} here — we were just thinking of you and hope you're doing well 💅 No rush at all, but whenever you are ready to refresh${did}, your chair is here.${when}${book}`,
       `${hi} It's been a little while since we did${did} at ${salon}. We'd love to welcome you back whenever the timing is right.${when}${book}`,
-      `${hi} Hope life is treating you well! If${did} ever need a refresh, ${salon} would be happy to see you again.${when}${book}`,
+      `${hi} Hope life is treating you well! Whenever you are ready to refresh${did}, ${salon} would be happy to see you again.${when}${book}`,
     ],
   };
 

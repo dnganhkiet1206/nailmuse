@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import ReviewLinkInline from "@/components/ReviewLinkInline";
 import CopyButton from "@/components/CopyButton";
 import { useLocale } from "./LocaleProvider";
 import { apiErrorText, noticeText } from "@/lib/messages/common";
@@ -26,6 +26,7 @@ export default function ReviewBoosterStudio({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [items, setItems] = useState<KitItem[]>([]);
+  const [hasLink, setHasLink] = useState(hasReviewLink);
 
   async function generate() {
     if (busy) return;
@@ -60,14 +61,19 @@ export default function ReviewBoosterStudio({
       <p className="eyebrow">{t.eyebrow}</p>
       <h1 className="mt-1 text-xl font-semibold tracking-tight">{t.title}</h1>
       <p className="mt-1 text-sm text-muted">{t.body}</p>
-      {!hasReviewLink && (
-        <p className="mt-2 text-sm text-rose-dark">
-          {t.missingLinkLead}{" "}
-          <Link href="/app/settings#profile" className="font-semibold underline">
-            {t.missingLinkLabel}
-          </Link>{" "}
-          {t.missingLinkRest}
-        </p>
+      {!hasLink ? (
+        <>
+          <p className="mt-2 text-sm text-rose-dark">
+            {t.missingLinkLead} {t.missingLinkRest}
+          </p>
+          <ReviewLinkInline onSaved={() => setHasLink(true)} />
+        </>
+      ) : (
+        !hasReviewLink && (
+          <p className="mt-2 text-sm font-semibold text-ink" role="status">
+            {locale === "vi" ? "Đã lưu link review — bộ kit sẽ dùng link này." : "Review link saved — the kit will use it."}
+          </p>
+        )
       )}
       <button
         type="button"

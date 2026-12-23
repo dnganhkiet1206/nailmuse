@@ -84,6 +84,13 @@ export default function WelcomeForm({
         setError(t.error);
         return;
       }
+      if (activationSource && nextHref) {
+        // Came from a free tool with a destination already chosen:
+        // go straight there — no forced first-week generation spent.
+        router.push(nextHref);
+        router.refresh();
+        return;
+      }
       const week = await fetch("/api/generate/calendar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -114,8 +121,8 @@ export default function WelcomeForm({
       {activationSource && (
         <p role="status" className="mt-4 rounded-xl border border-gold/50 bg-white px-4 py-3 text-sm font-semibold text-ink">
           {locale === "vi"
-            ? "Xong bước này là tới thẳng danh sách cứu lịch: khách đến kỳ/quá kỳ, 1 chạm soạn tin 2 giờ thật + perk nhỏ."
-            : "Finish this step and you land straight on your rescue list: due and overdue clients, one tap to texts with two real times + a small perk."}
+            ? "Xong bước này là tới thẳng nơi bạn đang làm dở — không tốn lượt tạo tuần đầu."
+            : "Finish this step and you land straight where you left off — no first-week generation spent."}
         </p>
       )}
 

@@ -16,7 +16,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { countContentByKind, getAvgTicketCents, getProfile, getUsage, listAllClients, listContent, listPublishJobs, effectiveMonthlyLimit, moneyReport } from "@/lib/db";
 import { dashboardPublishState } from "@/lib/publishing";
 import { buildGrowthBrief, isContactable } from "@/lib/growthBrief";
-import { todayIso } from "@/lib/dates";
+import { addDaysIso, todayIso } from "@/lib/dates";
 import { captionWithTags, contentToText } from "@/lib/format";
 import { monthKey, planName } from "@/lib/plans";
 import { hasSalonCore } from "@/lib/profile";
@@ -127,9 +127,10 @@ export default async function DashboardPage() {
 
   // Smart weekly plan from real signals (consented due/lapsed clients,
   // real offer/review link, upcoming season) — starts tomorrow.
-  const tomorrow = new Date(today.getTime() + 86400000);
   const weeklyPlan = buildWeeklyPlan({
-    startDateKey: tomorrow.toISOString().slice(0, 10),
+    // Calendar math on the local ISO day; +86400000ms then toISOString()
+    // drifts a day across timezones/DST.
+    startDateKey: addDaysIso(todayIso(), 1),
     ...weeklySignals(allClients, todayIso()),
     hasReviewLink: Boolean(profile.reviewLink.trim()),
     hasOffer: Boolean(profile.offer.trim()),

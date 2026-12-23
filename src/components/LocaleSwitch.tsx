@@ -18,7 +18,7 @@ export default function LocaleSwitch({
     : "text-muted hover:text-ink";
   const active = light ? "bg-gold text-plum shadow-sm" : "bg-plum text-white shadow-sm";
   const button =
-    "min-h-8 min-w-9 rounded-full px-2.5 py-1 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose";
+    "min-h-11 min-w-11 rounded-full px-3 py-2 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose";
   return (
     <div
       role="group"

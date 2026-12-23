@@ -34,7 +34,11 @@ export default function JoinForm({
     const data = new FormData(event.currentTarget);
     const phone = String(data.get("phone") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
-    if ((phone && !smsConsent) || (email && !emailConsent) || (!phone && !email)) {
+    // Tick one channel = only that contact is kept; the other typed
+    // contact is dropped, never stored.
+    const keptPhone = smsConsent ? phone : "";
+    const keptEmail = emailConsent ? email : "";
+    if (!keptPhone && !keptEmail) {
       setError(phone || email ? t.needConsent : t.needContact);
       return;
     }
@@ -46,8 +50,8 @@ export default function JoinForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: data.get("name"),
-          phone: data.get("phone"),
-          email: data.get("email"),
+          phone: keptPhone,
+          email: keptEmail,
           website: data.get("website"),
           smsConsent,
           emailConsent,
@@ -178,6 +182,11 @@ export default function JoinForm({
       <button type="submit" disabled={state.kind === "busy"} className="btn-primary w-full">
         {state.kind === "busy" ? t.submitting : t.submit}
       </button>
+      <p className="text-center text-xs opacity-70">
+        {locale === "vi"
+          ? "Chỉ thông tin của kênh bạn tick mới được lưu — kênh còn lại bị bỏ, không lưu."
+          : "Only the contact for the channel you tick is saved — the other is dropped, not stored."}
+      </p>
       <p className="text-center text-xs opacity-70">{t.privacy}</p>
     </form>
   );

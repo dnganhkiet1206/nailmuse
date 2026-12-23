@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { createClient, listClients } from "@/lib/db";
+import { countClients, createClient, listAllClients } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
-import { isIsoDate, todayIso } from "@/lib/dates";
+import { isIsoDate, plausibleLocalToday, todayIso } from "@/lib/dates";
 import { normalizeEmail, normalizeUsPhone } from "@/lib/consent";
 import { cycleForService, isCycleDays } from "@/lib/serviceCycles";
 
@@ -12,7 +12,8 @@ export async function GET() {
   if (!user) {
     return NextResponse.json({ error: "unauthorized", message: "Please log in." }, { status: 401 });
   }
-  return NextResponse.json({ clients: listClients(user.id) });
+  const clients = listAllClients(user.id);
+  return NextResponse.json({ clients, total: countClients(user.id) });
 }
 
 export async function POST(req: Request) {
@@ -29,7 +30,8 @@ export async function POST(req: Request) {
   }
   const name = getStr(body, "name", 80).trim();
   const lastVisit = getStr(body, "lastVisit", 10).trim();
-  if (!name || !isIsoDate(lastVisit) || lastVisit > todayIso()) {
+  const localToday = plausibleLocalToday(getStr(body, "localDate", 10).trim()) ?? todayIso();
+  if (!name || !isIsoDate(lastVisit) || lastVisit > localToday) {
     return NextResponse.json(
       { error: "invalid_client", message: "Add the client's name and last visit date." },
       { status: 400 },

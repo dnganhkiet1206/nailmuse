@@ -64,7 +64,7 @@ export default function FeedbackPrompt({
               onClick={() => send(option)}
               disabled={saving !== null}
               aria-pressed={active}
-              className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition disabled:opacity-60 ${
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-medium transition disabled:opacity-60 ${
                 active
                   ? "border-plum bg-plum text-white"
                   : "border-line bg-white text-ink hover:border-rose"

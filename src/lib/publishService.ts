@@ -14,6 +14,7 @@ import {
   markConfirmSent,
   reclaimStuckPublishJobs,
   recordFunnelEvent,
+  sweepPastDueGrace,
   transitionPublishJob,
   updateContentStatus,
   updatePublishJobWithLease,
@@ -345,7 +346,26 @@ export async function sendDueConfirmations(onlyUserId?: number): Promise<number>
   return sent;
 }
 
+const lastOpportunisticRun = new Map<number, number>();
+
+/**
+ * Opportunistic per-owner run for page renders: throttled to once a
+ * minute per owner and meant to be called via after()/fire-and-forget
+ * so a slow publish run never blocks the page that triggered it.
+ */
+export async function processDuePublishJobsThrottled(userId: number): Promise<void> {
+  const now = Date.now();
+  if (now - (lastOpportunisticRun.get(userId) ?? 0) < 60_000) return;
+  lastOpportunisticRun.set(userId, now);
+  await processDuePublishJobs(userId).catch(() => undefined);
+}
+
 export async function processDuePublishJobs(onlyUserId?: number): Promise<PublishRunSummary> {
+  // System-wide cron path also sweeps past-due grace: downgrade paid
+  // plans whose card failed >7 days ago even without a new webhook.
+  if (!onlyUserId) {
+    try { sweepPastDueGrace(); } catch { /* billing sweep never blocks publishing */ }
+  }
   // 1) Auto-generate a new week for owners who enabled automation and
   //    consented (pending_approval by default; see autoWeekly.ts).
   // 2) Email confirmations for pending posts, 3) publish approved due jobs.

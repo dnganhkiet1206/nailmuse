@@ -21,7 +21,12 @@ export async function POST(req: Request) {
   }
   const kind = getStr(body, "kind", 40) as OutcomeKind;
   if (KINDS.includes(kind)) {
-    recordOutcome(user.id, kind);
+    if (!recordOutcome(user.id, kind)) {
+      return NextResponse.json(
+        { error: "outcome_daily_cap", message: "Daily outcome limit reached. Log more tomorrow." },
+        { status: 429 },
+      );
+    }
     return NextResponse.json({ report: moneyReport(user.id, 30), week: moneyReport(user.id, 7) });
   }
   const ticket = Number(body.avgTicketDollars);

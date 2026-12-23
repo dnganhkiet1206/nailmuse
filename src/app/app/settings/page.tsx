@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import AccountPanel from "@/components/AccountPanel";
 import EmailChangeForm from "@/components/EmailChangeForm";
 import PasswordForm from "@/components/PasswordForm";
@@ -8,7 +9,7 @@ import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
 import { getProfile, getUsage, hasUsedTrial, referralBonus, referralCount, effectiveMonthlyLimit, listConnectedAccounts, listPublishJobs } from "@/lib/db";
 import { googleConfig, metaConfig } from "@/lib/publishing";
-import { processDuePublishJobs } from "@/lib/publishService";
+import { processDuePublishJobsThrottled } from "@/lib/publishService";
 import { isDemoEmail } from "@/lib/demo";
 import { monthKey, planName } from "@/lib/plans";
 import { getRequestLocale } from "@/lib/locale.server";
@@ -36,7 +37,9 @@ export default async function SettingsPage({
   const isDemo = isDemoEmail(user.email);
   const locale = await getRequestLocale();
   const t = getSettingsDictionary(locale);
-  await processDuePublishJobs(user.id).catch(() => undefined);
+  // Never block Settings render on publishing work: run it after the
+  // response, throttled to once a minute per owner.
+  after(async () => { await processDuePublishJobsThrottled(user.id); });
   const publishingState = {
     configured: { meta: Boolean(metaConfig()), google: Boolean(googleConfig()) },
     accounts: listConnectedAccounts(user.id),

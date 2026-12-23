@@ -135,13 +135,10 @@ const AI_MAX_CONCURRENT = 6;
 // lets a signup flood pin memory and hold generation locks indefinitely.
 const AI_QUEUE_MAX = 24;
 
-async function acquireAiSlot(): Promise<boolean> {
-  const dailyLimit = Math.max(0, Number(process.env.AI_DAILY_CALL_LIMIT || 2000));
-  // Persistent ledger: restart/deploy/multi-process on same DB cannot reset cap.
-  if (!claimAiDailyCall(dailyLimit)) {
-    console.warn("[ai] daily call limit reached; using templates");
-    return false;
-  }
+export async function acquireAiSlot(): Promise<boolean> {
+  // Queue-full rejection must not burn the daily budget: reserve the
+  // queue/slot FIRST, claim the persistent ledger only once a slot is
+  // actually held (a queued caller that never runs costs nothing).
   if (aiActive >= AI_MAX_CONCURRENT && aiQueue.length >= AI_QUEUE_MAX) {
     console.warn("[ai] provider queue full; using templates");
     return false;
@@ -150,10 +147,17 @@ async function acquireAiSlot(): Promise<boolean> {
     await new Promise<void>((resolve) => aiQueue.push(resolve));
   }
   aiActive += 1;
+  const dailyLimit = Math.max(0, Number(process.env.AI_DAILY_CALL_LIMIT || 2000));
+  // Persistent ledger: restart/deploy/multi-process on same DB cannot reset cap.
+  if (!claimAiDailyCall(dailyLimit)) {
+    console.warn("[ai] daily call limit reached; using templates");
+    releaseAiSlot();
+    return false;
+  }
   return true;
 }
 
-function releaseAiSlot(): void {
+export function releaseAiSlot(): void {
   aiActive = Math.max(0, aiActive - 1);
   const next = aiQueue.shift();
   if (next) next();

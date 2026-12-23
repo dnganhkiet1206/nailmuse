@@ -21,11 +21,14 @@ export default function ReadyPostActions({
   caption,
   copyLabel,
   publishState,
+  photoDataUrl,
 }: {
   item: ContentItem;
   caption: string;
   copyLabel: string;
   publishState: DashboardPublishState;
+  /** The exact photo the caption was written for — never re-upload by hand. */
+  photoDataUrl?: string;
 }) {
   const { locale } = useLocale();
   const vi = locale === "vi";
@@ -72,7 +75,7 @@ export default function ReadyPostActions({
       />
       {open && (
         <Suspense fallback={null}>
-          <PublishDialog item={item} onClose={() => setOpen(false)} />
+          <PublishDialog item={item} onClose={() => setOpen(false)} photoDataUrl={photoDataUrl} />
         </Suspense>
       )}
     </div>

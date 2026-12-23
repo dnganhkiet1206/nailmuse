@@ -194,7 +194,7 @@ export default function PhotoCaptionStudio() {
             <p className="meta-line mt-3">{noticeText(locale, notice)}</p>
           )}
           <div className="mt-3">
-            {post.id ? <ReadyPostActions item={post as ContentItem} caption={copyText} copyLabel={t.copy} publishState="none" /> : <CopyButton text={copyText} label={t.copy} />}
+            {post.id ? <ReadyPostActions item={post as ContentItem} caption={copyText} copyLabel={t.copy} publishState="none" photoDataUrl={preview} /> : <CopyButton text={copyText} label={t.copy} />}
           </div>
         </div>
       )}

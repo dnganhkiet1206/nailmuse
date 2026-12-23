@@ -13,9 +13,12 @@ import { useFocusTrap } from "./useFocusTrap";
 export default function PublishDialog({
   item,
   onClose,
+  photoDataUrl,
 }: {
   item: ContentItem;
   onClose: () => void;
+  /** Photo the caption was written for; uploaded only on Approve/Queue. */
+  photoDataUrl?: string;
 }) {
   const { locale } = useLocale();
   const t = getPublishingDictionary(locale);
@@ -25,6 +28,7 @@ export default function PublishDialog({
   const [when, setWhen] = useState("");
   const [mediaUrl, setMediaUrl] = useState("");
   const [mediaId, setMediaId] = useState("");
+  const [pendingPhoto, setPendingPhoto] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -86,6 +90,44 @@ export default function PublishDialog({
     };
   }, [onClose]);
 
+  /**
+   * Upload happens only here — after the owner taps Approve/Queue —
+   * never when a file is merely picked or the dialog opens. Returns the
+   * media id to attach, or null on failure (error already shown).
+   */
+  async function uploadPendingPhoto(): Promise<string | null> {
+    if (mediaId) return mediaId;
+    let file: File | null = pendingPhoto;
+    if (!file && photoDataUrl) {
+      try {
+        const blob = await (await fetch(photoDataUrl)).blob();
+        file = new File([blob], "caption-photo.jpg", { type: blob.type || "image/jpeg" });
+      } catch {
+        setError(t.dialog.failed);
+        return null;
+      }
+    }
+    if (!file) return "";
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.set("photo", file);
+      const res = await fetch("/api/publish/media", { method: "POST", body: form });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.mediaId) {
+        setError(apiErrorText(locale, data, t.dialog.failed));
+        return null;
+      }
+      setMediaId(String(data.mediaId));
+      return String(data.mediaId);
+    } catch {
+      setError(t.dialog.failed);
+      return null;
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function submit(approveNow = false) {
     if (accountId) localStorage.setItem("polisha-publish-account", String(accountId));
     if (!accountId || busy) return;
@@ -123,6 +165,10 @@ export default function PublishDialog({
         setDone(true);
         return;
       }
+      const uploadedMediaId = selected?.channel === "instagram"
+        ? await uploadPendingPhoto()
+        : "";
+      if (uploadedMediaId === null) return;
       const res = await fetch("/api/publish/jobs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -130,7 +176,7 @@ export default function PublishDialog({
           accountId,
           contentItemId: item.id,
           mediaUrl: mediaUrl.trim(),
-          mediaId,
+          mediaId: uploadedMediaId,
           scheduledAt: schedule && when ? new Date(when).toISOString() : "",
         }),
       });
@@ -287,45 +333,61 @@ export default function PublishDialog({
 
             {selected?.channel === "instagram" && (
               <div className="space-y-3">
-                <div>
-                  <label htmlFor="publish-photo" className="label">
-                    {t.dialog.uploadPhoto}
+                {photoDataUrl && !pendingPhoto ? (
+                  <div className="flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photoDataUrl} alt="" className="h-16 w-16 rounded-xl object-cover" />
+                    <p className="text-sm text-muted">
+                      {locale === "vi"
+                        ? "Ảnh bạn vừa viết caption sẽ đi kèm bài này — chỉ tải lên khi bạn bấm Duyệt/Xếp hàng, không cần chọn lại."
+                        : "The photo you captioned goes with this post — it uploads only when you tap Approve/Queue, no need to pick it again."}
+                    </p>
+                  </div>
+                ) : (
+                  <div>
+                    <label htmlFor="publish-photo" className="label">
+                      {t.dialog.uploadPhoto}
+                    </label>
+                    <input
+                      id="publish-photo"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+                      className="input"
+                      disabled={uploading}
+                      onChange={(e) => {
+                        // Store only; upload waits for Approve/Queue.
+                        setPendingPhoto(e.target.files?.[0] ?? null);
+                        setMediaId("");
+                        setError("");
+                      }}
+                    />
+                    {pendingPhoto && !uploading && (
+                      <p className="mt-1 text-sm text-muted">
+                        {locale === "vi"
+                          ? `${pendingPhoto.name} — sẽ tải lên khi bạn bấm Duyệt/Xếp hàng.`
+                          : `${pendingPhoto.name} — uploads when you tap Approve/Queue.`}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {uploading && <p className="text-sm text-muted">{t.dialog.uploading}</p>}
+                {mediaId && !uploading && <p className="text-sm font-semibold text-gold">{t.dialog.photoReady}</p>}
+                <details>
+                  <summary className="cursor-pointer text-sm font-semibold text-ink">
+                    {locale === "vi" ? "Hoặc dán link ảnh (nâng cao)" : "Or paste an image link (advanced)"}
+                  </summary>
+                  <label htmlFor="publish-media" className="label mt-2">
+                    {t.dialog.mediaUrl}
                   </label>
                   <input
-                    id="publish-photo"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+                    id="publish-media"
+                    type="url"
                     className="input"
-                    disabled={uploading}
-                    onChange={async (e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      setUploading(true); setError("");
-                      try {
-                        const form = new FormData();
-                        form.set("photo", file);
-                        const res = await fetch("/api/publish/media", { method: "POST", body: form });
-                        const data = await res.json().catch(() => null);
-                        if (!res.ok) { setError(apiErrorText(locale, data, t.dialog.failed)); return; }
-                        setMediaId(data.mediaId);
-                      } catch { setError(t.dialog.failed); }
-                      finally { setUploading(false); }
-                    }}
+                    placeholder={t.dialog.mediaPlaceholder}
+                    value={mediaUrl}
+                    onChange={(e) => setMediaUrl(e.target.value)}
                   />
-                  {uploading && <p className="mt-1 text-sm text-muted">{t.dialog.uploading}</p>}
-                  {mediaId && !uploading && <p className="mt-1 text-sm font-semibold text-gold">{t.dialog.photoReady}</p>}
-                </div>
-                <label htmlFor="publish-media" className="label">
-                  {t.dialog.mediaUrl}
-                </label>
-                <input
-                  id="publish-media"
-                  type="url"
-                  className="input"
-                  placeholder={t.dialog.mediaPlaceholder}
-                  value={mediaUrl}
-                  onChange={(e) => setMediaUrl(e.target.value)}
-                />
+                </details>
               </div>
             )}
 

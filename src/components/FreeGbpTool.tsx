@@ -1,9 +1,10 @@
 "use client";
 
+import CopyButton from "@/components/CopyButton";
+
 import { useMemo, useState } from "react";
 import { freeToolSignupHref } from "@/lib/freeToolActivation";
 import Link from "next/link";
-import { CheckIcon } from "@/components/icons";
 import { GBP_GOALS, buildGbpPosts, gbpCta, type GbpGoal } from "@/lib/gbpPosts";
 
 export default function FreeGbpTool() {
@@ -12,20 +13,11 @@ export default function FreeGbpTool() {
   const [service, setService] = useState("");
   const [goal, setGoal] = useState<GbpGoal>("open-slots");
   const [seed, setSeed] = useState(0);
-  const [copied, setCopied] = useState(-1);
   const results = useMemo(
     () => buildGbpPosts({ salon, city, service, goal, seed }),
     [salon, city, service, goal, seed],
   );
 
-  async function copy(text: string, i: number) {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(i);
-    } catch {
-      setCopied(-1);
-    }
-  }
 
   return (
     <div>
@@ -58,10 +50,7 @@ export default function FreeGbpTool() {
             <p className="meta-line mt-3">
               {text.length} characters · Suggested Google button: {gbpCta(goal)}
             </p>
-            <button type="button" className="btn-primary min-h-12 mt-4 w-full sm:w-auto"
-              onClick={() => copy(text, i)}>
-              {copied === i ? (<><CheckIcon className="h-4 w-4" /> Copied</>) : "Copy post"}
-            </button>
+            <CopyButton text={text} label="Copy post" className="btn-primary min-h-12 mt-4 w-full sm:w-auto" />
           </div>
         ))}
       </div>
