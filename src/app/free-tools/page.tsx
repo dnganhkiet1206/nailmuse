@@ -108,6 +108,12 @@ const TOOLS = [
     body: "Fill the empty chair: one form becomes a Vietnamese Facebook-group post, a full job-board post and a short Instagram version — real pay numbers up front.",
   },
   {
+    href: "/free-price-increase-announcement-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Price increase announcements",
+    body: "Raise prices without losing regulars: heads-up text for regulars first, public post/sign, calm pushback reply — your date, your prices, booked visits honored.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",
