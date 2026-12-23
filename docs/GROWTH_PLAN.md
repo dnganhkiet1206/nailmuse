@@ -233,3 +233,16 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   card. Đã thêm free tool evergreen
   `/free-price-inquiry-text-generator` (3 khoảnh khắc), activation
   source `price-inquiry` dẫn về rebook, dẫn về waitlist/trial.
+- Google review request free tool (23/12/2026): nghiên cứu web/social
+  cùng ngày — review quyết định cuộc gọi: BrightLocal 2026 (1.002 người
+  Mỹ) 47% bỏ qua tiệm dưới 20 review, 31% đòi 4.5+ sao; Local Falcon
+  Q4/2025 tiệm nail trong top-3 Google Maps trung vị 274 review; social
+  nghề nails đầy bài QR/xin review nhưng khách vui hiếm khi tự viết.
+  Thắng bằng hỏi mọi khách như nhau (không gating), vài giờ sau buổi
+  làm + link review trực tiếp của chủ tiệm, một nhắc nhẹ sau vài ngày
+  rồi dừng; không giảm giá/quà đổi review, không xin 5 sao (Google/FTC
+  cấm). Đã thêm free tool evergreen
+  `/free-google-review-request-text-generator` (3 khoảnh khắc: cùng
+  ngày, khách quen lâu năm, một nhắc nhẹ; để trống link thì mời tìm tên
+  tiệm trên Google, không bịa link), activation source `review-request`
+  dẫn về bộ xin review trong app, dẫn về waitlist/trial.

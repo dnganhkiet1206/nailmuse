@@ -96,6 +96,12 @@ const TOOLS = [
     body: "Turn 'how much?' into a booking: answer fast with your price and two real times, nudge once, say one warm last hello.",
   },
   {
+    href: "/free-google-review-request-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Google review request texts",
+    body: "Ask every client for an honest Google review a few hours after her visit — same-day ask, longtime regulars, one gentle reminder. No incentives, no gating.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",
