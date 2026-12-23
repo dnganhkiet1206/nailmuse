@@ -300,3 +300,25 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   `tech_spotlight` trong app, dẫn về waitlist/trial. Đây là phễu bắt
   chủ tiệm ở khoảnh khắc đau nhất và đắt nhất: vừa mất thợ là cần giữ
   khách ngay tuần đó, đúng người trả $19 để ghế không trống.
+- Bridal/group party booking free tool (23/12/2026): nghiên cứu
+  web/social cùng ngày — một buổi bridal/bachelorette 5–6 người là
+  khối tiền lớn nhất tiệm có thể chốt (khoảng $300–$900 trong một
+  khối 2 giờ, cộng cả nhóm đăng bài tag tiệm), nhưng người tổ chức
+  (thường là phù dâu chính) nhắn 3–5 tiệm cùng một buổi tối và đặt
+  tiệm đầu tiên trả lời rõ sức chứa + giá mỗi người + lịch trống;
+  chờ điện thoại qua quầy bận là cách mất booking. Thắng bằng trả
+  lời nhanh và đủ trong một tin: ngồi cạnh nhau được bao nhiêu
+  người, giá mỗi người bằng số thật, một perk cho chủ tiệc thay vì
+  giảm giá mọi vé (giảm % ăn thẳng phần chủ giữ), một bước tiếp
+  duy nhất (ngày + số người + dịch vụ trong một reply), mọi người
+  trả tại tiệm hôm đó. Đã thêm free tool evergreen
+  `/free-bridal-party-nail-booking-text-generator` (3 khoảnh khắc:
+  trả lời inquiry, bài mời đặt nhóm, xác nhận số người cuối tuần
+  lễ để không giữ ghế cho khách đã rút; sức chứa/dịch vụ/giá/perk/
+  lịch trống chỉ là chữ chủ tự gõ, để trống thì trung tính và hứa
+  xác nhận giá trong reply chứ không bịa số, không cọc/gói trả
+  trước/gift card dù ngành thường đòi cọc nhóm, nhắc kiểm tra luật
+  địa phương trước khi phục vụ đồ uống), activation source
+  `bridal-party` dẫn về campaign `group_party` trong app, dẫn về
+  waitlist/trial. Đây là phễu bắt vé lớn nhất của tiệm đúng mùa
+  đính hôn lễ/Tết dương lịch, trước mùa cưới xuân.
