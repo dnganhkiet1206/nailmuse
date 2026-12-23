@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { hashPassword } from "@/lib/auth";
+import { AuthBusyError, hashPassword } from "@/lib/auth";
 import {
   consumePasswordReset,
   deleteUserSessions,
@@ -35,6 +35,15 @@ export async function POST(req: Request) {
     );
   }
 
+  // Hash BEFORE consuming the single-use token: a busy auth queue must
+  // not burn the owner's only reset link.
+  let newHash: string;
+  try {
+    newHash = await hashPassword(password);
+  } catch (error) {
+    if (error instanceof AuthBusyError) return rateLimitResponse(30);
+    throw error;
+  }
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const userId = consumePasswordReset(tokenHash);
   if (!userId) {
@@ -47,7 +56,7 @@ export async function POST(req: Request) {
     );
   }
 
-  updatePassword(userId, await hashPassword(password));
+  updatePassword(userId, newHash);
   // A reset should sign out every existing session.
   deleteUserSessions(userId);
   return NextResponse.json({

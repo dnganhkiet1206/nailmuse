@@ -123,3 +123,63 @@ test("join signup never merges two identities or re-discloses codes", () => {
   assert.equal(clients.find((c) => c.phone === "+15551112222")?.email, "a@example.com");
   assert.equal(clients.find((c) => c.phone === "+15553334444")?.email, "b@example.com");
 });
+
+test("join cannot attach attacker email to an unverified phone record", () => {
+  const user = db.createUser("owner3@example.com", "hash");
+  db.createClient(user.id, {
+    name: "Real Client",
+    phone: "+15559998888",
+    email: "",
+    service: "Gel",
+    lastVisit: "2026-12-01",
+    cycleDays: 18,
+  });
+  const attack = db.recordConsentSignup({
+    salonUserId: user.id,
+    name: "Attacker",
+    phone: "+15559998888",
+    email: "attacker@example.com",
+    discountPercent: 10,
+    source: "qr",
+    doubleOptIn: true,
+    smsConsent: true,
+    emailConsent: true,
+  });
+  assert.equal(attack.status, "already");
+  assert.equal(attack.confirmToken, "");
+  const client = db.listClients(user.id)[0];
+  assert.equal(client.email, "");
+  assert.equal(client.consentEmail, "unknown");
+});
+
+test("opted-out client stays opted out until email confirmation", () => {
+  const user = db.createUser("owner4@example.com", "hash");
+  const signup = db.recordConsentSignup({
+    salonUserId: user.id,
+    name: "Opt Out",
+    phone: "",
+    email: "optout@example.com",
+    discountPercent: 10,
+    source: "qr",
+    doubleOptIn: true,
+    emailConsent: true,
+  });
+  assert.ok(db.confirmConsentByToken(signup.confirmToken));
+  assert.equal(db.unsubscribeByToken(signup.unsubscribeToken, "email"), true);
+  const again = db.recordConsentSignup({
+    salonUserId: user.id,
+    name: "Opt Out",
+    phone: "",
+    email: "optout@example.com",
+    discountPercent: 10,
+    source: "qr",
+    doubleOptIn: true,
+    emailConsent: true,
+  });
+  const client = db.listClients(user.id)[0];
+  assert.equal(client.consentEmail, "opted_out");
+  assert.equal(client.consentStatus, "opted_out");
+  assert.ok(again.confirmToken);
+  assert.ok(db.confirmConsentByToken(again.confirmToken));
+  assert.equal(db.listClients(user.id)[0].consentEmail, "confirmed");
+});

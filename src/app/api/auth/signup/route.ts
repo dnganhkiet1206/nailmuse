@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  AuthBusyError,
   attachSessionCookie,
   createSessionForUser,
   getCurrentUser,
@@ -18,6 +19,7 @@ import { sendWelcomeEmail } from "@/lib/email";
 import { siteUrl } from "@/lib/site";
 import { verifyCaptcha } from "@/lib/ops";
 import { checkRateLimit, clientIp, rateLimitResponse } from "@/lib/ratelimit";
+import { trialEmailHash } from "@/lib/trial";
 
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -68,6 +70,10 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+  const targetLimited = checkRateLimit(
+    `signup-target:${trialEmailHash(email)}`, 3, 60 * 60 * 1000,
+  );
+  if (!targetLimited.ok) return rateLimitResponse(targetLimited.retryAfterSec);
   const passwordError = passwordPolicyError(password);
   if (passwordError) {
     return NextResponse.json(
@@ -96,7 +102,8 @@ export async function POST(req: Request) {
       ? convertGuestUser(current.id, email, await hashPassword(password), referredBy)
       : createUser(email, await hashPassword(password), "free", false, referredBy);
     if (!user) throw new Error("guest_already_converted");
-  } catch {
+  } catch (error) {
+    if (error instanceof AuthBusyError) return rateLimitResponse(30);
     return NextResponse.json(
       {
         error: "email_taken",

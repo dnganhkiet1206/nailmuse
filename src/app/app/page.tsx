@@ -5,6 +5,7 @@ import DailyGrowthBrief from "@/components/DailyGrowthBrief";
 import MoneyReport from "@/components/MoneyReport";
 import WeeklyPlanPanel from "@/components/WeeklyPlanPanel";
 import ReadyPostActions from "@/components/ReadyPostActions";
+import WeekQueueActions from "@/components/WeekQueueActions";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -268,7 +269,8 @@ export default async function DashboardPage() {
       <section id="ready-to-post" aria-label={t.readyToPost} className="scroll-mt-24">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold tracking-tight">{t.readyToPost}</h2>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {readyPosts.length > 1 && <WeekQueueActions />}
             {readyPosts.length > 1 && (
               <CopyButton
                 text={readyPosts
@@ -391,16 +393,13 @@ export default async function DashboardPage() {
 
       <nav
         aria-label={vi ? "Hành động nhanh" : "Quick actions"}
-        className="grid grid-cols-2 gap-3 lg:grid-cols-3"
+        className="grid grid-cols-2 gap-3 lg:grid-cols-4"
       >
         {[
           { href: "/app/create", en: "Create my week", vi: "Tạo tuần của tôi" },
           { href: "/app/campaigns", en: "Fill an open chair", vi: "Lấp ghế trống" },
           { href: "/app/rebook", en: "Bring clients back", vi: "Nhắc khách quay lại" },
-          { href: "/app/create?mode=photo", en: "Photo to post", vi: "Ảnh thành bài" },
           { href: "/app/reviews?mode=kit", en: "Get Google reviews", vi: "Xin review Google" },
-          { href: "/app/campaigns?type=first_visit_followup", en: "Keep first-time clients", vi: "Giữ khách lần đầu" },
-          { href: "/app/campaigns?type=price_increase", en: "Announce new prices", vi: "Thông báo giá mới" },
         ].map((a) => (
           <Link
             key={a.en}

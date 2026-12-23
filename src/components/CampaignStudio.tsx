@@ -18,7 +18,6 @@ import {
 } from "@/lib/messages/campaigns";
 import {
   CAMPAIGN_CHANNELS,
-  CAMPAIGN_TYPES,
   type CampaignChannel,
   type CampaignTypeValue,
   type FeedbackValue,
@@ -42,6 +41,27 @@ const CHANNEL_HINT_KEY: Record<
   Email: "email",
   "Instagram DM": "dm",
 };
+
+const CAMPAIGN_GROUPS: Array<{
+  en: string; vi: string; types: CampaignTypeValue[];
+}> = [
+  {
+    en: "Fill chairs", vi: "Lấp ghế trống",
+    types: ["slow_day", "cancellation_fill", "january_prebook", "valentine_prebook", "mothers_day_prebook", "group_party"],
+  },
+  {
+    en: "Bring clients back", vi: "Kéo khách quay lại",
+    types: ["win_back", "rebook", "first_visit_followup", "birthday", "referral"],
+  },
+  {
+    en: "Grow trust & ticket", vi: "Tăng tin tưởng & hoá đơn",
+    types: ["review_request", "new_service", "tech_spotlight", "add_on_upsell", "holiday"],
+  },
+  {
+    en: "Run the salon", vi: "Vận hành tiệm",
+    types: ["appointment_confirmation", "price_increase", "hours_update"],
+  },
+];
 
 function CampaignCard({
   item,
@@ -351,24 +371,33 @@ export default function CampaignStudio({
         </p>
         <fieldset>
           <legend className="label">{t.form.typeLegend}</legend>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {CAMPAIGN_TYPES.map((type) => (
-              <button
-                key={type.value}
-                type="button"
-                onClick={() => {
-                  setCampaignType(type.value);
-                  setChannel(DEFAULT_CHANNEL[type.value]);
-                }}
-                aria-pressed={campaignType === type.value}
-                className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
-                  campaignType === type.value
-                    ? "border-plum bg-plum text-white shadow-sm"
-                    : "border-line bg-white text-ink hover:border-rose"
-                }`}
-              >
-                {campaignTypeText(locale, type.value)}
-              </button>
+          <div className="space-y-4">
+            {CAMPAIGN_GROUPS.map((group) => (
+              <div key={group.en}>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
+                  {locale === "vi" ? group.vi : group.en}
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {group.types.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => {
+                        setCampaignType(value);
+                        setChannel(DEFAULT_CHANNEL[value]);
+                      }}
+                      aria-pressed={campaignType === value}
+                      className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
+                        campaignType === value
+                          ? "border-plum bg-plum text-white shadow-sm"
+                          : "border-line bg-white text-ink hover:border-rose"
+                      }`}
+                    >
+                      {campaignTypeText(locale, value)}
+                    </button>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </fieldset>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  AuthBusyError,
   attachSessionCookie,
   createSessionForUser,
   normalizeEmail,
@@ -48,10 +49,16 @@ export async function POST(req: Request) {
     "00000000000000000000000000000000:" +
     "0".repeat(128);
   const found = password.length <= 72 ? getUserWithHash(email) : null;
-  const passwordOk = await verifyPassword(
-    password.slice(0, 72),
-    found?.passwordHash || DUMMY_HASH,
-  );
+  let passwordOk = false;
+  try {
+    passwordOk = await verifyPassword(
+      password.slice(0, 72),
+      found?.passwordHash || DUMMY_HASH,
+    );
+  } catch (error) {
+    if (error instanceof AuthBusyError) return rateLimitResponse(30);
+    throw error;
+  }
   if (!found || !passwordOk) {
     return NextResponse.json(
       {

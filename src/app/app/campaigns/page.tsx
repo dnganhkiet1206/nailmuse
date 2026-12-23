@@ -28,6 +28,7 @@ export default async function CampaignsPage({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
+  const locale = await getRequestLocale();
   const profile = getProfile(user.id);
   const used = getUsage(user.id, monthKey());
   const limit = effectiveMonthlyLimit(user.id, user.plan);
@@ -66,10 +67,18 @@ export default async function CampaignsPage({
         },
       ]}
     />
-    <AttributionPanel
-      initialLinks={trackingLinks}
-      hasBookingLink={Boolean(profile.bookingLink.trim())}
-    />
+    <details className="card p-5">
+      <summary className="cursor-pointer font-semibold">
+        {/* Attribution is reference data, not the main task on this screen. */}
+        {locale === "vi" ? "Link theo dõi & kết quả" : "Tracking links & results"}
+      </summary>
+      <div className="mt-4">
+        <AttributionPanel
+          initialLinks={trackingLinks}
+          hasBookingLink={Boolean(profile.bookingLink.trim())}
+        />
+      </div>
+    </details>
     </div>
   );
 }

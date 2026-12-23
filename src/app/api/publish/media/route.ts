@@ -78,6 +78,14 @@ export async function POST(req: Request) {
   }
 
   const id = randomUUID();
-  createPublishMedia(user.id, id, mime, data);
+  if (!createPublishMedia(user.id, id, mime, data)) {
+    return NextResponse.json(
+      {
+        error: "media_library_full",
+        message: "Your photo library is full. Post or remove some photos first.",
+      },
+      { status: 413 },
+    );
+  }
   return NextResponse.json({ mediaId: id, converted: info.kind === "heic" }, { status: 201 });
 }

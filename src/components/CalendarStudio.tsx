@@ -165,16 +165,20 @@ export default function CalendarStudio({
   defaultStartDate,
   initialUsage,
   planLabel,
+  initialGoal,
+  initialNotes = "",
 }: {
   profileIncomplete: boolean;
   defaultTone: ToneValue;
   defaultStartDate: string;
   initialUsage: { used: number; limit: number };
   planLabel: string;
+  initialGoal?: GoalValue;
+  initialNotes?: string;
 }) {
   const { locale } = useLocale();
   const t = getCalendarDictionary(locale);
-  const [goal, setGoal] = useState<GoalValue>("more_bookings");
+  const [goal, setGoal] = useState<GoalValue>(initialGoal ?? "more_bookings");
   const [platforms, setPlatforms] = useState<Platform[]>([
     "Instagram",
     "Facebook",
@@ -183,7 +187,7 @@ export default function CalendarStudio({
   const [days, setDays] = useState(7);
   const [tone, setTone] = useState<ToneValue>(defaultTone);
   const [startDate, setStartDate] = useState(defaultStartDate);
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState(initialNotes);
   const [loading, setLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
   const [error, setError] = useState("");

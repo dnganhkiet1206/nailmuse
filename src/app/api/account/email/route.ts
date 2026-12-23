@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  AuthBusyError,
   getCurrentUser,
   isValidEmail,
   normalizeEmail,
@@ -108,7 +109,14 @@ export async function POST(req: Request) {
     );
   }
   const found = getUserWithHash(user.email);
-  if (!found || !(await verifyPassword(currentPassword, found.passwordHash))) {
+  let currentOk = false;
+  try {
+    currentOk = Boolean(found) && (await verifyPassword(currentPassword, found!.passwordHash));
+  } catch (error) {
+    if (error instanceof AuthBusyError) return rateLimitResponse(30);
+    throw error;
+  }
+  if (!found || !currentOk) {
     return NextResponse.json(
       { error: "invalid_credentials", message: "Current password is incorrect." },
       { status: 401 },

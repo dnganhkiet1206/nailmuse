@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import {
+  AuthBusyError,
   clearSessionCookie,
   getCurrentUser,
   verifyPassword,
 } from "@/lib/auth";
 import {
   deleteUser,
+  getConnectedAccountSecret,
+  listConnectedAccounts,
   getActiveCheckoutReservation,
   getBillingInfo,
   getUserWithHash,
@@ -19,6 +22,7 @@ import {
   expireCheckoutSession,
   isBillingConfigured,
 } from "@/lib/stripe";
+import { decryptToken, revokeProviderToken } from "@/lib/publishing";
 
 /**
  * Deletes the account after password confirmation. Any live Stripe
@@ -49,7 +53,14 @@ export async function DELETE(req: Request) {
   const body = await readJsonObject(req);
   const password = body ? getStr(body, "password", 200) : "";
   const found = getUserWithHash(user.email);
-  if (!found || !password || !(await verifyPassword(password, found.passwordHash))) {
+  let passwordOk = false;
+  try {
+    passwordOk = Boolean(found && password) && (await verifyPassword(password, found!.passwordHash));
+  } catch (error) {
+    if (error instanceof AuthBusyError) return rateLimitResponse(30);
+    throw error;
+  }
+  if (!found || !password || !passwordOk) {
     return NextResponse.json(
       {
         error: "invalid_password",
@@ -111,6 +122,17 @@ export async function DELETE(req: Request) {
     }
   }
 
+  // Revoke OAuth grants at the provider too — deleting local rows alone
+  // would leave Meta/Google tokens alive after "delete my account".
+  const seenTokens = new Set<string>();
+  for (const account of listConnectedAccounts(user.id)) {
+    const secret = getConnectedAccountSecret(user.id, account.id);
+    if (!secret || seenTokens.has(secret.tokenEncrypted)) continue;
+    seenTokens.add(secret.tokenEncrypted);
+    try {
+      await revokeProviderToken(account.provider, decryptToken(secret.tokenEncrypted));
+    } catch { /* best-effort; local deletion still proceeds */ }
+  }
   deleteUser(user.id);
   const res = NextResponse.json({ ok: true });
   clearSessionCookie(res);

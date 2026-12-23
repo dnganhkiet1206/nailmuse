@@ -283,9 +283,23 @@ test("autoApprove only when the owner separately enabled it", async () => {
   const user = db.createUser("autoapprove@salon.example", "hash", "starter");
   connect(user.id, "facebook_page", "Auto Approve Nails");
   enable(user.id, { autoApprove: true });
+  db.recordConsentEvent({
+    userId: user.id, domain: "owner_autonomous", action: "granted",
+    source: "test",
+  });
   const result = await auto.generateWeeklyForUser(user.id, NOW);
   assert.equal(result.queued, 7);
   assert.ok(db.listPublishJobs(user.id, 50).every((j) => j.status === "approved"));
+
+  // Legacy rule with autoApprove but no consent-ledger grant never
+  // auto-posts; jobs wait for owner approval.
+  const legacy = db.createUser("legacyauto@salon.example", "hash", "starter");
+  connect(legacy.id, "facebook_page", "Legacy Nails");
+  enable(legacy.id, { autoApprove: true });
+  await auto.generateWeeklyForUser(legacy.id, NOW);
+  assert.ok(
+    db.listPublishJobs(legacy.id, 50).every((j) => j.status === "pending_approval"),
+  );
 });
 
 test("weekly claim is atomic and media library excludes attached/expired", () => {

@@ -250,7 +250,7 @@ export function queuePostsForAccounts(
   const { assignments, igSkipped } = assignWeeklyQueue(combos, mediaIds);
   const autoApproved =
     rule.enabled && Boolean(rule.consentAt) && rule.autoApprove &&
-    latestConsentAction(userId, "owner_autonomous") !== "revoked";
+    latestConsentAction(userId, "owner_autonomous") === "granted";
   // Attach the salon's consent-capture offer to auto posts when enabled, so
   // every published post can collect opted-in clients (Shopify-style loop).
   const joinOffer = getOrCreateJoinOffer(userId);

@@ -17,6 +17,7 @@ import {
 } from "@/lib/db";
 import { readJsonObject } from "@/lib/http";
 import type { ConnectedAccount } from "@/lib/publishing";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 /**
  * Automation rule: owner approves the rule once; jobs still cancellable.
@@ -69,6 +70,8 @@ export async function PUT(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (user.isGuest) return NextResponse.json({ error: "demo" }, { status: 403 });
+  const limited = checkRateLimit(`automation:${user.id}`, 60, 5 * 60 * 1000);
+  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
   const body = await readJsonObject(req);
   if (!body) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   const current = getAutomationRule(user.id);
@@ -151,6 +154,8 @@ export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (user.isGuest) return NextResponse.json({ error: "demo" }, { status: 403 });
+  const limited = checkRateLimit(`automation:${user.id}`, 60, 5 * 60 * 1000);
+  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
   const body = await readJsonObject(req);
   if (body?.action === "approve_all") {
     const jobIds = Array.isArray(body.jobIds)

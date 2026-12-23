@@ -13,6 +13,7 @@ import {
   recordConsentEvent,
 } from "@/lib/db";
 import { decryptToken, revokeProviderToken } from "@/lib/publishing";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -27,6 +28,8 @@ type Params = { params: Promise<{ id: string }> };
 export async function DELETE(req: Request, ctx: Params) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const limited = checkRateLimit(`disconnect:${user.id}`, 30, 5 * 60 * 1000);
+  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
   const id = Number((await ctx.params).id);
   if (!Number.isInteger(id) || id <= 0) {
     return NextResponse.json({ error: "invalid_id" }, { status: 400 });

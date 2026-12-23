@@ -245,11 +245,19 @@ export function stripJpegMetadata(buf: Buffer): Buffer | null {
     i += 2 + len;
   }
   if (i + 2 > buf.length) return null;
-  parts.push(buf.subarray(i));
+  // Keep scan data only through EOI; appended payloads after EOI
+  // (polyglots) never survive storage.
+  const scan = buf.subarray(i);
+  let end = scan.length;
+  for (let j = 0; j + 1 < scan.length; j += 1) {
+    if (scan[j] === 0xff && scan[j + 1] === 0xd9) { end = j + 2; break; }
+    if (scan[j] === 0xff && scan[j + 1] === 0x00) j += 1; // stuffed byte
+  }
+  parts.push(scan.subarray(0, end));
   return Buffer.concat(parts);
 }
 
-const PNG_DROP = new Set(["eXIf", "tEXt", "iTXt", "zTXt", "tIME"]);
+const PNG_DROP = new Set(["eXIf", "tEXt", "iTXt", "zTXt", "tIME", "iCCP", "acTL", "fcTL", "fdAT"]);
 
 /** Remove PNG EXIF/text chunks; null when chunk structure is malformed. */
 export function stripPngMetadata(buf: Buffer): Buffer | null {

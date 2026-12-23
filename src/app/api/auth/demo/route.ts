@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  AuthBusyError,
   attachSessionCookie,
   createSessionForUser,
 } from "@/lib/auth";
@@ -11,7 +12,13 @@ export async function POST(req: Request) {
   const limited = checkRateLimit(`demo:${ip}`, 10, 10 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
 
-  const user = await createDemoWorkspace();
+  let user;
+  try {
+    user = await createDemoWorkspace();
+  } catch (error) {
+    if (error instanceof AuthBusyError) return rateLimitResponse(30);
+    throw error;
+  }
   const session = createSessionForUser(user.id, 1); // guest: 24h, as advertised
   const res = NextResponse.json({
     ok: true,

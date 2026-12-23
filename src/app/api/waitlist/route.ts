@@ -6,6 +6,7 @@ import { isDisposableEmail } from "@/lib/abuse";
 import { sendEmail } from "@/lib/email";
 import { verifyCaptcha } from "@/lib/ops";
 import { siteUrl } from "@/lib/site";
+import { trialEmailHash } from "@/lib/trial";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -36,6 +37,10 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+  const targetLimited = checkRateLimit(
+    `waitlist-target:${trialEmailHash(email)}`, 3, 60 * 60 * 1000,
+  );
+  if (!targetLimited.ok) return rateLimitResponse(targetLimited.retryAfterSec);
   const salonName = getStr(body, "salonName", 80);
   const added = addToWaitlist(email, salonName, getStr(body, "city", 80));
   if (added) {

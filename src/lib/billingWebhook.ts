@@ -4,15 +4,19 @@ import {
   deleteStripeEvent,
   getActiveCheckoutReservation,
   expireCheckoutReservationBySession,
+  findUserIdByStripeCharge,
   findUserIdByStripeCustomer,
   findUserIdByStripeSubscription,
   getBillingEventAt,
+  getBillingPastDueSince,
   getBillingInfo,
   getCheckoutReservation,
   getCheckoutReservationBySession,
   markTrialUsed,
   recordStripeEvent,
   setBillingEventAt,
+  setBillingPastDueSince,
+  setStripeChargeId,
   withImmediateTransaction,
 } from "./db.ts";
 import { readTextCapped } from "./http.ts";
@@ -172,6 +176,36 @@ export async function handleStripeWebhook(req: Request): Promise<WebhookResult> 
       return "applied";
     }
 
+    if (type === "invoice.paid" || type === "charge.succeeded") {
+      const customerId = str(object.customer);
+      const chargeId = type === "invoice.paid" ? str(object.charge) : str(object.id);
+      const userId = customerId ? findUserIdByStripeCustomer(customerId) : null;
+      if (userId && chargeId) setStripeChargeId(userId, chargeId);
+      return "recorded";
+    }
+
+    if (type === "charge.refunded") {
+      const customerId = str(object.customer);
+      const amount = Number(object.amount || 0);
+      const refunded = Number(object.amount_refunded || 0);
+      if (!customerId || amount <= 0 || refunded < amount) return "ignored";
+      const userId = findUserIdByStripeCustomer(customerId);
+      if (!userId) return "identity";
+      const billing = getBillingInfo(userId);
+      if (!billing) return "identity";
+      applyIfNewer(userId, "free", customerId, "");
+      return "applied";
+    }
+
+    if (type === "charge.dispute.created") {
+      const userId = findUserIdByStripeCharge(str(object.charge));
+      if (!userId) return "identity";
+      const billing = getBillingInfo(userId);
+      if (!billing) return "identity";
+      applyIfNewer(userId, "free", billing.stripeCustomerId, "");
+      return "applied";
+    }
+
     if (
       type === "customer.subscription.updated" ||
       type === "customer.subscription.deleted"
@@ -216,9 +250,26 @@ export async function handleStripeWebhook(req: Request): Promise<WebhookResult> 
       const items = obj(object.items).data;
       const firstItem = Array.isArray(items) ? obj(items[0]) : {};
       const priceId = str(obj(firstItem.price).id);
+      if (status === "past_due" && type !== "customer.subscription.deleted") {
+        const since = getBillingPastDueSince(userId);
+        if (!since && eventCreated) setBillingPastDueSince(userId, eventCreated);
+        const graceExpired =
+          since > 0 && eventCreated > since + 7 * 24 * 3600;
+        if (!graceExpired) {
+          // Grace period: keep the paid plan while Stripe retries the
+          // card, but the clock is running (7 days, then downgrade).
+          if (eventCreated) setBillingEventAt(userId, eventCreated);
+          return "past_due_grace";
+        }
+        applyIfNewer(userId, "free", customerId, "");
+        return "applied";
+      }
+      if (status === "active" || status === "trialing") {
+        setBillingPastDueSince(userId, 0);
+      }
       const active =
         type !== "customer.subscription.deleted" &&
-        (status === "active" || status === "trialing" || status === "past_due");
+        (status === "active" || status === "trialing");
       const hasTrial =
         status === "trialing" ||
         Number(object.trial_start) > 0 ||

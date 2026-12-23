@@ -87,7 +87,7 @@ export default function WeeklyPlanPanel({
           </p>
         </div>
         <Link
-          href="/app/create"
+          href={`/app/create?plan=${plan.theme}`}
           className="btn-primary inline-flex min-h-12 items-center px-5 transition duration-150 active:scale-[0.98]"
         >
           {vi ? "Viết bài theo kế hoạch" : "Write posts from this plan"}

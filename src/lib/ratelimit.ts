@@ -38,15 +38,20 @@ export function checkRateLimit(
     for (const [k, b] of store) {
       if (b.resetAt <= now) store.delete(k);
     }
-    // Hard cap: evict oldest-inserted buckets if still oversized.
-    while (store.size > 20000) {
-      const first = store.keys().next().value;
-      if (first === undefined) break;
-      store.delete(first);
-    }
   }
 
   const existing = store.get(key);
+  if ((!existing || existing.resetAt <= now) && store.size >= 20000) {
+    // Never evict a live bucket: minting attacker keys must not reset
+    // login/signup limits. Sweep expired once; if still full, fail
+    // closed for brand-new keys while existing buckets keep working.
+    for (const [k, b] of store) {
+      if (b.resetAt <= now) store.delete(k);
+    }
+    if (store.size >= 20000 && !store.has(key)) {
+      return { ok: false, retryAfterSec: 60 };
+    }
+  }
   if (!existing || existing.resetAt <= now) {
     store.set(key, { count: 1, resetAt: now + windowMs });
     return { ok: true, retryAfterSec: 0 };

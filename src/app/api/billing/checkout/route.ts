@@ -12,6 +12,7 @@ import {
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import { siteUrl } from "@/lib/site";
+import { aiRequiresVerification } from "@/lib/verification";
 import {
   createCheckoutSession,
   createStripeCustomer,
@@ -85,7 +86,13 @@ export async function POST(req: Request) {
   // concurrent checkouts (double-tap, two tabs) cannot mint two sessions
   // / two subscriptions. The reservation id is the Stripe idempotency
   // key; an uncertain outcome keeps the slot until the session expires.
-  const trialPeriodDays = hasUsedTrial(user.id, user.email) ? 0 : trialDays();
+  // A free trial requires a verified inbox (when email is configured);
+  // unverified accounts may still pay, they just do not get free days
+  // to farm with throwaway addresses.
+  const trialPeriodDays =
+    hasUsedTrial(user.id, user.email) || aiRequiresVerification(user.emailVerified)
+      ? 0
+      : trialDays();
   const expiresAtSec = Math.floor(Date.now() / 1000) + 31 * 60;
   const { reservation, conflict } = claimCheckoutReservation({
     id: randomUUID(),

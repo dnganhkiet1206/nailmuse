@@ -30,7 +30,7 @@ export default function AuthForm({
 }) {
   const isSignup = mode === "signup";
   const router = useRouter();
-  const [salonName, setSalonName] = useState(initialSalon);
+  const [salonName] = useState(initialSalon);
   const [email, setEmail] = useState("");
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [password, setPassword] = useState("");
@@ -189,23 +189,6 @@ export default function AuthForm({
                   autoComplete="off"
                   value={companyWebsite}
                   onChange={(e) => setCompanyWebsite(e.target.value)}
-                />
-              </div>
-            )}
-            {isSignup && (
-              <div>
-                <label htmlFor="salonName" className="label">
-                  {t.form.salonName}
-                </label>
-                <input
-                  id="salonName"
-                  type="text"
-                  className="input"
-                  placeholder={t.form.salonNamePlaceholder}
-                  value={salonName}
-                  onChange={(e) => setSalonName(e.target.value)}
-                  maxLength={120}
-                  autoComplete="organization"
                 />
               </div>
             )}

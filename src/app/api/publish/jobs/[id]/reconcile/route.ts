@@ -6,6 +6,7 @@ import {
   confirmPublishJobLive,
 } from "@/lib/publishService";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { readJsonObject } from "@/lib/http";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -25,7 +26,7 @@ export async function POST(req: Request, ctx: Params) {
   if (!Number.isInteger(id) || id <= 0) {
     return NextResponse.json({ error: "invalid_id" }, { status: 400 });
   }
-  const body = (await req.json().catch(() => null)) as { outcome?: unknown } | null;
+  const body = await readJsonObject(req, 4096);
   const outcome = body?.outcome;
   if (outcome !== "live" && outcome !== "missing") {
     return NextResponse.json({ error: "invalid_outcome" }, { status: 400 });

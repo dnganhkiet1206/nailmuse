@@ -12,12 +12,12 @@ export async function POST(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
-  const limited = checkRateLimit(`join:${slug}:${clientIp(req)}`, 5, 15 * 60 * 1000);
-  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
   const offer = getJoinOfferBySlug(slug);
   if (!offer || !offer.enabled) {
     return NextResponse.json({ error: "offer_unavailable" }, { status: 404 });
   }
+  const limited = checkRateLimit(`join:${slug}:${clientIp(req)}`, 5, 15 * 60 * 1000);
+  if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
   const body = await readJsonObject(req, 16_384);
   if (!body) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   if (getStr(body, "website", 100)) {
@@ -38,6 +38,15 @@ export async function POST(
   }
   if ((phone && !smsConsent) || (email && !emailConsent)) {
     return NextResponse.json({ error: "consent_required" }, { status: 400 });
+  }
+  // Per-target ceilings stop email/SMS bombing one victim from many IPs.
+  if (email) {
+    const target = checkRateLimit(`join-email:${slug}:${email}`, 3, 60 * 60 * 1000);
+    if (!target.ok) return rateLimitResponse(target.retryAfterSec);
+  }
+  if (phone) {
+    const target = checkRateLimit(`join-phone:${slug}:${phone}`, 3, 60 * 60 * 1000);
+    if (!target.ok) return rateLimitResponse(target.retryAfterSec);
   }
   const source = getStr(body, "source", 40).replace(/[^a-z0-9_-]/gi, "") || "join_page";
   // Double opt-in when we have a working email channel to confirm through.
@@ -64,7 +73,10 @@ export async function POST(
   return NextResponse.json({
     ok: true,
     status: result.status,
-    discountCode: result.discountCode,
+    // A code is revealed only after a channel is verified (email confirm
+    // or SMS double opt-in). Pending signups never mint usable codes for
+    // fake numbers/inboxes.
+    discountCode: result.status === "confirmed" ? result.discountCode : "",
     discountPercent: offer.discountPercent,
   });
 }

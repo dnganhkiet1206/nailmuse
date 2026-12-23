@@ -16,6 +16,16 @@ const SESSION_DAYS = 30;
 let scryptActive = 0;
 const scryptQueue: Array<() => void> = [];
 const SCRYPT_MAX = 4;
+// A distributed login flood must fail fast instead of turning the wait
+// queue itself into unbounded memory/CPU debt for the single process.
+const SCRYPT_QUEUE_MAX = 64;
+
+export class AuthBusyError extends Error {
+  constructor() {
+    super("auth_busy");
+    this.name = "AuthBusyError";
+  }
+}
 
 function scryptAsync(password: string, salt: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -30,11 +40,13 @@ function scryptAsync(password: string, salt: string): Promise<Buffer> {
       });
     };
     if (scryptActive < SCRYPT_MAX) run();
+    else if (scryptQueue.length >= SCRYPT_QUEUE_MAX) reject(new AuthBusyError());
     else scryptQueue.push(run);
   });
 }
 
 export async function hashPassword(password: string): Promise<string> {
+  if (password.length > 72) throw new Error("password_too_long");
   const salt = randomBytes(16).toString("hex");
   const hash = (await scryptAsync(password, salt)).toString("hex");
   return `${salt}:${hash}`;
@@ -44,6 +56,7 @@ export async function verifyPassword(
   password: string,
   stored: string,
 ): Promise<boolean> {
+  if (password.length > 72) return false;
   const [salt, key] = stored.split(":");
   if (!salt || !key) return false;
   const expected = Buffer.from(key, "hex");

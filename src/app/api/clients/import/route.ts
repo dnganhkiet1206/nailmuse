@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { applyImportedConsent, createClient, listAllClients, listClients, withImmediateTransaction } from "@/lib/db";
+import { applyImportedConsent, createClient, listAllClients, listClients, MAX_CLIENTS_PER_SALON, withImmediateTransaction } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { previewClientImport } from "@/lib/clientImport";
 import { isCycleDays } from "@/lib/serviceCycles";
@@ -66,6 +66,12 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { error: "no_clients", message: "No new clients to import. Check the preview for duplicates or errors." },
       { status: 400 },
+    );
+  }
+  if (existing.length + preview.clients.length > MAX_CLIENTS_PER_SALON) {
+    return NextResponse.json(
+      { error: "client_limit", message: "This import would exceed 10,000 clients. Delete old clients first." },
+      { status: 413 },
     );
   }
   const { imported, consentUpdated } = withImmediateTransaction(() => {
