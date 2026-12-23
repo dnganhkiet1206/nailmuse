@@ -7,6 +7,7 @@ import { monthlyLimit, referralBonusFor } from "./plans.ts";
 import { isSessionIdle, shouldTouchSession } from "./session.ts";
 import { trialEmailHash } from "./trial.ts";
 import { RESCUE_BUCKETS, rescueBucketFor, type RescueBucket } from "./januaryRescue.ts";
+import { REVIEW_ASK_COOLDOWN_DAYS } from "./rescueFollowUp.ts";
 import type {
   ContentFeedback,
   ContentItem,
@@ -442,6 +443,7 @@ function openDb(): DatabaseSync {
     ["consent_sms_at", "TEXT NOT NULL DEFAULT ''"],
     ["consent_email_at", "TEXT NOT NULL DEFAULT ''"],
     ["unsubscribe_token_hash", "TEXT NOT NULL DEFAULT ''"],
+    ["review_asked_at", "TEXT NOT NULL DEFAULT ''"],
   ];
   for (const [name, decl] of consentClientColumns) {
     if (!clientColumns.some((col) => col.name === name)) {
@@ -1951,6 +1953,7 @@ export interface Client {
   consentSmsAt: string;
   consentEmailAt: string;
   discountCode: string;
+  reviewAskedAt: string;
 }
 
 function mapClient(row: Row): Client {
@@ -1972,6 +1975,7 @@ function mapClient(row: Row): Client {
     consentSmsAt: String(row.consent_sms_at ?? ""),
     consentEmailAt: String(row.consent_email_at ?? ""),
     discountCode: String(row.discount_code ?? ""),
+    reviewAskedAt: String(row.review_asked_at ?? ""),
   };
 }
 
@@ -2092,6 +2096,35 @@ export function markClientBooked(
     db.exec("ROLLBACK");
     throw error;
   }
+}
+
+/**
+ * Chủ đã gửi tin xin review cho khách này: ghi mốc để cooldown
+ * REVIEW_ASK_COOLDOWN_DAYS chặn xin lại. Trong cooldown thì không ghi
+ * đè (recorded=false) — bấm đúp không kéo dài cooldown, xin sớm không
+ * lách được luật. Consent kênh được kiểm ở tầng soạn tin/eligibility;
+ * đây chỉ là sổ mốc thời gian của chủ.
+ */
+export function markReviewAsked(
+  userId: number,
+  id: number,
+  now: Date = new Date(),
+): { client: Client; recorded: boolean } | null {
+  const current = getClient(userId, id);
+  if (!current) return null;
+  const asked = current.reviewAskedAt ? Date.parse(current.reviewAskedAt) : NaN;
+  if (
+    Number.isFinite(asked) &&
+    now.getTime() - asked >= 0 &&
+    now.getTime() - asked < REVIEW_ASK_COOLDOWN_DAYS * 86400000
+  ) {
+    return { client: current, recorded: false };
+  }
+  getDb()
+    .prepare("UPDATE clients SET review_asked_at = ? WHERE id = ? AND user_id = ?")
+    .run(now.toISOString(), id, userId);
+  const client = getClient(userId, id);
+  return client ? { client, recorded: true } : null;
 }
 
 export function deleteClient(userId: number, id: number): boolean {

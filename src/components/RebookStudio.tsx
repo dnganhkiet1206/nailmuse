@@ -25,6 +25,16 @@ import {
   type RescueBucket,
 } from "@/lib/januaryRescue";
 import { LOW_COST_PERKS, SPLIT_OPTIONS } from "@/lib/marginGuard";
+import {
+  DEFAULT_SLOW_DAY_PERK,
+  REVIEW_ASK_COOLDOWN_DAYS,
+  SLOW_DAY_PERKS,
+  buildReviewAskText,
+  buildSlowDayText,
+  reviewAskEligibility,
+  slowDayClients,
+  slowDayWindow,
+} from "@/lib/rescueFollowUp";
 import { CYCLE_DAY_OPTIONS, inferServiceCycle } from "@/lib/serviceCycles";
 
 export interface RebookClient {
@@ -43,6 +53,7 @@ export interface RebookClient {
   consentSmsAt?: string;
   consentEmailAt?: string;
   discountCode?: string;
+  reviewAskedAt?: string;
 }
 
 function dueInfo(client: RebookClient) {
@@ -75,12 +86,14 @@ export default function RebookStudio({
   initialClients,
   salonName = "",
   bookingLink = "",
+  reviewLink = "",
   avgTicketCents = 0,
   initialRescue = null,
 }: {
   initialClients: RebookClient[];
   salonName?: string;
   bookingLink?: string;
+  reviewLink?: string;
   avgTicketCents?: number;
   initialRescue?: RescueBucket | null;
 }) {
@@ -118,6 +131,12 @@ export default function RebookStudio({
     avgTicketCents > 0 ? String(Math.round(avgTicketCents / 100)) : "50",
   );
   const [rescueSplit, setRescueSplit] = useState(60);
+  const [slowPerk, setSlowPerk] = useState(DEFAULT_SLOW_DAY_PERK);
+  const [slowTimeA, setSlowTimeA] = useState("");
+  const [slowTimeB, setSlowTimeB] = useState("");
+  const [reviewPrompt, setReviewPrompt] = useState<{ clientId: number; bucket: RescueBucket } | null>(null);
+  const [reviewText, setReviewText] = useState("");
+  const [reviewLocale, setReviewLocale] = useState<"en" | "vi">("en");
   const joinT = getJoinDictionary(locale).badge;
 
   async function previewImport() {
@@ -200,6 +219,11 @@ export default function RebookStudio({
         ? rescueClients(sorted, rescueBucket, channel, now)
         : segmentVisible,
     [sorted, rescueBucket, channel, now, segmentVisible],
+  );
+  const slowWindow = useMemo(() => slowDayWindow(now), [now]);
+  const slowClients = useMemo(
+    () => slowDayClients(sorted, channel, now).filter((c) => channelReady(c, channel)),
+    [sorted, channel, now],
   );
   const segmentLabel: Record<RebookSegment, string> = {
     all: t.segments.all,
@@ -294,6 +318,12 @@ export default function RebookStudio({
             delete next[client.id];
             return next;
           });
+          // Đúng lúc xin review: khách vừa đặt lịch quay lại từ danh
+          // sách cứu lịch. Chỉ khi lượt đặt được ghi thật (không bấm đúp).
+          if (data.recorded && typeof data.bucket === "string") {
+            setReviewPrompt({ clientId: client.id, bucket: data.bucket as RescueBucket });
+            setReviewText("");
+          }
         }
       } else {
         setActionError(apiErrorText(locale, data, t.errors.actionFailed));
@@ -337,6 +367,60 @@ export default function RebookStudio({
     )
     .slice(0, 10);
   const prepared = dueClients.filter((c) => messages[c.id]);
+
+  async function markReviewAsked(client: RebookClient) {
+    try {
+      const res = await fetch(`/api/clients/${client.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "review-asked" }),
+        keepalive: true,
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.client) {
+        setClients((prev) => prev.map((c) => (c.id === client.id ? (data.client as RebookClient) : c)));
+      }
+    } catch {
+      /* cooldown ghi không được thì lần sau eligibility vẫn chặn theo mốc cũ */
+    }
+  }
+
+  function prepareSlowDay() {
+    const targets = slowClients.slice(0, 10);
+    if (targets.length === 0) return;
+    setRescueBucket("due");
+    setMessages((prev) => {
+      const next = { ...prev };
+      for (const client of targets) {
+        next[client.id] = buildSlowDayText({
+          salon: salonName,
+          clientName: client.name,
+          service: client.service,
+          windowLabel: slowWindow.labelEn,
+          timeA: slowTimeA,
+          timeB: slowTimeB,
+          perk: slowPerk,
+          bookingLink,
+          channel,
+        });
+      }
+      return next;
+    });
+    setSubjects((prev) => {
+      const next = { ...prev };
+      for (const client of targets) {
+        next[client.id] = channel === "email"
+          ? locale === "vi" ? `Giờ vắng Tue–Thu tại ${salonName || "tiệm của bạn"}` : `Quiet Tue–Thu chairs at ${salonName || "our salon"}`
+          : "";
+      }
+      return next;
+    });
+    setMessageChannels((prev) => {
+      const next = { ...prev };
+      for (const client of targets) next[client.id] = channel;
+      return next;
+    });
+  }
 
   async function prepareBatch() {
     if (batchBusy) return;
@@ -444,6 +528,7 @@ export default function RebookStudio({
               lapsed: { title: "Gone 60–90 days", hint: "Still warm enough to win back" },
             };
         const warning = perkMarginWarning(rescuePerk, Number(rescueTicket) || 0, rescueSplit);
+        const slowWarning = perkMarginWarning(slowPerk, Number(rescueTicket) || 0, rescueSplit);
         const totalActionable = RESCUE_BUCKETS.reduce((n, b) => n + rescue.actionable[b], 0);
         return (
           <section aria-label={vi ? "Cứu lịch tháng 1" : "January Rescue"} className="rounded-3xl border border-gold/40 bg-white p-5 sm:p-6">
@@ -481,6 +566,75 @@ export default function RebookStudio({
                   )}
                 </button>
               ))}
+            </div>
+            <div className="mt-4 rounded-2xl border border-line bg-white p-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="font-semibold">
+                  {vi ? `Giờ vắng Tue–Thu · ${slowWindow.labelVi}` : `Slow-day window Tue–Thu · ${slowWindow.labelEn}`}
+                </h3>
+                <p className="meta-line">
+                  {vi
+                    ? `${slowClients.length} khách đến kỳ nhắn được`
+                    : `${slowClients.length} due client${slowClients.length === 1 ? "" : "s"} you can text`}
+                </p>
+              </div>
+              <p className="mt-1 text-sm text-muted">
+                {vi
+                  ? "Ghế trống lặp lại Tue–Thu trưa–chiều. Mời đúng khách đến kỳ vào khung vắng với perk chi phí thấp — giảm % thì chủ chịu toàn bộ, thợ vẫn ăn giá gốc."
+                  : "Empty chairs repeat Tue–Thu midday. Invite due clients into the quiet window with a low-cost perk — with a % discount you absorb it all while your tech is paid on full price."}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {SLOW_DAY_PERKS.map((perk) => (
+                  <button key={perk.id} type="button" aria-pressed={slowPerk === perk.en}
+                    onClick={() => setSlowPerk(perk.en)}
+                    className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition active:scale-[0.98] ${slowPerk === perk.en ? "border-gold bg-gold/20" : "border-line bg-white"}`}>
+                    {vi ? perk.vi : perk.en}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <input className="input" value={slowTimeA} maxLength={40} onChange={(e) => setSlowTimeA(e.target.value)}
+                  placeholder={vi ? "Giờ vắng thật 1 (Tue 2pm)" : "Real quiet time 1 (Tue 2pm)"} aria-label={vi ? "Giờ vắng thật 1" : "Real quiet time 1"} />
+                <input className="input" value={slowTimeB} maxLength={40} onChange={(e) => setSlowTimeB(e.target.value)}
+                  placeholder={vi ? "Giờ vắng thật 2 (Thu 11am)" : "Real quiet time 2 (Thu 11am)"} aria-label={vi ? "Giờ vắng thật 2" : "Real quiet time 2"} />
+                <input className="input" value={slowPerk} maxLength={80} onChange={(e) => setSlowPerk(e.target.value)}
+                  placeholder={vi ? "Perk giờ vắng" : "Slow-day perk"} aria-label={vi ? "Perk giờ vắng" : "Slow-day perk"} />
+              </div>
+              {slowWarning && (
+                <div className="mt-3 rounded-2xl border border-rose/40 bg-blush/60 p-3 text-sm" role="alert">
+                  <p className="font-semibold">
+                    {vi
+                      ? `Giảm ${slowWarning.discountPercent}%: chủ chỉ giữ $${slowWarning.ownerKeeps.toFixed(2)} (${slowWarning.ownerKeepsPercent}% giá gốc) vì thợ ăn giá gốc (chia 5/5–6/4–62/38). Perk nhỏ giữ nguyên phần của chủ.`
+                      : `${slowWarning.discountPercent}% off: you keep only $${slowWarning.ownerKeeps.toFixed(2)} (${slowWarning.ownerKeepsPercent}% of full price) because your tech is paid on full price (50/50–60/40–62/38 splits). A small perk keeps your share whole.`}
+                  </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <label className="text-xs font-semibold">{vi ? "Giá vé $" : "Ticket $"}</label>
+                    <input className="input w-24" inputMode="decimal" value={rescueTicket} onChange={(e) => setRescueTicket(e.target.value)} aria-label={vi ? "Giá vé" : "Ticket price"} />
+                    {SPLIT_OPTIONS.map((split) => (
+                      <button key={split.id} type="button" aria-pressed={rescueSplit === split.techPercent}
+                        onClick={() => setRescueSplit(split.techPercent)}
+                        className={`min-h-11 rounded-full border px-3 text-sm font-semibold ${rescueSplit === split.techPercent ? "border-plum bg-plum text-white" : "border-line bg-white"}`}>
+                        {split.id}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <button type="button" onClick={prepareSlowDay} disabled={slowClients.length === 0}
+                className="btn-primary mt-3 max-w-full whitespace-normal text-center disabled:cursor-not-allowed disabled:opacity-50">
+                {vi
+                  ? `Soạn tin giờ vắng cho ${Math.min(slowClients.length, 10)} khách đến kỳ`
+                  : `Prepare slow-day texts for ${Math.min(slowClients.length, 10)} due clients`}
+              </button>
+              <p className="mt-2 text-xs text-muted">
+                {slowClients.length === 0
+                  ? vi
+                    ? "Chưa có khách đến kỳ nào đã đồng ý kênh này và chưa được nhắc 7 ngày qua — không nhắn người chưa đồng ý."
+                    : "No due client has consented on this channel without a reminder in the last 7 days — never text without consent."
+                  : vi
+                    ? "Mỗi khách một tin có tên + dịch vụ + khung Tue–Thu + perk + STOP. Bạn tự gửi — không gửi tự động, không cọc/gift card/gói trả trước."
+                    : "One text per client with her name, service, the Tue–Thu window, perk and STOP. You send them yourself — nothing automatic, no deposit/gift card/prepaid package."}
+              </p>
             </div>
             {rescueBucket && (
               <div className="mt-4 space-y-3">
@@ -525,6 +679,97 @@ export default function RebookStudio({
                     ? "Bấm “Chuẩn bị tất cả tin nhắn” ở dưới: mỗi khách một tin có tên + dịch vụ + 2 giờ thật + STOP. Bạn tự gửi, tự đánh dấu đã nhắc/đã đặt — không gửi tự động."
                     : "Tap “Prepare reminders” below: one text per client with her name, service, your two real times and STOP. You send and mark contacted/booked yourself — nothing sends automatically."}
                 </p>
+              </div>
+            )}
+          </section>
+        );
+      })()}
+
+      {reviewPrompt && (() => {
+        const vi = locale === "vi";
+        const client = clients.find((c) => c.id === reviewPrompt.clientId);
+        if (!client) return null;
+        const other: RebookChannel = channel === "sms" ? "email" : "sms";
+        const askChannel: RebookChannel = channelReady(client, channel) ? channel : other;
+        const eligibility = reviewAskEligibility(client, askChannel, now);
+        const canAsk = eligibility.ok && channelReady(client, askChannel);
+        return (
+          <section aria-label={vi ? "Xin review đúng lúc" : "Review ask, right on time"} className="rounded-3xl border border-gold/40 bg-white p-5 sm:p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-xl font-semibold tracking-tight">
+                {vi ? `${client.name} vừa đặt lịch quay lại` : `${client.name} just booked again`}
+              </h2>
+              <button type="button" onClick={() => { setReviewPrompt(null); setReviewText(""); }} className="btn-ghost btn-sm">
+                {vi ? "Bỏ qua" : "Dismiss"}
+              </button>
+            </div>
+            <p className="mt-1 text-sm text-muted">
+              {vi
+                ? `Đây là lúc ấm nhất để xin Google review trung thực — cùng một lời xin cho mọi khách, tốt hay chưa tốt đều nghe, không mồi review tích cực, không giảm giá đổi review. Chỉ nhắn kênh đã đồng ý, mỗi khách tối đa một lần trong ${REVIEW_ASK_COOLDOWN_DAYS} ngày.`
+                : `This is the warmest moment to ask for an honest Google review — the same ask for every client, good or not-so-good, never steering for positive reviews and never trading a discount for one. Consented channel only, at most once per client every ${REVIEW_ASK_COOLDOWN_DAYS} days.`}
+            </p>
+            {!reviewLink && (
+              <p className="mt-2 text-sm text-rose-dark">
+                {vi ? "Chưa có link Google review — tin sẽ mời khách tìm tên tiệm trên Google. " : "No Google review link saved yet — the text will invite her to search your salon on Google. "}
+                <a href="/app/settings#profile" className="font-semibold underline">
+                  {vi ? "Thêm link trong Settings" : "Add it in Settings"}
+                </a>
+              </p>
+            )}
+            {!canAsk ? (
+              <p className="mt-3 text-sm text-muted" role="status">
+                {eligibility.reason === "cooldown"
+                  ? vi
+                    ? `Đã xin review khách này gần đây — cooldown đến ${eligibility.eligibleAgainAt}. Không xin lại trước ngày đó.`
+                    : `You already asked this client recently — cooldown until ${eligibility.eligibleAgainAt}. No second ask before then.`
+                  : vi
+                    ? "Khách chưa đồng ý nhận tin trên kênh nào — không nhắn xin review. Hỏi trực tiếp tại tiệm hoặc mời qua mã QR tham gia."
+                    : "This client has not consented on either channel — do not text a review ask. Ask in person at the salon or invite her through your join QR."}
+              </p>
+            ) : (
+              <div className="mt-3 space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button"
+                    onClick={() => setReviewText(buildReviewAskText({ salon: salonName, clientName: client.name, reviewLink, channel: askChannel, locale: reviewLocale }))}
+                    className="btn-primary">
+                    {vi ? "Soạn tin xin review" : "Prepare review ask"}
+                  </button>
+                  <span role="group" aria-label={vi ? "Ngôn ngữ tin nhắn" : "Message language"} className="inline-flex overflow-hidden rounded-full border border-line">
+                    {(["en", "vi"] as const).map((value) => (
+                      <button key={value} type="button" aria-pressed={reviewLocale === value}
+                        onClick={() => { setReviewLocale(value); if (reviewText) setReviewText(buildReviewAskText({ salon: salonName, clientName: client.name, reviewLink, channel: askChannel, locale: value })); }}
+                        className={`min-h-11 px-4 py-2 text-sm font-semibold ${reviewLocale === value ? "bg-plum text-white" : "bg-white text-ink"}`}>
+                        {value.toUpperCase()}
+                      </button>
+                    ))}
+                  </span>
+                  <span className="meta-line">{askChannel === "sms" ? "SMS" : "Email"}</span>
+                </div>
+                {reviewText && (
+                  <>
+                    <p className="rounded-2xl border border-line bg-white p-3 text-sm" aria-live="polite">
+                      <span className="whitespace-pre-wrap">{reviewText}</span>
+                    </p>
+                    <div className="flex flex-wrap gap-1">
+                      <CopyButton text={reviewText} label={t.list.copyText} className="btn-secondary btn-sm" />
+                      {askChannel === "sms" && client.phone && (
+                        <a href={`sms:${client.phone.replace(/[^+\d]/g, "")}&body=${encodeURIComponent(reviewText)}`}
+                          onClick={() => void markReviewAsked(client)} className="btn-secondary btn-sm">
+                          {vi ? "Nhắn SMS ngay" : "Text now"}
+                        </a>
+                      )}
+                      {askChannel === "email" && client.email && (
+                        <a href={`mailto:${client.email}?subject=${encodeURIComponent(vi ? "Cảm ơn bạn đã quay lại" : "Thank you for coming back")}&body=${encodeURIComponent(reviewText)}`}
+                          onClick={() => void markReviewAsked(client)} className="btn-secondary btn-sm">
+                          {vi ? "Gửi email ngay" : "Email now"}
+                        </a>
+                      )}
+                      <button type="button" onClick={() => void markReviewAsked(client)} className="btn-ghost btn-sm">
+                        {vi ? `Đã gửi — bắt đầu cooldown ${REVIEW_ASK_COOLDOWN_DAYS} ngày` : `Sent — start ${REVIEW_ASK_COOLDOWN_DAYS}-day cooldown`}
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
             )}
           </section>

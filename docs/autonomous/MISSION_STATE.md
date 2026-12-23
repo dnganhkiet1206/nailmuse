@@ -1,10 +1,10 @@
 # Mission State
-- Phase: thorough-audit-complete (feature linkage, UX/Safari, AI guard, margin, consent, publishing, billing, export/delete)
+- Phase: money-slice linkage (rescue booked loop PR #144, review ask + slow-day window this slice)
 - Current task: none in code; next money slice only when owner directs / external gates open
-- Last completed: PR #137 activation/linkage, #138 consent/billing/publishing safety, #139 AI guard + margin honesty, #140 Safari UX + rebook consent channels + visual/contrast audits, #141 publishing linkage, #142 complete export/delete + privacy/claims
-- Last verified commit: de36101 main (PR #142 merge) before this docs update
+- Last completed: PR #144 rescue booked-result loop into MoneyReport; this slice review ask after rescue booking (honest EN/VI, per-channel consent, 90-day cooldown) + slow-day Tue–Thu perk window on rescue due list (low-cost perk default, margin warning)
+- Last verified commit: 08ecb8f main (PR #144 merge) before this slice
 - Working branch: main
-- Tests: 257/257 tests, smoke 50/50, pentest 35/35 (prod build port 3000, tmp DB), visual layout 0 (desktop 1440 + mobile 390 + VI 320/360/768/1024/1100/1200/1280 key pages), contrast 0 violations / 0 light surfaces (desktop+mobile+VI widths)
+- Tests: 266/266 tests, smoke 50/50, pentest local 16/16 this slice (prod port 3307 tmp DB), contrast 0 violations / 0 light surfaces (desktop+mobile+VI widths), real screenshots desktop+mobile in workspace/proactivity/polisha-review-slowday-20261222-*.png
 - Known failures: none in code checks
 - Unfinished: external only — SMS provider + 10DLC (SMS consent stays pending until then), Meta/Google app review + live keys, Stripe/Resend live configuration, deploy/domain/VPS, Turnstile widget + alert webhook + backup cron at deploy, legal identity/lawyer review
 - Blockers: no deploy/spend/live keys/send-or-post-real (owner boundary); no prepayment from salon clients ever (no deposit/gift card/prepaid package)
