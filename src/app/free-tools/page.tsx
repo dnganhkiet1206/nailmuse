@@ -120,6 +120,12 @@ const TOOLS = [
     body: "Keep her regulars: warm hand-off text, introduce the tech taking over by name, two real openings, one gentle follow-up — never a bad word.",
   },
   {
+    href: "/free-bridal-party-nail-booking-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Bridal & group party bookings",
+    body: "Win the biggest block on the calendar: fast, complete reply to party inquiries, invite post, week-of headcount confirmation — your capacity, your per-person price.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",
