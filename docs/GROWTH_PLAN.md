@@ -265,3 +265,19 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   waitlist/trial. Đây là phễu bắt đúng chủ tiệm đang đau nhất: ghế
   trống vì thiếu thợ là tiền mất mỗi giờ, và tiệm vừa tuyển xong là
   tiệm cần khách cho ghế mới ngay.
+- Price-increase announcement free tool (23/12/2026): nghiên cứu web
+  cùng ngày — tháng 1 là mùa tăng giá và là lúc chủ tiệm sợ mất khách
+  quen nhất, nhưng phản ứng thật yên hơn nhiều nếu báo trước ~4 tuần,
+  khách quen nghe từ chủ trước khi đăng công khai, tin ngắn: cảm ơn +
+  ngày hiệu lực + giá mới + một lý do thật + lịch đã đặt giữ giá cũ;
+  xin lỗi dài dòng đọc thành phòng thủ, bất ngờ ở quầy tính tiền mới
+  là thứ làm mất khách. Đã thêm free tool evergreen
+  `/free-price-increase-announcement-generator` (3 khoảnh khắc: nhắn
+  khách quen trước, bài đăng công khai/bảng quầy, trả lời khi khách
+  phản ứng giá; giá/ngày/lý do chỉ là chữ chủ tự gõ, để trống thì
+  trỏ về menu mới chứ không bịa số, không xin lỗi vì giá, không gợi
+  mua gói/gift card/trả trước để "giữ giá cũ"), activation source
+  `price-update` dẫn về campaign `price_increase` trong app, dẫn về
+  waitlist/trial. Đây là phễu đúng mùa: chủ tiệm đang cân nhắc tăng
+  giá tháng 1 là chủ tiệm đang tính biên lợi nhuận — đúng người trả
+  $19 để giữ ghế đầy sau khi tăng.
