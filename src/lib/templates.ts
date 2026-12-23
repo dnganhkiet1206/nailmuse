@@ -92,11 +92,16 @@ function buildVars(
   const cityRaw = profile.city.trim();
   const fallbackOffer =
     FALLBACK_OFFERS[offerFallbackKey] ?? FALLBACK_OFFERS.default;
+  const rawOffer = offerOverride?.trim() || profile.offer.trim();
+  // Template fallback must obey the same no-prepay law as AI output:
+  // an owner-typed deposit/gift-card/package offer is replaced, never
+  // printed verbatim just because generation fell back to templates.
+  const unsafeOffer = /\b(?:deposit|prepay|pre-pay|pay\s+(?:now|in\s+advance|upfront|ahead)|no[- ]show\s+fee|gift\s*card|prepaid\s+(?:package|membership|plan))\b|(?:đặt\s+cọc|trả\s+trước|thẻ\s+quà|gói\s+trả\s+trước)/i.test(rawOffer);
   return {
     salon,
     city: cityRaw || "your neighborhood",
     service: topService(profile.services) || "fresh gel manicure",
-    offer: offerOverride?.trim() || profile.offer.trim() || fallbackOffer || "",
+    offer: (unsafeOffer ? "" : rawOffer) || fallbackOffer || "",
     link: profile.bookingLink.trim() || "the link in bio",
     specialties: profile.specialties.trim() || "custom nail art",
     cityTag: cityRaw
@@ -404,7 +409,7 @@ const POST_TEMPLATES: PostTemplate[] = [
     caption:
       "Pretty nails? Double check. Treat yourself (or someone you love) at {salon} and book at {link}.",
     visual:
-      "Single photo: gift-card-style graphic next to a fresh set.",
+      "Single photo: a fresh set next to a simple thank-you card.",
     cta: "Book or gift",
   },
   {
@@ -633,7 +638,7 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
     tips: [
       "January is filled in December: ask every holiday client before they leave the chair, with two specific January times to choose from.",
       "Put the two real times in the offer field (for example: 'Thu Jan 8, 10am or Fri Jan 9, 2pm') — a choice of two gets replies, an open question gets ignored.",
-      "Skip the blanket January discount: regulars who already love you need a personal nudge, not a coupon. Text gift-card holders in week 3–4 too.",
+      "Skip the blanket January discount: regulars who already love you need a personal nudge, not a coupon. Text lapsed regulars in week 3–4 too.",
     ],
   },
   valentine_prebook: {

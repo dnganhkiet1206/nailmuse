@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import MarginWarning from "./MarginWarning";
 import type { FormEvent } from "react";
 import { CheckIcon } from "./icons";
 import { isTone, type ToneValue } from "@/lib/options";
@@ -320,6 +321,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             value={offer}
             onChange={(e) => setOffer(e.target.value)}
           />
+          <MarginWarning value={offer} locale={locale} />
           <p className="mt-1.5 text-xs text-muted">{t.profile.offerHelp}</p>
         </div>
       </div>

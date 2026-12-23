@@ -134,3 +134,8 @@ test("post-signup preserves activation and plan through welcome", async () => {
   assert.equal(activationNextHref("cancellation"), "/app/campaigns?type=cancellation_fill");
   assert.equal(activationNextHref("review"), "/app/reviews");
 });
+
+test("perk warning: percent wording warns, priced perk does not", () => {
+  assert.equal(perkMarginWarning("20 percent off", 50, 62)?.ownerKeeps, 9);
+  assert.equal(perkMarginWarning("$5 accent nail", 50, 62), null);
+});

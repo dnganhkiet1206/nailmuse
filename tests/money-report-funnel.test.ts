@@ -20,7 +20,7 @@ test("money report counts real outcomes and estimates kept money", () => {
   assert.equal(report.clientsReturned, 1);
   assert.equal(report.reviewsReceived, 1);
   assert.equal(report.postsPublished, 0);
-  assert.equal(report.estimatedKeptCents, 3 * 4500);
+  assert.equal(report.estimatedGrossCents, 3 * 4500);
 });
 
 test("funnel records signup and activation steps for admin", () => {
@@ -35,5 +35,5 @@ test("outcomes are isolated per user", () => {
   const other = db.createUser("other@example.com", "hash");
   const report = db.moneyReport(other.id, 30);
   assert.equal(report.chairsFilled, 0);
-  assert.equal(report.estimatedKeptCents, 0);
+  assert.equal(report.estimatedGrossCents, 0);
 });

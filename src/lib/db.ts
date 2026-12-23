@@ -1695,7 +1695,7 @@ export interface MoneyReport {
   clientsReturned: number;
   reviewsReceived: number;
   avgTicketCents: number;
-  estimatedKeptCents: number;
+  estimatedGrossCents: number;
 }
 
 export function moneyReport(userId: number, days: number): MoneyReport {
@@ -1723,7 +1723,7 @@ export function moneyReport(userId: number, days: number): MoneyReport {
     clientsReturned,
     reviewsReceived,
     avgTicketCents,
-    estimatedKeptCents: (chairsFilled + clientsReturned) * avgTicketCents,
+    estimatedGrossCents: (chairsFilled + clientsReturned) * avgTicketCents,
   };
 }
 

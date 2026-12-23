@@ -108,12 +108,12 @@ export default function MoneyReport({
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-base">
           <span className="font-display text-2xl font-semibold text-gold">
-            {r.avgTicketCents > 0 ? money(r.estimatedKeptCents) : "—"}
+            {r.avgTicketCents > 0 ? money(r.estimatedGrossCents) : "—"}
           </span>{" "}
           <span className="text-muted">
             {vi
-              ? "ước tính tiền giữ được (ghế lấp + khách quay lại × giá vé trung bình)"
-              : "estimated money kept (chairs + returning clients × average ticket)"}
+              ? "ước tính doanh thu gộp (ghế lấp + khách quay lại × giá vé; chưa trừ phần thợ/chi phí)"
+              : "estimated gross revenue (chairs + returning clients × average ticket; before tech split/costs)"}
           </span>
         </p>
       </div>
