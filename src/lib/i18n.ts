@@ -132,7 +132,6 @@ const en = {
     eyebrow: "Sample output",
     title: "What lands in your library",
     pill: "From the demo workspace",
-    imageAlt: "A fresh rose manicure at an elegant nail salon",
   },
   pricing: {
     eyebrow: "Simple pricing",
@@ -319,7 +318,6 @@ const vi: LandingDictionary = {
     eyebrow: "Nội dung mẫu",
     title: "Những gì sẽ nằm trong thư viện của bạn",
     pill: "Từ không gian demo",
-    imageAlt: "Bộ móng hồng mới làm tại một tiệm nail sang trọng",
   },
   pricing: {
     eyebrow: "Bảng giá đơn giản",

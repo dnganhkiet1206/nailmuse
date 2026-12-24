@@ -1,13 +1,12 @@
 "use client";
 
-import Image from "next/image";
-
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { BrandMark } from "./AppShell";
-import { ArrowRightIcon, CheckIcon } from "./icons";
+import { ArrowRightIcon } from "./icons";
+import { AuthFlowPreview } from "./MeaningfulPreviews";
 import LocaleSwitch from "./LocaleSwitch";
 import { useLocale } from "./LocaleProvider";
 import { apiErrorText, getCommonDictionary } from "@/lib/messages/common";
@@ -105,38 +104,21 @@ export default function AuthForm({
         <LocaleSwitch />
       </div>
       {/* Left brand panel */}
+      {/* Meaningful panel: the three steps after signup, not a repeated
+          stock photo (owner feedback 24/12/2026). */}
       <aside className="relative hidden w-[46%] flex-col justify-between overflow-hidden bg-plum p-10 text-white lg:flex xl:p-14">
-        <Image
-          src="/images/manicure.webp"
-          alt=""
-          fill
-          priority
-          sizes="(max-width: 1023px) 1px, 46vw"
-          className="object-cover opacity-45"
-        />
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-plum via-plum/55 to-plum/25"
-          aria-hidden="true"
-        />
         <div className="relative">
           <Link href="/" className="inline-flex" aria-label="Polisha AI home">
             <BrandMark light />
           </Link>
-          <p className="mt-16 max-w-md font-display text-4xl font-semibold leading-tight">
+          <p className="mt-12 max-w-md font-display text-4xl font-semibold leading-tight">
             {t.form.panelTitle}
           </p>
-          <p className="mt-5 max-w-sm text-blush">{t.form.panelBody}</p>
+          <p className="mt-4 max-w-sm text-blush">{t.form.panelBody}</p>
         </div>
-        <ul className="relative space-y-3">
-          {t.form.perks.map((perk) => (
-            <li key={perk} className="flex items-center gap-3 text-sm">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/15">
-                <CheckIcon className="h-3.5 w-3.5" />
-              </span>
-              {perk}
-            </li>
-          ))}
-        </ul>
+        <div className="relative mt-10">
+          <AuthFlowPreview vi={locale === "vi"} />
+        </div>
       </aside>
 
       {/* Form panel */}

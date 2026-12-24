@@ -5,6 +5,7 @@ import DailyGrowthBrief from "@/components/DailyGrowthBrief";
 import MoneyReport from "@/components/MoneyReport";
 import WeeklyPlanPanel from "@/components/WeeklyPlanPanel";
 import ReadyPostActions from "@/components/ReadyPostActions";
+import { NextStepPreview, type NextStepKind } from "@/components/MeaningfulPreviews";
 import WeekQueueActions from "@/components/WeekQueueActions";
 import {
   ArrowRightIcon,
@@ -152,6 +153,7 @@ export default async function DashboardPage() {
         body: vi ? "Chọn mẫu có sẵn, sửa vài chữ. Xong là có bài đăng ngay." : "Pick a ready-made template, tweak a few words. Then your first posts appear.",
         cta: vi ? "Bắt đầu — 1 phút" : "Start — 1 minute",
         href: "/app/welcome",
+        kind: "profile" as NextStepKind,
       }
     : counts.posts + counts.campaigns === 0
       ? {
@@ -159,6 +161,7 @@ export default async function DashboardPage() {
           body: vi ? "Một chạm, Polisha viết sẵn 7 bài. Bạn chỉ việc copy đăng." : "One tap and Polisha writes 7 ready posts. You just copy and post.",
           cta: vi ? "Tạo tuần của tôi" : "Create my week",
           href: "/app/create",
+          kind: "week" as NextStepKind,
         }
       : rescueActionable > 0
         ? {
@@ -168,6 +171,7 @@ export default async function DashboardPage() {
               : vi ? "Tin nhắn viết sẵn với 2 giờ trống thật, chỉ khách đã đồng ý." : "Texts written for you with two real open times, consented clients only.",
             cta: vi ? "Soạn tin ngay" : "Write the texts",
             href: `/app/rebook?rescue=${rescue.actionable.due > 0 ? "due" : rescue.actionable.overdue > 0 ? "overdue" : "lapsed"}`,
+            kind: "text" as NextStepKind,
           }
         : readyPosts.length > 0
           ? {
@@ -175,12 +179,14 @@ export default async function DashboardPage() {
               body: vi ? "Copy bài đầu tiên bên dưới và đăng. Xong việc hôm nay." : "Copy the first post below and publish it. Done for today.",
               cta: vi ? "Xem bài sẵn sàng" : "See ready posts",
               href: "#ready-to-post",
+              kind: "post" as NextStepKind,
             }
           : {
               title: vi ? "Tạo tuần bài mới" : "Create a fresh week",
               body: vi ? "Một chạm có 7 bài mới cho tuần này." : "One tap for 7 fresh posts this week.",
               cta: vi ? "Tạo tuần của tôi" : "Create my week",
               href: "/app/create",
+              kind: "week" as NextStepKind,
             };
   const previewPost = readyPosts[0];
 
@@ -224,17 +230,16 @@ export default async function DashboardPage() {
               ))}
             </ol>
           </div>
-          <div className="relative min-h-48 bg-plum p-5 text-white sm:min-h-full">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/manicure.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />
-            <div className="relative rounded-2xl bg-black/45 p-4 backdrop-blur-sm">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-gold">{vi ? "Mẫu kết quả" : "Sample result"}</p>
-              <p className="mt-2 font-display text-lg font-semibold leading-snug">
-                {previewPost ? previewPost.hook : vi ? "Ghế trống 2–5 giờ chiều nay? Gel-X mới, giá thật của tiệm bạn." : "Open chairs today 2–5pm? Fresh Gel-X at your salon's real price."}
-              </p>
-              <p className="mt-1.5 line-clamp-3 text-sm text-white/85">
-                {previewPost ? previewPost.body : vi ? "Bài viết sẵn kèm giờ trống và nút đặt lịch — copy là đăng." : "A ready caption with open times and a booking call-to-action — copy and post."}
-              </p>
+          {/* Preview matches the one action on screen — template, week
+              board, text bubble or the real ready post. No stock photo. */}
+          <div className="relative flex min-h-48 items-center bg-plum p-5 text-white sm:min-h-full">
+            <div className="w-full">
+              <NextStepPreview
+                vi={vi}
+                kind={primary.kind}
+                hook={primary.kind === "post" ? previewPost?.hook : undefined}
+                body={primary.kind === "post" ? previewPost?.body : undefined}
+              />
             </div>
           </div>
         </div>

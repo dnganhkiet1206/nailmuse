@@ -205,6 +205,12 @@ export default function AppShell({
 
   return (
     <div className="app-dark min-h-dvh lg:flex">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-plum focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        {t.skipToContent}
+      </a>
       <aside className="print:hidden fixed inset-y-0 left-0 z-30 hidden w-64 overflow-y-auto border-r border-white/10 bg-plum text-white lg:block">
         <SidebarContent
           pathname={pathname}
@@ -276,14 +282,9 @@ export default function AppShell({
       )}
 
       <div className="flex-1 lg:pl-64 print:pl-0">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-plum focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
-        >
-          {t.skipToContent}
-        </a>
         <main
           id="main-content"
+          tabIndex={-1}
           className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:py-10 print:max-w-none print:p-0"
         >
           {isDemo && (
