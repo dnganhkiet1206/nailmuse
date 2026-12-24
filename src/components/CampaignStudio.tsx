@@ -59,7 +59,7 @@ const CAMPAIGN_GROUPS: Array<{
   },
   {
     en: "Run the salon", vi: "Vận hành tiệm",
-    types: ["appointment_confirmation", "price_increase", "hours_update"],
+    types: ["appointment_confirmation", "service_recovery", "price_increase", "hours_update"],
   },
 ];
 
@@ -245,6 +245,7 @@ export default function CampaignStudio({
     group_party: "Instagram DM",
     mothers_day_prebook: "SMS",
     appointment_confirmation: "SMS",
+    service_recovery: "SMS",
   };
 
   async function generate(

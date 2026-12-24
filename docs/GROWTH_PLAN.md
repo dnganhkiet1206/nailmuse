@@ -365,3 +365,21 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   bắt chủ tiệm ở khoảnh khắc chi tiền mạnh nhất: vừa ký thuê mặt bằng/
   mua lại tiệm là cần khách cho mọi ghế ngay tuần đầu — đúng người trả
   $19 để biến khách khai trương thành khách quen.
+- Nail fix-it / service recovery (24/12/2026): nghiên cứu web/social cùng
+  ngày — tin nhắn mọi tiệm đều nhận là ảnh móng mẻ/lift hoặc khách không
+  ưng dáng; cách chủ trả lời quyết định khách quay lại hay thành review
+  1 sao công khai. Thắng bằng trả lời cùng ngày + cảm ơn khách đã nói +
+  xin ảnh trước khi quyết + sửa trước khi nói hoàn tiền; cửa sổ sửa miễn
+  phí ghi rõ (tiệm thường đăng 3 ngày sơn thường, 5–7 ngày gel/dip/
+  enhancement) để lift sớm — thường lỗi thi công — sửa free đúng màu cũ,
+  còn gãy sau nhiều tuần thì báo giá sửa theo móng rõ ràng thay vì cãi
+  nhau. Đã thêm free tool evergreen `/free-nail-fix-it-text-generator`
+  (3 khoảnh khắc: khách vừa báo/sửa free, gãy muộn/giá sửa tử tế, bài
+  đăng chính sách bảo hành; cửa sổ/giá/giờ chỉ là chữ chủ tự gõ, để trống
+  thì trung tính chứ không bịa bảo hành/giá/giờ, không đổ lỗi khách,
+  không gắn sửa chữa với việc sửa/xoá review, đau/đỏ/sưng thì tháo sản
+  phẩm và khuyên đi bác sĩ) + campaign trong app `service_recovery`
+  (template + luật AI cùng hàng rào), activation source `fix-it` dẫn
+  thẳng campaign đó, dẫn về waitlist/trial. Đây là phễu giữ khách đắt
+  nhất: một ghế sửa 15 phút giữ khách quen nhiều năm và chặn review xấu
+  trước khi nó lên Google.

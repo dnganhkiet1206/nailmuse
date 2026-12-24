@@ -138,6 +138,12 @@ const TOOLS = [
     body: "Fill the first month before the doors open: coming soon collects a neighbor list, bookings open gives them first pick, opening week shows the finished space — your date, address and perk.",
   },
   {
+    href: "/free-nail-fix-it-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Nail fix-it & service recovery",
+    body: "She just sent a photo of a chipped or lifted nail: a calm free-fix reply inside your guarantee window, a kind repair price after it, and a post that publishes your policy before complaints go public.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",

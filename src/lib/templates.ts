@@ -63,6 +63,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   group_party: "bring your favorite people — group chairs are open",
   mothers_day_prebook: "first pick of Mother's Day week times for regulars",
   appointment_confirmation: "a friendly confirmation so your chair stays held for you",
+  service_recovery: "our fix-it promise: tell us early and we make it right",
   default: "a little something special",
 };
 
@@ -788,6 +789,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Confirm the day before, while a moved chair can still be refilled from your waitlist; nudge gently the morning of.",
       "Make rescheduling one reply, never a phone call and an apology — clients skip silently when moving feels hard. No deposit, no no-show fee: the warm text protects the chair and the relationship.",
       "If she still misses, text the same day with warmth, not guilt — a client won back is worth far more than a fee.",
+    ],
+  },
+  service_recovery: {
+    title: "Fix-it & service recovery",
+    subject: "Tell us early and we make it right at {salon}",
+    smsHeadline: "Our fix-it promise",
+    sms: "{salon}: {offer}. Chip or lift soon after your visit? Send us a photo and we will make it right. Book: {link}",
+    email:
+      "Hi there,\n\nA quick promise from {salon}: {offer}.\n\nIf a nail chips, lifts or just doesn't feel right soon after your visit, please tell us first — send a photo and we will look together and fix what is ours to fix, in your original color. Breakage later on is no drama either: we will confirm the repair price before we start, so there are never surprises.\n\nMessage us or book here: {link}\n\nThank you for trusting us with your nails,\n{salon}",
+    dmHeadline: "Our fix-it promise",
+    dm: "Hi! Quick promise from {salon}: {offer}. If anything chips or lifts soon after your visit, send me a photo and we'll make it right — I'd always rather hear it from you first.",
+    cta: "Message us about a fix",
+    tips: [
+      "Put your real window and repair price in the offer field (for example: 'free fix within 7 days, repairs $10 per nail after that') — a posted number turns a complaint into a quick fix instead of an argument.",
+      "Reply the same day, thank her for telling you, and ask for a photo before deciding; offer the fix before any refund talk, and never blame her hands.",
+      "Never make a fix depend on a review — no asking her to change or remove one. A saved client who feels heard is worth more than any rating trick.",
+      "Pain, redness, swelling or itching is not a marketing moment: remove the product and send her to a doctor.",
     ],
   },
 };
