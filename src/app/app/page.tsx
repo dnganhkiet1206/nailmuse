@@ -4,7 +4,7 @@ import CopyButton from "@/components/CopyButton";
 import DailyGrowthBrief from "@/components/DailyGrowthBrief";
 import MoneyReport from "@/components/MoneyReport";
 import WeeklyPlanPanel from "@/components/WeeklyPlanPanel";
-import ReadyPostActions from "@/components/ReadyPostActions";
+import ReadyPostCard from "@/components/ReadyPostCard";
 import { NextStepPreview, type NextStepKind } from "@/components/MeaningfulPreviews";
 import WeekQueueActions from "@/components/WeekQueueActions";
 import {
@@ -310,7 +310,7 @@ export default async function DashboardPage() {
       </details>
 
       <section id="ready-to-post" aria-label={t.readyToPost} className="scroll-mt-24">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-xl font-semibold tracking-tight">{t.readyToPost}</h2>
           <div className="flex flex-wrap items-center gap-3">
             {readyPosts.length > 1 && <WeekQueueActions />}
@@ -345,78 +345,78 @@ export default async function DashboardPage() {
             </Link>
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-line rounded-xl border border-line bg-white">
-            {readyPosts.map((item) => (
-              <li
-                key={item.id}
-                className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="meta-line">
-                    {[item.dayLabel, item.platform, item.format, item.bestTime]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                  <p className="mt-1 truncate font-semibold">{item.hook}</p>
-                  <p className="mt-0.5 line-clamp-1 text-sm text-muted">
-                    {item.body}
-                  </p>
-                </div>
-                <ReadyPostActions
-                  item={item}
-                  caption={captionWithTags(item.body, item.hashtags)}
-                  copyLabel={t.copyCaption}
-                  publishState={
-                    dashboardPublishState(jobsByContent.get(item.id) ?? []).state
-                  }
-                />
-              </li>
-            ))}
-            {readyCampaigns.map((item) => (
-              <li
-                key={item.id}
-                className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="meta-line">
-                    {[item.channel, item.title || t.campaignFallback]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                  <p className="mt-1 truncate font-semibold">{item.hook}</p>
-                  <p className="mt-0.5 line-clamp-1 text-sm text-muted">
-                    {item.body}
-                  </p>
-                </div>
-                <CopyButton
-                  text={contentToText(item)}
-                  label={t.copyMessage}
-                  className="btn-secondary btn-sm shrink-0 self-start sm:self-center"
-                />
-              </li>
-            ))}
-            {readyReplies.map((item) => (
-              <li
-                key={item.id}
-                className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="meta-line">
-                    {[item.title, item.platform].filter(Boolean).join(" · ")}
-                  </p>
-                  <p className="mt-1 truncate font-semibold">{item.hook}</p>
-                  <p className="mt-0.5 line-clamp-1 text-sm text-muted">
-                    {item.body}
-                  </p>
-                </div>
-                <CopyButton
-                  text={item.body}
-                  label={t.copyReply}
-                  className="btn-secondary btn-sm shrink-0 self-start sm:self-center"
-                />
-              </li>
-            ))}
-          </ul>
+          <>
+            {/* Ready posts as real post cards in a grid — salon header,
+                platform, day/time, a visual matched to each post, caption
+                that expands in place, two uniform actions. */}
+            {readyPosts.length > 0 && (
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {readyPosts.map((item, index) => (
+                  <li key={item.id} className="min-w-0">
+                    <ReadyPostCard
+                      item={item}
+                      index={index}
+                      salonName={profile.salonName}
+                      caption={captionWithTags(item.body, item.hashtags)}
+                      copyLabel={vi ? "Sao chép" : "Copy"}
+                      publishState={
+                        dashboardPublishState(jobsByContent.get(item.id) ?? []).state
+                      }
+                      vi={vi}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {(readyCampaigns.length > 0 || readyReplies.length > 0) && (
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                {readyCampaigns.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex flex-col gap-3 rounded-3xl border border-line bg-white p-4"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="meta-line">
+                        {[item.channel, item.title || t.campaignFallback]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                      <h3 className="mt-1 font-semibold leading-snug">{item.hook}</h3>
+                      <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-muted">
+                        {item.body}
+                      </p>
+                    </div>
+                    <CopyButton
+                      text={contentToText(item)}
+                      label={t.copyMessage}
+                      className="btn-secondary btn-sm min-h-12 w-full"
+                    />
+                  </li>
+                ))}
+                {readyReplies.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex flex-col gap-3 rounded-3xl border border-line bg-white p-4"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="meta-line">
+                        {[item.title, item.platform].filter(Boolean).join(" · ")}
+                      </p>
+                      <h3 className="mt-1 font-semibold leading-snug">{item.hook}</h3>
+                      <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-muted">
+                        {item.body}
+                      </p>
+                    </div>
+                    <CopyButton
+                      text={item.body}
+                      label={t.copyReply}
+                      className="btn-secondary btn-sm min-h-12 w-full"
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
       </section>
 

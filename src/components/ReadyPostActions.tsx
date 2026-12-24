@@ -22,6 +22,7 @@ export default function ReadyPostActions({
   copyLabel,
   publishState,
   photoDataUrl,
+  layout = "row",
 }: {
   item: ContentItem;
   caption: string;
@@ -29,6 +30,8 @@ export default function ReadyPostActions({
   publishState: DashboardPublishState;
   /** The exact photo the caption was written for — never re-upload by hand. */
   photoDataUrl?: string;
+  /** "card": two uniform full-width actions at a post card's foot. */
+  layout?: "row" | "card";
 }) {
   const { locale } = useLocale();
   const vi = locale === "vi";
@@ -37,13 +40,20 @@ export default function ReadyPostActions({
     item.platform !== "TikTok" &&
     (publishState === "none" || publishState === "failed");
 
+  const card = layout === "card";
   return (
-    <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto sm:self-center">
+    <div
+      className={
+        card
+          ? "flex w-full items-stretch gap-2"
+          : "flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto sm:self-center"
+      }
+    >
       {publishable ? (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="btn-primary min-h-12 flex-1 sm:flex-none"
+          className={`btn-primary min-h-12 flex-1 ${card ? "px-3 text-sm" : "sm:flex-none"}`}
         >
           {publishState === "failed"
             ? vi ? "Đăng lại" : "Post again"
@@ -52,7 +62,7 @@ export default function ReadyPostActions({
       ) : publishState !== "none" ? (
         <Link
           href="/app/settings#publishing"
-          className="btn-secondary btn-sm min-h-12"
+          className={`btn-secondary btn-sm min-h-12 ${card ? "flex-1 px-3" : ""}`}
           aria-label={
             publishState === "uncertain"
               ? vi
@@ -71,7 +81,7 @@ export default function ReadyPostActions({
       <CopyButton
         text={caption}
         label={copyLabel}
-        className="btn-secondary btn-sm min-h-12 flex-1 sm:flex-none"
+        className={`btn-secondary btn-sm min-h-12 flex-1 ${card ? "px-3" : "sm:flex-none"}`}
       />
       {open && (
         <Suspense fallback={null}>
