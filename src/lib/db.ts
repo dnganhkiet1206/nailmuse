@@ -2269,12 +2269,18 @@ export function getCampaignLinkByCode(code: string): (CampaignLink & { userId: n
 export function recordCampaignClick(code: string): boolean {
   const link = getCampaignLinkByCode(code);
   if (!link) return false;
-  getDb()
-    .prepare(
-      `INSERT INTO attribution_events (link_id, user_id, kind, metric_source, created_at)
-       VALUES (?, ?, 'click', 'system_observed', ?)`,
-    )
-    .run(link.id, link.userId, new Date().toISOString());
+  const db = getDb();
+  db.prepare(
+    `INSERT INTO attribution_events (link_id, user_id, kind, metric_source, created_at)
+     VALUES (?, ?, 'click', 'system_observed', ?)`,
+  ).run(link.id, link.userId, new Date().toISOString());
+  // Retention: click rows older than 90 days are pruned opportunistically
+  // so a botnet cannot grow this table without bound.
+  if (Math.random() < 0.01) {
+    db.prepare(
+      "DELETE FROM attribution_events WHERE kind = 'click' AND created_at < datetime('now', '-90 days')",
+    ).run();
+  }
   return true;
 }
 

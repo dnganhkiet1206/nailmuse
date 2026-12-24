@@ -60,14 +60,14 @@ test("explicit consent columns split per channel with time/source", () => {
   assert.equal(jess.consentEmailAt, "2026-11-02T00:00:00.000Z");
   assert.equal(jess.consentSource, "join_qr");
   assert.equal(jess.cycleDays, 18);
-  assert.equal(anna.consentSms, "confirmed");
+  assert.equal(anna.consentSms, "pending"); // confirmed without timestamp is not evidence
   assert.equal(anna.consentEmail, "pending");
   assert.equal(anna.consentEmailAt, ""); // future time dropped
   assert.equal(anna.consentSource, "csv_import");
   assert.ok(preview.rows[1].warnings.includes("consent_time_invalid"));
   // Confirmed email consent without an email is flagged, not hidden.
   assert.ok(preview.rows[2].warnings.includes("consent_without_contact"));
-  assert.equal(bea.consentEmail, "confirmed");
+  assert.equal(bea.consentEmail, "pending"); // no timestamp, no email
 });
 
 test("generic consent: opt-out hits both, ambiguous channel stays pending", () => {
@@ -80,7 +80,7 @@ test("generic consent: opt-out hits both, ambiguous channel stays pending", () =
     ].join("\n"),
     "2026-12-22",
   );
-  assert.equal(preview.clients[0].consentSms, "confirmed");
+  assert.equal(preview.clients[0].consentSms, "pending"); // generic confirmed, no timestamp
   assert.equal(preview.clients[0].consentEmail, "unknown");
   assert.equal(preview.clients[1].consentSms, "pending");
   assert.equal(preview.clients[1].consentEmail, "pending");
@@ -133,7 +133,7 @@ test("opt-out always wins: same file, stored confirmed, stored opt-out", () => {
   assert.equal(preview.counts.duplicate, 3);
   assert.equal(preview.rows[0].consentEffect, "opt_out_applies");
   assert.equal(preview.rows[0].duplicateOfId, 1);
-  assert.equal(preview.rows[1].consentEffect, "opt_out_kept");
+  assert.equal(preview.rows[1].consentEffect, "no_change"); // confirmed w/o timestamp downgraded to pending, opt-out untouched
   assert.equal(preview.rows[2].consentEffect, "consent_updates");
   assert.equal(preview.counts.consentUpdates, 2);
 });
@@ -189,8 +189,10 @@ test("export CSV is formula-safe and re-imports losslessly (real DB)", () => {
   assert.equal(again.counts.duplicate, 3);
   assert.equal(again.counts.consentUpdates, 0);
   for (const row of again.rows) {
+    // Name+date-only duplicates carry no identity match and never merge.
+    if (!row.duplicateOfId) continue;
     assert.equal(
-      db.applyImportedConsent(owner.id, row.duplicateOfId as number, row.client!),
+      db.applyImportedConsent(owner.id, row.duplicateOfId, row.client!),
       false,
     );
   }
@@ -233,7 +235,7 @@ test("duplicate opt-out lands in DB; stored opt-out cannot be resurrected", () =
     "name,phone,consent_sms\nJessica,3125550142,confirmed",
     "2026-12-22", 21, db.listAllClients(owner.id),
   );
-  assert.equal(back.rows[0].consentEffect, "opt_out_kept");
+  assert.equal(back.rows[0].consentEffect, "no_change"); // confirmed w/o timestamp -> pending, opt-out stands
   assert.equal(
     db.applyImportedConsent(owner.id, back.rows[0].duplicateOfId!, back.rows[0].client!),
     false,

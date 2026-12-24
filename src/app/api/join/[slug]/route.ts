@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { normalizeEmail, normalizeUsPhone } from "@/lib/consent";
-import { getJoinOfferBySlug, recordConsentSignup } from "@/lib/db";
+import { claimDurableRate, getJoinOfferBySlug, recordConsentSignup } from "@/lib/db";
 import { isDisposableEmail } from "@/lib/abuse";
 import { isEmailConfigured, sendEmail } from "@/lib/email";
 import { getStr, readJsonObject } from "@/lib/http";
@@ -15,6 +15,11 @@ export async function POST(
   const offer = getJoinOfferBySlug(slug);
   if (!offer || !offer.enabled) {
     return NextResponse.json({ error: "offer_unavailable" }, { status: 404 });
+  }
+  // Per-salon daily ceiling: distributed IPs cannot fill a victim salon
+  // with fake clients. 100/day is far above a real QR counter.
+  if (!claimDurableRate(`join-salon-day:${offer.userId}`, 100, 24 * 60 * 60 * 1000)) {
+    return rateLimitResponse(3600);
   }
   const limited = checkRateLimit(`join:${slug}:${clientIp(req)}`, 5, 15 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
@@ -69,7 +74,7 @@ export async function POST(
   if (result.confirmToken) {
     void sendEmail({
       to: email,
-      subject: `Confirm your ${offer.discountPercent}% welcome offer at ${offer.salonName}`,
+      subject: "Confirm your welcome offer", // fixed subject: salon name is owner-controlled, body only
       text: `Hi,\n\nTap to confirm you want offers and openings from ${offer.salonName} and reveal your ${offer.discountPercent}% first-visit code:\n${siteUrl()}/join/confirm?token=${result.confirmToken}\n\nNo marketing will be sent before you confirm. If you did not sign up, ignore this email.\n\n— ${offer.salonName}`,
     });
     return NextResponse.json({ ok: true, status: "pending" });
