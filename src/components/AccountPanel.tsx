@@ -193,7 +193,11 @@ export default function AccountPanel({
                   {t.account.planBlurb[p.id] ?? p.blurb}{" "}
                   {t.account.planLimit(p.limit)}
                 </p>
-                <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-muted">
+                <details className="mt-3">
+                  <summary className="min-h-11 cursor-pointer text-xs font-semibold">
+                    {locale === "vi" ? "Xem tính năng" : "See features"}
+                  </summary>
+                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted">
                   {(locale === "vi" ? p.featuresVi : p.features).map((feature) => (
                     <li key={feature} className="flex items-start gap-1.5">
                       <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-dark" />
@@ -201,6 +205,7 @@ export default function AccountPanel({
                     </li>
                   ))}
                 </ul>
+                </details>
                 <button
                   type="button"
                   disabled={current || isDemo || billingPending !== ""}
@@ -242,10 +247,10 @@ export default function AccountPanel({
       </section>
 
       {!isDemo && (
-        <section className="card p-6 sm:p-7">
-          <h2 className="text-2xl font-semibold">
+        <details className="card p-6 sm:p-7">
+          <summary className="min-h-11 cursor-pointer text-2xl font-semibold">
             {locale === "vi" ? "Mời tiệm bạn" : "Invite another salon"}
-          </h2>
+          </summary>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             {locale === "vi"
               ? `Chia sẻ link này với chủ tiệm quen: khi tiệm bạn lên gói trả phí, tiệm bạn được +5 lượt tạo nội dung mỗi tháng, bạn cũng +5 cho mỗi tiệm chuyển sang gói trả phí (tối đa +20). Đã có ${referrals} tiệm đăng ký qua link của bạn${referralBonus > 0 ? ` — bạn đang được cộng +${referralBonus} lượt/tháng` : ""}.`
@@ -260,12 +265,12 @@ export default function AccountPanel({
               {locale === "vi" ? "Copy link mời" : "Copy invite link"}
             </button>
           </div>
-        </section>
+        </details>
       )}
 
       {/* Data & account */}
-      <section className="card p-6 sm:p-7">
-        <h2 className="text-2xl font-semibold">{t.account.yourData}</h2>
+      <details className="card p-6 sm:p-7">
+        <summary className="min-h-11 cursor-pointer text-2xl font-semibold">{t.account.yourData}</summary>
         <p className="mt-1 max-w-2xl text-sm text-muted">
           {t.account.dataBody}
         </p>
@@ -345,7 +350,7 @@ export default function AccountPanel({
             {error}
           </p>
         )}
-      </section>
+      </details>
     </div>
   );
 }

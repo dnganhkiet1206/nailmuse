@@ -150,8 +150,9 @@ export function ServiceRowsEditor({
 
   return (
     <div className="space-y-4">
-      <div>
-        <p className="label">{t.templates}</p>
+      <details open={!hasServiceData(rows)}>
+        <summary className="min-h-11 cursor-pointer text-sm font-semibold">{t.templates}</summary>
+        <div className="mt-2">
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
           {SERVICE_TEMPLATES.map((template) => (
             <button
@@ -173,7 +174,8 @@ export function ServiceRowsEditor({
         <p role="note" className="mt-2 text-xs font-medium text-muted">
           {t.sampleNote}
         </p>
-      </div>
+        </div>
+      </details>
 
       {pending && (
         <ConfirmApply
@@ -288,7 +290,10 @@ export function ChipSetPicker({
   }
 
   return (
-    <div className="space-y-3">
+    <details open={!hasData} className="space-y-3">
+      <summary className="min-h-11 cursor-pointer text-sm font-semibold">
+        {vi ? "Mẫu chọn nhanh" : "Quick-pick templates"}
+      </summary>
       <div>
         <p className="mb-1.5 text-xs font-semibold text-muted">{t.sets}</p>
         <div className="flex flex-wrap gap-2">
@@ -337,6 +342,6 @@ export function ChipSetPicker({
           })}
         </div>
       </div>
-    </div>
+    </details>
   );
 }
