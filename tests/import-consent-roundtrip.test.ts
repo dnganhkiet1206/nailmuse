@@ -266,8 +266,10 @@ test("dashboard publish state: uncertain/inflight block, failed may retry", () =
 
 test("dashboard ready list publishes in place; dialog keeps explicit channel + email default", () => {
   const page = readFileSync("src/app/app/page.tsx", "utf8");
-  assert.match(page, /ReadyPostActions/);
+  assert.match(page, /ReadyPostCard/);
   assert.match(page, /dashboardPublishState\(jobsByContent\.get\(item\.id\)/);
+  const card = readFileSync("src/components/ReadyPostCard.tsx", "utf8");
+  assert.match(card, /ReadyPostActions/);
   const actions = readFileSync("src/components/ReadyPostActions.tsx", "utf8");
   assert.match(actions, /PublishDialog/);
   assert.match(actions, /Check channel first/);
