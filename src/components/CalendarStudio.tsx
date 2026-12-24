@@ -1,5 +1,6 @@
 "use client";
 
+import { FormatPreviews } from "@/components/MeaningfulPreviews";
 import Link from "next/link";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import CopyButton from "./CopyButton";
@@ -349,18 +350,7 @@ export default function CalendarStudio({
               : "7 posts in your salon's voice, around your services. No setup needed."}
           </p>
         </div>
-        <div className="grid grid-cols-3 gap-2 sm:w-72" aria-hidden="true">
-          {(locale === "vi"
-            ? ["Ghế trống chiều nay", "Mẫu Gel-X mới", "Khách quen quay lại"]
-            : ["Open chairs today", "Fresh Gel-X set", "Regulars, come back"]
-          ).map((label, i) => (
-            <div key={label} className="overflow-hidden rounded-2xl border border-line bg-plum text-white">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={i === 1 ? "/images/manicure.webp" : "/images/salon-hero.webp"} alt="" className="h-14 w-full object-cover opacity-80" />
-              <p className="p-2 text-[11px] font-semibold leading-tight">{label}</p>
-            </div>
-          ))}
-        </div>
+        <FormatPreviews vi={locale === "vi"} />
         {remaining === 0 ? (
           <Link href="/app/settings#plan" className="btn-primary shrink-0 px-6 py-3 text-base">
             <SparklesIcon className="h-4 w-4" />

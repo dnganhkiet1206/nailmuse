@@ -144,7 +144,7 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={offer.qrDataUrl}
-          alt="QR"
+          alt={locale === "vi" ? "Mã QR để khách quét đăng ký nhận ưu đãi của tiệm" : "QR code clients scan to join your salon offer list"}
           width={112}
           height={112}
           className="rounded-xl bg-white p-1"

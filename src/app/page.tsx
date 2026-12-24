@@ -6,6 +6,7 @@ import CountUp from "@/components/CountUp";
 import DemoButton from "@/components/DemoButton";
 import HtmlLang from "@/components/HtmlLang";
 import LandingLocaleSwitch from "@/components/LandingLocaleSwitch";
+import { WeekBoardPreview } from "@/components/MeaningfulPreviews";
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -278,19 +279,12 @@ export default async function LandingPage({
               {t.sample.pill}
             </span>
           </div>
-          <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-            <div className="relative min-h-64 overflow-hidden rounded-2xl">
-              <Image
-                src="/images/manicure.webp"
-                loading="lazy"
-                alt={t.sample.imageAlt}
-                fill
-                sizes="(max-width: 1024px) calc(100vw - 2rem), 31rem"
-                className="object-cover"
-              />
-            </div>
-            <div className="grid gap-4">
-            <div className="rounded-2xl border border-white/10 bg-plum/70 p-5 text-ink">
+          <div className="mt-8 grid min-w-0 gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+            {/* Meaningful sample: the week's actual output board, not a
+                repeated stock photo (owner feedback 24/12/2026). */}
+            <WeekBoardPreview vi={locale === "vi"} />
+            <div className="grid min-w-0 gap-4">
+            <div className="min-w-0 rounded-2xl border border-white/10 bg-plum/70 p-5 text-ink">
               <p className="meta-line">Day 2 · Tuesday · Instagram · Carousel</p>
               <p className="mt-2 font-semibold">
                 Before vs. after: the reset your hands deserve

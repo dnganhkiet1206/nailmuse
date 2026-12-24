@@ -336,7 +336,7 @@ export default function PublishDialog({
                 {photoDataUrl && !pendingPhoto ? (
                   <div className="flex items-center gap-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photoDataUrl} alt="" className="h-16 w-16 rounded-xl object-cover" />
+                    <img src={photoDataUrl} alt={locale === "vi" ? "Ảnh sẽ đăng kèm bài này" : "Photo that will be published with this post"} className="h-16 w-16 rounded-xl object-cover" />
                     <p className="text-sm text-muted">
                       {locale === "vi"
                         ? "Ảnh bạn vừa viết caption sẽ đi kèm bài này — chỉ tải lên khi bạn bấm Duyệt/Xếp hàng, không cần chọn lại."
