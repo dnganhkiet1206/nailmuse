@@ -52,8 +52,9 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          If you use rebook reminders or the public join page, Polisha AI
-          stores client names, phone numbers, email addresses, visit dates,
+          If you use rebook reminders, Lead Rescue or the public join page,
+          Polisha AI stores client and lead names, phone numbers, email
+          addresses, social handles, visit and inquiry dates,
           consent status/source/timestamps and discount codes you enter,
           import, or clients submit to your join page, only to prepare
           messages and show consent state for you. We never message your
@@ -140,7 +141,7 @@ export default function PrivacyPage() {
           Active accounts keep their data until you delete the account. Guest
           demo workspaces are removed automatically after 24 hours. When you
           delete your account, your login, salon profile, saved content,
-          clients, consent ledger, publishing accounts/jobs, automation rule,
+          clients, leads, consent ledger, publishing accounts/jobs, automation rule,
           outcomes, attribution and waitlist entry for that email are deleted
           immediately from the active database. A one-way hash of the email
           is retained only to prevent repeat free-trial abuse; Stripe may
@@ -154,7 +155,7 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Download:</strong> in Salon settings → “Export my data” get
-            a JSON file with your account/profile, content, clients and consent
+            a JSON file with your account/profile, content, clients, leads and consent
             records, publishing/automation state, outcomes, attribution,
             billing identifiers and waitlist entry (safe columns only — no
             password, session, OAuth or confirmation tokens).

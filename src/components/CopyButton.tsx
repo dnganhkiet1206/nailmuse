@@ -9,10 +9,12 @@ export default function CopyButton({
   text,
   label,
   className = "btn-secondary btn-sm",
+  ariaLabel,
 }: {
   text: string;
   label?: string;
   className?: string;
+  ariaLabel?: string;
 }) {
   const { locale } = useLocale();
   const t = getCommonDictionary(locale);
@@ -62,7 +64,7 @@ export default function CopyButton({
   }
 
   return (
-    <button type="button" onClick={handleCopy} className={className} aria-live="polite">
+    <button type="button" onClick={handleCopy} className={className} aria-live="polite" aria-label={ariaLabel}>
       {copied ? (
         <span className="anim-pop"><CheckIcon className="h-3.5 w-3.5" /></span>
       ) : (

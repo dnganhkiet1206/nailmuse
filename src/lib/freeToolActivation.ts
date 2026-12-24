@@ -53,7 +53,7 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   valentine: "/app/campaigns?type=valentine_prebook",
   "empty-chair": "/app/rebook?rescue=due",
   "first-visit": "/app/campaigns?type=first_visit_followup",
-  "price-inquiry": "/app/rebook",
+  "price-inquiry": "/app/rebook#lead-rescue",
   "review-request": "/app/reviews",
   hiring: "/app/campaigns?type=tech_spotlight",
   "price-update": "/app/campaigns?type=price_increase",
