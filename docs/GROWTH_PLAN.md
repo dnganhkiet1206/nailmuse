@@ -400,3 +400,22 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   Activation free tool cancellation dẫn thẳng `/app/rebook` vào hàng
   đợi. Đây là tính năng làm được việc thật trong app — ghế huỷ là
   tiền bốc hơi theo giờ, lấp được một ghế là hơn $19/tháng.
+- Lead Rescue pipeline trong app (24/12/2026): free tool price-inquiry
+  soạn được tin nhưng không nhớ ai đang chờ — lead ấm nhất vẫn mất vì
+  không ai nhắc lại. Nay Rebook mở đầu bằng hàng đợi việc hôm nay:
+  chủ thêm lead vài giây (tên + kênh khách đã liên hệ trước
+  Instagram/Facebook/SMS/gọi/Google + contact/dịch vụ/giá/giờ chữ của
+  chủ), hệ thống xếp chưa-trả-lời trước rồi theo số lần nhắc/tuổi
+  lead, nhịp trả lời ngay → nhắc nhẹ hôm sau → chào ấm lần cuối sau
+  4 ngày, tối đa 3 lần rồi đóng hẳn. Một chạm copy tin cá nhân hoá
+  (chỉ chữ chủ gõ, để trống không bịa giá/giờ/giảm giá, STOP chỉ cho
+  SMS), đánh dấu đã gửi/đã đặt/không còn nhu cầu/STOP; đã đặt ghi
+  `lead_rescue` vào MoneyReport (trong clientsReturned, không cộng
+  đôi, bấm đúp không ghi thêm). Chống trùng người+kênh, opt-out
+  vĩnh viễn (kể cả contact khớp khách đã opt-out), trần lead đang mở
+  theo gói (Free 25/Starter 200/Pro 1.000), export JSON+CSV và xoá
+  từng lead/xoá tài khoản. Không gửi tự động, chỉ nhắc trong kênh
+  gốc, không cọc/gói trả trước/gift card. Activation price-inquiry
+  dẫn thẳng `/app/rebook#lead-rescue`. Đây là vòng giữ tiền hằng
+  ngày: mỗi lead hỏi giá được trả lời đúng lúc là một ghế có cơ hội
+  lấp mà không tốn quảng cáo.

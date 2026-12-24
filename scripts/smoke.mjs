@@ -176,6 +176,86 @@ try {
     JSON.stringify(dipClient.data).slice(0, 200),
   );
 
+  // Lead Rescue: price/DM lead pipeline — add fast, dedupe, sent
+  // cadence, booked into money report once, opt-out, export, delete.
+  const anonLead = await call("POST", "/api/leads", {
+    body: { name: "Anon", channel: "instagram" },
+  });
+  check("lead create requires login", anonLead.res.status === 401);
+  const lead = await call("POST", "/api/leads", {
+    cookie,
+    body: {
+      name: "Mai Lead", channel: "instagram", contact: "@mai.lead",
+      service: "gel-X set", priceText: "$55", openTimes: "Thu 2pm",
+    },
+  });
+  check(
+    "lead created due today",
+    lead.res.status === 201 && lead.data?.lead?.status === "open" && !!lead.data?.lead?.nextDueDate,
+    JSON.stringify(lead.data).slice(0, 200),
+  );
+  const leadId = lead.data.lead.id;
+  const leadDup = await call("POST", "/api/leads", {
+    cookie,
+    body: { name: "MAI LEAD", channel: "instagram", contact: "@MAI.LEAD" },
+  });
+  check(
+    "duplicate lead returns existing, no second row",
+    leadDup.res.status === 200 && leadDup.data?.duplicate === true && leadDup.data?.lead?.id === leadId,
+    JSON.stringify(leadDup.data).slice(0, 200),
+  );
+  const leadPage = await fetch(`${BASE}/app/rebook`, { headers: { Cookie: cookie } });
+  const leadHtml = await leadPage.text();
+  check(
+    "lead rescue queue renders on rebook",
+    leadPage.status === 200 && leadHtml.includes("Lead Rescue") && leadHtml.includes("Mai Lead"),
+    `status ${leadPage.status}`,
+  );
+  const leadSent = await call("PATCH", `/api/leads/${leadId}`, {
+    cookie, body: { action: "sent" },
+  });
+  check(
+    "lead sent starts cadence",
+    leadSent.res.status === 200 && leadSent.data?.recorded === true && leadSent.data?.lead?.touches === 1,
+    JSON.stringify(leadSent.data).slice(0, 200),
+  );
+  const leadBooked = await call("PATCH", `/api/leads/${leadId}`, {
+    cookie, body: { action: "booked" },
+  });
+  const leadBookedAgain = await call("PATCH", `/api/leads/${leadId}`, {
+    cookie, body: { action: "booked" },
+  });
+  check(
+    "lead booked records once",
+    leadBooked.data?.recorded === true && leadBookedAgain.data?.recorded === false,
+    JSON.stringify([leadBooked.data, leadBookedAgain.data]).slice(0, 200),
+  );
+  const leadCsv = await fetch(`${BASE}/api/leads/export`, { headers: { Cookie: cookie } });
+  const leadCsvText = await leadCsv.text();
+  check(
+    "leads CSV export carries the lead",
+    leadCsv.status === 200 && leadCsvText.includes("Mai Lead") && leadCsvText.includes("booked"),
+    `status ${leadCsv.status}`,
+  );
+  const stopLead = await call("POST", "/api/leads", {
+    cookie, body: { name: "Stop Sue", channel: "sms", contact: "(312) 555-0142" },
+  });
+  const stopId = stopLead.data.lead.id;
+  await call("PATCH", `/api/leads/${stopId}`, { cookie, body: { action: "opted-out" } });
+  const stopReAdd = await call("POST", "/api/leads", {
+    cookie, body: { name: "Stop Sue", channel: "sms", contact: "(312) 555-0142" },
+  });
+  const stopSent = await call("PATCH", `/api/leads/${stopId}`, {
+    cookie, body: { action: "sent" },
+  });
+  check(
+    "opted-out lead cannot be re-added or reminded",
+    stopReAdd.res.status === 409 && stopSent.res.status === 409,
+    JSON.stringify([stopReAdd.res.status, stopSent.res.status]),
+  );
+  const leadDelete = await call("DELETE", `/api/leads/${stopId}`, { cookie });
+  check("lead delete works", leadDelete.res.status === 200);
+
   // Loyalty points card: owner setup, margin guard, one-tap earn/redeem,
   // idempotency, card page + manifest, honest push opt-in, join card.
   const loyaltyOn = await call("PUT", "/api/profile/loyalty", {

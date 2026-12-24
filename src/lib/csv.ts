@@ -56,3 +56,29 @@ export function buildClientsCsv(rows: ClientCsvRow[]): string {
     ),
   ].join("\n");
 }
+
+export interface LeadCsvRow {
+  name: string;
+  channel: string;
+  contact: string;
+  service: string;
+  priceText: string;
+  openTimes: string;
+  status: string;
+  touches: number;
+  askedDate: string;
+  nextDueDate: string;
+}
+
+/** Leads CSV for the owner's records; every cell formula-guarded. */
+export function buildLeadsCsv(rows: LeadCsvRow[]): string {
+  return [
+    "name,channel,contact,service,price,open_times,status,touches,asked_date,next_due_date",
+    ...rows.map((r) =>
+      [
+        r.name, r.channel, r.contact, r.service, r.priceText, r.openTimes,
+        r.status, String(r.touches), r.askedDate, r.nextDueDate,
+      ].map(escapeCsvCell).join(","),
+    ),
+  ].join("\n");
+}

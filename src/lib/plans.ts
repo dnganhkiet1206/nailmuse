@@ -21,6 +21,7 @@ export const PLANS: PlanInfo[] = [
       "All content types + saved library, copy-and-post anywhere",
       "Join page with QR + client consent, loyalty points card",
       "Rebook reminders & fill-my-chair rescue (copy-and-send)",
+      "Lead Rescue for price/DM inquiries — up to 25 open leads",
       "Up to 100 clients",
     ],
     featuresVi: [
@@ -28,6 +29,7 @@ export const PLANS: PlanInfo[] = [
       "Mọi loại nội dung + thư viện đã lưu, copy đăng ở đâu cũng được",
       "Trang join kèm QR + đồng ý của khách, thẻ điểm loyalty",
       "Nhắc khách quay lại & cứu ghế trống (copy rồi gửi)",
+      "Lead Rescue cho khách hỏi giá/DM — tối đa 25 lead đang mở",
       "Tối đa 100 khách",
     ],
   },
@@ -44,6 +46,7 @@ export const PLANS: PlanInfo[] = [
       "Auto-weekly drafts queued for your approval",
       "Tracking links + money report (see what filled chairs)",
       "Client import (CSV) and up to 1,000 clients",
+      "Lead Rescue up to 200 open leads",
     ],
     featuresVi: [
       "30 lượt tạo mỗi tháng — một tuần bài mới, cộng thêm chiến dịch",
@@ -52,6 +55,7 @@ export const PLANS: PlanInfo[] = [
       "Bản nháp tuần tự động xếp hàng chờ bạn duyệt",
       "Link theo dõi + báo cáo tiền (thấy gì lấp được ghế)",
       "Nhập khách từ CSV, tối đa 1.000 khách",
+      "Lead Rescue tối đa 200 lead đang mở",
     ],
     popular: true,
   },
@@ -67,6 +71,7 @@ export const PLANS: PlanInfo[] = [
       "Direct publishing to all 3 channels (Facebook + Instagram + Google)",
       "Auto-approve automation you set once (still cancellable)",
       "Up to 10,000 clients",
+      "Lead Rescue up to 1,000 open leads",
     ],
     featuresVi: [
       "200 lượt tạo mỗi tháng để đăng mỗi ngày",
@@ -74,6 +79,7 @@ export const PLANS: PlanInfo[] = [
       "Đăng trực tiếp cả 3 kênh (Facebook + Instagram + Google)",
       "Tự động hoá tự duyệt bạn đặt một lần (vẫn huỷ được)",
       "Tối đa 10.000 khách",
+      "Lead Rescue tối đa 1.000 lead đang mở",
     ],
   },
 ];
@@ -141,10 +147,12 @@ export interface Entitlements {
   /** Connected publishing channels allowed (facebook/instagram/google). */
   publishChannels: number;
   maxClients: number;
+  /** Lead Rescue: lead đang mở tối đa (chống lạm dụng free, xem leadRescue). */
+  maxOpenLeads: number;
 }
 
 const ENTITLEMENTS: Record<string, Entitlements> = {
-  free: { features: new Set(), publishChannels: 0, maxClients: 100 },
+  free: { features: new Set(), publishChannels: 0, maxClients: 100, maxOpenLeads: 25 },
   starter: {
     features: new Set<PlanFeature>([
       "direct_publishing", "auto_weekly", "tracking_links",
@@ -152,6 +160,7 @@ const ENTITLEMENTS: Record<string, Entitlements> = {
     ]),
     publishChannels: 1,
     maxClients: 1000,
+    maxOpenLeads: 200,
   },
   pro: {
     features: new Set<PlanFeature>([
@@ -160,6 +169,7 @@ const ENTITLEMENTS: Record<string, Entitlements> = {
     ]),
     publishChannels: 3,
     maxClients: 10000,
+    maxOpenLeads: 1000,
   },
   demo: {
     features: new Set<PlanFeature>([
@@ -168,6 +178,7 @@ const ENTITLEMENTS: Record<string, Entitlements> = {
     ]),
     publishChannels: 3,
     maxClients: 10000,
+    maxOpenLeads: 200,
   },
 };
 

@@ -3,6 +3,8 @@
 import { useMemo, useRef, useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import JoinOfferPanel from "@/components/JoinOfferPanel";
+import LeadRescuePanel from "@/components/LeadRescuePanel";
+import type { Lead } from "@/lib/leadRescue";
 import LoyaltyPanel from "@/components/LoyaltyPanel";
 import ReviewLinkInline from "@/components/ReviewLinkInline";
 import { useTicketSplit } from "@/components/useTicketSplit";
@@ -117,6 +119,8 @@ export default function RebookStudio({
   initialRescue = null,
   initialJoinOffer = null,
   initialLoyalty = null,
+  initialLeads = [],
+  maxOpenLeads = 25,
 }: {
   initialClients: RebookClient[];
   salonName?: string;
@@ -126,6 +130,8 @@ export default function RebookStudio({
   initialRescue?: RescueBucket | null;
   initialJoinOffer?: JoinOfferPayload | null;
   initialLoyalty?: LoyaltySettings | null;
+  initialLeads?: Lead[];
+  maxOpenLeads?: number;
 }) {
   const { locale } = useLocale();
   const t = getRebookDictionary(locale);
@@ -893,6 +899,13 @@ export default function RebookStudio({
           {actionError}
         </p>
       )}
+
+      <LeadRescuePanel
+        initialLeads={initialLeads}
+        salonName={salonName}
+        bookingLink={bookingLink}
+        maxOpenLeads={maxOpenLeads}
+      />
 
       {clients.length === 0 && addImport}
 

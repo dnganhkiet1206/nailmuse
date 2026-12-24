@@ -146,6 +146,14 @@ export default function MoneyReport({
         </p>
       ) : null}
 
+      {r.leadBooked > 0 ? (
+        <p className="text-sm text-muted">
+          {vi
+            ? `Lead hỏi giá/DM đã đặt qua Lead Rescue: ${r.leadBooked} — đã tính trong khách quay lại ở trên.`
+            : `Price/DM leads booked through Lead Rescue: ${r.leadBooked} — already counted in clients returned above.`}
+        </p>
+      ) : null}
+
       {r.cancellationFilled > 0 ? (
         <p className="text-sm text-muted">
           {vi

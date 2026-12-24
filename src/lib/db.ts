@@ -1,5 +1,14 @@
 import { createHash, randomBytes } from "node:crypto";
-import { clampDiscountPercent, discountCodeFor, mergeImportedConsent, overallConsentStatus, slugifySalon } from "./consent.ts";
+import { clampDiscountPercent, discountCodeFor, mergeImportedConsent, normalizeEmail, normalizeUsPhone, overallConsentStatus, slugifySalon } from "./consent.ts";
+import {
+  LEAD_MAX_TOUCHES,
+  isLeadChannel,
+  leadDedupeKey,
+  leadNextDueDate,
+  type Lead,
+  type LeadChannel,
+  type LeadStatus,
+} from "./leadRescue.ts";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -78,6 +87,26 @@ function openDb(): DatabaseSync {
       last_contacted_at TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS leads (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      channel TEXT NOT NULL,
+      contact TEXT NOT NULL DEFAULT '',
+      service TEXT NOT NULL DEFAULT '',
+      price_text TEXT NOT NULL DEFAULT '',
+      open_times TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'open',
+      touches INTEGER NOT NULL DEFAULT 0,
+      asked_date TEXT NOT NULL,
+      next_due_date TEXT NOT NULL DEFAULT '',
+      last_touched_date TEXT NOT NULL DEFAULT '',
+      dedupe_key TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_leads_user_status ON leads(user_id, status, next_due_date);
+    CREATE INDEX IF NOT EXISTS idx_leads_user_dedupe ON leads(user_id, dedupe_key);
     CREATE TABLE IF NOT EXISTS content_items (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -865,6 +894,13 @@ export function exportUserData(userId: number) {
       userId,
     ),
     automationRule: one("SELECT * FROM automation_rules WHERE user_id = ?", userId),
+    leads: rows(
+      `SELECT id, user_id, name, channel, contact, service, price_text,
+              open_times, status, touches, asked_date, next_due_date,
+              last_touched_date, created_at, updated_at
+       FROM leads WHERE user_id = ? ORDER BY id ASC`,
+      userId,
+    ),
     outcomeEvents: rows("SELECT * FROM outcome_events WHERE user_id = ? ORDER BY id ASC", userId),
     funnelEvents: rows("SELECT * FROM funnel_events WHERE user_id = ? ORDER BY id ASC", userId),
     consentEvents: rows("SELECT * FROM consent_events WHERE user_id = ? ORDER BY id ASC", userId),
@@ -2156,6 +2192,8 @@ export interface MoneyReport {
   rescueBooked: Record<RescueBucket, number>;
   /** Ghế huỷ được lấp từ hàng đợi mời từng người (đã nằm trong clientsReturned, không cộng đôi). */
   cancellationFilled: number;
+  /** Lead hỏi giá/DM đã đặt qua Lead Rescue (đã nằm trong clientsReturned, không cộng đôi). */
+  leadBooked: number;
 }
 
 export function moneyReport(userId: number, days: number): MoneyReport {
@@ -2189,6 +2227,10 @@ export function moneyReport(userId: number, days: number): MoneyReport {
     "SELECT COUNT(*) n FROM outcome_events WHERE user_id = ? AND kind = 'client_returned' AND source = 'cancellation_fill' AND created_at >= ?",
     userId, since,
   );
+  const leadBooked = one(
+    "SELECT COUNT(*) n FROM outcome_events WHERE user_id = ? AND kind = 'client_returned' AND source = 'lead_rescue' AND created_at >= ?",
+    userId, since,
+  );
   return {
     days,
     postsPublished,
@@ -2199,6 +2241,7 @@ export function moneyReport(userId: number, days: number): MoneyReport {
     estimatedGrossCents: (chairsFilled + clientsReturned) * avgTicketCents,
     rescueBooked,
     cancellationFilled,
+    leadBooked,
   };
 }
 
@@ -2627,6 +2670,325 @@ export function markReviewAsked(
 export function deleteClient(userId: number, id: number): boolean {
   const info = getDb()
     .prepare("DELETE FROM clients WHERE id = ? AND user_id = ?")
+    .run(id, userId);
+  return Number(info.changes) > 0;
+}
+
+// ---------- Lead Rescue (khách hỏi giá/DM/gọi rồi im lặng) ----------
+//
+// Lead là người CHƯA phải khách: chưa consent marketing, chỉ liên hệ
+// trước trong một kênh. Vì vậy lead không bao giờ vào danh sách
+// rebook/campaign; chủ chỉ trả lời tay trong đúng kênh gốc, tối đa
+// LEAD_MAX_TOUCHES lần rồi dừng. Mọi truy vấn đều kèm user_id
+// (ownership), trần lead đang mở theo gói chặn lạm dụng free, và
+// opt-out thắng mọi đường: lead đã opt-out (hoặc contact khớp khách
+// đã opt-out kênh đó) không bao giờ được xếp hàng nhắc lại.
+
+export type { Lead, LeadChannel, LeadStatus };
+
+function mapLead(row: Row): Lead {
+  const channel = String(row.channel);
+  const status = String(row.status);
+  return {
+    id: Number(row.id),
+    name: String(row.name),
+    channel: isLeadChannel(channel) ? channel : "other",
+    contact: String(row.contact ?? ""),
+    service: String(row.service ?? ""),
+    priceText: String(row.price_text ?? ""),
+    openTimes: String(row.open_times ?? ""),
+    status: (["open", "booked", "closed", "opted_out"].includes(status)
+      ? status
+      : "closed") as LeadStatus,
+    touches: Math.min(LEAD_MAX_TOUCHES, Math.max(0, Number(row.touches ?? 0))),
+    askedDate: String(row.asked_date),
+    nextDueDate: String(row.next_due_date ?? ""),
+    lastTouchedDate: String(row.last_touched_date ?? ""),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+  };
+}
+
+const LEAD_SELECT =
+  "SELECT id, user_id, name, channel, contact, service, price_text, open_times, status, touches, asked_date, next_due_date, last_touched_date, created_at, updated_at FROM leads";
+
+export function listLeads(userId: number): Lead[] {
+  const rows = getDb()
+    .prepare(`${LEAD_SELECT} WHERE user_id = ? ORDER BY id ASC`)
+    .all(userId) as Row[];
+  return rows.map(mapLead);
+}
+
+export function getLead(userId: number, id: number): Lead | null {
+  const row = getDb()
+    .prepare(`${LEAD_SELECT} WHERE id = ? AND user_id = ?`)
+    .get(id, userId) as Row | undefined;
+  return row ? mapLead(row) : null;
+}
+
+export function countOpenLeads(userId: number): number {
+  const row = getDb()
+    .prepare("SELECT COUNT(*) n FROM leads WHERE user_id = ? AND status = 'open'")
+    .get(userId) as Row;
+  return Number(row.n);
+}
+
+/** Trần tổng số dòng lead mọi trạng thái — chống phình lưu trữ free. */
+export function leadTotalCap(plan: string): number {
+  return entitlementsFor(plan).maxOpenLeads * 10;
+}
+
+export type CreateLeadResult =
+  | { ok: true; lead: Lead; duplicate: boolean }
+  | { ok: false; error: "lead_limit_reached" | "lead_opted_out" };
+
+/**
+ * Contact này có khớp một khách đã opt-out không? Số điện thoại khớp
+ * consent_sms, email khớp consent_email. Khớp thì lead sinh ra đã ở
+ * trạng thái opted_out — không nhắc người đã nói STOP ở kênh khác.
+ */
+function contactOptedOut(userId: number, contact: string): boolean {
+  const phone = normalizeUsPhone(contact);
+  const email = normalizeEmail(contact);
+  if (!phone && !email) return false;
+  const row = getDb()
+    .prepare(
+      `SELECT id FROM clients WHERE user_id = ? AND (
+         (? != '' AND phone = ? AND consent_sms = 'opted_out') OR
+         (? != '' AND email = ? COLLATE NOCASE AND consent_email = 'opted_out')
+       ) LIMIT 1`,
+    )
+    .get(userId, phone, phone, email, email) as Row | undefined;
+  return Boolean(row);
+}
+
+export function createLead(
+  userId: number,
+  fields: {
+    name: string;
+    channel: LeadChannel;
+    contact?: string;
+    service?: string;
+    priceText?: string;
+    openTimes?: string;
+    askedDate: string;
+    today: string;
+  },
+): CreateLeadResult {
+  const db = getDb();
+  const dedupeKey = leadDedupeKey({
+    name: fields.name,
+    channel: fields.channel,
+    contact: fields.contact ?? "",
+    service: fields.service ?? "",
+  });
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    // Chống trùng trong cùng transaction: hai lần bấm thêm không tạo
+    // hai lead; lead đang mở trùng khoá thì trả lead cũ.
+    const existing = db
+      .prepare(
+        `${LEAD_SELECT} WHERE user_id = ? AND dedupe_key = ? AND status IN ('open', 'opted_out') ORDER BY id DESC LIMIT 1`,
+      )
+      .get(userId, dedupeKey) as Row | undefined;
+    if (existing) {
+      const lead = mapLead(existing);
+      db.exec("COMMIT");
+      if (lead.status === "opted_out") return { ok: false, error: "lead_opted_out" };
+      return { ok: true, lead, duplicate: true };
+    }
+    const owner = db.prepare("SELECT plan FROM users WHERE id = ?").get(userId) as
+      | Row
+      | undefined;
+    const plan = String(owner?.plan ?? "free");
+    const total = db
+      .prepare("SELECT COUNT(*) n FROM leads WHERE user_id = ?")
+      .get(userId) as Row;
+    if (
+      countOpenLeads(userId) >= entitlementsFor(plan).maxOpenLeads ||
+      Number(total.n) >= leadTotalCap(plan)
+    ) {
+      db.exec("ROLLBACK");
+      return { ok: false, error: "lead_limit_reached" };
+    }
+    const optedOut = contactOptedOut(userId, fields.contact ?? "");
+    const now = new Date().toISOString();
+    // Hỏi hôm nay/hôm qua đều đến hạn ngay: trả lời nhanh là cả điểm.
+    const nextDue = optedOut ? "" : fields.askedDate <= fields.today ? fields.today : fields.askedDate;
+    const info = db
+      .prepare(
+        `INSERT INTO leads (user_id, name, channel, contact, service, price_text,
+           open_times, status, touches, asked_date, next_due_date, dedupe_key,
+           created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        userId,
+        fields.name,
+        fields.channel,
+        fields.contact ?? "",
+        fields.service ?? "",
+        fields.priceText ?? "",
+        fields.openTimes ?? "",
+        optedOut ? "opted_out" : "open",
+        fields.askedDate,
+        nextDue,
+        dedupeKey,
+        now,
+        now,
+      );
+    const lead = getLead(userId, Number(info.lastInsertRowid));
+    db.exec("COMMIT");
+    if (!lead) throw new Error("lead_create_failed");
+    return { ok: true, lead, duplicate: false };
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch { /* already committed */ }
+    throw error;
+  }
+}
+
+export type LeadActionResult =
+  | { ok: true; lead: Lead; recorded: boolean }
+  | { ok: false; error: "not_found" | "lead_not_open" | "lead_exhausted" };
+
+/**
+ * Chủ đã gửi tin nhắc (tay, trong kênh gốc). Server là nơi giữ luật:
+ * lead đóng/đã đặt/opt-out thì từ chối; đủ 3 lần thì từ chối và đóng
+ * lead; bấm đúp cùng ngày không tính thêm lần (nhịp tối thiểu 1 ngày
+ * nên lần gửi thứ hai trong ngày chỉ có thể là bấm nhầm/spam).
+ */
+export function markLeadSent(
+  userId: number,
+  id: number,
+  today: string,
+): LeadActionResult {
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const lead = getLead(userId, id);
+    if (!lead) { db.exec("ROLLBACK"); return { ok: false, error: "not_found" }; }
+    if (lead.status !== "open") { db.exec("ROLLBACK"); return { ok: false, error: "lead_not_open" }; }
+    if (lead.touches >= LEAD_MAX_TOUCHES) {
+      db.prepare("UPDATE leads SET status = 'closed', next_due_date = '', updated_at = ? WHERE id = ? AND user_id = ?")
+        .run(new Date().toISOString(), id, userId);
+      db.exec("COMMIT");
+      return { ok: false, error: "lead_exhausted" };
+    }
+    if (lead.lastTouchedDate === today && lead.touches > 0) {
+      db.exec("COMMIT");
+      return { ok: true, lead, recorded: false };
+    }
+    const touches = lead.touches + 1;
+    const exhausted = touches >= LEAD_MAX_TOUCHES;
+    db.prepare(
+      `UPDATE leads SET touches = ?, last_touched_date = ?, next_due_date = ?,
+         status = ?, updated_at = ? WHERE id = ? AND user_id = ?`,
+    ).run(
+      touches,
+      today,
+      leadNextDueDate(touches, today),
+      exhausted ? "closed" : "open",
+      new Date().toISOString(),
+      id,
+      userId,
+    );
+    const updated = getLead(userId, id);
+    db.exec("COMMIT");
+    return updated
+      ? { ok: true, lead: updated, recorded: true }
+      : { ok: false, error: "not_found" };
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch { /* ignore */ }
+    throw error;
+  }
+}
+
+/**
+ * Lead đã đặt lịch: đóng lead + ghi kết quả tiền `lead_rescue` trong
+ * cùng transaction. Đã đặt rồi bấm lại không ghi thêm (không cộng
+ * đôi); số này nằm trong clientsReturned của MoneyReport.
+ */
+export function markLeadBooked(userId: number, id: number): LeadActionResult {
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const lead = getLead(userId, id);
+    if (!lead) { db.exec("ROLLBACK"); return { ok: false, error: "not_found" }; }
+    if (lead.status === "booked") {
+      db.exec("COMMIT");
+      return { ok: true, lead, recorded: false };
+    }
+    if (lead.status === "opted_out") {
+      db.exec("ROLLBACK");
+      return { ok: false, error: "lead_not_open" };
+    }
+    const recorded = recordOutcome(userId, "client_returned", "lead_rescue");
+    db.prepare(
+      "UPDATE leads SET status = 'booked', next_due_date = '', updated_at = ? WHERE id = ? AND user_id = ?",
+    ).run(new Date().toISOString(), id, userId);
+    const updated = getLead(userId, id);
+    db.exec("COMMIT");
+    return updated
+      ? { ok: true, lead: updated, recorded }
+      : { ok: false, error: "not_found" };
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch { /* ignore */ }
+    throw error;
+  }
+}
+
+/** Đóng lead (không còn nhu cầu) hoặc ghi opt-out/STOP. Opt-out là vĩnh viễn. */
+export function closeLead(
+  userId: number,
+  id: number,
+  status: "closed" | "opted_out",
+): LeadActionResult {
+  const lead = getLead(userId, id);
+  if (!lead) return { ok: false, error: "not_found" };
+  if (lead.status === "booked") return { ok: false, error: "lead_not_open" };
+  // Đã opt-out thì không hạ xuống closed (mở lại đường nhắc).
+  const next = lead.status === "opted_out" ? "opted_out" : status;
+  getDb()
+    .prepare(
+      "UPDATE leads SET status = ?, next_due_date = '', updated_at = ? WHERE id = ? AND user_id = ?",
+    )
+    .run(next, new Date().toISOString(), id, userId);
+  const updated = getLead(userId, id);
+  return updated
+    ? { ok: true, lead: updated, recorded: lead.status !== next }
+    : { ok: false, error: "not_found" };
+}
+
+/** Mở lại lead đã đóng (chưa đủ 3 lần, chưa opt-out): đến hạn hôm nay. */
+export function reopenLead(
+  userId: number,
+  id: number,
+  today: string,
+): LeadActionResult {
+  const lead = getLead(userId, id);
+  if (!lead) return { ok: false, error: "not_found" };
+  if (lead.status !== "closed") return { ok: false, error: "lead_not_open" };
+  if (lead.touches >= LEAD_MAX_TOUCHES) return { ok: false, error: "lead_exhausted" };
+  const owner = getDb().prepare("SELECT plan FROM users WHERE id = ?").get(userId) as
+    | Row
+    | undefined;
+  if (countOpenLeads(userId) >= entitlementsFor(String(owner?.plan ?? "free")).maxOpenLeads) {
+    return { ok: false, error: "lead_not_open" };
+  }
+  getDb()
+    .prepare(
+      "UPDATE leads SET status = 'open', next_due_date = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+    )
+    .run(today, new Date().toISOString(), id, userId);
+  const updated = getLead(userId, id);
+  return updated
+    ? { ok: true, lead: updated, recorded: true }
+    : { ok: false, error: "not_found" };
+}
+
+export function deleteLead(userId: number, id: number): boolean {
+  const info = getDb()
+    .prepare("DELETE FROM leads WHERE id = ? AND user_id = ?")
     .run(id, userId);
   return Number(info.changes) > 0;
 }
