@@ -343,3 +343,25 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   dẫn về waitlist/trial. Đây là phễu đúng tuần lễ: chủ tiệm đang viết
   thông báo đóng cửa là chủ tiệm đang tính lịch tháng 1 — đúng người
   trả $19 để ghế không trống sau lễ.
+- Grand opening announcement free tool (23/12/2026): nghiên cứu
+  web/social cùng ngày — tiệm mới mở/re-open thắng tháng đầu trước khi
+  mở cửa, không phải ngày khai trương: bài "coming soon" làm tiệm quen
+  mặt với khu phố (địa chỉ thật + một hình dung cụ thể về không gian/
+  menu) và gom danh sách chờ, "bookings open" cho danh sách đó quyền
+  chọn ghế đầu tiên với ngày/giờ/dịch vụ đã chốt, "opening week" khoe
+  không gian hoàn thiện và nhắc lại địa chỉ/giờ; mỗi bài một việc, một
+  bước tiếp duy nhất, đăng cùng một câu "grand opening" ba lần không
+  ra lịch. Social đầy video coming-soon/walkthrough khai trương nhưng
+  chủ tiệm vẫn tự viết caption. Thắng bằng perk nhỏ chủ tự chọn
+  (accent nail, massage tay dài hơn) thay giảm % toàn menu — giảm %
+  ăn thẳng phần chủ giữ khi thợ ăn theo tổng service gốc. Đã thêm free
+  tool evergreen `/free-grand-opening-announcement-generator`
+  (3 khoảnh khắc: coming soon, bookings open, opening week; ngày/địa
+  chỉ/dịch vụ/giờ/perk chỉ là chữ chủ tự gõ, để trống thì trung tính
+  chứ không bịa ngày/địa chỉ/giá/khan hiếm, không cọc/gói trả trước/
+  gift card/founding membership, khách trả tại tiệm hôm đó),
+  activation source `grand-opening` dẫn về rebook để dựng danh sách
+  khách + thẻ điểm từ ngày đầu, dẫn về waitlist/trial. Đây là phễu
+  bắt chủ tiệm ở khoảnh khắc chi tiền mạnh nhất: vừa ký thuê mặt bằng/
+  mua lại tiệm là cần khách cho mọi ghế ngay tuần đầu — đúng người trả
+  $19 để biến khách khai trương thành khách quen.
