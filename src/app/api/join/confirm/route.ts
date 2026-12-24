@@ -10,5 +10,10 @@ export async function POST(req: Request) {
   const body = await readJsonObject(req, 4096);
   const result = body ? confirmConsentByToken(getStr(body, "token", 200)) : null;
   if (!result) return NextResponse.json({ error: "invalid_token" }, { status: 400 });
-  return NextResponse.json({ ok: true, ...result });
+  const { cardToken, ...rest } = result;
+  return NextResponse.json({
+    ok: true,
+    ...rest,
+    cardPath: cardToken ? `/card/${cardToken}` : "",
+  });
 }

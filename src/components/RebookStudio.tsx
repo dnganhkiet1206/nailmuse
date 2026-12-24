@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import JoinOfferPanel from "@/components/JoinOfferPanel";
+import LoyaltyPanel from "@/components/LoyaltyPanel";
 import ReviewLinkInline from "@/components/ReviewLinkInline";
 import { useTicketSplit } from "@/components/useTicketSplit";
 import { todayIso } from "@/lib/dates";
@@ -39,6 +40,13 @@ import {
   slowDayWindow,
 } from "@/lib/rescueFollowUp";
 import { CYCLE_DAY_OPTIONS, inferServiceCycle } from "@/lib/serviceCycles";
+import {
+  DEFAULT_LOYALTY,
+  loyaltyProgress,
+  loyaltyReasonLine,
+  pointsForVisit,
+  type LoyaltySettings,
+} from "@/lib/loyalty";
 
 export interface RebookClient {
   id: number;
@@ -57,6 +65,8 @@ export interface RebookClient {
   consentEmailAt?: string;
   discountCode?: string;
   reviewAskedAt?: string;
+  loyaltyPoints?: number;
+  hasLoyaltyCard?: boolean;
 }
 
 function dueInfo(client: RebookClient) {
@@ -102,6 +112,7 @@ export default function RebookStudio({
   avgTicketCents = 0,
   initialRescue = null,
   initialJoinOffer = null,
+  initialLoyalty = null,
 }: {
   initialClients: RebookClient[];
   salonName?: string;
@@ -110,6 +121,7 @@ export default function RebookStudio({
   avgTicketCents?: number;
   initialRescue?: RescueBucket | null;
   initialJoinOffer?: JoinOfferPayload | null;
+  initialLoyalty?: LoyaltySettings | null;
 }) {
   const { locale } = useLocale();
   const t = getRebookDictionary(locale);
@@ -160,6 +172,87 @@ export default function RebookStudio({
   const [reviewText, setReviewText] = useState("");
   const [reviewLocale, setReviewLocale] = useState<"en" | "vi">(locale === "vi" ? "vi" : "en");
   const joinT = getJoinDictionary(locale).badge;
+  const [loyalty, setLoyalty] = useState<LoyaltySettings>(initialLoyalty ?? DEFAULT_LOYALTY);
+  const [loyaltyBusy, setLoyaltyBusy] = useState(0);
+  const [cardLinks, setCardLinks] = useState<Record<number, string>>({});
+  const [loyaltyNotes, setLoyaltyNotes] = useState<Record<number, string>>({});
+  // Idempotency keys survive a lost response: retrying the same tap
+  // reuses its key, so the server can never double-award/redeem.
+  const loyaltyKeys = useRef<Record<string, string>>({});
+  const loyaltyKeySeq = useRef(0);
+  function loyaltyKey(clientId: number, action: string): string {
+    const slot = `${clientId}:${action}`;
+    if (!loyaltyKeys.current[slot]) {
+      loyaltyKeySeq.current += 1;
+      loyaltyKeys.current[slot] =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `tap-${clientId}-${action}-${loyaltyKeySeq.current}`;
+    }
+    return loyaltyKeys.current[slot];
+  }
+
+  async function loyaltyAct(client: RebookClient, action: "earn" | "redeem" | "card-link") {
+    if (loyaltyBusy) return;
+    const vi = locale === "vi";
+    setLoyaltyBusy(client.id);
+    setActionError("");
+    try {
+      const nowLocal = new Date();
+      const res = await fetch(`/api/clients/${client.id}/loyalty`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          eventKey: loyaltyKey(client.id, action),
+          localDate: todayIso(),
+          localHour: nowLocal.getHours(),
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setActionError(apiErrorText(locale, data, t.errors.actionFailed));
+        return;
+      }
+      // Tap landed: next tap is a new intent with a fresh key.
+      delete loyaltyKeys.current[`${client.id}:${action}`];
+      if (action === "card-link" && typeof data?.cardPath === "string") {
+        const url = `${window.location.origin}${data.cardPath}`;
+        setCardLinks((prev) => ({ ...prev, [client.id]: url }));
+        setClients((prev) => prev.map((c) => (c.id === client.id ? { ...c, hasLoyaltyCard: true } : c)));
+        setLoyaltyNotes((prev) => ({
+          ...prev,
+          [client.id]: vi
+            ? "Link thẻ mới đã tạo — link cũ (nếu có) hết hiệu lực. Gửi link này cho khách."
+            : "Fresh card link created — any old link stopped working. Send this one to your client.",
+        }));
+        return;
+      }
+      if (typeof data?.balance === "number") {
+        setClients((prev) =>
+          prev.map((c) => (c.id === client.id ? { ...c, loyaltyPoints: data.balance } : c)),
+        );
+      }
+      if (data?.settings) setLoyalty(data.settings as LoyaltySettings);
+      setLoyaltyNotes((prev) => ({
+        ...prev,
+        [client.id]:
+          action === "earn"
+            ? data.capped
+              ? vi ? "Khách đã được cộng điểm hôm nay rồi — mỗi ngày một lần ghé." : "Already earned today — one visit per day."
+              : vi
+                ? `+${data.pointsAwarded} điểm${data.doubled ? " (nhân đôi giờ vắng)" : ""} · tổng ${data.balance} điểm.`
+                : `+${data.pointsAwarded} point${data.pointsAwarded === 1 ? "" : "s"}${data.doubled ? " (double quiet-hours)" : ""} · ${data.balance} total.`
+            : vi
+              ? `Đã đổi perk (−${data.pointsRedeemed} điểm) · còn ${data.balance} điểm.`
+              : `Reward redeemed (−${data.pointsRedeemed} points) · ${data.balance} left.`,
+      }));
+    } catch {
+      setActionError(t.errors.network);
+    } finally {
+      setLoyaltyBusy(0);
+    }
+  }
 
   async function previewImport(textOverride?: string) {
     const text = textOverride ?? importText;
@@ -425,6 +518,7 @@ export default function RebookStudio({
           perk: slowPerk,
           bookingLink,
           channel,
+          loyaltyLine: loyaltyReasonLine(client.loyaltyPoints ?? 0, loyalty),
         });
       }
       return next;
@@ -463,6 +557,7 @@ export default function RebookStudio({
             perk: rescuePerk,
             bookingLink,
             channel,
+            loyaltyLine: loyaltyReasonLine(client.loyaltyPoints ?? 0, loyalty),
           });
         }
         return next;
@@ -1064,6 +1159,8 @@ export default function RebookStudio({
         </section>
       )}
 
+      <LoyaltyPanel initialSettings={loyalty} onChange={setLoyalty} />
+
       <JoinOfferPanel initialOffer={initialJoinOffer} />
 
       {sorted.length > 0 && (
@@ -1146,6 +1243,20 @@ export default function RebookStudio({
                     ]}
                     {client.discountCode ? ` · ${client.discountCode}` : ""}
                   </span>
+                  {(loyalty.enabled || (client.loyaltyPoints ?? 0) > 0) && (() => {
+                    const progress = loyaltyProgress(client.loyaltyPoints ?? 0, loyalty.rewardThreshold);
+                    return (
+                      <span className={progress.canRedeem ? "pill-rose" : "pill-plum"}>
+                        {locale === "vi"
+                          ? progress.canRedeem
+                            ? `★ ${progress.balance} điểm — đủ đổi perk`
+                            : `★ ${progress.balance}/${progress.threshold} điểm · còn ${progress.remaining}`
+                          : progress.canRedeem
+                            ? `★ ${progress.balance} pts — reward ready`
+                            : `★ ${progress.balance}/${progress.threshold} pts · ${progress.remaining} to go`}
+                      </span>
+                    );
+                  })()}
                 </div>
                 {!smsReady && !emailReady && (
                   <p className="mt-2 text-xs text-muted">{joinT.noConsentNote}</p>
@@ -1209,6 +1320,45 @@ export default function RebookStudio({
                   >
                     {t.list.booked}
                   </button>
+                  {loyalty.enabled && (() => {
+                    const offer = pointsForVisit(loyalty, todayIso(), new Date().getHours());
+                    return (
+                      <button
+                        type="button"
+                        disabled={loyaltyBusy === client.id}
+                        onClick={() => void loyaltyAct(client, "earn")}
+                        className="btn-secondary btn-sm disabled:opacity-50"
+                      >
+                        {locale === "vi"
+                          ? `+${offer.points} điểm${offer.doubled ? " (×2 giờ vắng)" : ""}`
+                          : `+${offer.points} pt${offer.points === 1 ? "" : "s"}${offer.doubled ? " (×2 quiet hours)" : ""}`}
+                      </button>
+                    );
+                  })()}
+                  {(client.loyaltyPoints ?? 0) >= loyalty.rewardThreshold && (
+                    <button
+                      type="button"
+                      disabled={loyaltyBusy === client.id}
+                      onClick={() => void loyaltyAct(client, "redeem")}
+                      className="btn-primary btn-sm disabled:opacity-50"
+                    >
+                      {locale === "vi"
+                        ? `Đổi perk (−${loyalty.rewardThreshold} điểm)`
+                        : `Redeem reward (−${loyalty.rewardThreshold} pts)`}
+                    </button>
+                  )}
+                  {loyalty.enabled && (
+                    <button
+                      type="button"
+                      disabled={loyaltyBusy === client.id}
+                      onClick={() => void loyaltyAct(client, "card-link")}
+                      className="btn-ghost btn-sm disabled:opacity-50"
+                    >
+                      {client.hasLoyaltyCard
+                        ? locale === "vi" ? "Link thẻ mới" : "New card link"
+                        : locale === "vi" ? "Link thẻ điểm" : "Points card link"}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => void remove(client)}
@@ -1217,6 +1367,19 @@ export default function RebookStudio({
                     {t.list.remove}
                   </button>
                 </div>
+                {loyaltyNotes[client.id] && (
+                  <p className="mt-2 text-sm font-medium" role="status">{loyaltyNotes[client.id]}</p>
+                )}
+                {cardLinks[client.id] && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="break-all text-xs text-muted">{cardLinks[client.id]}</span>
+                    <CopyButton
+                      text={cardLinks[client.id]}
+                      label={locale === "vi" ? "Copy link thẻ" : "Copy card link"}
+                      className="btn-secondary btn-sm"
+                    />
+                  </div>
+                )}
               </li>
             );
           })}

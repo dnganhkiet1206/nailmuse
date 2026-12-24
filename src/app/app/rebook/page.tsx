@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import RebookStudio from "@/components/RebookStudio";
 import { getCurrentUser } from "@/lib/auth";
-import { getAvgTicketCents, getProfile, listAllClients } from "@/lib/db";
+import { getAvgTicketCents, getLoyaltySettings, getProfile, listAllClients } from "@/lib/db";
 import { isRescueBucket } from "@/lib/januaryRescue";
 import { joinOfferPayload } from "@/lib/joinOffer";
 import { getRequestLocale } from "@/lib/locale.server";
@@ -30,6 +30,7 @@ export default async function RebookPage({
       avgTicketCents={getAvgTicketCents(user.id)}
       initialRescue={rescue && isRescueBucket(rescue) ? rescue : null}
       initialJoinOffer={await joinOfferPayload(user.id)}
+      initialLoyalty={getLoyaltySettings(user.id)}
     />
   );
 }

@@ -173,6 +173,105 @@ try {
     JSON.stringify(dipClient.data).slice(0, 200),
   );
 
+  // Loyalty points card: owner setup, margin guard, one-tap earn/redeem,
+  // idempotency, card page + manifest, honest push opt-in, join card.
+  const loyaltyOn = await call("PUT", "/api/profile/loyalty", {
+    cookie, body: { enabled: true, pointsPerVisit: 1, rewardThreshold: 2 },
+  });
+  check(
+    "loyalty turns on with low-cost perk + honest push state",
+    loyaltyOn.res.status === 200 &&
+      loyaltyOn.data?.settings?.enabled === true &&
+      /accent nail/i.test(loyaltyOn.data?.settings?.rewardPerk || "") &&
+      loyaltyOn.data?.pushConfigured === false &&
+      loyaltyOn.data?.locationCollected === false,
+    JSON.stringify(loyaltyOn.data).slice(0, 200),
+  );
+  const marginBlocked = await call("PUT", "/api/profile/loyalty", {
+    cookie, body: { rewardPerk: "20% off your next set" },
+  });
+  check(
+    "loyalty %-perk blocked without margin confirmation",
+    marginBlocked.res.status === 400 &&
+      marginBlocked.data?.error === "margin_confirmation_required",
+    JSON.stringify(marginBlocked.data).slice(0, 200),
+  );
+  const dipId = dipClient.data?.client?.id;
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  // Afternoon earns are single points on any weekday: two visits = 2.
+  await call("POST", `/api/clients/${dipId}/loyalty`, {
+    cookie, body: { action: "earn", eventKey: "smoke-earn-0", localDate: yesterday, localHour: 15 },
+  });
+  const earn = await call("POST", `/api/clients/${dipId}/loyalty`, {
+    cookie, body: { action: "earn", eventKey: "smoke-earn-1", localDate: today, localHour: 15 },
+  });
+  const earnRetry = await call("POST", `/api/clients/${dipId}/loyalty`, {
+    cookie, body: { action: "earn", eventKey: "smoke-earn-1", localDate: today, localHour: 15 },
+  });
+  check(
+    "loyalty earn is idempotent per tap",
+    earn.res.status === 200 && earn.data?.balance === 2 &&
+      earnRetry.data?.already === true && earnRetry.data?.balance === earn.data?.balance,
+    JSON.stringify({ earn: earn.data, retry: earnRetry.data }).slice(0, 240),
+  );
+  const selfAward = await call("POST", `/api/clients/${dipId}/loyalty`, {
+    body: { action: "earn", eventKey: "smoke-self", localDate: today, localHour: 15 },
+  });
+  check("clients cannot award themselves points", selfAward.res.status === 401);
+  const redeem = await call("POST", `/api/clients/${dipId}/loyalty`, {
+    cookie, body: { action: "redeem", eventKey: "smoke-redeem-1", localDate: today },
+  });
+  const redeemAgain = await call("POST", `/api/clients/${dipId}/loyalty`, {
+    cookie, body: { action: "redeem", eventKey: "smoke-redeem-2", localDate: today },
+  });
+  check(
+    "loyalty redeem deducts once, never negative",
+    redeem.res.status === 200 && redeem.data?.balance === earn.data.balance - 2 &&
+      redeemAgain.res.status === 409,
+    JSON.stringify({ redeem: redeem.data, again: redeemAgain.data }).slice(0, 240),
+  );
+  const cardLink = await call("POST", `/api/clients/${dipId}/loyalty`, {
+    cookie, body: { action: "card-link" },
+  });
+  const cardPath = cardLink.data?.cardPath || "";
+  const cardPage = await fetch(`${BASE}${cardPath}`);
+  const cardHtml = await cardPage.text();
+  check(
+    "points card page renders balance + add-to-home + honest push copy",
+    cardPage.status === 200 && cardHtml.includes("points card") &&
+      cardHtml.includes("Add to Home Screen") &&
+      cardHtml.includes("not turned on yet") &&
+      cardHtml.includes("not collected or tracked"),
+    `status ${cardPage.status}`,
+  );
+  const cardManifest = await fetch(`${BASE}${cardPath}/manifest.webmanifest`);
+  const manifestJson = await cardManifest.json().catch(() => null);
+  check(
+    "per-card manifest starts on the card",
+    cardManifest.status === 200 && manifestJson?.start_url === cardPath,
+  );
+  const optIn = await call("POST", `/api${cardPath}/opt-in`, { body: { push: true } });
+  check(
+    "card push opt-in records consent, push still honestly off",
+    optIn.res.status === 200 && optIn.data?.pushOptIn === true &&
+      optIn.data?.pushConfigured === false && optIn.data?.locationCollected === false,
+    JSON.stringify(optIn.data).slice(0, 200),
+  );
+  const joinOffer = await call("PUT", "/api/profile/join", {
+    cookie, body: { enabled: true, discountPercent: 10 },
+  });
+  const joinSignup = await call("POST", `/api/join/${joinOffer.data?.slug}`, {
+    body: { name: "Join June", phone: "(555) 777-0100", smsConsent: true, source: "qr" },
+  });
+  check(
+    "join signup receives a points card link",
+    joinSignup.res.status === 200 &&
+      typeof joinSignup.data?.cardPath === "string" &&
+      joinSignup.data.cardPath.startsWith("/card/"),
+    JSON.stringify(joinSignup.data).slice(0, 200),
+  );
+
   const profile = await call("PUT", "/api/profile", {
     cookie,
     body: {

@@ -179,6 +179,8 @@ export interface SlowDayTextInput {
   perk?: string;
   bookingLink?: string;
   channel?: RebookChannel;
+  /** Loyalty reason-to-return line (real balance only, see loyalty.ts). */
+  loyaltyLine?: string;
 }
 
 /**
@@ -201,7 +203,9 @@ export function buildSlowDayText(input: SlowDayTextInput): string {
     : " Reply with a Tue–Thu time that works and I'll hold a quiet chair for you.";
   const book = link ? ` Book here: ${link}` : "";
   const perkSentence = `${perk.charAt(0).toUpperCase()}${perk.slice(1)} is on us during those quiet hours.`;
-  const body = `${hi} ${salon} here 💅 ${svc.charAt(0).toUpperCase()}${svc.slice(1)} is due for a refresh, and our quietest chairs are Tue–Thu${windowLabel ? ` (${windowLabel})` : ""}. ${perkSentence}${when}${book}`;
+  const loyalty = clean(input.loyaltyLine ?? "", 200);
+  const points = loyalty ? ` ${loyalty}` : "";
+  const body = `${hi} ${salon} here 💅 ${svc.charAt(0).toUpperCase()}${svc.slice(1)} is due for a refresh, and our quietest chairs are Tue–Thu${windowLabel ? ` (${windowLabel})` : ""}. ${perkSentence}${points}${when}${book}`;
   return input.channel === "email"
     ? `${body}\n\nReply to this email to unsubscribe.`
     : `${body} Reply STOP to opt out.`;

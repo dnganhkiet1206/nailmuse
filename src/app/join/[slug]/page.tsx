@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import JoinForm from "@/components/JoinForm";
-import { getJoinOfferBySlug } from "@/lib/db";
+import { getJoinOfferBySlug, getLoyaltySettings } from "@/lib/db";
 import { getRequestLocale } from "@/lib/locale.server";
 import { getJoinDictionary } from "@/lib/messages/join";
 
@@ -30,6 +30,7 @@ export default async function JoinPage({
   if (!offer) notFound();
   const locale = await getRequestLocale();
   const t = getJoinDictionary(locale).page;
+  const loyalty = getLoyaltySettings(offer.userId);
   const query = await searchParams;
   const source =
     typeof query.src === "string" ? query.src.replace(/[^a-z0-9_-]/gi, "").slice(0, 40) : "join_page";
@@ -45,6 +46,13 @@ export default async function JoinPage({
       <p className="mx-auto mt-3 max-w-sm text-center text-sm opacity-80">
         {t.sub(offer.salonName)}
       </p>
+      {loyalty.enabled && (
+        <p className="mx-auto mt-2 max-w-sm text-center text-sm font-medium text-[#e8c987]">
+          {locale === "vi"
+            ? `Đăng ký xong nhận thẻ điểm trong điện thoại: ${loyalty.pointsPerVisit} điểm mỗi lần ghé, đủ ${loyalty.rewardThreshold} điểm đổi ${loyalty.rewardPerk}.`
+            : `Join and get a points card on your phone: ${loyalty.pointsPerVisit} point${loyalty.pointsPerVisit === 1 ? "" : "s"} per visit, ${loyalty.rewardThreshold} points earn ${loyalty.rewardPerk.charAt(0).toLowerCase()}${loyalty.rewardPerk.slice(1)}.`}
+        </p>
+      )}
       <div className="mt-6">
         {offer.enabled ? (
           <JoinForm

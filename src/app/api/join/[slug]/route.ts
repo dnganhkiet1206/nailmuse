@@ -61,6 +61,11 @@ export async function POST(
     smsConsent,
     emailConsent,
   });
+  // Points card: a brand-new client gets her card link right away
+  // (loyalty is not marketing consent). When an email confirmation is
+  // pending the link is withheld — confirmation rotates the token to
+  // the verified inbox, so a pre-confirm link would die anyway.
+  const cardPath = result.cardToken && !result.confirmToken ? `/card/${result.cardToken}` : "";
   if (result.confirmToken) {
     void sendEmail({
       to: email,
@@ -77,5 +82,6 @@ export async function POST(
     // fake numbers/inboxes.
     discountCode: result.status === "confirmed" ? result.discountCode : "",
     discountPercent: offer.discountPercent,
+    cardPath,
   });
 }
