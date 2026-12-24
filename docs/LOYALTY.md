@@ -68,3 +68,35 @@ dõi ngầm.
 - `loyalty_events`: kind earn/redeem, points ±, balance_after,
   event_key, source, local_date — có trong export của chủ.
 - Tắt loyalty thì ngừng cộng mới nhưng điểm đã có vẫn đổi được.
+
+## Khách lần đầu → khách quen (24/12/2026)
+
+Bài học từ reel loyalty của mimocards_ (đọc qua Instagram connector,
+không sao chép chữ/hình/brand): khách lần đầu ưng tiệm nhưng ~3 tuần
+sau, khi móng dài ra, họ đặt tiệm xuất hiện trước trên feed. Polisha
+đóng vòng này bằng dữ liệu thật của chính tiệm:
+
+- Thẻ điểm hiện **dấu tiến độ** (mỗi lần ghé một dấu, như thẻ giấy)
+  và nói "còn X lần ghé nữa tới perk" thay vì chỉ đếm điểm.
+- Khách đúng **1 dấu** được nhận diện là khách lần đầu từ sổ điểm
+  (không đoán từ ngày tạo hồ sơ). Tới cửa sổ refill theo chu kỳ dịch
+  vụ (3 ngày trước kỳ tới 14 ngày quá kỳ), họ tự xếp vào hàng đợi
+  **Khách lần đầu → khách quen** đầu trang Nhắc lại.
+- Tin nhắc refill soạn sẵn một chạm sao chép: cảm ơn lần đầu, dấu
+  đầu tiên + số lần ghé còn thiếu tới perk, 2 giờ trống thật chủ tự
+  nhập, STOP/huỷ đăng ký. Chỉ khách đã đồng ý đúng kênh và chưa nhắc
+  7 ngày; chủ tự gửi, không gửi tự động, không giảm giá bịa.
+- "Đã đặt lịch lần hai" ghi `first_visit_return` vào báo cáo tiền
+  (nằm trong khách quay lại, không cộng đôi, bấm đúp không ghi thêm).
+
+## Hiệu ứng giao diện thẻ điểm (reel 4 skill website, 24/12/2026)
+
+Reel của tienlamseoai nhắc 4 thư viện hiệu ứng: React Three Fiber
+(3D), Liquid Glass JS (kính mờ), Shader Gradient (nền màu thở),
+Liquid Logo (logo kim loại lỏng). Không cài thư viện nặng (three.js
+~600KB phá chuẩn nhẹ/60fps của Polisha, nguồn lạ không kiểm chứng):
+áp nguyên tắc bằng CSS thuần, 0 dependency mới — thẻ điểm kính lỏng
+(backdrop blur + viền specular), aura gradient thở transform-only,
+ánh kim loại lỏng quét tên tiệm, thẻ nghiêng 3D theo con trỏ tối đa
+~6 độ. Tất cả tắt dưới `prefers-reduced-motion`, chữ giữ tương phản
+đo máy, VoiceOver đọc dấu tiến độ bằng một nhãn duy nhất.

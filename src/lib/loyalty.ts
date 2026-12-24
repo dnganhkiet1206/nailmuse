@@ -210,6 +210,40 @@ export function loyaltyProgress(balance: number, threshold: number): LoyaltyProg
 }
 
 /**
+ * Visits still needed to reach the perk at the normal earn rate.
+ * Clients think in visits ("2 more visits"), not points — the stamp
+ * card and every reminder speak in visits. 0 when redeemable.
+ */
+export function visitsToPerk(balance: number, settings: LoyaltySettings): number {
+  const progress = loyaltyProgress(balance, settings.rewardThreshold);
+  if (progress.canRedeem) return 0;
+  const perVisit = Math.max(1, Math.trunc(settings.pointsPerVisit) || 1);
+  return Math.ceil(progress.remaining / perVisit);
+}
+
+export interface StampProgress {
+  /** Stamp slots on the card (one per normal visit to the perk). */
+  total: number;
+  /** Filled stamps; double-points visits can fill two at once. */
+  filled: number;
+}
+
+/**
+ * Stamp-card view of the balance: one stamp per visit, the way clients
+ * already understand paper cards. Capped so a huge threshold never
+ * renders an unreadable wall of dots (the count text stays exact).
+ */
+export function stampProgress(balance: number, settings: LoyaltySettings): StampProgress {
+  const perVisit = Math.max(1, Math.trunc(settings.pointsPerVisit) || 1);
+  const total = Math.min(12, Math.max(1, Math.ceil(settings.rewardThreshold / perVisit)));
+  const filled = Math.min(
+    total,
+    Math.floor(Math.max(0, Math.trunc(balance) || 0) / perVisit),
+  );
+  return { total, filled };
+}
+
+/**
  * The reason-to-return line for rescue/slow-day messages. Only ever
  * appended to messages for clients who consented on that channel (the
  * rescue/slow-day selection already enforces consent + 7-day cap).
@@ -225,5 +259,6 @@ export function loyaltyReasonLine(
   if (progress.canRedeem) {
     return `Your ${progress.balance} points already cover your reward: ${perk.charAt(0).toLowerCase()}${perk.slice(1)}.`;
   }
-  return `You have ${progress.balance} point${progress.balance === 1 ? "" : "s"} — just ${progress.remaining} more for ${perk.charAt(0).toLowerCase()}${perk.slice(1)}.`;
+  const visits = visitsToPerk(balance, settings);
+  return `You have ${progress.balance} point${progress.balance === 1 ? "" : "s"} — just ${visits} more visit${visits === 1 ? "" : "s"} for ${perk.charAt(0).toLowerCase()}${perk.slice(1)}.`;
 }

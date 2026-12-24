@@ -294,7 +294,7 @@ test("progress + reason line: real balance only, ready state, disabled = silent"
   assert.equal(loyaltyProgress(9, 8).percent, 100);
 
   const settings = { ...DEFAULT_LOYALTY, enabled: true };
-  assert.match(loyaltyReasonLine(6, settings), /6 points — just 2 more for free accent nail/);
+  assert.match(loyaltyReasonLine(6, settings), /6 points — just 2 more visits for free accent nail/);
   assert.match(loyaltyReasonLine(8, settings), /already cover your reward/);
   assert.equal(loyaltyReasonLine(0, settings), "");
   assert.equal(loyaltyReasonLine(6, { ...settings, enabled: false }), "");
@@ -307,13 +307,13 @@ test("rescue/slow-day texts carry the points reason; consent gate unchanged", ()
     bucket: "overdue", salon: "Luxe Nails", clientName: "Jessica",
     service: "gel fill", timeA: "Thu 2pm", loyaltyLine: line,
   });
-  assert.match(rescue, /6 points — just 2 more/);
+  assert.match(rescue, /6 points — just 2 more visits/);
   assert.match(rescue, /Reply STOP to opt out\.$/);
   const slow = buildSlowDayText({
     salon: "Luxe Nails", clientName: "Jessica", service: "gel fill",
     windowLabel: "Dec 22–24", loyaltyLine: line,
   });
-  assert.match(slow, /6 points — just 2 more/);
+  assert.match(slow, /6 points — just 2 more visits/);
 
   // A client 4+ weeks overdue with points but NO channel consent is
   // still never in the messageable rescue list.
