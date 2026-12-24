@@ -64,6 +64,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   mothers_day_prebook: "first pick of Mother's Day week times for regulars",
   appointment_confirmation: "a friendly confirmation so your chair stays held for you",
   service_recovery: "our fix-it promise: tell us early and we make it right",
+  tet_valentine: "first pick of Tet chairs, plus a Valentine refresh hold",
   default: "a little something special",
 };
 
@@ -806,6 +807,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Reply the same day, thank her for telling you, and ask for a photo before deciding; offer the fix before any refund talk, and never blame her hands.",
       "Never make a fix depend on a review — no asking her to change or remove one. A saved client who feels heard is worth more than any rating trick.",
       "Pain, redness, swelling or itching is not a marketing moment: remove the product and send her to a doctor.",
+    ],
+  },
+  tet_valentine: {
+    title: "Tet → Valentine double peak",
+    subject: "Two celebrations, one plan at {salon} 💅",
+    smsHeadline: "Tet set + Valentine refresh",
+    sms: "{salon}: Tet and Valentine's land about a week apart — {offer}. Book both visits in one reply: lucky red-and-gold first, then a short Valentine refresh. Book: {link}",
+    email:
+      "Hi there,\n\nFebruary brings two celebrations about a week apart: Tet, then Valentine's Day. Here is the smart plan at {salon}: {offer}.\n\nBook your Tet set a few days before the holiday — red and gold for luck and prosperity, or your own lucky color — and hold a short Valentine color-change refresh at the same time. A week-old set does not need a full fill, just fresh color and shine before date night or a Galentine's date with a friend.\n\nBoth visits are paid at the salon on the day. Book here: {link}\n\nChúc mừng năm mới,\n{salon}",
+    dmHeadline: "Tet set + Valentine refresh 💅",
+    dm: "Hi! Tet and Valentine's are about a week apart, so I'm offering regulars both chairs in one reply at {salon}: {offer}. Want me to hold your two times?",
+    cta: "Hold both my chairs",
+    tips: [
+      "Start in January: regulars get first pick of pre-Tet chairs, and the Valentine refresh hold is made in the same reply — two visits sold before either deadline does the selling.",
+      "Put the two real time pairs in the offer field (for example: 'Tet Wed 10am or Thu 2pm; Valentine Fri 4pm or Sat 11am') — a choice of two gets replies, an open question gets ignored.",
+      "The refresh is a short color-change, not a full fill: price it as its own quick service and add a small perk (a gold accent nail) instead of a discount, which comes straight out of the owner's share.",
+      "Both visits are paid at the salon on the day — no deposit, no prepaid plan. If you close for Tet, say the exact closed days and book both sides of them.",
     ],
   },
 };

@@ -30,6 +30,7 @@ export const ACTIVATION_SOURCES = [
   "holiday-hours",
   "grand-opening",
   "fix-it",
+  "tet-valentine",
 ] as const;
 export type ActivationSource = (typeof ACTIVATION_SOURCES)[number];
 
@@ -62,6 +63,7 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   "holiday-hours": "/app/campaigns?type=hours_update",
   "grand-opening": "/app/rebook",
   "fix-it": "/app/campaigns?type=service_recovery",
+  "tet-valentine": "/app/campaigns?type=tet_valentine",
 };
 
 export function activationNextHref(source: string | undefined | null): string | null {

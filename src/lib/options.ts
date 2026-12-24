@@ -47,6 +47,7 @@ export const CAMPAIGN_TYPES = [
   { value: "mothers_day_prebook", label: "Fill Mother's Day week (pre-book)" },
   { value: "appointment_confirmation", label: "Confirm appointments (cut no-shows)" },
   { value: "service_recovery", label: "Fix it & keep the client" },
+  { value: "tet_valentine", label: "Tet → Valentine double peak" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

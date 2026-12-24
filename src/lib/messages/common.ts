@@ -58,6 +58,7 @@ const en = {
       mothers_day_prebook: "Fill Mother's Day week (pre-book)",
       appointment_confirmation: "Confirm appointments (cut no-shows)",
       service_recovery: "Fix it & keep the client",
+      tet_valentine: "Tet → Valentine double peak",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -130,6 +131,7 @@ const vi: CommonDictionary = {
       mothers_day_prebook: "Lấp tuần Mother's Day (đặt trước)",
       appointment_confirmation: "Xác nhận lịch hẹn (giảm khách không đến)",
       service_recovery: "Sửa lỗi & giữ khách",
+      tet_valentine: "Đỉnh đôi Tết → Valentine",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

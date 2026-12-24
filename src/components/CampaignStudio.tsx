@@ -47,7 +47,7 @@ const CAMPAIGN_GROUPS: Array<{
 }> = [
   {
     en: "Fill chairs", vi: "Lấp ghế trống",
-    types: ["slow_day", "cancellation_fill", "january_prebook", "valentine_prebook", "mothers_day_prebook", "group_party"],
+    types: ["slow_day", "cancellation_fill", "january_prebook", "valentine_prebook", "tet_valentine", "mothers_day_prebook", "group_party"],
   },
   {
     en: "Bring clients back", vi: "Kéo khách quay lại",
@@ -246,6 +246,7 @@ export default function CampaignStudio({
     mothers_day_prebook: "SMS",
     appointment_confirmation: "SMS",
     service_recovery: "SMS",
+    tet_valentine: "SMS",
   };
 
   async function generate(
