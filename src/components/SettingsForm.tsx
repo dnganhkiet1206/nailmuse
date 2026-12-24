@@ -10,18 +10,43 @@ import { useLocale } from "./LocaleProvider";
 import { apiErrorText, getCommonDictionary, toneText } from "@/lib/messages/common";
 import { brandCompleteness } from "@/lib/brandMemory";
 import { getSettingsDictionary } from "@/lib/messages/settings";
+import AddressSearch, { type AddressValue } from "./AddressSearch";
+import { ChipSetPicker, ServiceRowsEditor } from "./ProfileTemplatePickers";
+import { deriveCity, parseLegacyCity } from "@/lib/address";
+import {
+  AUDIENCE_CHIPS,
+  AUDIENCE_SETS,
+  SPECIALTY_CHIPS,
+  SPECIALTY_SETS,
+  formatServiceRows,
+  parseServiceRows,
+  type ServiceRow,
+} from "@/lib/profileTemplates";
 
 export default function SettingsForm({ initialProfile }: { initialProfile: Profile }) {
   const [salonName, setSalonName] = useState(initialProfile.salonName);
-  const [city, setCity] = useState(initialProfile.city);
-  const [services, setServices] = useState(initialProfile.services);
+  const [address, setAddress] = useState<AddressValue>(() => {
+    const legacy = parseLegacyCity(initialProfile.city);
+    return {
+      addressLine: initialProfile.addressLine ?? "",
+      cityName: initialProfile.cityName || legacy.cityName,
+      stateCode: initialProfile.stateCode || legacy.stateCode,
+      postalCode: initialProfile.postalCode ?? "",
+      countryCode: initialProfile.countryCode ?? "",
+      latitude: initialProfile.latitude ?? null,
+      longitude: initialProfile.longitude ?? null,
+      addressSource: initialProfile.addressSource ?? "",
+    };
+  });
+  const [serviceRows, setServiceRows] = useState<ServiceRow[]>(() =>
+    parseServiceRows(initialProfile.services, initialProfile.priceList ?? ""),
+  );
   const [specialties, setSpecialties] = useState(initialProfile.specialties);
   const [tone, setTone] = useState<string>(initialProfile.tone);
   const [bookingLink, setBookingLink] = useState(initialProfile.bookingLink);
   const [reviewLink, setReviewLink] = useState(initialProfile.reviewLink ?? "");
   const [audience, setAudience] = useState(initialProfile.audience);
   const [offer, setOffer] = useState(initialProfile.offer);
-  const [priceList, setPriceList] = useState(initialProfile.priceList ?? "");
   const [hours, setHours] = useState(initialProfile.hours ?? "");
   const [baseline, setBaseline] = useState(initialProfile);
   const [saving, setSaving] = useState(false);
@@ -30,6 +55,8 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
   const { locale } = useLocale();
   const t = getSettingsDictionary(locale);
   const common = getCommonDictionary(locale);
+  const { services, priceList } = formatServiceRows(serviceRows);
+  const city = deriveCity(address.cityName, address.stateCode);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,6 +72,14 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
       setError(t.profile.errors.pickTone);
       return;
     }
+    if (address.postalCode.trim() && !/^\d{5}(-\d{4})?$/.test(address.postalCode.trim())) {
+      setError(
+        locale === "vi"
+          ? "Mã ZIP phải dạng 78701 hoặc 78701-1234."
+          : "ZIP code must look like 78701 or 78701-1234.",
+      );
+      return;
+    }
 
     setSaving(true);
     try {
@@ -54,6 +89,15 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
         body: JSON.stringify({
           salonName,
           city,
+          addressLine: address.addressLine,
+          cityName: address.cityName,
+          stateCode: address.stateCode,
+          postalCode: address.postalCode.trim(),
+          countryCode: address.countryCode,
+          latitude: address.latitude,
+          longitude: address.longitude,
+          addressSource: address.addressSource,
+          addressSuggestionId: address.suggestionId ?? "",
           services,
           specialties,
           tone,
@@ -77,6 +121,14 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
         ...baseline,
         salonName,
         city,
+        addressLine: address.addressLine,
+        cityName: address.cityName,
+        stateCode: address.stateCode,
+        postalCode: address.postalCode.trim(),
+        countryCode: address.countryCode,
+        latitude: address.latitude,
+        longitude: address.longitude,
+        addressSource: address.addressSource,
         services,
         specialties,
         tone: tone as ToneValue,
@@ -95,17 +147,25 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
     }
   }
 
+  const baselineRows = formatServiceRows(
+    parseServiceRows(baseline.services, baseline.priceList ?? ""),
+  );
   const dirty =
     salonName !== baseline.salonName ||
     city !== baseline.city ||
-    services !== baseline.services ||
+    address.addressLine !== (baseline.addressLine ?? "") ||
+    address.cityName !== (baseline.cityName || parseLegacyCity(baseline.city).cityName) ||
+    address.stateCode !== (baseline.stateCode || parseLegacyCity(baseline.city).stateCode) ||
+    address.postalCode !== (baseline.postalCode ?? "") ||
+    address.addressSource !== (baseline.addressSource ?? "") ||
+    services !== baselineRows.services ||
     specialties !== baseline.specialties ||
     tone !== baseline.tone ||
     bookingLink !== baseline.bookingLink ||
     reviewLink !== (baseline.reviewLink ?? "") ||
     audience !== baseline.audience ||
     offer !== baseline.offer ||
-    priceList !== (baseline.priceList ?? "") ||
+    priceList !== baselineRows.priceList ||
     hours !== (baseline.hours ?? "");
 
   const brand = brandCompleteness({
@@ -144,10 +204,19 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
       onSubmit={handleSubmit}
       className="card space-y-6 p-6 sm:p-7"
     >
-      <div>
-        <h2 className="text-2xl font-semibold">{t.profile.title}</h2>
-        <p className="mt-1 text-sm text-muted">{t.profile.body}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-semibold">{t.profile.title}</h2>
+          <p className="mt-1 text-sm text-muted">{t.profile.body}</p>
+        </div>
+        <span className="pill-plum min-h-8 px-3 py-1.5 text-xs" role="status">
+          {vi ? `Hồ sơ đầy đủ ${brand.score}%` : `Profile ${brand.score}% complete`}
+        </span>
       </div>
+
+      <h3 className="border-t border-line pt-5 text-sm font-bold uppercase tracking-wide text-muted">
+        {vi ? "1 · Tiệm & địa chỉ" : "1 · Salon & address"}
+      </h3>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
@@ -166,56 +235,52 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             onChange={(e) => setSalonName(e.target.value)}
           />
         </div>
-        <div>
-          <label htmlFor="city" className="label">
-            {t.profile.city}
-          </label>
-          <input
-            id="city"
-            name="city"
-            type="text"
-            className="input"
-            maxLength={120}
-            placeholder={t.profile.cityPlaceholder}
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-          />
-        </div>
       </div>
 
+      <AddressSearch
+        value={address}
+        onChange={setAddress}
+        locale={locale}
+        idPrefix="settings-address"
+      />
+
+      <h3 className="border-t border-line pt-5 text-sm font-bold uppercase tracking-wide text-muted">
+        {vi ? "2 · Dịch vụ, giá & đặc trưng" : "2 · Services, prices & specialties"}
+      </h3>
+
       <div>
-        <label htmlFor="services" className="label">
-          {t.profile.services}
-        </label>
-        <textarea
-          id="services"
-          name="services"
-          className="input min-h-[140px] resize-y leading-relaxed"
-          maxLength={3000}
-          rows={6}
-          placeholder={t.profile.servicesPlaceholder}
-          value={services}
-          onChange={(e) => setServices(e.target.value)}
-        />
-        <p className="mt-1.5 text-xs text-muted">{t.profile.servicesHelp}</p>
+        <h3 className="label">{t.profile.services}</h3>
+        <ServiceRowsEditor rows={serviceRows} onChange={setServiceRows} locale={locale} />
+        <p className="mt-2 text-xs text-muted">{t.profile.servicesHelp}</p>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <div>
+        <div className="sm:col-span-2">
           <label htmlFor="specialties" className="label">
             {t.profile.specialties}
           </label>
+          <ChipSetPicker
+            value={specialties}
+            onChange={setSpecialties}
+            locale={locale}
+            sets={SPECIALTY_SETS}
+            chips={SPECIALTY_CHIPS}
+            idPrefix="specialties"
+          />
           <input
             id="specialties"
             name="specialties"
             type="text"
-            className="input"
+            className="input mt-3 min-h-11"
             maxLength={1000}
             placeholder={t.profile.specialtiesPlaceholder}
             value={specialties}
             onChange={(e) => setSpecialties(e.target.value)}
           />
         </div>
+        <h3 className="border-t border-line pt-5 text-sm font-bold uppercase tracking-wide text-muted sm:col-span-2">
+          {vi ? "3 · Link đặt lịch & review" : "3 · Booking & review links"}
+        </h3>
         <div>
           <label htmlFor="bookingLink" className="label">
             {t.profile.bookingLink}
@@ -270,6 +335,10 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
         </div>
       </div>
 
+      <h3 className="border-t border-line pt-5 text-sm font-bold uppercase tracking-wide text-muted">
+        {vi ? "4 · Giọng văn, khách, ưu đãi & giờ" : "4 · Voice, clients, offer & hours"}
+      </h3>
+
       <fieldset>
         <legend className="label">{t.profile.voiceTone}</legend>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -279,7 +348,7 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
               type="button"
               onClick={() => setTone(value satisfies ToneValue)}
               aria-pressed={tone === value}
-              className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
+              className={`min-h-11 rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
                 tone === value
                   ? "border-plum bg-plum text-white shadow-sm"
                   : "border-line bg-white text-ink hover:border-rose"
@@ -292,15 +361,23 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
       </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <div>
+        <div className="sm:col-span-2">
           <label htmlFor="audience" className="label">
             {t.profile.audience}
           </label>
+          <ChipSetPicker
+            value={audience}
+            onChange={setAudience}
+            locale={locale}
+            sets={AUDIENCE_SETS}
+            chips={AUDIENCE_CHIPS}
+            idPrefix="audience"
+          />
           <input
             id="audience"
             name="audience"
             type="text"
-            className="input"
+            className="input mt-3 min-h-11"
             maxLength={1000}
             placeholder={t.profile.audiencePlaceholder}
             value={audience}
@@ -337,26 +414,11 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
               : `AI only uses the prices, hours and offer you enter here — it never invents them. ${brand.score}% complete.`}
           </p>
         </div>
-        <div>
-          <label htmlFor="priceList" className="label">
-            {vi ? "Bảng giá thật (mỗi dòng một dịch vụ)" : "Real price list (one service per line)"}
-          </label>
-          <textarea
-            id="priceList"
-            name="priceList"
-            className="input min-h-[110px] resize-y leading-relaxed"
-            maxLength={3000}
-            rows={5}
-            placeholder={"Gel Manicure $45\nGel-X Extensions $65\nClassic Pedicure $40"}
-            value={priceList}
-            onChange={(e) => setPriceList(e.target.value)}
-          />
-          <p className="mt-1.5 text-xs text-muted">
-            {vi
-              ? "Để trống nếu chưa muốn hiện giá — AI sẽ không nhắc giá nào."
-              : "Leave blank if you don't want prices mentioned — AI won't state any price."}
-          </p>
-        </div>
+        <p className="text-sm text-muted">
+          {vi
+            ? "Bảng giá thật nằm ở mục Dịch vụ & giá phía trên — sửa một nơi, AI dùng đúng giá đó. Xoá giá ở dòng nào thì AI không nhắc giá dịch vụ đó."
+            : "Your real price list lives in Services & prices above — edit it in one place and AI uses exactly those prices. Clear a row's price and AI won't mention that price."}
+        </p>
         <div>
           <label htmlFor="hours" className="label">
             {vi ? "Giờ mở cửa thật" : "Real opening hours"}

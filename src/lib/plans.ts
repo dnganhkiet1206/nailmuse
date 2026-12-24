@@ -5,6 +5,7 @@ export interface PlanInfo {
   limit: number;
   blurb: string;
   features: string[];
+  featuresVi: string[];
   popular?: boolean;
 }
 
@@ -16,10 +17,18 @@ export const PLANS: PlanInfo[] = [
     limit: 7,
     blurb: "Try Polisha AI with a few weeks of content on us.",
     features: [
-      "7 generations (calendar, campaign, reply, photo caption or booster) a month",
-      "1- to 14-day content calendars",
-      "All campaign types (SMS, Email, IG DM)",
-      "Saved content library",
+      "7 generations a month (calendar, campaign, reply, photo caption, booster)",
+      "All content types + saved library, copy-and-post anywhere",
+      "Join page with QR + client consent, loyalty points card",
+      "Rebook reminders & fill-my-chair rescue (copy-and-send)",
+      "Up to 100 clients",
+    ],
+    featuresVi: [
+      "7 lượt tạo mỗi tháng (lịch, chiến dịch, trả lời review, caption ảnh, booster)",
+      "Mọi loại nội dung + thư viện đã lưu, copy đăng ở đâu cũng được",
+      "Trang join kèm QR + đồng ý của khách, thẻ điểm loyalty",
+      "Nhắc khách quay lại & cứu ghế trống (copy rồi gửi)",
+      "Tối đa 100 khách",
     ],
   },
   {
@@ -29,10 +38,20 @@ export const PLANS: PlanInfo[] = [
     limit: 30,
     blurb: "For a salon posting every week.",
     features: [
-      "30 generations (calendar, campaign, reply, photo caption or booster) a month — a fresh week of posts, plus campaigns",
-      "1- to 14-day content calendars",
-      "All campaign types (SMS, Email, IG DM)",
-      "Saved content library",
+      "30 generations a month — a fresh week of posts, plus campaigns",
+      "Everything in Free",
+      "Direct publishing to 1 channel (Facebook, Instagram or Google) with your approval",
+      "Auto-weekly drafts queued for your approval",
+      "Tracking links + money report (see what filled chairs)",
+      "Client import (CSV) and up to 1,000 clients",
+    ],
+    featuresVi: [
+      "30 lượt tạo mỗi tháng — một tuần bài mới, cộng thêm chiến dịch",
+      "Mọi thứ trong Free",
+      "Đăng trực tiếp 1 kênh (Facebook, Instagram hoặc Google) khi bạn duyệt",
+      "Bản nháp tuần tự động xếp hàng chờ bạn duyệt",
+      "Link theo dõi + báo cáo tiền (thấy gì lấp được ghế)",
+      "Nhập khách từ CSV, tối đa 1.000 khách",
     ],
     popular: true,
   },
@@ -43,10 +62,18 @@ export const PLANS: PlanInfo[] = [
     limit: 200,
     blurb: "For busy salons filling the calendar every week.",
     features: [
-      "200 generations (calendar, campaign, reply, photo caption or booster) a month for daily posting",
-      "1- to 14-day content calendars",
-      "All campaign types (SMS, Email, IG DM)",
-      "Everything in Starter, with room to post daily",
+      "200 generations a month for daily posting",
+      "Everything in Starter",
+      "Direct publishing to all 3 channels (Facebook + Instagram + Google)",
+      "Auto-approve automation you set once (still cancellable)",
+      "Up to 10,000 clients",
+    ],
+    featuresVi: [
+      "200 lượt tạo mỗi tháng để đăng mỗi ngày",
+      "Mọi thứ trong Starter",
+      "Đăng trực tiếp cả 3 kênh (Facebook + Instagram + Google)",
+      "Tự động hoá tự duyệt bạn đặt một lần (vẫn huỷ được)",
+      "Tối đa 10.000 khách",
     ],
   },
 ];
@@ -91,4 +118,88 @@ export function planName(plan: string): string {
 
 export function monthKey(date: Date = new Date()): string {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+// ---------- Feature entitlements (enforced server-side) ----------
+//
+// Free keeps the core money work doable (content, copy-and-post, join QR,
+// loyalty, rebook/rescue). Paid tiers unlock automation, direct
+// publishing, measurement and scale — never basic access to your own data
+// (export/delete stay free on every plan). Demo previews everything for
+// 24 hours so owners can see the paid workflow before paying.
+
+export type PlanFeature =
+  | "direct_publishing"
+  | "auto_weekly"
+  | "auto_approve"
+  | "tracking_links"
+  | "money_report"
+  | "client_import";
+
+export interface Entitlements {
+  features: ReadonlySet<PlanFeature>;
+  /** Connected publishing channels allowed (facebook/instagram/google). */
+  publishChannels: number;
+  maxClients: number;
+}
+
+const ENTITLEMENTS: Record<string, Entitlements> = {
+  free: { features: new Set(), publishChannels: 0, maxClients: 100 },
+  starter: {
+    features: new Set<PlanFeature>([
+      "direct_publishing", "auto_weekly", "tracking_links",
+      "money_report", "client_import",
+    ]),
+    publishChannels: 1,
+    maxClients: 1000,
+  },
+  pro: {
+    features: new Set<PlanFeature>([
+      "direct_publishing", "auto_weekly", "auto_approve",
+      "tracking_links", "money_report", "client_import",
+    ]),
+    publishChannels: 3,
+    maxClients: 10000,
+  },
+  demo: {
+    features: new Set<PlanFeature>([
+      "direct_publishing", "auto_weekly", "auto_approve",
+      "tracking_links", "money_report", "client_import",
+    ]),
+    publishChannels: 3,
+    maxClients: 10000,
+  },
+};
+
+export function entitlementsFor(plan: string): Entitlements {
+  return ENTITLEMENTS[plan] ?? ENTITLEMENTS.free;
+}
+
+export function planHasFeature(plan: string, feature: PlanFeature): boolean {
+  return entitlementsFor(plan).features.has(feature);
+}
+
+export function requiredPlanFor(feature: PlanFeature): "starter" | "pro" {
+  return feature === "auto_approve" ? "pro" : "starter";
+}
+
+const FEATURE_LABELS: Record<PlanFeature, string> = {
+  direct_publishing: "Direct publishing",
+  auto_weekly: "Auto-weekly drafts",
+  auto_approve: "Auto-approve automation",
+  tracking_links: "Tracking links",
+  money_report: "Money report",
+  client_import: "Client import",
+};
+
+/** Standard 403 body for a gated feature, with a one-tap upgrade path. */
+export function planRequiredBody(feature: PlanFeature) {
+  const requiredPlan = requiredPlanFor(feature);
+  return {
+    error: "plan_required",
+    feature,
+    requiredPlan,
+    upgradeUrl: "/app/settings#plan",
+    message: `${FEATURE_LABELS[feature]} is on the ${planName(requiredPlan)} plan. Upgrade in Settings → Plan & billing — your current work stays exactly as it is.`,
+  };
 }

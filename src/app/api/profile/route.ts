@@ -4,6 +4,14 @@ import { normalizeHours, normalizePriceList } from "@/lib/brandMemory";
 import { getProfile, updateProfile } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { normalizeBookingLink } from "@/lib/onboarding";
+import {
+  addressesEqual,
+  deriveCity,
+  parseLegacyCity,
+  validateSalonAddress,
+  type SalonAddress,
+} from "@/lib/address";
+import { verifyIssuedSuggestion } from "@/lib/addressSearch";
 import { isTone } from "@/lib/options";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
@@ -70,9 +78,105 @@ export async function PUT(req: Request) {
   // được xoá bảng giá/giờ chủ đã nhập); có mặt = chuẩn hoá rồi lưu.
   const keep = (key: string, max: number, fallback: string) =>
     key in body ? getStr(body, key, max) : fallback;
+
+  // Structured address. Three input shapes, all honest about source:
+  // 1. Structured fields present -> validate; source is "osm" ONLY when the
+  //    suggestionId matches a suggestion this server issued AND the fields
+  //    are unedited (or the stored OSM address is unchanged). Any manual
+  //    edit / forged claim downgrades to "manual" — never fake-verified.
+  // 2. Only legacy `city` present (old clients) -> parse "City, ST" into
+  //    structured fields as manual, keeping other address parts only when
+  //    the city did not change.
+  // 3. Neither -> keep the stored address untouched.
+  const existingAddress: SalonAddress = {
+    addressLine: existing.addressLine ?? "",
+    cityName: existing.cityName ?? "",
+    stateCode: existing.stateCode ?? "",
+    postalCode: existing.postalCode ?? "",
+    countryCode: existing.countryCode ?? "",
+    latitude: existing.latitude ?? null,
+    longitude: existing.longitude ?? null,
+    addressSource: existing.addressSource ?? "",
+  };
+  const structuredKeys = [
+    "addressLine", "cityName", "stateCode", "postalCode", "countryCode",
+    "latitude", "longitude", "addressSource",
+  ];
+  let address: SalonAddress = existingAddress;
+  let derivedCity = existing.city;
+  if (structuredKeys.some((key) => key in body)) {
+    const validated = validateSalonAddress({
+      addressLine: body.addressLine,
+      cityName: body.cityName,
+      stateCode: body.stateCode,
+      postalCode: body.postalCode,
+      countryCode: body.countryCode,
+      latitude: body.latitude,
+      longitude: body.longitude,
+      addressSource: body.addressSource,
+    });
+    if (!validated.ok) {
+      const messages: Record<string, string> = {
+        invalid_state: "Please pick a valid US state.",
+        invalid_postal_code: "ZIP code must look like 78701 or 78701-1234.",
+        invalid_country: "Only US salon addresses are supported right now.",
+      };
+      return NextResponse.json(
+        {
+          error: validated.error,
+          message: messages[validated.error ?? ""] ?? "Please check the address.",
+        },
+        { status: 400 },
+      );
+    }
+    address = validated.address;
+    const suggestionId = getStr(body, "addressSuggestionId", 64);
+    const unchangedOsm =
+      existingAddress.addressSource === "osm" &&
+      addressesEqual(existingAddress, address);
+    if (address.addressSource === "osm" && !unchangedOsm && !verifyIssuedSuggestion(suggestionId, address)) {
+      address = { ...address, addressSource: "manual" };
+    }
+    derivedCity = validated.city || deriveCity(address.cityName, address.stateCode);
+    // Structured fields were sent but all empty = owner cleared the address;
+    // legacy city clears with it instead of resurrecting stale text.
+    if (!derivedCity && !address.addressLine && !address.postalCode) derivedCity = "";
+  } else if ("city" in body) {
+    const legacy = keep("city", 120, existing.city);
+    const parsed = parseLegacyCity(legacy);
+    const sameCity =
+      parsed.cityName.toLowerCase() === existingAddress.cityName.toLowerCase() &&
+      parsed.stateCode === existingAddress.stateCode;
+    address = sameCity
+      ? existingAddress
+      : {
+          addressLine: "",
+          cityName: parsed.cityName,
+          stateCode: parsed.stateCode,
+          postalCode: "",
+          countryCode: parsed.cityName || parsed.stateCode ? "US" : "",
+          latitude: null,
+          longitude: null,
+          addressSource: parsed.cityName || parsed.stateCode ? "manual" : "",
+        };
+    derivedCity = deriveCity(address.cityName, address.stateCode) || legacy;
+    if (!legacy) {
+      address = { ...address, cityName: "", stateCode: "", countryCode: "", addressSource: "" };
+      derivedCity = "";
+    }
+  }
+
   updateProfile(user.id, {
     salonName: keep("salonName", 120, existing.salonName),
-    city: keep("city", 120, existing.city),
+    city: derivedCity,
+    addressLine: address.addressLine,
+    cityName: address.cityName,
+    stateCode: address.stateCode,
+    postalCode: address.postalCode,
+    countryCode: address.countryCode,
+    latitude: address.latitude,
+    longitude: address.longitude,
+    addressSource: address.addressSource,
     services: keep("services", 3000, existing.services),
     specialties: keep("specialties", 1000, existing.specialties),
     tone: "tone" in body ? (isTone(toneRaw) ? toneRaw : "friendly") : existing.tone,

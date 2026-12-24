@@ -6,6 +6,7 @@ import { getStr, readJsonObject } from "@/lib/http";
 import { previewClientImport } from "@/lib/clientImport";
 import { isCycleDays } from "@/lib/serviceCycles";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { planHasFeature, planRequiredBody } from "@/lib/plans";
 
 // Two-step import: mode "preview" (default) parses and classifies every row
 // without writing; the owner reviews valid/duplicate/error rows and only
@@ -41,6 +42,9 @@ export async function POST(req: Request) {
     existing,
   );
 
+  if (mode === "confirm" && !planHasFeature(user.plan, "client_import")) {
+    return NextResponse.json(planRequiredBody("client_import"), { status: 403 });
+  }
   if (mode === "preview") {
     if (preview.rows.length === 0) {
       return NextResponse.json(

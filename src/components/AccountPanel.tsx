@@ -193,6 +193,14 @@ export default function AccountPanel({
                   {t.account.planBlurb[p.id] ?? p.blurb}{" "}
                   {t.account.planLimit(p.limit)}
                 </p>
+                <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-muted">
+                  {(locale === "vi" ? p.featuresVi : p.features).map((feature) => (
+                    <li key={feature} className="flex items-start gap-1.5">
+                      <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-dark" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
                 <button
                   type="button"
                   disabled={current || isDemo || billingPending !== ""}
@@ -201,7 +209,7 @@ export default function AccountPanel({
                       ? goToBilling("/api/billing/portal")
                       : goToBilling("/api/billing/checkout", { plan: p.id, interval })
                   }
-                  className="btn-secondary btn-sm mt-4 w-full"
+                  className="btn-secondary mt-4 min-h-11 w-full"
                 >
                   {current
                     ? t.account.currentPlan

@@ -18,6 +18,7 @@ import {
 import { readJsonObject } from "@/lib/http";
 import type { ConnectedAccount } from "@/lib/publishing";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { planHasFeature, planRequiredBody } from "@/lib/plans";
 
 /**
  * Automation rule: owner approves the rule once; jobs still cancellable.
@@ -89,6 +90,12 @@ export async function PUT(req: Request) {
   }
   const enabled = body.enabled === true;
   const autoApprove = enabled && body.autoApprove === true;
+  if (enabled && !planHasFeature(user.plan, "auto_weekly")) {
+    return NextResponse.json(planRequiredBody("auto_weekly"), { status: 403 });
+  }
+  if (autoApprove && !planHasFeature(user.plan, "auto_approve")) {
+    return NextResponse.json(planRequiredBody("auto_approve"), { status: 403 });
+  }
   // Consent is domain-separated and enforced server-side:
   // owner_scheduled (automation + email-confirm-before-post) and
   // owner_autonomous (auto-post without asking) are separate grants.

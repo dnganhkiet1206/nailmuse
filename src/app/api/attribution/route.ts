@@ -18,6 +18,7 @@ import {
 } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { planHasFeature, planRequiredBody } from "@/lib/plans";
 import { siteUrl } from "@/lib/site";
 import { isEmailConfigured } from "@/lib/email";
 
@@ -79,6 +80,9 @@ export async function POST(req: Request) {
     return NextResponse.json(payload(user.id));
   }
 
+  if (!planHasFeature(user.plan, "tracking_links")) {
+    return NextResponse.json(planRequiredBody("tracking_links"), { status: 403 });
+  }
   // Tạo link mới: 1 chạm với tên + kênh; đích = booking link đã lưu.
   const name = getStr(body, "name", 80) || "Campaign";
   const sourceRaw = getStr(body, "source", 30);

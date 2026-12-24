@@ -23,7 +23,7 @@ import {
 } from "./db.ts";
 import { aiRequiresVerification, sendEmail } from "./email.ts";
 import type { Platform } from "./options.ts";
-import { monthKey } from "./plans.ts";
+import { monthKey, planHasFeature } from "./plans.ts";
 import { sendAlert } from "./ops.ts";
 import { nextSeasons } from "./seasons.ts";
 import { siteUrl } from "./site.ts";
@@ -344,6 +344,7 @@ export async function generateWeeklyForUser(
   });
   const user = getUserById(userId);
   if (!user || user.isGuest) return skip("guest");
+  if (!planHasFeature(user.plan, "auto_weekly")) return skip("plan_required");
   const rule = getAutomationRule(userId);
   const { due, reason, startKey } = weeklyDue(rule, now);
   if (!due) return skip(reason);

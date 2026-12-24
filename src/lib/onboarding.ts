@@ -43,6 +43,22 @@ export interface MinimalProfileInput {
   city: string;
   services: string[];
   bookingLink: string;
+  /** Structured address from the welcome search (optional). */
+  address?: {
+    addressLine: string;
+    cityName: string;
+    stateCode: string;
+    postalCode: string;
+    countryCode: string;
+    latitude: number | null;
+    longitude: number | null;
+    addressSource: "" | "osm" | "manual";
+    suggestionId?: string;
+  };
+  /** Sample-template price list chosen in welcome (optional). */
+  priceList?: string;
+  specialties?: string;
+  audience?: string;
 }
 
 /**
@@ -58,14 +74,22 @@ export function buildMinimalProfile(
     salonName: input.salonName.trim() || existing.salonName,
     city: input.city.trim() || existing.city,
     services: services.length > 0 ? services.join(", ") : existing.services,
-    specialties: existing.specialties,
+    specialties: input.specialties?.trim() ? input.specialties : existing.specialties,
     tone: existing.tone || "friendly",
     bookingLink: input.bookingLink.trim() || existing.bookingLink,
     reviewLink: existing.reviewLink,
-    audience: existing.audience,
+    audience: input.audience?.trim() ? input.audience : existing.audience,
     offer: existing.offer,
-    priceList: existing.priceList ?? "",
+    priceList: input.priceList?.trim() ? input.priceList : (existing.priceList ?? ""),
     hours: existing.hours ?? "",
+    addressLine: input.address?.addressLine ?? existing.addressLine ?? "",
+    cityName: input.address?.cityName ?? existing.cityName ?? "",
+    stateCode: input.address?.stateCode ?? existing.stateCode ?? "",
+    postalCode: input.address?.postalCode ?? existing.postalCode ?? "",
+    countryCode: input.address?.countryCode ?? existing.countryCode ?? "",
+    latitude: input.address ? input.address.latitude : (existing.latitude ?? null),
+    longitude: input.address ? input.address.longitude : (existing.longitude ?? null),
+    addressSource: input.address?.addressSource ?? existing.addressSource ?? "",
   };
 }
 

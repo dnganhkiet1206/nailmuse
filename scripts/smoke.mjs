@@ -38,6 +38,9 @@ const server = spawn(
       RESEND_API_KEY: "",
       EMAIL_FROM: "",
       STRIPE_SECRET_KEY: "",
+      // Loopback discard port: address search must fail honestly (502)
+      // in smoke, never call the real public Photon.
+      PHOTON_BASE_URL: "http://127.0.0.1:9",
     },
     stdio: ["ignore", "pipe", "pipe"],
     detached: true,
@@ -305,7 +308,10 @@ try {
     "brand memory saved and rendered in settings",
     brand.res.status === 200 &&
       settingsHtml.includes("Brand memory (enter once)") &&
-      settingsHtml.includes("Gel Manicure $45"),
+      settingsHtml.includes("Gel Manicure") &&
+      settingsHtml.includes("$45") &&
+      settingsHtml.includes("Find your salon address") &&
+      settingsHtml.includes("Start from a menu template"),
     `status ${settingsPage.status}`,
   );
   // Onboarding-style minimal profile save must not wipe brand memory.
@@ -319,7 +325,40 @@ try {
     },
   });
   const settingsAfter = await (await fetch(`${BASE}/app/settings`, { headers: { Cookie: cookie } })).text();
-  check("minimal profile save preserves brand memory", settingsAfter.includes("Gel Manicure $45"));
+  check("minimal profile save preserves brand memory", settingsAfter.includes("Gel Manicure") && settingsAfter.includes("$45"));
+
+  // Smart address search proxy: auth, query bounds, honest upstream failure.
+  const addrUnauth = await fetch(`${BASE}/api/address-search?q=Austin%20TX`);
+  check("address search requires login", addrUnauth.status === 401);
+  const addrShort = await call("GET", "/api/address-search?q=ab", { cookie });
+  check("address search rejects short query", addrShort.res.status === 400);
+  const addrDown = await call("GET", "/api/address-search?q=Austin%20Texas", { cookie });
+  check(
+    "address search upstream down is honest 502 (manual entry still works)",
+    addrDown.res.status === 502 && addrDown.data?.error === "source_unavailable",
+    JSON.stringify(addrDown.data).slice(0, 200),
+  );
+  // Structured address save: forged OSM claim downgrades to manual,
+  // legacy city derives City, ST for AI/join/card.
+  const addrSave = await call("PUT", "/api/profile", {
+    cookie,
+    body: {
+      addressLine: "1200 Congress Ave", cityName: "Austin", stateCode: "TX",
+      postalCode: "78701", countryCode: "US", latitude: 30.2672,
+      longitude: -97.7431, addressSource: "osm", addressSuggestionId: "forged",
+    },
+  });
+  const addrSettings = await (await fetch(`${BASE}/app/settings`, { headers: { Cookie: cookie } })).text();
+  check(
+    "structured address saves, forged OSM source downgraded to manual",
+    addrSave.res.status === 200 &&
+      addrSettings.includes("1200 Congress Ave") &&
+      addrSettings.includes("Entered by hand"),
+  );
+  const badZip = await call("PUT", "/api/profile", {
+    cookie, body: { cityName: "Austin", stateCode: "TX", postalCode: "7870" },
+  });
+  check("invalid ZIP rejected", badZip.res.status === 400 && badZip.data?.error === "invalid_postal_code");
 
   // Smart weekly plan on dashboard.
   const dash2 = await (await fetch(`${BASE}/app`, { headers: { Cookie: cookie } })).text();
@@ -327,6 +366,43 @@ try {
     "smart weekly plan renders on dashboard",
     dash2.includes("plan") && dash2.includes("one connected week"),
   );
+
+  // Entitlements: free plan cannot mint tracking links (Starter feature),
+  // with a one-tap upgrade path; core work above already worked on free.
+  const gated = await call("POST", "/api/attribution", {
+    cookie, body: { name: "January fill", source: "instagram" },
+  });
+  check(
+    "free plan tracking link gated with upgrade path",
+    gated.res.status === 403 && gated.data?.error === "plan_required" &&
+      gated.data?.requiredPlan === "starter" &&
+      gated.data?.upgradeUrl === "/app/settings#plan",
+    JSON.stringify(gated.data).slice(0, 200),
+  );
+  const gatedImport = await call("POST", "/api/clients/import", {
+    cookie, body: { mode: "confirm", text: "Jessica, gel fill" },
+  });
+  check(
+    "free plan client import confirm gated",
+    gatedImport.res.status === 403 && gatedImport.data?.error === "plan_required",
+    JSON.stringify(gatedImport.data).slice(0, 200),
+  );
+  const gatedAutomation = await call("PUT", "/api/publish/automation", {
+    cookie, body: { enabled: true, consent: true },
+  });
+  check(
+    "free plan automation gated",
+    gatedAutomation.res.status === 403 && gatedAutomation.data?.error === "plan_required",
+    JSON.stringify(gatedAutomation.data).slice(0, 200),
+  );
+  // Simulate a paid Starter account in the throwaway smoke DB (no Stripe
+  // keys in smoke): attribution below then exercises the paid path.
+  {
+    const { DatabaseSync } = await import("node:sqlite");
+    const db = new DatabaseSync(path.join(tmp, "smoke.db"));
+    db.prepare("UPDATE users SET plan = 'starter' WHERE email = ?").run(email);
+    db.close();
+  }
 
   // Attribution: create tracking link, click counts as observed, booking
   // is self-reported, estimate labelled — never merged.
@@ -473,6 +549,13 @@ try {
   );
 
   const exported = await call("GET", "/api/export", { cookie });
+  check(
+    "export contains structured address fields",
+    exported.data?.profile?.address_line === "1200 Congress Ave" &&
+      exported.data?.profile?.city === "Austin, TX" &&
+      exported.data?.profile?.address_source === "manual",
+    JSON.stringify(exported.data?.profile ?? {}).slice(0, 200),
+  );
   check(
     "export contains generated content including reply and feedback",
     exported.res.status === 200 &&
