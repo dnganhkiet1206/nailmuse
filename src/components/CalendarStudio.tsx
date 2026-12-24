@@ -57,6 +57,7 @@ function PostCard({
   onFeedback: (id: number, feedback: FeedbackValue) => void;
   onPublish: (post: ContentItem) => void;
 }) {
+  const { locale } = useLocale();
   const [busy, setBusy] = useState(false);
 
   async function toggle() {
@@ -90,7 +91,9 @@ function PostCard({
         </p>
       )}
 
-      <dl className="mt-4 space-y-2.5 rounded-xl bg-cream p-3.5 text-xs">
+      <details className="mt-4 rounded-xl bg-cream p-3.5 text-xs">
+        <summary className="cursor-pointer font-semibold text-ink">{locale === "vi" ? "Ý tưởng hình · giờ đăng" : "Visual idea · best time"}</summary>
+        <dl className="mt-2.5 space-y-2.5">
         {post.visualIdea && (
           <div>
             <dt className="font-semibold uppercase tracking-wider text-muted">
@@ -119,7 +122,8 @@ function PostCard({
             </div>
           )}
         </div>
-      </dl>
+        </dl>
+      </details>
 
       <FeedbackPrompt item={post} onFeedback={onFeedback} />
 
@@ -166,7 +170,6 @@ export default function CalendarStudio({
   defaultTone,
   defaultStartDate,
   initialUsage,
-  planLabel,
   initialGoal,
   initialNotes = "",
 }: {
@@ -312,20 +315,7 @@ export default function CalendarStudio({
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="eyebrow">{t.header.eyebrow}</p>
-          <h1 className="page-title mt-2">
-            {t.header.title}
-          </h1>
-          <p className="mt-2 max-w-xl text-sm text-muted">
-            {t.header.body}
-          </p>
-        </div>
-        <span className="pill-plum self-start whitespace-nowrap sm:self-auto">
-          {t.header.usageLine(usage.used, usage.limit, planLabel)}
-        </span>
-      </header>
+      <h1 className="page-title">{t.header.title}</h1>
 
       {profileIncomplete && (
         <div className="flex flex-col gap-3 rounded-2xl border border-rose/30 bg-blush/50 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -342,12 +332,12 @@ export default function CalendarStudio({
       <section className="card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
         <div>
           <h2 className="font-display text-2xl font-semibold tracking-tight">
-            {locale === "vi" ? "Tuần tới của bạn đã sẵn sàng" : "Your next week is ready to create"}
+            {locale === "vi" ? "7 bài cho tuần tới" : "7 posts for next week"}
           </h2>
           <p className="mt-1 text-sm text-muted">
             {locale === "vi"
-              ? "7 bài, đúng giọng và dịch vụ của tiệm. Không cần cấu hình gì thêm."
-              : "7 posts in your salon's voice, around your services. No setup needed."}
+              ? "Đúng giọng tiệm. Bấm là xong."
+              : "In your salon's voice. One tap."}
           </p>
         </div>
         <FormatPreviews vi={locale === "vi"} />
@@ -370,7 +360,7 @@ export default function CalendarStudio({
           e.preventDefault();
           void generate();
         }}
-        className="card space-y-6 p-6 sm:p-7"
+        className="card p-5 sm:p-6"
       >
         <details>
           <summary className="cursor-pointer text-sm font-semibold text-ink">
@@ -480,28 +470,9 @@ export default function CalendarStudio({
           </div>
         </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            {remaining === 0 ? (
-              <Link href="/app/settings#plan" className="btn-primary px-6 py-3 text-base">
-                <SparklesIcon className="h-4 w-4" />
-                {t.actions.upgrade}
-              </Link>
-            ) : (
-              <button
-                type="submit"
-                disabled={loading}
-                className="btn-primary px-6 py-3 text-base"
-              >
-                {loading ? <LoaderIcon className="h-4 w-4 animate-spin" /> : <SparklesIcon className="h-4 w-4" />}
-                {loading ? t.actions.writing : t.actions.write}
-              </button>
-            )}
-            <p className="text-xs text-muted">
-              {remaining > 0
-                ? t.usage.remaining(remaining, toneText(locale, tone))
-                : t.usage.exhausted(usage.limit, planLabel)}
-            </p>
-          </div>
+          <p className="text-xs text-muted">
+            {locale === "vi" ? "Đổi xong bấm Tạo tuần của tôi ở trên." : "After changing anything, tap Create my week above."}
+          </p>
           </div>
         </details>
 

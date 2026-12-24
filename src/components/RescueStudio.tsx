@@ -56,10 +56,8 @@ export default function RescueStudio() {
       className="card mb-8 border-gold/40 p-5 sm:p-6"
       aria-label={t.sectionLabel}
     >
-      <p className="eyebrow">{t.eyebrow}</p>
-      <h1 className="mt-1 text-xl font-semibold tracking-tight">{t.title}</h1>
-      <p className="mt-1 text-sm text-muted">{t.body}</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <h1 className="text-xl font-semibold tracking-tight">{t.title}</h1>
+      <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
         <div>
           <label className="label" htmlFor="rescue-when">
             {t.form.whenLabel}
@@ -73,6 +71,11 @@ export default function RescueStudio() {
             placeholder={t.form.whenPlaceholder}
           />
         </div>
+        <details className="sm:col-span-2">
+          <summary className="min-h-11 cursor-pointer text-sm font-semibold">
+            {locale === "vi" ? "Dịch vụ & perk (không bắt buộc)" : "Service & perk (optional)"}
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="rescue-service">
             {t.form.serviceLabel}
@@ -100,6 +103,8 @@ export default function RescueStudio() {
           />
           <MarginWarning value={incentive} locale={locale} />
         </div>
+          </div>
+        </details>
       </div>
       <button
         type="button"

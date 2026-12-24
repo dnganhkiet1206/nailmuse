@@ -132,11 +132,11 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
   }
 
   return (
-    <section className="card anim-panel mb-6 p-5" aria-label={t.title}>
+    <section className="card mb-6 p-5" aria-label={t.title}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-xl">
           <h2 className="text-lg font-semibold">{t.title}</h2>
-          <p className="mt-1 text-sm opacity-80">{t.body}</p>
+          <p className="mt-1 text-sm text-[#d8c9bd]">{t.body}</p>
           <p className="mt-2 text-sm font-medium text-[#e8c987]">
             {t.counts(offer.counts.confirmed, offer.counts.pending)}
           </p>
@@ -235,25 +235,25 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
 
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           <div>
-            <dt className="opacity-80">{t.clientPays}</dt>
+            <dt className="text-[#d8c9bd]">{t.clientPays}</dt>
             <dd className="text-lg font-semibold tabular-nums">{money(margin.clientPays)}</dd>
           </div>
           <div>
-            <dt className="opacity-80">{t.techGets(split.techPercent)}</dt>
+            <dt className="text-[#d8c9bd]">{t.techGets(split.techPercent)}</dt>
             <dd className="text-lg font-semibold tabular-nums">{money(margin.techGets)}</dd>
           </div>
           <div>
-            <dt className="opacity-80">{t.youKeep}</dt>
+            <dt className="text-[#d8c9bd]">{t.youKeep}</dt>
             <dd className={`text-lg font-semibold tabular-nums ${level.text}`}>
               {money(margin.ownerKeeps)}
             </dd>
           </div>
           <div>
-            <dt className="opacity-80">{t.youKeepPct(margin.ownerKeepsPercent)}</dt>
+            <dt className="text-[#d8c9bd]">{t.youKeepPct(margin.ownerKeepsPercent)}</dt>
             <dd className="text-lg font-semibold tabular-nums">{t.floorOfTicket(floor)}</dd>
           </div>
         </dl>
-        <p className="mt-2 text-sm opacity-90">
+        <p className="mt-2 text-sm text-[#e6d9ce]">
           {t.youGiveUp(money(margin.ownerLossVsNoDiscount))} {t.beforeCosts}{" "}
           {t.maxSafe(Math.max(0, margin.maxDiscountForFloor))}.
         </p>
@@ -268,7 +268,7 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
               : t.ok}
         </p>
 
-        <p className="mt-3 text-xs opacity-80">{perkCopied ? t.perkCopied : t.perkInstead}</p>
+        <p className="mt-3 text-xs text-[#d8c9bd]">{perkCopied ? t.perkCopied : t.perkInstead}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {margin.recommendedDiscountPercent > 0 && (
             <button
@@ -320,8 +320,8 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
         )}
       </div>
 
-      <p className="mt-3 break-all text-xs opacity-70">{offer.url}</p>
-      <p className="mt-1 text-xs opacity-70">{t.note}</p>
+      <p className="mt-3 break-all text-xs text-[#d8c9bd]">{offer.url}</p>
+      <p className="mt-1 text-xs text-[#d8c9bd]">{t.note}</p>
       {error && (
         <p role="alert" className="mt-2 text-sm text-[#f0a8b8]">
           {error}

@@ -236,13 +236,7 @@ export default function ReviewReplyStudio({
   return (
     <div className="space-y-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="eyebrow">{t.eyebrow}</p>
-          <h1 className="page-title mt-2">
-            {t.title}
-          </h1>
-          <p className="mt-2 max-w-xl text-sm text-muted">{t.description}</p>
-        </div>
+        <h1 className="page-title">{t.title}</h1>
         <span className="pill-plum self-start whitespace-nowrap sm:self-auto">
           {t.usagePill(usage.used, usage.limit, planLabel)}
         </span>
@@ -279,9 +273,6 @@ export default function ReviewReplyStudio({
               </button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-muted">
-            {rating >= 4 ? t.form.ratingHintHappy : t.form.ratingHintUnhappy}
-          </p>
         </fieldset>
 
         <div>
@@ -350,10 +341,11 @@ export default function ReviewReplyStudio({
             value={reviewText}
             onChange={(e) => setReviewText(e.target.value)}
           />
-          <p className="mt-1.5 text-xs text-muted">{t.form.reviewHelp}</p>
         </div>
 
-        <div>
+        <details>
+          <summary className="min-h-11 cursor-pointer text-sm font-semibold">{locale === "vi" ? "Ghi chú thêm (tuỳ chọn)" : "Extra notes (optional)"}</summary>
+          <div className="mt-3">
           <label htmlFor="reply-notes" className="label">
             {t.form.notes}
           </label>
@@ -366,8 +358,8 @@ export default function ReviewReplyStudio({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
-          <p className="mt-1.5 text-xs text-muted">{t.form.notesHelp}</p>
-        </div>
+          </div>
+        </details>
           </div>
         </details>
 
@@ -471,15 +463,6 @@ export default function ReviewReplyStudio({
         </section>
       )}
 
-      {!loading && replies.length === 0 && (
-        <section className="card flex flex-col items-center py-12 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blush text-rose-dark">
-            <StarIcon className="h-5 w-5" />
-          </span>
-          <h2 className="mt-4 text-xl font-semibold">{t.empty.title}</h2>
-          <p className="mt-1 max-w-md text-sm text-muted">{t.empty.body}</p>
-        </section>
-      )}
       {pendingItem && (
         <UndoDeleteToast message={t.toastRemoved} onUndo={undo} />
       )}

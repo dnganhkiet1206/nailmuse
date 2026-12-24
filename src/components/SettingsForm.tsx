@@ -207,7 +207,6 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-2xl font-semibold">{t.profile.title}</h2>
-          <p className="mt-1 text-sm text-muted">{t.profile.body}</p>
         </div>
         <span className="pill-plum min-h-8 px-3 py-1.5 text-xs" role="status">
           {vi ? `Hồ sơ đầy đủ ${brand.score}%` : `Profile ${brand.score}% complete`}
@@ -251,7 +250,6 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
       <div>
         <h3 className="label">{t.profile.services}</h3>
         <ServiceRowsEditor rows={serviceRows} onChange={setServiceRows} locale={locale} />
-        <p className="mt-2 text-xs text-muted">{t.profile.servicesHelp}</p>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -326,7 +324,6 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             value={reviewLink}
             onChange={(e) => setReviewLink(e.target.value)}
           />
-          <p className="mt-1 text-xs text-muted">{t.profile.reviewLinkHelp}</p>
           {/^https?:\/\/[^\s]+\.[^\s]+$/.test(reviewLink.trim()) && (
             <a href={reviewLink.trim()} target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-9 items-center text-sm font-semibold text-rose-dark underline underline-offset-4">
               {locale === "vi" ? "Mở thử link review ↗" : "Open review link to test ↗"}
@@ -399,41 +396,23 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             onChange={(e) => setOffer(e.target.value)}
           />
           <MarginWarning value={offer} locale={locale} />
-          <p className="mt-1.5 text-xs text-muted">{t.profile.offerHelp}</p>
         </div>
       </div>
 
-      <div className="space-y-5 rounded-2xl border border-line p-4 sm:p-5">
-        <div>
-          <h3 className="text-base font-semibold">
-            {vi ? "Bộ nhớ thương hiệu (nhập một lần)" : "Brand memory (enter once)"}
-          </h3>
-          <p className="mt-1 text-sm text-muted">
-            {vi
-              ? `AI chỉ dùng giá, giờ và offer bạn nhập ở đây — không tự bịa. Đầy đủ ${brand.score}%.`
-              : `AI only uses the prices, hours and offer you enter here — it never invents them. ${brand.score}% complete.`}
-          </p>
-        </div>
-        <p className="text-sm text-muted">
-          {vi
-            ? "Bảng giá thật nằm ở mục Dịch vụ & giá phía trên — sửa một nơi, AI dùng đúng giá đó. Xoá giá ở dòng nào thì AI không nhắc giá dịch vụ đó."
-            : "Your real price list lives in Services & prices above — edit it in one place and AI uses exactly those prices. Clear a row's price and AI won't mention that price."}
-        </p>
-        <div>
-          <label htmlFor="hours" className="label">
-            {vi ? "Giờ mở cửa thật" : "Real opening hours"}
-          </label>
-          <input
-            id="hours"
-            name="hours"
-            type="text"
-            className="input"
-            maxLength={300}
-            placeholder="Mon–Sat 9am–7pm, Sun closed"
-            value={hours}
-            onChange={(e) => setHours(e.target.value)}
-          />
-        </div>
+      <div>
+        <label htmlFor="hours" className="label">
+          {vi ? "Giờ mở cửa thật" : "Real opening hours"}
+        </label>
+        <input
+          id="hours"
+          name="hours"
+          type="text"
+          className="input"
+          maxLength={300}
+          placeholder="Mon–Sat 9am–7pm, Sun closed"
+          value={hours}
+          onChange={(e) => setHours(e.target.value)}
+        />
       </div>
 
       {error && (

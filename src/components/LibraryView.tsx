@@ -125,7 +125,7 @@ function LibraryCard({
       >
         {isEmail ? item.title : item.hook}
       </h3>
-      <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-muted">
+      <p className="mt-2 line-clamp-4 whitespace-pre-wrap text-sm leading-relaxed text-muted">
         {item.body}
       </p>
       {item.hashtags.length > 0 && (
@@ -134,7 +134,9 @@ function LibraryCard({
         </p>
       )}
       {isPost && (item.visualIdea || item.bestTime) && (
-        <p className="mt-3 rounded-xl bg-cream px-3 py-2 text-xs leading-relaxed text-muted">
+        <details className="mt-3 rounded-xl bg-cream px-3 py-2 text-xs leading-relaxed text-muted">
+          <summary className="cursor-pointer font-semibold text-ink">{locale === "vi" ? "Ý tưởng hình · giờ đăng" : "Visual idea · best time"}</summary>
+          <p className="mt-1">
           {item.visualIdea && (
             <>
               <span className="font-semibold text-ink">{t.card.visual}</span>{" "}
@@ -148,7 +150,8 @@ function LibraryCard({
               {item.bestTime}
             </>
           )}
-        </p>
+          </p>
+        </details>
       )}
 
       <div className="mt-auto flex flex-wrap items-center gap-1 pt-4">
@@ -174,6 +177,11 @@ function LibraryCard({
             {getPublishingDictionary(locale).dialog.post}
           </button>
         )}
+        <details className="ml-auto">
+          <summary className="btn-ghost btn-sm cursor-pointer list-none" aria-label={locale === "vi" ? "Thêm thao tác" : "More actions"}>
+            {locale === "vi" ? "Thêm" : "More"}
+          </summary>
+          <div className="mt-1 flex flex-wrap items-center gap-1">
         <button
           type="button"
           onClick={() => onEdit(item)}
@@ -200,10 +208,12 @@ function LibraryCard({
         <button
           type="button"
           onClick={() => onDelete(item)}
-          className="btn-ghost btn-sm ml-auto text-rose-dark hover:bg-blush hover:text-rose-dark"
+          className="btn-ghost btn-sm text-rose-dark hover:bg-blush hover:text-rose-dark"
         >
           {c.actions.delete}
         </button>
+          </div>
+        </details>
       </div>
       {regenError && (
         <p className="mt-2 text-xs text-rose-dark" role="alert">
@@ -299,11 +309,7 @@ export default function LibraryView({
   return (
     <div className="space-y-6">
       <header>
-        <p className="eyebrow">{t.eyebrow}</p>
-        <h1 className="page-title mt-2">
-          {t.title}
-        </h1>
-        <p className="mt-2 max-w-xl text-sm text-muted">{t.description}</p>
+        <h1 className="page-title">{t.title}</h1>
         {total !== undefined && total > items.length && (
           <p className="mt-2 text-sm text-muted" role="status">
             {t.showingRecent(items.length, total)}

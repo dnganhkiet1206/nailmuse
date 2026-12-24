@@ -3122,6 +3122,12 @@ export interface JoinOffer {
   slug: string;
   discountPercent: number;
   enabled: boolean;
+  // One-tap salon hub fields (owner-entered profile facts only).
+  bookingLink: string;
+  reviewLink: string;
+  services: string;
+  priceList: string;
+  hours: string;
 }
 
 function mapJoinOffer(row: Row): JoinOffer {
@@ -3132,6 +3138,11 @@ function mapJoinOffer(row: Row): JoinOffer {
     slug: String(row.join_slug ?? ""),
     discountPercent: clampDiscountPercent(Number(row.join_discount_percent ?? 10)),
     enabled: Number(row.join_enabled ?? 0) === 1,
+    bookingLink: String(row.booking_link ?? ""),
+    reviewLink: String(row.review_link ?? ""),
+    services: String(row.services ?? ""),
+    priceList: String(row.price_list ?? ""),
+    hours: String(row.hours ?? ""),
   };
 }
 
