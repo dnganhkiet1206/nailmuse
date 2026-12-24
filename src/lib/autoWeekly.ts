@@ -248,8 +248,12 @@ export function queuePostsForAccounts(
     .filter((m) => m.mime === "image/jpeg")
     .map((m) => m.id);
   const { assignments, igSkipped } = assignWeeklyQueue(combos, mediaIds);
+  const owner = getUserById(userId);
   const autoApproved =
     rule.enabled && Boolean(rule.consentAt) && rule.autoApprove &&
+    // Rechecked at queue time: a Pro->Starter downgrade ends auto-approve
+    // even though the saved rule still says on.
+    Boolean(owner && planHasFeature(owner.plan, "auto_approve")) &&
     latestConsentAction(userId, "owner_autonomous") === "granted";
   // Attach the salon's consent-capture offer to auto posts when enabled, so
   // every published post can collect opted-in clients (Shopify-style loop).

@@ -145,7 +145,7 @@ const AI_MAX_CONCURRENT = 6;
 // lets a signup flood pin memory and hold generation locks indefinitely.
 const AI_QUEUE_MAX = 24;
 
-export async function acquireAiSlot(): Promise<boolean> {
+export async function acquireAiSlot(freeTier = false): Promise<boolean> {
   // Queue-full rejection must not burn the daily budget: reserve the
   // queue/slot FIRST, claim the persistent ledger only once a slot is
   // actually held (a queued caller that never runs costs nothing).
@@ -159,7 +159,7 @@ export async function acquireAiSlot(): Promise<boolean> {
   aiActive += 1;
   const dailyLimit = Math.max(0, Number(process.env.AI_DAILY_CALL_LIMIT || 2000));
   // Persistent ledger: restart/deploy/multi-process on same DB cannot reset cap.
-  if (!claimAiDailyCall(dailyLimit)) {
+  if (!claimAiDailyCall(dailyLimit, freeTier)) {
     console.warn("[ai] daily call limit reached; using templates");
     releaseAiSlot();
     return false;
@@ -178,6 +178,7 @@ async function callAi(
   user: string,
   maxTokens: number,
   imageDataUrl?: string,
+  freeTier = false,
 ): Promise<unknown | null> {
   const apiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
   // Keyless endpoints (e.g. OVH anonymous tier) need no Authorization header.
@@ -195,7 +196,7 @@ async function callAi(
     log.error("ai_refused_non_https_base_url");
     return null;
   }
-  if (!(await acquireAiSlot())) return null;
+  if (!(await acquireAiSlot(freeTier))) return null;
   try {
     return await callAiProvider(baseUrl, apiKey, system, user, maxTokens, imageDataUrl);
   } finally {
@@ -581,7 +582,7 @@ const REVIEW_FALLBACK_NOTICE =
 export async function generateReviewReply(
   profile: Profile,
   input: ReviewReplyInput,
-  options: { allowAi?: boolean; recent?: ContentItem[] } = {},
+  options: { allowAi?: boolean; aiFree?: boolean; recent?: ContentItem[] } = {},
 ): Promise<{
   reply: GeneratedReviewReply;
   source: "ai" | "template";
@@ -593,6 +594,8 @@ export async function generateReviewReply(
         REVIEW_SYSTEM_PROMPT,
         buildReviewReplyPrompt(profile, input, options.recent),
         900,
+        undefined,
+        options.aiFree,
       );
       const reply = normalizeReply(raw);
       if (reply && isSafeReviewReply(reply)
@@ -633,6 +636,7 @@ async function generateCalendarBase(
   input: CalendarInput,
   allowAi: boolean,
   recent?: ContentItem[],
+  aiFree = false,
 ): Promise<CalendarResult> {
   if (allowAi && isAiConfigured()) {
     try {
@@ -640,6 +644,8 @@ async function generateCalendarBase(
         SYSTEM_PROMPT,
         buildCalendarPrompt(profile, input, recent),
         6000,
+        undefined,
+        aiFree,
       );
       const posts = normalizePosts(raw, input);
       if (posts) {
@@ -684,13 +690,14 @@ async function generateCalendarBase(
 export async function generateCalendar(
   profile: Profile,
   input: CalendarInput,
-  options: { allowAi?: boolean; recent?: ContentItem[] } = {},
+  options: { allowAi?: boolean; aiFree?: boolean; recent?: ContentItem[] } = {},
 ): Promise<CalendarResult> {
   const result = await generateCalendarBase(
     profile,
     input,
     options.allowAi !== false,
     options.recent,
+    options.aiFree,
   );
   if (!input.startDate) return result;
   return {
@@ -705,7 +712,7 @@ export async function generateCalendar(
 export async function generateCampaign(
   profile: Profile,
   input: CampaignInput,
-  options: { allowAi?: boolean; recent?: ContentItem[] } = {},
+  options: { allowAi?: boolean; aiFree?: boolean; recent?: ContentItem[] } = {},
 ): Promise<{
   campaign: GeneratedCampaign;
   source: "ai" | "template";
@@ -717,6 +724,8 @@ export async function generateCampaign(
         SYSTEM_PROMPT,
         buildCampaignPrompt(profile, input, options.recent),
         1200,
+        undefined,
+        options.aiFree,
       );
       const campaign = normalizeCampaign(raw, input);
       if (campaign && guardOk(
@@ -797,7 +806,7 @@ function buildTemplatePhotoCaption(
 export async function generatePhotoCaption(
   profile: Profile,
   input: { imageDataUrl: string; note: string },
-  options: { allowAi?: boolean } = {},
+  options: { allowAi?: boolean; aiFree?: boolean } = {},
 ): Promise<{
   post: PhotoCaption;
   source: "ai" | "template";
@@ -810,6 +819,7 @@ export async function generatePhotoCaption(
         buildPhotoCaptionPrompt(profile, input.note),
         700,
         input.imageDataUrl,
+        options.aiFree,
       );
       const post = normalizePhotoCaption(raw);
       if (post && guardOk(`${post.hook}\n${post.caption}\n${post.hashtags.join(" ")}`, factsFromProfile(profile, input.note), "caption")) {
@@ -865,7 +875,7 @@ function normalizeVariation(raw: unknown, fallback: Variation): Variation | null
 export async function generateVariation(
   profile: Profile,
   original: Variation & { kind: string },
-  options: { allowAi?: boolean } = {},
+  options: { allowAi?: boolean; aiFree?: boolean } = {},
 ): Promise<{ variation: Variation; source: "ai" | "template"; notice?: string }> {
   const fallback: Variation = {
     hook: original.hook,
@@ -878,6 +888,8 @@ export async function generateVariation(
         VARIATION_SYSTEM_PROMPT,
         buildVariationPrompt(profile, original),
         800,
+        undefined,
+        options.aiFree,
       );
       const variation = normalizeVariation(raw, fallback);
       if (variation && guardOk(
@@ -929,7 +941,7 @@ function normalizeRescue(raw: unknown): RescueBundle | null {
 export async function generateRescueBundle(
   profile: Profile,
   input: { when: string; service: string; incentive: string },
-  options: { allowAi?: boolean } = {},
+  options: { allowAi?: boolean; aiFree?: boolean } = {},
 ): Promise<{ bundle: RescueBundle; source: "ai" | "template"; notice?: string }> {
   const salon = profile.salonName || "our salon";
   const service = input.service || "a fresh set";
@@ -950,6 +962,8 @@ export async function generateRescueBundle(
         RESCUE_SYSTEM_PROMPT,
         buildRescuePrompt(profile, input),
         900,
+        undefined,
+        options.aiFree,
       );
       const bundle = normalizeRescue(raw);
       if (bundle && guardOk(
@@ -1000,7 +1014,7 @@ function normalizeBooster(raw: unknown): ReviewBooster | null {
 
 export async function generateReviewBooster(
   profile: Profile,
-  options: { allowAi?: boolean } = {},
+  options: { allowAi?: boolean; aiFree?: boolean } = {},
 ): Promise<{ kit: ReviewBooster; source: "ai" | "template"; notice?: string }> {
   const salon = profile.salonName || "our salon";
   const link = profile.reviewLink; // never pass the booking link off as the Google review link
@@ -1020,6 +1034,8 @@ export async function generateReviewBooster(
         BOOSTER_SYSTEM_PROMPT,
         buildBoosterPrompt(profile),
         900,
+        undefined,
+        options.aiFree,
       );
       const kit = normalizeBooster(raw);
       if (kit && guardOk(
@@ -1043,7 +1059,7 @@ const REBOOK_SYSTEM_PROMPT = `You write one short, warm rebook reminder from a U
 export async function generateRebookMessage(
   profile: Profile,
   client: { name: string; service: string; weeks: number },
-  options: { allowAi?: boolean; channel?: "sms" | "email" } = {},
+  options: { allowAi?: boolean; aiFree?: boolean; channel?: "sms" | "email" } = {},
 ): Promise<{ message: string; subject: string; channel: "sms" | "email"; source: "ai" | "template" }> {
   const salon = profile.salonName || "your salon";
   const first = client.name.trim().split(/\s+/)[0] || "there";
@@ -1061,6 +1077,8 @@ export async function generateRebookMessage(
         REBOOK_SYSTEM_PROMPT,
         buildRebookPrompt(profile, client, channel),
         300,
+        undefined,
+        options.aiFree,
       );
       const obj = raw as Record<string, unknown> | null;
       const message = typeof obj?.message === "string" ? obj.message.trim().slice(0, channel === "email" ? 900 : 400) : "";

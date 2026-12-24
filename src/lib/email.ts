@@ -1,4 +1,6 @@
 import { log } from "./logger.ts";
+import { claimDurableRate } from "./db.ts";
+import { trialEmailHash } from "./trial.ts";
 
 /**
  * Transactional email via the Resend HTTP API (no SDK dependency).
@@ -27,6 +29,16 @@ export async function sendEmail(input: {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!apiKey || !from) return false;
+  // One inbox, one daily budget across every sender path (signup,
+  // waitlist, join confirmations from many salons, resets): aliases of
+  // the same inbox share it, so nobody can email-bomb a victim through
+  // Polisha. 20/day is far above any real owner's transactional mail.
+  try {
+    if (!claimDurableRate(`email-to:${trialEmailHash(input.to)}`, 20, 24 * 60 * 60 * 1000)) {
+      log.error("email_recipient_daily_cap", {});
+      return false;
+    }
+  } catch { /* limiter failure must not break transactional mail */ }
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",

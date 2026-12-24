@@ -48,7 +48,7 @@ test("export paging returns every content row, no total cap", () => {
 });
 
 test("export paging returns clients beyond the old silent 500 cap", () => {
-  const user = db.createUser(`clients-${Date.now()}@luxenails.com`, "hash");
+  const user = db.createUser(`clients-${Date.now()}@luxenails.com`, "hash", "pro");
   for (let i = 0; i < 505; i += 1) {
     db.createClient(user.id, {
       name: `Client ${i}`,

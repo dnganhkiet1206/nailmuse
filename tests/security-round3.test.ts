@@ -145,7 +145,7 @@ test("6 late invoice.paid cannot overwrite charge id; real refund downgrades", a
   assert.equal(db.getBillingInfo(user.id)?.plan, "free");
 });
 
-test("7 referral: seasoned mule needs usage in last 30 days, not ancient usage", () => {
+test("7 referral: only paid referred salons earn the bonus", () => {
   const host = db.createUser(uniq("refhost"), "hash", "free");
   const mule = db.createUser(uniq("mule"), "hash", "free", false, host.id);
   const raw = db.getDb();
@@ -156,7 +156,11 @@ test("7 referral: seasoned mule needs usage in last 30 days, not ancient usage",
   const thisMonth = new Date().toISOString().slice(0, 7);
   raw.prepare("INSERT INTO usage (user_id, month, count) VALUES (?, ?, 1) ON CONFLICT(user_id, month) DO UPDATE SET count = 1")
     .run(mule.id, thisMonth);
-  assert.equal(db.referralBonus(host.id), 5); // seasoned + recently active
+  // Seasoned free alt accounts no longer farm a permanent bonus: only a
+  // referred salon on a paid plan counts.
+  assert.equal(db.referralBonus(host.id), 0);
+  raw.prepare("UPDATE users SET plan = 'starter' WHERE id = ?").run(mule.id);
+  assert.equal(db.referralBonus(host.id), 5);
 });
 
 test("8 outcome events capped per user per day", () => {
@@ -187,7 +191,7 @@ test("9 Chicago-evening booked uses local day and never double-counts", () => {
 });
 
 test("11 listAllClients returns all 501 clients (no silent 500 cap)", () => {
-  const user = db.createUser(uniq("many"), "hash", "free");
+  const user = db.createUser(uniq("many"), "hash", "pro");
   for (let i = 0; i < 501; i += 1) {
     db.createClient(user.id, {
       name: `Client ${i}`, phone: "", service: "Gel", lastVisit: "2026-12-01", cycleDays: 21,

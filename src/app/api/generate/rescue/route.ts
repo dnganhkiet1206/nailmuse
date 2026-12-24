@@ -33,13 +33,13 @@ export async function POST(req: Request) {
 
   const budget = checkGenerationBudget(user);
   if (budget.response) return budget.response;
-  const { month, limit, allowAi, releaseLock } = budget;
+  const { month, limit, allowAi, aiFree, releaseLock } = budget;
   let result;
   try {
     result = await generateRescueBundle(
       getProfile(user.id),
       { when, service, incentive },
-      { allowAi },
+      { allowAi, aiFree },
     );
   } finally {
     releaseLock();

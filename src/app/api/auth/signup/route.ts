@@ -8,7 +8,7 @@ import {
   isValidEmail,
   normalizeEmail,
 } from "@/lib/auth";
-import { convertGuestUser, createUser, getProfile, getUserById, getUserWithHash, updateProfile } from "@/lib/db";
+import { claimDurableRate, convertGuestUser, createUser, getProfile, getUserById, getUserWithHash, updateProfile } from "@/lib/db";
 import { honeypotTripped, isDisposableEmail } from "@/lib/abuse";
 import { getStr, readJsonObject } from "@/lib/http";
 import { isLocale } from "@/lib/i18n";
@@ -25,6 +25,11 @@ export async function POST(req: Request) {
   const ip = clientIp(req);
   const limited = checkRateLimit(`signup:${ip}`, 5, 10 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
+  // Durable daily cap per IP: restart/deploy never resets it. A real
+  // salon wifi signing up a few owners a day stays well under this.
+  if (!claimDurableRate(`signup-day:${ip}`, 10, 24 * 60 * 60 * 1000)) {
+    return rateLimitResponse(3600);
+  }
 
   const body = await readJsonObject(req);
   if (!body) {

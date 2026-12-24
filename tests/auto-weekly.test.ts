@@ -287,7 +287,7 @@ test("instagram-only without photos waits visibly, then queues after upload", as
 });
 
 test("autoApprove only when the owner separately enabled it", async () => {
-  const user = db.createUser("autoapprove@salon.example", "hash", "starter");
+  const user = db.createUser("autoapprove@salon.example", "hash", "pro");
   connect(user.id, "facebook_page", "Auto Approve Nails");
   enable(user.id, { autoApprove: true });
   db.recordConsentEvent({
@@ -300,7 +300,7 @@ test("autoApprove only when the owner separately enabled it", async () => {
 
   // Legacy rule with autoApprove but no consent-ledger grant never
   // auto-posts; jobs wait for owner approval.
-  const legacy = db.createUser("legacyauto@salon.example", "hash", "starter");
+  const legacy = db.createUser("legacyauto@salon.example", "hash", "pro");
   connect(legacy.id, "facebook_page", "Legacy Nails");
   enable(legacy.id, { autoApprove: true });
   await auto.generateWeeklyForUser(legacy.id, NOW);

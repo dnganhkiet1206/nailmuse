@@ -11,7 +11,6 @@ import {
   CalendarIcon,
   CheckIcon,
 } from "@/components/icons";
-import { isAiConfigured } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
 import { countContentByKind, getAvgTicketCents, getProfile, getUsage, listAllClients, listContent, listPublishJobs, effectiveMonthlyLimit, moneyReport } from "@/lib/db";
 import { dashboardPublishState } from "@/lib/publishing";
@@ -51,7 +50,6 @@ export default async function DashboardPage() {
   const counts = countContentByKind(user.id);
   const used = getUsage(user.id, monthKey());
   const limit = effectiveMonthlyLimit(user.id, user.plan);
-  const aiOn = isAiConfigured();
 
   const locale = await getRequestLocale();
   const t = getOverviewDictionary(locale);
@@ -145,6 +143,47 @@ export default async function DashboardPage() {
     rescue.valueIfBookCents.due + rescue.valueIfBookCents.overdue + rescue.valueIfBookCents.lapsed;
   const januarySeason = today.getMonth() === 11 || today.getMonth() === 0;
 
+  // Guided flow: exactly ONE primary action, chosen from real state, so a
+  // new owner knows where to tap within 3 seconds. Everything else is
+  // secondary or folded away below.
+  const primary = !hasSalonCore(profile)
+    ? {
+        title: vi ? "Bước 1: Cho Polisha biết tiệm của bạn" : "Step 1: Tell Polisha about your salon",
+        body: vi ? "Chọn mẫu có sẵn, sửa vài chữ. Xong là có bài đăng ngay." : "Pick a ready-made template, tweak a few words. Then your first posts appear.",
+        cta: vi ? "Bắt đầu — 1 phút" : "Start — 1 minute",
+        href: "/app/welcome",
+      }
+    : counts.posts + counts.campaigns === 0
+      ? {
+          title: vi ? "Tạo tuần bài đầu tiên" : "Create your first week of posts",
+          body: vi ? "Một chạm, Polisha viết sẵn 7 bài. Bạn chỉ việc copy đăng." : "One tap and Polisha writes 7 ready posts. You just copy and post.",
+          cta: vi ? "Tạo tuần của tôi" : "Create my week",
+          href: "/app/create",
+        }
+      : rescueActionable > 0
+        ? {
+            title: vi ? `${rescueActionable} khách nên nhắn hôm nay` : `${rescueActionable} clients to text today`,
+            body: rescue.hasTicket && rescueValueCents > 0
+              ? vi ? `Nếu họ đặt lịch: ~$${Math.round(rescueValueCents / 100)}. Tin nhắn viết sẵn, chỉ khách đã đồng ý.` : `If they book: ~$${Math.round(rescueValueCents / 100)}. Texts are written for you, consented clients only.`
+              : vi ? "Tin nhắn viết sẵn với 2 giờ trống thật, chỉ khách đã đồng ý." : "Texts written for you with two real open times, consented clients only.",
+            cta: vi ? "Soạn tin ngay" : "Write the texts",
+            href: `/app/rebook?rescue=${rescue.actionable.due > 0 ? "due" : rescue.actionable.overdue > 0 ? "overdue" : "lapsed"}`,
+          }
+        : readyPosts.length > 0
+          ? {
+              title: vi ? `${readyPosts.length} bài sẵn sàng đăng` : `${readyPosts.length} posts ready to publish`,
+              body: vi ? "Copy bài đầu tiên bên dưới và đăng. Xong việc hôm nay." : "Copy the first post below and publish it. Done for today.",
+              cta: vi ? "Xem bài sẵn sàng" : "See ready posts",
+              href: "#ready-to-post",
+            }
+          : {
+              title: vi ? "Tạo tuần bài mới" : "Create a fresh week",
+              body: vi ? "Một chạm có 7 bài mới cho tuần này." : "One tap for 7 fresh posts this week.",
+              cta: vi ? "Tạo tuần của tôi" : "Create my week",
+              href: "/app/create",
+            };
+  const previewPost = readyPosts[0];
+
   return (
     <div className="space-y-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -166,6 +205,47 @@ export default async function DashboardPage() {
         </p>
       </header>
 
+      <section className="overflow-hidden rounded-3xl border border-gold/50 bg-white shadow-[0_18px_40px_-24px_rgba(22,13,18,0.45)]">
+        <div className="grid sm:grid-cols-[1.2fr_1fr]">
+          <div className="p-5 sm:p-7">
+            <p className="meta-line">{vi ? "Việc tiếp theo" : "Your next step"}</p>
+            <h2 className="mt-1 font-display text-2xl font-semibold leading-tight sm:text-3xl">{primary.title}</h2>
+            <p className="mt-2 max-w-md text-sm text-muted">{primary.body}</p>
+            <Link href={primary.href} className="btn-primary mt-5 min-h-12 px-6 text-base">
+              {primary.cta}
+              <ArrowRightIcon className="h-4 w-4" />
+            </Link>
+            <ol className="mt-6 flex flex-wrap gap-2" aria-label={t.gettingStarted(doneCount)}>
+              {steps.map((step, index) => (
+                <li key={step.label} className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${step.done ? "bg-white/10 text-white/85" : step === nextStep ? "bg-gold text-plum" : "border border-line bg-white/5 text-white/70"}`}>
+                  {step.done ? <CheckIcon className="h-3 w-3" /> : <span>{index + 1}</span>}
+                  {step.label}
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="relative min-h-48 bg-plum p-5 text-white sm:min-h-full">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/manicure.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />
+            <div className="relative rounded-2xl bg-black/45 p-4 backdrop-blur-sm">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gold">{vi ? "Mẫu kết quả" : "Sample result"}</p>
+              <p className="mt-2 font-display text-lg font-semibold leading-snug">
+                {previewPost ? previewPost.hook : vi ? "Ghế trống 2–5 giờ chiều nay? Gel-X mới, giá thật của tiệm bạn." : "Open chairs today 2–5pm? Fresh Gel-X at your salon's real price."}
+              </p>
+              <p className="mt-1.5 line-clamp-3 text-sm text-white/85">
+                {previewPost ? previewPost.body : vi ? "Bài viết sẵn kèm giờ trống và nút đặt lịch — copy là đăng." : "A ready caption with open times and a booking call-to-action — copy and post."}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <details className="group rounded-3xl border border-line bg-white/60 p-4 sm:p-5">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold">
+          {vi ? "Xem thêm: gợi ý hôm nay, kế hoạch tuần, báo cáo tiền" : "More: today's tip, weekly plan, money report"}
+          <ArrowRightIcon className="h-4 w-4 transition group-open:rotate-90" />
+        </summary>
+        <div className="mt-4 space-y-6">
       <DailyGrowthBrief brief={brief} locale={locale} />
 
       {(rescueActionable > 0 || rescue.actionable.prebook > 0) && (
@@ -221,67 +301,8 @@ export default async function DashboardPage() {
         </section>
       )}
 
-      {nextStep && (
-        <section
-          aria-label={t.gettingStarted(doneCount)}
-          className="rounded-xl border border-rose/30 bg-blush/50 p-4 sm:p-5"
-        >
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-ink">
-              {t.gettingStarted(doneCount)}
-            </h2>
-            <div
-              aria-hidden="true"
-              className="h-1.5 w-24 overflow-hidden rounded-full bg-white/70"
-            >
-              <div
-                className="progress-fill h-full rounded-full bg-rose"
-                style={{ width: `${(doneCount / steps.length) * 100}%` }}
-              />
-            </div>
-          </div>
-          <ol className="mt-3 space-y-2">
-            {steps.map((step, index) => (
-              <li
-                key={step.label}
-                className="flex items-center gap-2.5 text-sm"
-              >
-                <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
-                    step.done
-                      ? "bg-plum text-white"
-                      : step === nextStep
-                        ? "bg-gold text-plum ring-1 ring-rose/40"
-                        : "bg-white/70 text-muted"
-                  }`}
-                >
-                  {step.done ? (
-                    <CheckIcon className="h-3 w-3" />
-                  ) : (
-                    index + 1
-                  )}
-                </span>
-                {step === nextStep ? (
-                  <Link
-                    href={step.href}
-                    className="inline-flex min-h-8 items-center gap-1 font-semibold text-ink underline-offset-2 hover:underline"
-                  >
-                    {step.label}
-                    <ArrowRightIcon className="h-3.5 w-3.5" />
-                  </Link>
-                ) : (
-                  <span className={step.done ? "text-muted" : "text-ink"}>
-                    {step.label}
-                    {step.done && (
-                      <span className="sr-only"> — {t.stepDone}</span>
-                    )}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+        </div>
+      </details>
 
       <section id="ready-to-post" aria-label={t.readyToPost} className="scroll-mt-24">
         <div className="flex items-center justify-between">
@@ -394,20 +415,6 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      {daysToSeason <= 35 && (
-        <Link
-          href="/app/create?mode=seasonal"
-          className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-rose/40 bg-blush/60 px-5 py-3 font-bold text-ink transition hover:border-rose active:scale-[0.99]"
-        >
-          <span>
-            {vi
-              ? `${upcoming.name} còn ${Math.max(daysToSeason, 0)} ngày — lên bài theo mùa ngay`
-              : `${upcoming.name} is ${Math.max(daysToSeason, 0)} days away — plan seasonal posts now`}
-          </span>
-          <ArrowRightIcon className="h-4 w-4 shrink-0" />
-        </Link>
-      )}
-
       <nav
         aria-label={vi ? "Hành động nhanh" : "Quick actions"}
         className="grid grid-cols-2 gap-3 lg:grid-cols-4"
@@ -421,7 +428,7 @@ export default async function DashboardPage() {
           <Link
             key={a.en}
             href={a.href}
-            className="group flex min-h-24 flex-col items-start justify-between gap-3 rounded-3xl border border-line bg-white p-4 text-left font-display text-lg font-semibold text-ink shadow-[0_12px_28px_-18px_rgba(22,13,18,0.35)] transition duration-200 ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-gold active:scale-[0.98]"
+            className="group flex min-h-14 items-center justify-between gap-2 rounded-full border border-line bg-white px-4 py-2 text-left text-sm font-semibold text-ink transition duration-200 ease-[var(--ease-out)] hover:border-gold active:scale-[0.98]"
           >
             {vi ? a.vi : a.en}
             <ArrowRightIcon className="h-3.5 w-3.5" />
@@ -429,13 +436,6 @@ export default async function DashboardPage() {
         ))}
       </nav>
 
-      <p className="text-xs text-muted">
-        {t.footer(
-          counts.posts + counts.campaigns + counts.replies,
-          counts.used,
-          !aiOn,
-        )}
-      </p>
     </div>
   );
 }

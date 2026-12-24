@@ -37,6 +37,7 @@ export function checkGenerationBudget(user: User):
       month: string;
       limit: number;
       allowAi: boolean;
+      aiFree: boolean;
       releaseLock: () => void;
       response?: undefined;
     }
@@ -72,6 +73,7 @@ export function checkGenerationBudget(user: User):
     month,
     limit,
     allowAi: !user.isGuest && !aiRequiresVerification(user.emailVerified),
+    aiFree: user.plan === "free",
     releaseLock,
   };
 }

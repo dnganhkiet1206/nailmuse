@@ -165,6 +165,11 @@ export async function POST(req: Request) {
   const limited = checkRateLimit(`automation:${user.id}`, 60, 5 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
   const body = await readJsonObject(req);
+  // Rechecked here, not only when the rule was saved: downgrade/trial-end
+  // stops queueing and bulk approval until the owner upgrades again.
+  if (!planHasFeature(user.plan, "direct_publishing")) {
+    return NextResponse.json(planRequiredBody("direct_publishing"), { status: 403 });
+  }
   if (body?.action === "approve_all") {
     const jobIds = Array.isArray(body.jobIds)
       ? body.jobIds.map(Number).filter((id) => Number.isInteger(id) && id > 0)

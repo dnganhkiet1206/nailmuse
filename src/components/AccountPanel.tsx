@@ -248,8 +248,8 @@ export default function AccountPanel({
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             {locale === "vi"
-              ? `Chia sẻ link này với chủ tiệm quen: tiệm bạn được +5 lượt tạo nội dung mỗi tháng, bạn cũng +5 cho mỗi tiệm trả phí hoặc hoạt động thật 30 ngày (tối đa +20). Đã có ${referrals} tiệm đăng ký qua link của bạn${referralBonus > 0 ? ` — bạn đang được cộng +${referralBonus} lượt/tháng` : ""}.`
-              : `Share this link with a salon owner you know: they get +5 generations a month, and you get +5 for each salon that pays or stays active 30 days (up to +20). ${referrals} salon${referrals === 1 ? "" : "s"} joined through your link so far${referralBonus > 0 ? ` — you are earning +${referralBonus}/month` : ""}.`}
+              ? `Chia sẻ link này với chủ tiệm quen: khi tiệm bạn lên gói trả phí, tiệm bạn được +5 lượt tạo nội dung mỗi tháng, bạn cũng +5 cho mỗi tiệm chuyển sang gói trả phí (tối đa +20). Đã có ${referrals} tiệm đăng ký qua link của bạn${referralBonus > 0 ? ` — bạn đang được cộng +${referralBonus} lượt/tháng` : ""}.`
+              : `Share this link with a salon owner you know: they get +5 generations a month once they move to a paid plan, and you get +5 for each salon that moves to a paid plan (up to +20). ${referrals} salon${referrals === 1 ? "" : "s"} joined through your link so far${referralBonus > 0 ? ` — you are earning +${referralBonus}/month` : ""}.`}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <code className="rounded-lg bg-sand px-3 py-2 text-sm">
