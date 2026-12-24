@@ -4,6 +4,7 @@ import { convertHeicToJpeg, HeicConvertError } from "@/lib/heicConvert";
 import { inspectImage, MAX_IMAGE_BYTES } from "@/lib/imageSafety";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import { readFormDataCapped } from "@/lib/http";
+import { claimDurableRate } from "@/lib/db";
 
 /**
  * Convert an iPhone HEIC/HEIF photo to a small JPEG for the photo-caption
@@ -17,6 +18,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "unauthorized", message: "Please log in." }, { status: 401 });
   }
   if (user.isGuest) return NextResponse.json({ error: "demo", message: "Demo workspaces cannot convert photos." }, { status: 403 });
+  if (!claimDurableRate(`photo-convert-day:${user.id}`, 30, 24 * 60 * 60 * 1000)) {
+    return rateLimitResponse(3600);
+  }
   const limited = checkRateLimit(`photo-convert:${user.id}`, 20, 5 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
   const form = await readFormDataCapped(req); if(form && [...form.values()].filter(v=>v instanceof File).length>1) return NextResponse.json({error:"photo_too_large"}, {status:413});

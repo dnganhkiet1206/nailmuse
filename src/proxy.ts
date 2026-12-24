@@ -28,11 +28,9 @@ function limited(key: string, limit: number, windowMs: number): boolean {
         if (v.resetAt <= now) buckets.delete(k);
         if (buckets.size < BUCKET_MAX) break;
       }
-      while (buckets.size >= BUCKET_MAX) {
-        const first = buckets.keys().next().value;
-        if (first === undefined) break;
-        buckets.delete(first);
-      }
+      // Fail closed for brand-new keys: minting attacker keys must never
+      // evict a live bucket and reset a victim's limit.
+      if (buckets.size >= BUCKET_MAX) return true;
     }
     buckets.set(key, { count: 1, resetAt: now + windowMs });
     return false;
@@ -65,6 +63,16 @@ export function proxy(req: NextRequest) {
   const method = req.method.toUpperCase();
   const ip = clientKey(req);
 
+  if (!pathname.startsWith("/api/")) {
+    // Public tracking/card/join pages: coarse per-IP flood ceiling.
+    if (limited(`pub:${ip}`, 300, 60_000)) {
+      return NextResponse.json(
+        { error: "rate_limited", message: "Too many requests. Slow down." },
+        { status: 429, headers: { "Retry-After": "60" } },
+      );
+    }
+    return NextResponse.next();
+  }
   if (limited(`api:${ip}`, 600, 60_000)) {
     return NextResponse.json(
       { error: "rate_limited", message: "Too many requests. Slow down." },
@@ -140,5 +148,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: "/api/:path*",
+  matcher: ["/api/:path*", "/r/:path*", "/card/:path*", "/join/:path*"],
 };

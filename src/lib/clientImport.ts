@@ -100,7 +100,8 @@ export type ImportRowWarning =
   | "email_invalid"
   | "consent_without_contact"
   | "consent_time_invalid"
-  | "consent_channel_ambiguous";
+  | "consent_channel_ambiguous"
+  | "consent_confirmed_without_time";
 /** What confirming will do with this row's consent, shown in the preview. */
 export type ImportConsentEffect =
   | "new"
@@ -418,6 +419,7 @@ export function previewClientImport(
 
     name = name.slice(0, 80);
     service = service.slice(0, 80);
+    phone = phone.slice(0, 40);
     if (!name || /^\d+$/.test(name)) {
       counts.error += 1;
       rows.push({ line: record.line, status: "error", reason: "missing_name", warnings: [], consentEffect: "no_change", raw });
@@ -453,6 +455,17 @@ export function previewClientImport(
     ) {
       warnings.push("consent_without_contact");
     }
+    // A self-declared "confirmed" with no timestamp is not evidence:
+    // downgrade to pending so a bought list cannot become marketable
+    // consent. Our own export always carries source + timestamps.
+    if (consentSms === "confirmed" && !consentSmsAt) {
+      consentSms = "pending";
+      warnings.push("consent_confirmed_without_time");
+    }
+    if (consentEmail === "confirmed" && !consentEmailAt) {
+      consentEmail = "pending";
+      warnings.push("consent_confirmed_without_time");
+    }
     if (!consentSource && (consentSms !== "unknown" || consentEmail !== "unknown")) {
       consentSource = "csv_import";
     }
@@ -474,13 +487,18 @@ export function previewClientImport(
       consentSource,
     };
     const keys = dedupeKeys(client);
-    const target = keys.map((k) => seen.get(k)).find(Boolean);
+    const matchedKey = keys.find((k) => (k.startsWith("phone|") || k.startsWith("email|")) && seen.get(k)) ?? keys.find((k) => seen.get(k));
+    const target = matchedKey ? seen.get(matchedKey) : undefined;
+    // Name+visit-date alone never proves identity: two Marias on the same
+    // day are different people. Consent/contact merges require a phone
+    // or email match; a name-only duplicate is reported, never merged.
+    const identityMatch = Boolean(matchedKey && !matchedKey.includes("|202") && (matchedKey.startsWith("phone|") || matchedKey.startsWith("email|")));
     if (target) {
       counts.duplicate += 1;
       const storedSms = target.existing?.consentSms ?? target.pendingClient?.consentSms ?? "unknown";
       const storedEmail = target.existing?.consentEmail ?? target.pendingClient?.consentEmail ?? "unknown";
-      const mergedSms = mergeImportedConsent(storedSms, client.consentSms);
-      const mergedEmail = mergeImportedConsent(storedEmail, client.consentEmail);
+      const mergedSms: ConsentStatus = identityMatch ? mergeImportedConsent(storedSms, client.consentSms) : (storedSms as ConsentStatus);
+      const mergedEmail: ConsentStatus = identityMatch ? mergeImportedConsent(storedEmail, client.consentEmail) : (storedEmail as ConsentStatus);
       const changed = mergedSms !== storedSms || mergedEmail !== storedEmail;
       const effect: ImportConsentEffect =
         (client.consentSms === "opted_out" && storedSms !== "opted_out") ||
@@ -506,7 +524,8 @@ export function previewClientImport(
       }
       rows.push({
         line: record.line, status: "duplicate", warnings, client,
-        duplicateOfId: target.existing?.id, consentEffect: effect, raw,
+        duplicateOfId: identityMatch ? target.existing?.id : undefined,
+        consentEffect: identityMatch ? effect : "no_change", raw,
       });
       continue;
     }

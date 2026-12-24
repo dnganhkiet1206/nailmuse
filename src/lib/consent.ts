@@ -38,7 +38,7 @@ export function slugifySalon(name: string): string {
 }
 
 export function discountCodeFor(percent: number, random: string): string {
-  return `WELCOME${percent}-${random.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)}`;
+  return `WELCOME${percent}-${random.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8)}`;
 }
 
 export function clampDiscountPercent(value: number): number {

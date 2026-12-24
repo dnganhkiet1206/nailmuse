@@ -87,7 +87,7 @@ interface ImportPreviewRow {
   reason?: "missing_name" | "unclosed_quote" | "too_many";
   warnings: (
     | "date_missing" | "date_invalid" | "no_phone" | "email_invalid"
-    | "consent_without_contact" | "consent_time_invalid" | "consent_channel_ambiguous"
+    | "consent_without_contact" | "consent_time_invalid" | "consent_channel_ambiguous" | "consent_confirmed_without_time"
   )[];
   client?: {
     name: string; phone: string; email: string; service: string;

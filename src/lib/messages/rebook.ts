@@ -65,6 +65,7 @@ const en = {
       consent_without_contact: "Consent confirmed but no contact for that channel",
       consent_time_invalid: "Consent time not usable — time left blank",
       consent_channel_ambiguous: "Consent given but channel unclear — kept pending, not confirmed",
+      consent_confirmed_without_time: "Confirmed consent without a date — kept pending until verified",
     },
     consentNote:
       "Importing a phone or email is not opt-in. Consent is only recorded when your file has explicit consent columns (consent_sms / consent_email); opt-outs in the file always win.",
@@ -197,6 +198,7 @@ const vi: RebookDictionary = {
       consent_without_contact: "Đã đồng ý nhưng thiếu thông tin liên hệ của kênh đó",
       consent_time_invalid: "Thời gian đồng ý không dùng được — để trống thời gian",
       consent_channel_ambiguous: "Có đồng ý nhưng chưa rõ kênh — giữ chờ xác nhận, chưa tính là đã đồng ý",
+      consent_confirmed_without_time: "Đồng ý nhưng thiếu ngày — giữ chờ xác nhận tới khi kiểm chứng",
     },
     consentNote:
       "Nhập số điện thoại hay email không phải là khách đã đồng ý. Đồng ý chỉ được ghi khi file có cột đồng ý rõ ràng (consent_sms / consent_email); khách đã từ chối trong file luôn được giữ từ chối.",

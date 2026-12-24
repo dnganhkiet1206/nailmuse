@@ -34,6 +34,14 @@ export async function sendEmail(input: {
   // the same inbox share it, so nobody can email-bomb a victim through
   // Polisha. 20/day is far above any real owner's transactional mail.
   try {
+    // Global daily budget: a signup/join flood can never burn the whole
+    // Resend quota or turn Polisha into a spam relay. Owner can raise it
+    // with EMAIL_DAILY_LIMIT when real volume grows.
+    const globalLimit = Math.max(1, Number(process.env.EMAIL_DAILY_LIMIT || 500) || 500);
+    if (!claimDurableRate("email-global", globalLimit, 24 * 60 * 60 * 1000)) {
+      log.error("email_global_daily_cap", {});
+      return false;
+    }
     if (!claimDurableRate(`email-to:${trialEmailHash(input.to)}`, 20, 24 * 60 * 60 * 1000)) {
       log.error("email_recipient_daily_cap", {});
       return false;

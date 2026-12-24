@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { createPublishMedia } from "@/lib/db";
+import { claimDurableRate, createPublishMedia } from "@/lib/db";
+import { planHasFeature, planRequiredBody } from "@/lib/plans";
 import { convertHeicToJpeg, HeicConvertError } from "@/lib/heicConvert";
 import {
   inspectImage,
@@ -29,6 +30,14 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (user.isGuest) {
     return NextResponse.json({ error: "demo", message: "Demo workspaces cannot upload publish photos." }, { status: 403 });
+  }
+  // Publish photos only serve direct publishing: free accounts cannot
+  // fill the shared disk, and uploads get a durable daily ceiling.
+  if (!planHasFeature(user.plan, "direct_publishing")) {
+    return NextResponse.json(planRequiredBody("direct_publishing"), { status: 403 });
+  }
+  if (!claimDurableRate(`publish-media-day:${user.id}`, 50, 24 * 60 * 60 * 1000)) {
+    return rateLimitResponse(3600);
   }
   const limited = checkRateLimit(`publish-media:${user.id}`, 30, 5 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);

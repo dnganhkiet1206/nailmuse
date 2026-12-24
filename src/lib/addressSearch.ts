@@ -21,7 +21,7 @@ import { checkRateLimit } from "./ratelimit.ts";
 
 export const ADDRESS_CACHE_TTL_MS = 10 * 60 * 1000;
 export const ADDRESS_CACHE_MAX = 500;
-export const ADDRESS_USER_LIMIT = 60; // per minute, search-as-you-type
+export const ADDRESS_USER_LIMIT = 20; // per minute, search-as-you-type (debounced)
 export const ADDRESS_GLOBAL_LIMIT = 240; // per minute, protects fair-use upstream
 export const ADDRESS_RATE_WINDOW_MS = 60 * 1000;
 export const ADDRESS_UPSTREAM_TIMEOUT_MS = 3500;
