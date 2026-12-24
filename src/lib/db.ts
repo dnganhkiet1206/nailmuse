@@ -2154,6 +2154,8 @@ export interface MoneyReport {
   estimatedGrossCents: number;
   /** Lượt "Đã đặt lịch" từ danh sách cứu lịch, theo nhóm lúc bấm (đã nằm trong clientsReturned, không cộng đôi). */
   rescueBooked: Record<RescueBucket, number>;
+  /** Ghế huỷ được lấp từ hàng đợi mời từng người (đã nằm trong clientsReturned, không cộng đôi). */
+  cancellationFilled: number;
 }
 
 export function moneyReport(userId: number, days: number): MoneyReport {
@@ -2183,6 +2185,10 @@ export function moneyReport(userId: number, days: number): MoneyReport {
       ),
     ]),
   ) as Record<RescueBucket, number>;
+  const cancellationFilled = one(
+    "SELECT COUNT(*) n FROM outcome_events WHERE user_id = ? AND kind = 'client_returned' AND source = 'cancellation_fill' AND created_at >= ?",
+    userId, since,
+  );
   return {
     days,
     postsPublished,
@@ -2192,6 +2198,7 @@ export function moneyReport(userId: number, days: number): MoneyReport {
     avgTicketCents,
     estimatedGrossCents: (chairsFilled + clientsReturned) * avgTicketCents,
     rescueBooked,
+    cancellationFilled,
   };
 }
 
@@ -2557,6 +2564,7 @@ export function markClientBooked(
   id: number,
   now: Date = new Date(),
   localToday?: string,
+  source?: "cancellation",
 ): { client: Client; bucket: RescueBucket | null; recorded: boolean } | null {
   const db = getDb();
   db.exec("BEGIN IMMEDIATE");
@@ -2572,7 +2580,11 @@ export function markClientBooked(
     const bucket = rescueBucketFor(current, new Date(`${today}T12:00:00Z`));
     let recorded = current.lastVisit !== today;
     if (recorded) {
-      recorded = recordOutcome(userId, "client_returned", bucket ? `rescue:${bucket}` : "rebook");
+      recorded = recordOutcome(
+        userId,
+        "client_returned",
+        source === "cancellation" ? "cancellation_fill" : bucket ? `rescue:${bucket}` : "rebook",
+      );
     }
     const client = updateClient(userId, id, { lastVisit: today, lastContactedAt: "" });
     db.exec("COMMIT");

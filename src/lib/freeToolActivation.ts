@@ -45,7 +45,7 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   referral: "/app/campaigns?type=referral",
   "win-back": "/app/rebook?rescue=lapsed",
   appointment: "/app/campaigns?type=appointment_confirmation",
-  cancellation: "/app/campaigns?type=cancellation_fill",
+  cancellation: "/app/rebook",
   caption: "/app/create",
   gbp: "/app/create",
   "missed-call": "/app/rebook",

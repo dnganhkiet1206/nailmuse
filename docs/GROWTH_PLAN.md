@@ -383,3 +383,20 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   thẳng campaign đó, dẫn về waitlist/trial. Đây là phễu giữ khách đắt
   nhất: một ghế sửa 15 phút giữ khách quen nhiều năm và chặn review xấu
   trước khi nó lên Google.
+- Cancellation fill queue trong app (24/12/2026): nghiên cứu web/social
+  cùng ngày — ghế huỷ sát giờ gần như không bán lại được, đối thủ
+  (Perceny/Dael/Zenoti) đang bán cơ chế mời waitlist từng người một
+  (người đầu nhận giữ ghế, im lặng chuyển người kế) thay blast cả
+  danh sách; social đầy "POV nail tech in January" ngồi chờ khách.
+  Polisha làm bản nhẹ không đổi POS ngay trong Rebook: chủ nhập một
+  ghế vừa trống (giờ + dịch vụ, chữ của chủ), hàng đợi xếp tối đa 5
+  khách đã consent đúng kênh + có liên hệ + đến kỳ/quá kỳ + chưa nhắc
+  7 ngày, khớp dịch vụ trước rồi quá kỳ còn ấm trước khách trôi xa;
+  mời một người bằng tin soạn sẵn (một giờ thật, reply YES, STOP),
+  "Đã gửi" ghi mốc liên hệ + chuyển người kế, "Khách nhận ghế" ghi
+  kết quả `cancellation_fill` vào MoneyReport (đã nằm trong khách
+  quay lại, không cộng đôi). Không giảm giá lấp ghế (chủ chịu toàn
+  bộ giảm), không cọc/gói trả trước/gift card, không gửi tự động.
+  Activation free tool cancellation dẫn thẳng `/app/rebook` vào hàng
+  đợi. Đây là tính năng làm được việc thật trong app — ghế huỷ là
+  tiền bốc hơi theo giờ, lấp được một ghế là hơn $19/tháng.
