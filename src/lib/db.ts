@@ -474,9 +474,18 @@ function openDb(): DatabaseSync {
     );
   }
   // Brand memory: real price list + opening hours, entered once by owner.
+  // Structured real address (legacy `city` stays derived "City, ST").
   for (const [name, decl] of [
     ["price_list", "TEXT NOT NULL DEFAULT ''"],
     ["hours", "TEXT NOT NULL DEFAULT ''"],
+    ["address_line", "TEXT NOT NULL DEFAULT ''"],
+    ["city_name", "TEXT NOT NULL DEFAULT ''"],
+    ["state_code", "TEXT NOT NULL DEFAULT ''"],
+    ["postal_code", "TEXT NOT NULL DEFAULT ''"],
+    ["country_code", "TEXT NOT NULL DEFAULT ''"],
+    ["latitude", "REAL"],
+    ["longitude", "REAL"],
+    ["address_source", "TEXT NOT NULL DEFAULT ''"],
   ] as [string, string][]) {
     if (!profileColumns.some((col) => col.name === name)) {
       db.exec(`ALTER TABLE profiles ADD COLUMN ${name} ${decl};`);
@@ -923,6 +932,16 @@ export function getProfile(userId: number): Profile {
     offer: String(row.offer),
     priceList: String(row.price_list ?? ""),
     hours: String(row.hours ?? ""),
+    addressLine: String(row.address_line ?? ""),
+    cityName: String(row.city_name ?? ""),
+    stateCode: String(row.state_code ?? ""),
+    postalCode: String(row.postal_code ?? ""),
+    countryCode: String(row.country_code ?? ""),
+    latitude: row.latitude === null || row.latitude === undefined ? null : Number(row.latitude),
+    longitude: row.longitude === null || row.longitude === undefined ? null : Number(row.longitude),
+    addressSource: (["osm", "manual"].includes(String(row.address_source ?? ""))
+      ? String(row.address_source)
+      : "") as Profile["addressSource"],
     updatedAt: String(row.updated_at),
   };
 }
@@ -931,12 +950,28 @@ export type ProfileFields = Omit<Profile, "userId" | "updatedAt">;
 
 export function updateProfile(userId: number, fields: ProfileFields): void {
   ensureProfile(userId);
+  // Address fields are optional in ProfileFields: a caller that does not
+  // mention them (older inline saves) must not wipe the stored address.
+  const existing = getProfile(userId);
+  const address = {
+    addressLine: fields.addressLine ?? existing.addressLine ?? "",
+    cityName: fields.cityName ?? existing.cityName ?? "",
+    stateCode: fields.stateCode ?? existing.stateCode ?? "",
+    postalCode: fields.postalCode ?? existing.postalCode ?? "",
+    countryCode: fields.countryCode ?? existing.countryCode ?? "",
+    latitude: fields.latitude !== undefined ? fields.latitude : (existing.latitude ?? null),
+    longitude: fields.longitude !== undefined ? fields.longitude : (existing.longitude ?? null),
+    addressSource: fields.addressSource ?? existing.addressSource ?? "",
+  };
   getDb()
     .prepare(
       `UPDATE profiles SET
         salon_name = ?, city = ?, services = ?, specialties = ?, tone = ?,
         booking_link = ?, review_link = ?, audience = ?, offer = ?,
-        price_list = ?, hours = ?, updated_at = ?
+        price_list = ?, hours = ?,
+        address_line = ?, city_name = ?, state_code = ?, postal_code = ?,
+        country_code = ?, latitude = ?, longitude = ?, address_source = ?,
+        updated_at = ?
        WHERE user_id = ?`,
     )
     .run(
@@ -951,6 +986,14 @@ export function updateProfile(userId: number, fields: ProfileFields): void {
       fields.offer,
       fields.priceList ?? "",
       fields.hours ?? "",
+      address.addressLine,
+      address.cityName,
+      address.stateCode,
+      address.postalCode,
+      address.countryCode,
+      address.latitude,
+      address.longitude,
+      address.addressSource,
       new Date().toISOString(),
       userId,
     );

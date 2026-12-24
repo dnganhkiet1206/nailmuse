@@ -233,10 +233,17 @@ test("auto week respects the saved default Page when several are connected", asy
 });
 
 test("auto week: quota, consent and channel gates spend nothing", async () => {
-  const quotaUser = db.createUser("quota@salon.example", "hash", "free");
+  // Free plan: auto-weekly is a Starter entitlement, spends nothing.
+  const freeUser = db.createUser("freeauto@salon.example", "hash", "free");
+  connect(freeUser.id, "facebook_page", "Free Auto Nails");
+  enable(freeUser.id);
+  assert.equal((await auto.generateWeeklyForUser(freeUser.id, NOW)).status, "plan_required");
+  assert.equal(db.countContent(freeUser.id), 0);
+
+  const quotaUser = db.createUser("quota@salon.example", "hash", "starter");
   connect(quotaUser.id, "facebook_page", "Quota Nails");
   enable(quotaUser.id);
-  for (let i = 0; i < 7; i += 1) db.incrementUsage(quotaUser.id, monthKey(NOW));
+  for (let i = 0; i < 30; i += 1) db.incrementUsage(quotaUser.id, monthKey(NOW));
   const quota = await auto.generateWeeklyForUser(quotaUser.id, NOW);
   assert.equal(quota.status, "quota_reached");
   assert.equal(db.countContent(quotaUser.id), 0);

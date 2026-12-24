@@ -6,6 +6,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import { isIsoDate, plausibleLocalToday, todayIso } from "@/lib/dates";
 import { normalizeEmail, normalizeUsPhone } from "@/lib/consent";
 import { cycleForService, isCycleDays } from "@/lib/serviceCycles";
+import { entitlementsFor } from "@/lib/plans";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -51,6 +52,16 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { error: "invalid_email", message: "Enter a valid email address." },
       { status: 400 },
+    );
+  }
+  if (countClients(user.id) >= entitlementsFor(user.plan).maxClients) {
+    return NextResponse.json(
+      {
+        error: "client_limit_reached",
+        upgradeUrl: "/app/settings#plan",
+        message: `Your plan holds up to ${entitlementsFor(user.plan).maxClients} clients. Upgrade in Settings → Plan & billing to add more — existing clients stay untouched.`,
+      },
+      { status: 403 },
     );
   }
   const cycleRaw = Number(body.cycleDays);

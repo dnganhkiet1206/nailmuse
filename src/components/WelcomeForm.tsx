@@ -18,6 +18,13 @@ import {
 } from "@/lib/onboarding";
 import { todayIso } from "@/lib/dates";
 import type { Profile } from "@/lib/types";
+import AddressSearch, { type AddressValue } from "./AddressSearch";
+import { deriveCity, parseLegacyCity } from "@/lib/address";
+import {
+  SERVICE_TEMPLATES,
+  formatServiceRows,
+  type ServiceTemplate,
+} from "@/lib/profileTemplates";
 
 /**
  * Shortened onboarding, one screen: minimal salon profile (smart defaults,
@@ -37,7 +44,22 @@ export default function WelcomeForm({
   const { locale } = useLocale();
   const t = getGrowthDictionary(locale).welcome;
   const [salonName, setSalonName] = useState(profile.salonName);
-  const [city, setCity] = useState(profile.city);
+  const [address, setAddress] = useState<AddressValue>(() => {
+    const legacy = parseLegacyCity(profile.city);
+    return {
+      addressLine: profile.addressLine ?? "",
+      cityName: profile.cityName || legacy.cityName,
+      stateCode: profile.stateCode || legacy.stateCode,
+      postalCode: profile.postalCode ?? "",
+      countryCode: profile.countryCode ?? "",
+      latitude: profile.latitude ?? null,
+      longitude: profile.longitude ?? null,
+      addressSource: profile.addressSource ?? "",
+    };
+  });
+  const [priceList, setPriceList] = useState(profile.priceList ?? "");
+  const [pendingTemplate, setPendingTemplate] = useState<ServiceTemplate | null>(null);
+  const [servicesTouched, setServicesTouched] = useState(false);
   const [bookingLink, setBookingLink] = useState(profile.bookingLink);
   const [services, setServices] = useState<string[]>(() =>
     profile.services.trim()
@@ -51,11 +73,44 @@ export default function WelcomeForm({
   const [limitReached, setLimitReached] = useState(false);
 
   function toggleService(service: string) {
+    setServicesTouched(true);
     setServices((current) =>
       current.includes(service)
         ? current.filter((s) => s !== service)
         : [...current, service],
     );
+  }
+
+  function applyTemplate(template: ServiceTemplate, mode: "replace" | "add") {
+    const names = template.rows.map((r) => r.name);
+    setServices((current) =>
+      mode === "replace"
+        ? names
+        : [...current, ...names.filter((n) => !current.some((c) => c.toLowerCase() === n.toLowerCase()))],
+    );
+    const templatePrices = formatServiceRows(template.rows).priceList;
+    setPriceList((current) => {
+      if (mode === "replace" || !current.trim()) return templatePrices;
+      const existing = new Set(
+        current.split("\n").map((line) => line.replace(/\s*\$.*$/, "").trim().toLowerCase()),
+      );
+      const missing = templatePrices
+        .split("\n")
+        .filter((line) => !existing.has(line.replace(/\s*\$.*$/, "").trim().toLowerCase()));
+      return [...current.split("\n").filter(Boolean), ...missing].join("\n");
+    });
+    setServicesTouched(true);
+    setPendingTemplate(null);
+  }
+
+  function chooseTemplate(template: ServiceTemplate) {
+    // Default chip picks are not owner data; anything the owner typed or
+    // already saved asks replace vs add-missing first.
+    if (!servicesTouched && !profile.services.trim() && !profile.priceList?.trim()) {
+      applyTemplate(template, "replace");
+      return;
+    }
+    setPendingTemplate(template);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -71,14 +126,19 @@ export default function WelcomeForm({
     try {
       const minimal = buildMinimalProfile(profile, {
         salonName,
-        city,
+        city: deriveCity(address.cityName, address.stateCode),
         services,
         bookingLink: link,
+        address,
+        priceList,
       });
       const saved = await fetch("/api/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(minimal),
+        body: JSON.stringify({
+          ...minimal,
+          addressSuggestionId: address.suggestionId ?? "",
+        }),
       });
       if (!saved.ok) {
         setError(t.error);
@@ -141,43 +201,77 @@ export default function WelcomeForm({
       </ol>
 
       <form onSubmit={handleSubmit} className="card mt-6 space-y-5 p-6 sm:p-7">
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label htmlFor="welcome-salon" className="label">
-              {t.salonName}
-            </label>
-            <input
-              id="welcome-salon"
-              type="text"
-              autoComplete="organization"
-              className="input"
-              maxLength={120}
-              placeholder={t.salonNamePlaceholder}
-              value={salonName}
-              onChange={(e) => setSalonName(e.target.value)}
-            />
+        <div>
+          <label htmlFor="welcome-salon" className="label">
+            {t.salonName}
+          </label>
+          <input
+            id="welcome-salon"
+            type="text"
+            autoComplete="organization"
+            className="input min-h-11"
+            maxLength={120}
+            placeholder={t.salonNamePlaceholder}
+            value={salonName}
+            onChange={(e) => setSalonName(e.target.value)}
+          />
+        </div>
+
+        <AddressSearch
+          value={address}
+          onChange={setAddress}
+          locale={locale}
+          compact
+          idPrefix="welcome-address"
+        />
+
+        <div>
+          <p className="label">
+            {locale === "vi" ? "Mẫu menu một chạm (giá mẫu, chỉnh lại sau)" : "One-tap menu template (sample prices, adjust later)"}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {SERVICE_TEMPLATES.map((template) => (
+              <button
+                key={template.id}
+                type="button"
+                onClick={() => chooseTemplate(template)}
+                className="chip min-h-11 px-3.5 text-sm font-semibold"
+              >
+                {locale === "vi" ? template.labelVi : template.labelEn}
+              </button>
+            ))}
           </div>
-          <div>
-            <label htmlFor="welcome-city" className="label">
-              {t.city}
-            </label>
-            <input
-              id="welcome-city"
-              type="text"
-              autoComplete="address-level2"
-              className="input"
-              maxLength={120}
-              placeholder={t.cityPlaceholder}
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-            />
-          </div>
+          <p className="mt-2 text-xs text-muted">
+            {locale === "vi"
+              ? "Giá trong mẫu chỉ là giá tham khảo — chỉnh theo menu tiệm trong Cài đặt trước khi dùng."
+              : "Template prices are reference samples — adjust them to your menu in Settings before relying on them."}
+          </p>
+          {pendingTemplate && (
+            <div role="alertdialog" aria-label={locale === "vi" ? "Xác nhận mẫu menu" : "Confirm menu template"} className="mt-3 rounded-xl border border-gold/60 bg-sand/70 p-3.5">
+              <p className="text-sm font-semibold text-ink">
+                {locale === "vi"
+                  ? "Bạn đã chọn dịch vụ. Dùng mẫu này thế nào?"
+                  : "You already picked services. Use this template how?"}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" autoFocus onClick={() => applyTemplate(pendingTemplate, "add")} className="btn-primary min-h-11 px-4 text-sm">
+                  {locale === "vi" ? "Chỉ thêm phần thiếu" : "Add missing only"}
+                </button>
+                <button type="button" onClick={() => applyTemplate(pendingTemplate, "replace")} className="btn-secondary min-h-11 px-4 text-sm">
+                  {locale === "vi" ? "Thay thế của tôi" : "Replace mine"}
+                </button>
+                <button type="button" onClick={() => setPendingTemplate(null)} className="btn-ghost min-h-11 px-4 text-sm">
+                  {locale === "vi" ? "Huỷ" : "Cancel"}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         <fieldset>
           <legend className="label">{t.services}</legend>
           <div className="flex flex-wrap gap-2">
-            {SERVICE_PRESETS.map((service) => {
+            {[...SERVICE_PRESETS, ...services.filter((s) => !(SERVICE_PRESETS as readonly string[]).includes(s))].map((service) => {
               const active = services.includes(service);
               return (
                 <button

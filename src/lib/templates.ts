@@ -89,7 +89,11 @@ function buildVars(
   offerOverride?: string,
 ): Record<string, string> {
   const salon = profile.salonName.trim() || "our nail studio";
-  const cityRaw = profile.city.trim();
+  // Structured address wins; legacy derived city is the fallback.
+  const structuredCity = [profile.cityName?.trim(), profile.stateCode?.trim()]
+    .filter(Boolean)
+    .join(", ");
+  const cityRaw = structuredCity || profile.city.trim();
   const fallbackOffer =
     FALLBACK_OFFERS[offerFallbackKey] ?? FALLBACK_OFFERS.default;
   const rawOffer = offerOverride?.trim() || profile.offer.trim();

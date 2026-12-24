@@ -10,6 +10,7 @@ import {
 import { contentToText } from "@/lib/format";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { planHasFeature, planRequiredBody } from "@/lib/plans";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -33,6 +34,9 @@ export async function POST(req: Request) {
   const accountId = Number(body.accountId);
   if (!Number.isInteger(accountId) || accountId <= 0) {
     return NextResponse.json({ error: "invalid_account" }, { status: 400 });
+  }
+  if (!planHasFeature(user.plan, "direct_publishing")) {
+    return NextResponse.json(planRequiredBody("direct_publishing"), { status: 403 });
   }
   const secret = getConnectedAccountSecret(user.id, accountId);
   if (!secret || secret.account.status !== "connected") {

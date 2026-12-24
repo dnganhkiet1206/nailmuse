@@ -18,7 +18,7 @@ import { dashboardPublishState } from "@/lib/publishing";
 import { buildGrowthBrief, isContactable } from "@/lib/growthBrief";
 import { addDaysIso, todayIso } from "@/lib/dates";
 import { captionWithTags, contentToText } from "@/lib/format";
-import { monthKey, planName } from "@/lib/plans";
+import { monthKey, planHasFeature, planName } from "@/lib/plans";
 import { hasSalonCore } from "@/lib/profile";
 import { getRequestLocale } from "@/lib/locale.server";
 import { getOverviewDictionary } from "@/lib/messages/overview";
@@ -203,7 +203,23 @@ export default async function DashboardPage() {
         seasonName={daysToSeason <= 21 ? upcoming.name : undefined}
       />
 
-      <MoneyReport week={moneyReport(user.id, 7)} month={moneyReport(user.id, 30)} />
+      {planHasFeature(user.plan, "money_report") ? (
+        <MoneyReport week={moneyReport(user.id, 7)} month={moneyReport(user.id, 30)} />
+      ) : (
+        <section className="card flex flex-wrap items-center justify-between gap-3 p-5">
+          <div>
+            <h2 className="font-semibold">{vi ? "Báo cáo tiền" : "Money report"}</h2>
+            <p className="mt-1 text-sm text-muted">
+              {vi
+                ? "Thấy bài đăng và link nào thật sự lấp ghế — có trong gói Starter."
+                : "See which posts and links actually filled chairs — included with Starter."}
+            </p>
+          </div>
+          <Link href="/app/settings#plan" className="btn-primary min-h-11 px-5 text-sm">
+            {vi ? "Nâng cấp Starter" : "Upgrade to Starter"}
+          </Link>
+        </section>
+      )}
 
       {nextStep && (
         <section

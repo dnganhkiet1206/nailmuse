@@ -28,9 +28,11 @@ export default function PrivacyPage() {
             hashed password (we never store the plain password) and your plan.
           </li>
           <li>
-            <strong>Salon profile:</strong> salon name, city, services and
-            prices, specialties, tone, booking link, target clients and current
-            offer that you choose to enter.
+            <strong>Salon profile:</strong> salon name, salon address
+            (street, city, state, ZIP and, when you pick a search suggestion,
+            its map coordinates), services and prices, specialties, tone,
+            booking and review links, opening hours, target clients and
+            current offer that you choose to enter.
           </li>
           <li>
             <strong>Content you generate or edit:</strong> captions, campaigns,
@@ -98,6 +100,14 @@ export default function PrivacyPage() {
             account email such as an email verification or password reset link,
             your email address and that message are shared with our email
             delivery provider (Resend) only to deliver it.
+          </li>
+          <li>
+            <strong>Address search (OpenStreetMap/Photon):</strong> when you
+            type in the salon address search, the text you type is sent from
+            our server to the Photon geocoder (OpenStreetMap data) to find
+            matching US addresses. Your account identity is not sent. Address
+            data is © OpenStreetMap contributors, available under the ODbL.
+            You can always type the address manually instead.
           </li>
           <li>
             <strong>Hosting and infrastructure providers:</strong> the servers

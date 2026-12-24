@@ -35,6 +35,14 @@ function seedDemoContent(userId: number): void {
     priceList:
       "Classic Manicure $30\nGel Manicure $45\nGel-X Extensions $65\nClassic Pedicure $40\nGel Pedicure $55",
     hours: "Mon–Sat 9am–7pm, Sun 11am–5pm",
+    addressLine: "",
+    cityName: "Austin",
+    stateCode: "TX",
+    postalCode: "",
+    countryCode: "US",
+    latitude: null,
+    longitude: null,
+    addressSource: "manual",
   });
 
   const profile = getProfile(userId);

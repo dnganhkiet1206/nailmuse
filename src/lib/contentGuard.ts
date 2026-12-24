@@ -345,13 +345,18 @@ export function factsFromProfile(
   profile: {
     salonName: string; city: string; services: string; specialties: string;
     bookingLink: string; reviewLink?: string; audience: string; offer: string;
-    priceList?: string; hours?: string;
+    priceList?: string; hours?: string; tone?: string;
+    addressLine?: string; cityName?: string; stateCode?: string;
+    postalCode?: string; countryCode?: string;
   },
   extra = "",
 ): string {
   return [
     profile.salonName, profile.city, profile.services, profile.specialties,
     profile.bookingLink, profile.reviewLink || "", profile.audience,
-    profile.offer, profile.priceList || "", profile.hours || "", extra,
+    profile.offer, profile.priceList || "", profile.hours || "",
+    profile.tone || "", profile.addressLine || "", profile.cityName || "",
+    profile.stateCode || "", profile.postalCode || "",
+    profile.countryCode || "", extra,
   ].filter(Boolean).join("\n");
 }

@@ -77,6 +77,19 @@ export interface Profile {
   /** Brand memory: bảng giá thật từng dòng + giờ mở cửa thật (chủ nhập). */
   priceList?: string;
   hours?: string;
+  /**
+   * Structured real address. `city` above stays derived as "City, ST" for
+   * AI/templates/join/card. addressSource "osm" = owner picked a search
+   * suggestion unedited; "manual" = typed/edited by hand (never "verified").
+   */
+  addressLine?: string;
+  cityName?: string;
+  stateCode?: string;
+  postalCode?: string;
+  countryCode?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  addressSource?: "" | "osm" | "manual";
   updatedAt: string;
 }
 

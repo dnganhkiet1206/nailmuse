@@ -9,6 +9,7 @@ import {
   type PublishProvider,
 } from "@/lib/publishing";
 import { siteUrl } from "@/lib/site";
+import { planHasFeature } from "@/lib/plans";
 
 type Params = { params: Promise<{ provider: string }> };
 
@@ -22,6 +23,9 @@ export async function GET(_req: Request, ctx: Params) {
   if (!provider) return NextResponse.redirect(`${settings}?connect=invalid`);
   if (user.isGuest || isDemoEmail(user.email)) {
     return NextResponse.redirect(`${settings}?connect=demo`);
+  }
+  if (!planHasFeature(user.plan, "direct_publishing")) {
+    return NextResponse.redirect(`${settings}?connect=plan_required#plan`);
   }
   if (!providerConfig(provider)) {
     return NextResponse.redirect(`${settings}?connect=not_configured`);
