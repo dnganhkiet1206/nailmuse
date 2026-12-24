@@ -9,6 +9,11 @@ import { trialEmailHash } from "./trial.ts";
 import { RESCUE_BUCKETS, rescueBucketFor, type RescueBucket } from "./januaryRescue.ts";
 import { REVIEW_ASK_COOLDOWN_DAYS } from "./rescueFollowUp.ts";
 import { todayIso } from "./dates.ts";
+import {
+  DEFAULT_LOYALTY,
+  pointsForVisit,
+  type LoyaltySettings,
+} from "./loyalty.ts";
 import type {
   ContentFeedback,
   ContentItem,
@@ -516,6 +521,51 @@ function openDb(): DatabaseSync {
       ON profiles(join_slug) WHERE join_slug != '';
     CREATE INDEX IF NOT EXISTS idx_clients_consent ON clients(user_id, consent_status);
   `);
+  // Loyalty points card: settings on the profile, card token HASH on the
+  // client (raw token shown once, never stored), append-only ledger.
+  const loyaltyProfileColumns: [string, string][] = [
+    ["loyalty_enabled", "INTEGER NOT NULL DEFAULT 0"],
+    ["loyalty_points_per_visit", "INTEGER NOT NULL DEFAULT 1"],
+    ["loyalty_reward_threshold", "INTEGER NOT NULL DEFAULT 8"],
+    ["loyalty_reward_perk", "TEXT NOT NULL DEFAULT 'Free accent nail with your next set'"],
+    ["loyalty_double_days", "TEXT NOT NULL DEFAULT '2,3,4'"],
+    ["loyalty_double_until_hour", "INTEGER NOT NULL DEFAULT 12"],
+  ];
+  for (const [name, decl] of loyaltyProfileColumns) {
+    if (!profileColumns.some((col) => col.name === name)) {
+      db.exec(`ALTER TABLE profiles ADD COLUMN ${name} ${decl};`);
+    }
+  }
+  if (!clientColumns.some((col) => col.name === "loyalty_card_token_hash")) {
+    db.exec("ALTER TABLE clients ADD COLUMN loyalty_card_token_hash TEXT NOT NULL DEFAULT '';");
+  }
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS loyalty_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL,
+      points INTEGER NOT NULL,
+      balance_after INTEGER NOT NULL,
+      event_key TEXT NOT NULL DEFAULT '',
+      source TEXT NOT NULL DEFAULT '',
+      local_date TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_loyalty_events_client
+      ON loyalty_events(user_id, client_id, id DESC);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_loyalty_events_key
+      ON loyalty_events(user_id, client_id, event_key) WHERE event_key != '';
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_clients_loyalty_card_hash
+      ON clients(loyalty_card_token_hash) WHERE loyalty_card_token_hash != '';
+  `);
+  // Ledger rows are never edited: a correction is a new event, not an
+  // UPDATE. (Erasure still cascades from client/account deletion.)
+  db.exec(`
+    CREATE TRIGGER IF NOT EXISTS loyalty_events_no_update
+    BEFORE UPDATE ON loyalty_events
+    BEGIN SELECT RAISE(ABORT, 'loyalty_events is append-only'); END;
+  `);
   const contentColumns = db
     .prepare("PRAGMA table_info(content_items)")
     .all() as Row[];
@@ -750,6 +800,11 @@ export function exportUserData(userId: number) {
     outcomeEvents: rows("SELECT * FROM outcome_events WHERE user_id = ? ORDER BY id ASC", userId),
     funnelEvents: rows("SELECT * FROM funnel_events WHERE user_id = ? ORDER BY id ASC", userId),
     consentEvents: rows("SELECT * FROM consent_events WHERE user_id = ? ORDER BY id ASC", userId),
+    loyaltyEvents: rows(
+      `SELECT id, client_id, kind, points, balance_after, source, local_date, created_at
+       FROM loyalty_events WHERE user_id = ? ORDER BY id ASC`,
+      userId,
+    ),
     checkoutReservations: rows(
       "SELECT * FROM checkout_reservations WHERE user_id = ? ORDER BY created_at ASC",
       userId,
@@ -2119,7 +2174,18 @@ export interface Client {
   consentEmailAt: string;
   discountCode: string;
   reviewAskedAt: string;
+  /** Loyalty balance from the append-only ledger (SUM of events). */
+  loyaltyPoints: number;
+  /** Whether a points-card link exists (raw token is never stored). */
+  hasLoyaltyCard: boolean;
 }
+
+/** Client rows always carry the ledger balance so no action response
+ *  can silently reset the points badge in the owner UI. */
+const CLIENT_SELECT = `SELECT clients.*,
+  COALESCE((SELECT SUM(points) FROM loyalty_events WHERE client_id = clients.id), 0) AS loyalty_points,
+  (clients.loyalty_card_token_hash != '') AS has_loyalty_card
+  FROM clients`;
 
 function mapClient(row: Row): Client {
   return {
@@ -2141,6 +2207,8 @@ function mapClient(row: Row): Client {
     consentEmailAt: String(row.consent_email_at ?? ""),
     discountCode: String(row.discount_code ?? ""),
     reviewAskedAt: String(row.review_asked_at ?? ""),
+    loyaltyPoints: Number(row.loyalty_points ?? 0),
+    hasLoyaltyCard: Boolean(row.has_loyalty_card),
   };
 }
 
@@ -2162,7 +2230,7 @@ export function listClients(
   const offset = Math.max(Math.trunc(options.offset ?? 0), 0);
   const rows = getDb()
     .prepare(
-      "SELECT * FROM clients WHERE user_id = ? ORDER BY date(last_visit, '+' || cycle_days || ' days') ASC, id ASC LIMIT ? OFFSET ?",
+      `${CLIENT_SELECT} WHERE clients.user_id = ? ORDER BY date(clients.last_visit, '+' || clients.cycle_days || ' days') ASC, clients.id ASC LIMIT ? OFFSET ?`,
     )
     .all(userId, limit, offset) as Row[];
   return rows.map(mapClient);
@@ -2229,7 +2297,7 @@ export function createClient(
       fields.consentSmsAt || fields.consentEmailAt || "",
       sms, emailConsent, fields.consentSmsAt ?? "", fields.consentEmailAt ?? "",
     );
-  const row = getDb().prepare("SELECT * FROM clients WHERE id = ?").get(Number(info.lastInsertRowid)) as Row;
+  const row = getDb().prepare(`${CLIENT_SELECT} WHERE clients.id = ?`).get(Number(info.lastInsertRowid)) as Row;
   const client = mapClient(row);
   for (const [channel, value] of [["sms", sms], ["email", emailConsent]] as const) {
     if (value !== "unknown") {
@@ -2296,7 +2364,7 @@ export function applyImportedConsent(
 
 export function getClient(userId: number, id: number): Client | null {
   const row = getDb()
-    .prepare("SELECT * FROM clients WHERE id = ? AND user_id = ?")
+    .prepare(`${CLIENT_SELECT} WHERE clients.id = ? AND clients.user_id = ?`)
     .get(id, userId) as Row | undefined;
   return row ? mapClient(row) : null;
 }
@@ -2404,7 +2472,9 @@ export type ConsentDomain =
   | "owner_scheduled"
   | "owner_autonomous"
   | "customer_email"
-  | "customer_sms";
+  | "customer_sms"
+  | "customer_push"
+  | "customer_location";
 
 export interface ConsentEvent {
   id: number;
@@ -2577,11 +2647,361 @@ export function consentCounts(userId: number): { confirmed: number; pending: num
   return { confirmed: by.get("confirmed") ?? 0, pending: by.get("pending") ?? 0 };
 }
 
+
+// ---------- Loyalty points card ----------
+
+function mapLoyaltySettings(row: Row | undefined): LoyaltySettings {
+  if (!row) return { ...DEFAULT_LOYALTY };
+  const days = String(row.loyalty_double_days ?? "2,3,4")
+    .split(",")
+    .map((d) => Number(d.trim()))
+    .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+  const clamp = (value: unknown, min: number, max: number, fallback: number) => {
+    const n = Number(value);
+    return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
+  };
+  return {
+    enabled: Number(row.loyalty_enabled ?? 0) === 1,
+    pointsPerVisit: clamp(row.loyalty_points_per_visit, 1, 10, DEFAULT_LOYALTY.pointsPerVisit),
+    rewardThreshold: clamp(row.loyalty_reward_threshold, 2, 50, DEFAULT_LOYALTY.rewardThreshold),
+    rewardPerk: String(row.loyalty_reward_perk ?? "").trim() || DEFAULT_LOYALTY.rewardPerk,
+    doubleDays: [...new Set(days)].sort((a, b) => a - b),
+    doubleUntilHour: clamp(row.loyalty_double_until_hour, 0, 23, DEFAULT_LOYALTY.doubleUntilHour),
+  };
+}
+
+export function getLoyaltySettings(userId: number): LoyaltySettings {
+  ensureProfile(userId);
+  const row = getDb()
+    .prepare("SELECT * FROM profiles WHERE user_id = ?")
+    .get(userId) as Row | undefined;
+  return mapLoyaltySettings(row);
+}
+
+/** Writes already-validated settings (see validateLoyaltySettings). */
+export function updateLoyaltySettings(
+  userId: number,
+  settings: LoyaltySettings,
+): LoyaltySettings {
+  ensureProfile(userId);
+  getDb()
+    .prepare(
+      `UPDATE profiles SET loyalty_enabled = ?, loyalty_points_per_visit = ?,
+         loyalty_reward_threshold = ?, loyalty_reward_perk = ?,
+         loyalty_double_days = ?, loyalty_double_until_hour = ?, updated_at = ?
+       WHERE user_id = ?`,
+    )
+    .run(
+      settings.enabled ? 1 : 0,
+      settings.pointsPerVisit,
+      settings.rewardThreshold,
+      settings.rewardPerk,
+      settings.doubleDays.join(","),
+      settings.doubleUntilHour,
+      new Date().toISOString(),
+      userId,
+    );
+  return getLoyaltySettings(userId);
+}
+
+function hashCardToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+function isCardTokenShape(token: string): boolean {
+  return /^[A-Za-z0-9_-]{20,64}$/.test(token);
+}
+
+/**
+ * Mint (or rotate) a client's points-card link. Only the SHA-256 hash is
+ * stored; the raw token is returned once for the owner to hand over.
+ * Rotating kills the previous link immediately.
+ */
+export function mintLoyaltyCardToken(userId: number, clientId: number): string | null {
+  const token = randomBytes(24).toString("base64url");
+  const info = getDb()
+    .prepare("UPDATE clients SET loyalty_card_token_hash = ? WHERE id = ? AND user_id = ?")
+    .run(hashCardToken(token), clientId, userId);
+  return Number(info.changes) > 0 ? token : null;
+}
+
+export function loyaltyBalance(userId: number, clientId: number): number {
+  const row = getDb()
+    .prepare(
+      "SELECT COALESCE(SUM(points), 0) AS balance FROM loyalty_events WHERE user_id = ? AND client_id = ?",
+    )
+    .get(userId, clientId) as Row;
+  return Number(row.balance ?? 0);
+}
+
+export type LoyaltyAwardResult =
+  | {
+      ok: true;
+      balance: number;
+      pointsAwarded: number;
+      doubled: boolean;
+      /** True when this exact tap was already recorded (double-submit). */
+      already: boolean;
+      /** True when the client already earned today (daily cap). */
+      capped: boolean;
+      settings: LoyaltySettings;
+    }
+  | { ok: false; error: "not_found" | "loyalty_disabled"; settings?: LoyaltySettings };
+
+/**
+ * One owner tap = one visit's points. Anti-farm, all inside one
+ * IMMEDIATE transaction:
+ * - client must belong to the signed-in owner (cross-user = not found);
+ * - event_key idempotency: a double-submit/retry never double-awards;
+ * - one earn per client per salon-local day (daily cap = one doubled
+ *   visit at most), so a stolen owner session cannot mint unbounded
+ *   points for one client in a day;
+ * - double points only inside the owner's slow window.
+ * Clients can never call this: the route requires an owner session.
+ */
+export function awardLoyaltyPoints(
+  userId: number,
+  clientId: number,
+  input: { eventKey: string; localDate: string; localHour: number },
+): LoyaltyAwardResult {
+  return withImmediateTransaction(() => {
+    const client = getClient(userId, clientId);
+    if (!client) return { ok: false, error: "not_found" } as const;
+    const settings = getLoyaltySettings(userId);
+    if (!settings.enabled) return { ok: false, error: "loyalty_disabled", settings } as const;
+    const db = getDb();
+    const eventKey = (input.eventKey || "").slice(0, 80) || `auto:${randomBytes(12).toString("hex")}`;
+    const balance = loyaltyBalance(userId, clientId);
+    const prior = db
+      .prepare("SELECT points, source FROM loyalty_events WHERE user_id = ? AND client_id = ? AND event_key = ? AND kind = 'earn'")
+      .get(userId, clientId, eventKey) as Row | undefined;
+    if (prior) {
+      return {
+        ok: true, balance, pointsAwarded: Number(prior.points),
+        doubled: String(prior.source).includes("double"), already: true, capped: false, settings,
+      } as const;
+    }
+    const earnedToday = db
+      .prepare(
+        `SELECT COUNT(*) AS n FROM loyalty_events
+         WHERE user_id = ? AND client_id = ? AND kind = 'earn' AND local_date = ?`,
+      )
+      .get(userId, clientId, input.localDate) as Row;
+    if (Number(earnedToday.n) > 0) {
+      return {
+        ok: true, balance, pointsAwarded: 0, doubled: false,
+        already: false, capped: true, settings,
+      } as const;
+    }
+    const { points, doubled } = pointsForVisit(settings, input.localDate, input.localHour);
+    db.prepare(
+      `INSERT INTO loyalty_events
+         (user_id, client_id, kind, points, balance_after, event_key, source, local_date, created_at)
+       VALUES (?, ?, 'earn', ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      userId, clientId, points, balance + points, eventKey,
+      doubled ? "owner_tap_double" : "owner_tap",
+      input.localDate, new Date().toISOString(),
+    );
+    return {
+      ok: true, balance: balance + points, pointsAwarded: points,
+      doubled, already: false, capped: false, settings,
+    } as const;
+  });
+}
+
+export type LoyaltyRedeemResult =
+  | {
+      ok: true;
+      balance: number;
+      pointsRedeemed: number;
+      already: boolean;
+      settings: LoyaltySettings;
+    }
+  | {
+      ok: false;
+      error: "not_found" | "insufficient_points";
+      balance?: number;
+      settings?: LoyaltySettings;
+    };
+
+/**
+ * Redeem the reward perk: deducts exactly the threshold in the same
+ * transaction that checks the balance, so the ledger can never go
+ * negative and a double-tap with a fresh key fails on insufficient
+ * points instead of redeeming twice. Works even if loyalty was since
+ * switched off — earned points are always honoured.
+ */
+export function redeemLoyaltyPoints(
+  userId: number,
+  clientId: number,
+  input: { eventKey: string; localDate: string },
+): LoyaltyRedeemResult {
+  return withImmediateTransaction(() => {
+    const client = getClient(userId, clientId);
+    if (!client) return { ok: false, error: "not_found" } as const;
+    const settings = getLoyaltySettings(userId);
+    const db = getDb();
+    const eventKey = (input.eventKey || "").slice(0, 80) || `auto:${randomBytes(12).toString("hex")}`;
+    const balance = loyaltyBalance(userId, clientId);
+    const prior = db
+      .prepare("SELECT points FROM loyalty_events WHERE user_id = ? AND client_id = ? AND event_key = ? AND kind = 'redeem'")
+      .get(userId, clientId, eventKey) as Row | undefined;
+    if (prior) {
+      return {
+        ok: true, balance, pointsRedeemed: Math.abs(Number(prior.points)),
+        already: true, settings,
+      } as const;
+    }
+    if (balance < settings.rewardThreshold) {
+      return { ok: false, error: "insufficient_points", balance, settings } as const;
+    }
+    db.prepare(
+      `INSERT INTO loyalty_events
+         (user_id, client_id, kind, points, balance_after, event_key, source, local_date, created_at)
+       VALUES (?, ?, 'redeem', ?, ?, ?, 'owner_redeem', ?, ?)`,
+    ).run(
+      userId, clientId, -settings.rewardThreshold,
+      balance - settings.rewardThreshold, eventKey,
+      input.localDate, new Date().toISOString(),
+    );
+    return {
+      ok: true, balance: balance - settings.rewardThreshold,
+      pointsRedeemed: settings.rewardThreshold, already: false, settings,
+    } as const;
+  });
+}
+
+export interface LoyaltyCard {
+  clientId: number;
+  userId: number;
+  clientName: string;
+  salonName: string;
+  city: string;
+  bookingLink: string;
+  balance: number;
+  settings: LoyaltySettings;
+  events: { kind: string; points: number; balanceAfter: number; localDate: string; createdAt: string }[];
+  pushOptIn: boolean;
+  locationOptIn: boolean;
+}
+
+function latestClientConsentAction(
+  userId: number,
+  clientId: number,
+  domain: ConsentDomain,
+): string {
+  const row = getDb()
+    .prepare(
+      `SELECT action FROM consent_events
+       WHERE user_id = ? AND client_id = ? AND domain = ? ORDER BY id DESC LIMIT 1`,
+    )
+    .get(userId, clientId, domain) as Row | undefined;
+  return row ? String(row.action) : "";
+}
+
+/**
+ * Public points-card lookup by raw token (hashed before query). Shows
+ * only first-name-level card data — never phone/email/consent detail.
+ * A guessed token is a 256-bit search; wrong shape never hits the DB.
+ */
+export function getLoyaltyCardByToken(token: string): LoyaltyCard | null {
+  if (!isCardTokenShape(token)) return null;
+  const db = getDb();
+  const row = db
+    .prepare(
+      `SELECT c.id AS client_id, c.user_id, c.name, p.salon_name, p.city,
+              p.booking_link, p.loyalty_enabled, p.loyalty_points_per_visit,
+              p.loyalty_reward_threshold, p.loyalty_reward_perk,
+              p.loyalty_double_days, p.loyalty_double_until_hour
+       FROM clients c JOIN profiles p ON p.user_id = c.user_id
+       WHERE c.loyalty_card_token_hash = ?`,
+    )
+    .get(hashCardToken(token)) as Row | undefined;
+  if (!row) return null;
+  const userId = Number(row.user_id);
+  const clientId = Number(row.client_id);
+  const events = db
+    .prepare(
+      `SELECT kind, points, balance_after, local_date, created_at
+       FROM loyalty_events WHERE user_id = ? AND client_id = ?
+       ORDER BY id DESC LIMIT 10`,
+    )
+    .all(userId, clientId) as Row[];
+  return {
+    clientId,
+    userId,
+    clientName: String(row.name),
+    salonName: String(row.salon_name),
+    city: String(row.city),
+    bookingLink: String(row.booking_link ?? ""),
+    balance: loyaltyBalance(userId, clientId),
+    settings: mapLoyaltySettings(row),
+    events: events.map((e) => ({
+      kind: String(e.kind),
+      points: Number(e.points),
+      balanceAfter: Number(e.balance_after),
+      localDate: String(e.local_date),
+      createdAt: String(e.created_at),
+    })),
+    pushOptIn: latestClientConsentAction(userId, clientId, "customer_push") === "granted",
+    locationOptIn: latestClientConsentAction(userId, clientId, "customer_location") === "granted",
+  };
+}
+
+/**
+ * Push / nearby-perk opt-in from the points card. This records consent
+ * (or revocation) in the append-only ledger ONLY: no push subscription
+ * is stored because no VAPID/provider is configured yet, and no
+ * location is collected or tracked. Separate domains: push consent
+ * never implies location consent, and neither implies SMS/email.
+ */
+export function recordCardOptIn(
+  token: string,
+  input: { push?: boolean; locationPerks?: boolean },
+): { pushOptIn: boolean; locationOptIn: boolean } | null {
+  if (!isCardTokenShape(token)) return null;
+  return withImmediateTransaction(() => {
+    const card = getLoyaltyCardByToken(token);
+    if (!card) return null;
+    const apply = (
+      domain: ConsentDomain,
+      channel: string,
+      wanted: boolean | undefined,
+      current: boolean,
+      detail: string,
+    ) => {
+      if (wanted === undefined || wanted === current) return current;
+      recordConsentEvent({
+        userId: card.userId,
+        clientId: card.clientId,
+        domain,
+        action: wanted ? "granted" : "revoked",
+        channel,
+        source: "loyalty_card",
+        detail,
+      });
+      return wanted;
+    };
+    const pushOptIn = apply(
+      "customer_push", "push", input.push, card.pushOptIn,
+      "interest_only_push_not_configured",
+    );
+    const locationOptIn = apply(
+      "customer_location", "location", input.locationPerks, card.locationOptIn,
+      "interest_only_no_location_collected",
+    );
+    return { pushOptIn, locationOptIn };
+  });
+}
+
 export interface ConsentSignupResult {
   status: "confirmed" | "pending" | "pending_sms" | "already";
   discountCode: string;
   confirmToken: string;
   unsubscribeToken: string;
+  /** Points-card token, only ever for a brand-new client row. */
+  cardToken: string;
   clientId: number;
 }
 
@@ -2609,7 +3029,7 @@ function recordConsentSignupInner(input: {
   if (!input.smsConsent) input = { ...input, phone: "" };
   if (!input.emailConsent) input = { ...input, email: "" };
   if (!input.phone && !input.email) {
-    return { status: "already", discountCode: "", confirmToken: "", unsubscribeToken: "", clientId: 0 };
+    return { status: "already", discountCode: "", confirmToken: "", unsubscribeToken: "", cardToken: "", clientId: 0 };
   }
   const byPhone = input.phone
     ? (db.prepare("SELECT * FROM clients WHERE user_id = ? AND phone = ? ORDER BY id ASC LIMIT 1")
@@ -2640,12 +3060,12 @@ function recordConsentSignupInner(input: {
   if (byPhone && byEmail && Number(byPhone.id) !== Number(byEmail.id)) {
     return {
       status: "already", discountCode: "", confirmToken: "",
-      unsubscribeToken: "", clientId: Number(byPhone.id),
+      unsubscribeToken: "", cardToken: "", clientId: Number(byPhone.id),
     };
   }
   const existing = byPhone ?? byEmail;
   if (!existing && countClients(input.salonUserId) >= MAX_CLIENTS_PER_SALON) {
-    return { status:"already", discountCode:"", confirmToken:"", unsubscribeToken:"", clientId:0 };
+    return { status:"already", discountCode:"", confirmToken:"", unsubscribeToken:"", cardToken:"", clientId:0 };
   }
   const identityConflict =
     Boolean(existing) &&
@@ -2655,7 +3075,7 @@ function recordConsentSignupInner(input: {
   if (identityConflict && existing) {
     return {
       status: "already", discountCode: "", confirmToken: "",
-      unsubscribeToken: "", clientId: Number(existing.id),
+      unsubscribeToken: "", cardToken: "", clientId: Number(existing.id),
     };
   }
   // Adding a NEW contact to an existing record requires the matched
@@ -2671,7 +3091,7 @@ function recordConsentSignupInner(input: {
     if ((addsPhone || addsEmail) && !matchedConfirmed) {
       return {
         status: "already", discountCode: "", confirmToken: "",
-        unsubscribeToken: "", clientId: Number(existing.id),
+        unsubscribeToken: "", cardToken: "", clientId: Number(existing.id),
       };
     }
   }
@@ -2722,7 +3142,7 @@ function recordConsentSignupInner(input: {
       status: "already",
       discountCode: "",
       confirmToken: "",
-      unsubscribeToken: "",
+      unsubscribeToken: "", cardToken: "",
       clientId: Number(existing.id),
     };
   }
@@ -2744,6 +3164,15 @@ function recordConsentSignupInner(input: {
   const discountCode =
     String(existing?.discount_code ?? "") ||
     discountCodeFor(input.discountPercent, randomBytes(4).toString("hex"));
+  // Points card: minted only for a brand-new row when loyalty is on.
+  // An existing client's card link is NEVER re-disclosed to an
+  // unverified public submitter who merely knows their phone/email —
+  // the owner can rotate and hand over a fresh link in person, and
+  // email confirmation rotates the token to the verified inbox.
+  const cardToken =
+    !existing && getLoyaltySettings(input.salonUserId).enabled
+      ? randomBytes(24).toString("base64url")
+      : "";
   const smsAt = smsChanged ? now : String(existing?.consent_sms_at ?? "");
   const emailAt = emailChanged ? now : String(existing?.consent_email_at ?? "");
   const fields = [
@@ -2788,8 +3217,9 @@ function recordConsentSignupInner(input: {
            cycle_days, created_at, consent_status, consent_source, consent_at,
            consent_confirmed_at, discount_code, confirm_token_hash,
            confirm_expires_at, unsubscribe_token, consent_sms, consent_email,
-           consent_sms_at, consent_email_at, unsubscribe_token_hash)
-         VALUES (?, ?, ?, ?, '', ?, 21, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           consent_sms_at, consent_email_at, unsubscribe_token_hash,
+           loyalty_card_token_hash)
+         VALUES (?, ?, ?, ?, '', ?, 21, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         input.salonUserId,
@@ -2797,7 +3227,7 @@ function recordConsentSignupInner(input: {
         now.slice(0, 10), now,
         fields[3], fields[4], fields[5], fields[6], fields[7], fields[8],
         fields[9], fields[10], fields[11], fields[12], fields[13], fields[14],
-        fields[15],
+        fields[15], cardToken ? hashCardToken(cardToken) : "",
       );
     clientId = Number(info.lastInsertRowid);
   }
@@ -2825,19 +3255,20 @@ function recordConsentSignupInner(input: {
     discountCode: existing ? "" : discountCode,
     confirmToken,
     unsubscribeToken: existing ? "" : unsubscribeToken,
+    cardToken,
     clientId,
   };
 }
 
 function confirmConsentByTokenInner(
   token: string,
-): { discountCode: string; discountPercent: number; salonName: string } | null {
+): { discountCode: string; discountPercent: number; salonName: string; cardToken: string } | null {
   if (!token || token.length > 200) return null;
   const hash = createHash("sha256").update(token).digest("hex");
   const db = getDb();
   const row = db
     .prepare(
-      `SELECT c.*, p.salon_name, p.join_discount_percent FROM clients c
+      `SELECT c.*, p.salon_name, p.join_discount_percent, p.loyalty_enabled FROM clients c
        JOIN profiles p ON p.user_id = c.user_id
        WHERE c.confirm_token_hash = ? AND c.consent_email IN ('pending', 'opted_out')`,
     )
@@ -2857,10 +3288,17 @@ function confirmConsentByTokenInner(
     domain: "customer_email", action: "confirmed", channel: "email",
     source: "double_opt_in",
   });
+  // Verified inbox owns the points card: rotate the token so any link
+  // handed out before confirmation (possibly to someone who typed this
+  // email) dies here, and only the confirmer receives the live link.
+  const cardToken = Number(row.loyalty_enabled ?? 0) === 1
+    ? mintLoyaltyCardToken(Number(row.user_id), Number(row.id)) ?? ""
+    : "";
   return {
     discountCode: String(row.discount_code ?? ""),
     discountPercent: clampDiscountPercent(Number(row.join_discount_percent ?? 10)),
     salonName: String(row.salon_name),
+    cardToken,
   };
 }
 

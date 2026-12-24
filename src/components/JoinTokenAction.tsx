@@ -17,6 +17,7 @@ export default function JoinTokenAction({
   const [state, setState] = useState<"idle" | "busy" | "done" | "invalid">("idle");
   const [code, setCode] = useState("");
   const [percent, setPercent] = useState(0);
+  const [cardPath, setCardPath] = useState("");
 
   async function act(channel: "email" | "sms" | "all" = "all") {
     if (state === "busy") return;
@@ -30,6 +31,7 @@ export default function JoinTokenAction({
       const json = (await res.json().catch(() => ({}))) as {
         discountCode?: string;
         discountPercent?: number;
+        cardPath?: string;
       };
       if (!res.ok) {
         setState("invalid");
@@ -37,6 +39,7 @@ export default function JoinTokenAction({
       }
       setCode(json.discountCode ?? "");
       setPercent(json.discountPercent ?? 0);
+      setCardPath(json.cardPath ?? "");
       setState("done");
     } catch {
       setState("invalid");
@@ -53,6 +56,18 @@ export default function JoinTokenAction({
           </p>
           {code && (
             <p className="mt-4 text-2xl font-bold tracking-widest text-[#e8c987]">{code}</p>
+          )}
+          {mode === "confirm" && cardPath && (
+            <div className="mt-5">
+              <a href={cardPath} className="btn-primary w-full">
+                {locale === "vi" ? "Mở thẻ điểm của bạn" : "Open your points card"}
+              </a>
+              <p className="mt-2 text-xs opacity-70">
+                {locale === "vi"
+                  ? "Lưu thẻ vào màn hình chính — cộng điểm mỗi lần ghé, đủ điểm đổi perk."
+                  : "Save it to your home screen — earn points every visit, redeem a perk when full."}
+              </p>
+            </div>
           )}
         </>
       ) : state === "invalid" ? (

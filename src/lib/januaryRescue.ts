@@ -128,6 +128,8 @@ export interface RescueTextInput {
   perk?: string;
   bookingLink?: string;
   channel?: RebookChannel;
+  /** Loyalty reason-to-return line (real balance only, see loyalty.ts). */
+  loyaltyLine?: string;
 }
 
 /**
@@ -149,12 +151,14 @@ export function buildRescueText(input: RescueTextInput): string {
     : " Reply with a day that works and I'll find you a quiet time.";
   const gift = perk ? ` ${perk.charAt(0).toUpperCase()}${perk.slice(1)} is on us when you come in.` : "";
   const book = link ? ` Book here: ${link}` : "";
+  const loyalty = clean(input.loyaltyLine ?? "", 200);
+  const points = loyalty ? ` ${loyalty}` : "";
 
   const body: Record<RescueBucket, string> = {
-    prebook: `${hi} ${salon} here 💅 Thanks for coming in! Before your calendar fills up, shall we hold your next ${svc} appointment now so your favorite time is saved?${when}${book}`,
-    due: `${hi} ${salon} here 💅 ${svc.charAt(0).toUpperCase()}${svc.slice(1)} is due for a refresh around now.${gift}${when}${book}`,
-    overdue: `${hi} It's ${salon} — we've been thinking of you. No rush at all, but when you're ready for a fresh set, we'd love to see you.${gift}${when}${book}`,
-    lapsed: `${hi} ${salon} here 💅 It's been a little while — hope you're doing well! If a quiet, unhurried appointment sounds good, we'd love to welcome you back.${gift}${when}${book}`,
+    prebook: `${hi} ${salon} here 💅 Thanks for coming in! Before your calendar fills up, shall we hold your next ${svc} appointment now so your favorite time is saved?${points}${when}${book}`,
+    due: `${hi} ${salon} here 💅 ${svc.charAt(0).toUpperCase()}${svc.slice(1)} is due for a refresh around now.${gift}${points}${when}${book}`,
+    overdue: `${hi} It's ${salon} — we've been thinking of you. No rush at all, but when you're ready for a fresh set, we'd love to see you.${gift}${points}${when}${book}`,
+    lapsed: `${hi} ${salon} here 💅 It's been a little while — hope you're doing well! If a quiet, unhurried appointment sounds good, we'd love to welcome you back.${gift}${points}${when}${book}`,
   };
   return input.channel === "email"
     ? `${body[input.bucket]}\n\nReply to this email to unsubscribe.`

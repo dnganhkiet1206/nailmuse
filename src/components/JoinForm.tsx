@@ -8,7 +8,7 @@ type State =
   | { kind: "form" }
   | { kind: "busy" }
   | { kind: "pending" }
-  | { kind: "done"; code: string; already: boolean; pendingSms?: boolean };
+  | { kind: "done"; code: string; already: boolean; pendingSms?: boolean; cardPath?: string };
 
 export default function JoinForm({
   slug,
@@ -61,6 +61,7 @@ export default function JoinForm({
       const json = (await res.json().catch(() => ({}))) as {
         status?: string;
         discountCode?: string;
+        cardPath?: string;
         error?: string;
       };
       if (!res.ok) {
@@ -70,12 +71,13 @@ export default function JoinForm({
       }
       if (json.status === "pending") setState({ kind: "pending" });
       else if (json.status === "pending_sms")
-        setState({ kind: "done", code: json.discountCode ?? "", already: false, pendingSms: true });
+        setState({ kind: "done", code: json.discountCode ?? "", already: false, pendingSms: true, cardPath: json.cardPath ?? "" });
       else
         setState({
           kind: "done",
           code: json.discountCode ?? "",
           already: json.status === "already",
+          cardPath: json.cardPath ?? "",
         });
     } catch {
       setState({ kind: "form" });
@@ -108,6 +110,18 @@ export default function JoinForm({
           <p className="mt-4 text-2xl font-bold tracking-widest text-[#e8c987]">
             {state.code}
           </p>
+        )}
+        {state.cardPath && (
+          <div className="mt-5">
+            <a href={state.cardPath} className="btn-primary w-full">
+              {locale === "vi" ? "Mở thẻ điểm của bạn" : "Open your points card"}
+            </a>
+            <p className="mt-2 text-xs opacity-70">
+              {locale === "vi"
+                ? "Lưu thẻ vào màn hình chính điện thoại — mỗi lần ghé tiệm cộng điểm, đủ điểm đổi perk. Không cần cài app."
+                : "Save it to your phone's home screen — earn points every visit, redeem a perk when full. No app needed."}
+            </p>
+          </div>
         )}
 
       </div>
