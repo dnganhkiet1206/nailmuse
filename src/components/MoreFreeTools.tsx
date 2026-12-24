@@ -21,6 +21,7 @@ const TOOLS = [
   { href: "/free-price-increase-announcement-generator", label: "Free price increase announcements" },
   { href: "/free-nail-tech-leaving-text-generator", label: "Free nail tech leaving texts" },
   { href: "/free-bridal-party-nail-booking-text-generator", label: "Free bridal party booking texts" },
+  { href: "/free-holiday-hours-text-generator", label: "Free holiday hours texts" },
 ];
 
 /** Cross-links between free tools so one visit can become three. */

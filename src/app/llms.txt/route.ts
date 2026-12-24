@@ -43,6 +43,7 @@ export function GET() {
 - [Free price increase announcement generator](${base}/free-price-increase-announcement-generator)
 - [Free nail tech leaving text generator](${base}/free-nail-tech-leaving-text-generator)
 - [Free bridal party nail booking text generator](${base}/free-bridal-party-nail-booking-text-generator)
+- [Free holiday hours text generator](${base}/free-holiday-hours-text-generator)
 - [Free slow-day text generator](${base}/free-slow-day-text-generator)
 - [Free referral text generator](${base}/free-referral-text-generator)
 `;

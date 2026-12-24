@@ -322,3 +322,24 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   `bridal-party` dẫn về campaign `group_party` trong app, dẫn về
   waitlist/trial. Đây là phễu bắt vé lớn nhất của tiệm đúng mùa
   đính hôn lễ/Tết dương lịch, trước mùa cưới xuân.
+- Holiday hours / closure free tool (23/12/2026): nghiên cứu web/social
+  cùng ngày — tháng 1 vắng thắng ở tháng 12 (PBA/KIM: doanh thu tháng
+  1/2026 giảm ~12% so tháng 12 ở tiệm ăn chia, do ít lượt đến chứ
+  không phải giá; social đầy "POV nail tech in January"), khách quen
+  bị kéo sớm dịp lễ rồi rời tiệm không hẹn lần sau là người trôi mất,
+  đóng cửa không thông báo thì khách gọi tiệm kế tiếp trên Google.
+  Tiệm Việt còn đóng Tết âm trong khi khách muốn set đỏ trước Tết —
+  deadline thật mà phần mềm booking chung không viết hộ. Thắng bằng
+  một tin rõ trước khi đóng (ngày đóng + giờ đặc biệt + ghế trống thật
+  cuối cùng, deadline tự bán, không giảm giá), auto-reply ấm lúc đóng
+  vẫn nhận tên/dịch vụ/ngày muốn đặt thành waitlist tuần mở lại, và
+  tin mở cửa ngay sáng đầu tiên (tiệm mở lại trước gom hết fill quá
+  hạn). Đã thêm free tool evergreen
+  `/free-holiday-hours-text-generator` (3 khoảnh khắc: thông báo giờ
+  lễ + ghế cuối, trả lời lúc đóng, mở cửa lại; dịp/ngày đóng/giờ/giờ
+  mở lại chỉ là chữ chủ tự gõ, để trống thì trung tính chứ không bịa
+  ngày/giờ/khan hiếm, không cọc/gói trả trước/gift card), activation
+  source `holiday-hours` dẫn về campaign `hours_update` trong app,
+  dẫn về waitlist/trial. Đây là phễu đúng tuần lễ: chủ tiệm đang viết
+  thông báo đóng cửa là chủ tiệm đang tính lịch tháng 1 — đúng người
+  trả $19 để ghế không trống sau lễ.

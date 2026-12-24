@@ -23,6 +23,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/free-price-increase-announcement-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-nail-tech-leaving-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-bridal-party-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-holiday-hours-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-slow-day-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-referral-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/polisha-vs-booking-software", priority: 0.9, changeFrequency: "monthly" },
