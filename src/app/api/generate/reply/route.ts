@@ -55,7 +55,7 @@ export async function POST(req: Request) {
 
   const budget = checkGenerationBudget(user);
   if (budget.response) return budget.response;
-  const { month, limit, allowAi, releaseLock } = budget;
+  const { month, limit, allowAi, aiFree, releaseLock } = budget;
   let result;
   try {
     const profile = getProfile(user.id);
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
     result = await generateReviewReply(
       profile,
       { rating, reviewerName, reviewText, notes },
-      { allowAi, recent },
+      { allowAi, aiFree, recent },
     );
   } finally {
     releaseLock();

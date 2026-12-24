@@ -15,11 +15,12 @@ export async function POST() {
 
   const budget = checkGenerationBudget(user);
   if (budget.response) return budget.response;
-  const { month, limit, allowAi, releaseLock } = budget;
+  const { month, limit, allowAi, aiFree, releaseLock } = budget;
   let result;
   try {
     result = await generateReviewBooster(getProfile(user.id), {
       allowAi,
+      aiFree,
     });
   } finally {
     releaseLock();

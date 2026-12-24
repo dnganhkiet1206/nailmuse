@@ -3,7 +3,7 @@ import { clampDiscountPercent, discountCodeFor, mergeImportedConsent, overallCon
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { monthlyLimit, referralBonusFor } from "./plans.ts";
+import { entitlementsFor, monthlyLimit, referralBonusFor } from "./plans.ts";
 import { isSessionIdle, shouldTouchSession } from "./session.ts";
 import { trialEmailHash } from "./trial.ts";
 import { RESCUE_BUCKETS, rescueBucketFor, type RescueBucket } from "./januaryRescue.ts";
@@ -206,7 +206,13 @@ function openDb(): DatabaseSync {
     );
     CREATE TABLE IF NOT EXISTS ai_daily_usage (
       day TEXT PRIMARY KEY,
-      calls INTEGER NOT NULL DEFAULT 0
+      calls INTEGER NOT NULL DEFAULT 0,
+      free_calls INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS rate_buckets (
+      key TEXT PRIMARY KEY,
+      count INTEGER NOT NULL DEFAULT 0,
+      reset_at INTEGER NOT NULL DEFAULT 0
     );
     CREATE TABLE IF NOT EXISTS app_secrets (
       key TEXT PRIMARY KEY,
@@ -456,6 +462,10 @@ function openDb(): DatabaseSync {
   db.exec(
     "CREATE INDEX IF NOT EXISTS idx_users_canonical_email_hash ON users(canonical_email_hash, is_guest, id);",
   );
+  const aiUsageColumns = db.prepare("PRAGMA table_info(ai_daily_usage)").all() as Row[];
+  if (!aiUsageColumns.some((col) => col.name === "free_calls")) {
+    db.exec("ALTER TABLE ai_daily_usage ADD COLUMN free_calls INTEGER NOT NULL DEFAULT 0;");
+  }
   const sessionColumns = db.prepare("PRAGMA table_info(sessions)").all() as Row[];
   if (!sessionColumns.some((col) => col.name === "last_seen_at")) {
     db.exec(
@@ -658,25 +668,74 @@ function parseStringArray(value: unknown): string[] {
 
 function seedQuotaHistory(userId: number, email: string): void {
   const month = new Date().toISOString().slice(0, 7);
-  const row = getDb().prepare("SELECT used FROM quota_history WHERE email_hash=? AND month=?").get(trialEmailHash(email), month) as Row|undefined;
-  if (row && Number(row.used)>0) getDb().prepare("INSERT INTO usage(user_id,month,count) VALUES(?,?,?) ON CONFLICT(user_id,month) DO UPDATE SET count=MAX(count,excluded.count)").run(userId,month,Number(row.used));
+  const hash = trialEmailHash(email);
+  // Free quota is one pool per canonical inbox: aliases of the same inbox
+  // (owner+1@, o.w.n.e.r@googlemail.com) share the pool instead of each
+  // minting a fresh free allowance. Seed from the shared ledger AND any
+  // live sibling account's usage, whichever is higher.
+  const row = getDb().prepare("SELECT used FROM quota_history WHERE email_hash=? AND month=?").get(hash, month) as Row|undefined;
+  const sibling = getDb().prepare(
+    "SELECT COALESCE(MAX(u.count),0) AS used FROM usage u JOIN users usr ON usr.id=u.user_id WHERE usr.canonical_email_hash=? AND usr.is_guest=0 AND u.month=?",
+  ).get(hash, month) as Row|undefined;
+  const used = Math.max(Number(row?.used ?? 0), Number(sibling?.used ?? 0));
+  if (used > 0) {
+    getDb().prepare("INSERT INTO quota_history(email_hash,month,used) VALUES(?,?,?) ON CONFLICT(email_hash,month) DO UPDATE SET used=MAX(used,excluded.used)").run(hash, month, used);
+    getDb().prepare("INSERT INTO usage(user_id,month,count) VALUES(?,?,?) ON CONFLICT(user_id,month) DO UPDATE SET count=MAX(count,excluded.count)").run(userId, month, used);
+  }
 }
 export function aiDailyCallsToday(): number {
   const day = new Date().toISOString().slice(0, 10);
   const row = getDb().prepare("SELECT calls FROM ai_daily_usage WHERE day=?").get(day) as Row | undefined;
   return row ? Number(row.calls) : 0;
 }
-export function claimAiDailyCall(limit:number):boolean{
+/** Free-tier share of the daily AI budget; the rest is reserved for paid
+ * salons so a free-account flood can never starve paying customers. */
+export const AI_FREE_SHARE = 0.6;
+export function claimAiDailyCall(limit:number, freeTier=false):boolean{
  const db=getDb(); const day=new Date().toISOString().slice(0,10);
  db.exec("BEGIN IMMEDIATE"); try{
-  const row=db.prepare("SELECT calls FROM ai_daily_usage WHERE day=?").get(day) as Row|undefined;
+  const row=db.prepare("SELECT calls, free_calls FROM ai_daily_usage WHERE day=?").get(day) as Row|undefined;
   const calls=row?Number(row.calls):0;
+  const freeCalls=row?Number(row.free_calls):0;
   if(calls>=limit){db.exec("ROLLBACK");return false;}
-  db.prepare("INSERT INTO ai_daily_usage(day,calls) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET calls=calls+1").run(day);
+  if(freeTier && freeCalls>=Math.floor(limit*AI_FREE_SHARE)){db.exec("ROLLBACK");return false;}
+  db.prepare("INSERT INTO ai_daily_usage(day,calls,free_calls) VALUES(?,1,?) ON CONFLICT(day) DO UPDATE SET calls=calls+1, free_calls=free_calls+excluded.free_calls").run(day, freeTier?1:0);
   db.prepare("DELETE FROM ai_daily_usage WHERE day < date(?, '-7 days')").run(day);
   db.exec("COMMIT"); return true;
  }catch(e){try{db.exec("ROLLBACK")}catch{} throw e;}
 }
+/**
+ * Durable fixed-window rate limit for abuse-prone free paths (signup,
+ * demo, rebook AI, outbound email). Unlike the in-memory limiter it
+ * survives restart/deploy, so rebooting never resets an attacker's cap.
+ * Returns true when the call is allowed.
+ */
+export function claimDurableRate(key: string, limit: number, windowMs: number): boolean {
+  const db = getDb();
+  const now = Date.now();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const row = db.prepare("SELECT count, reset_at FROM rate_buckets WHERE key = ?").get(key) as Row | undefined;
+    if (!row || Number(row.reset_at) <= now) {
+      db.prepare("INSERT INTO rate_buckets(key,count,reset_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=1, reset_at=excluded.reset_at")
+        .run(key, now + windowMs);
+      db.prepare("DELETE FROM rate_buckets WHERE reset_at <= ?").run(now - 7 * 24 * 60 * 60 * 1000);
+      db.exec("COMMIT");
+      return limit >= 1;
+    }
+    if (Number(row.count) >= limit) {
+      db.exec("ROLLBACK");
+      return false;
+    }
+    db.prepare("UPDATE rate_buckets SET count = count + 1 WHERE key = ?").run(key);
+    db.exec("COMMIT");
+    return true;
+  } catch (e) {
+    try { db.exec("ROLLBACK"); } catch { /* ignore */ }
+    throw e;
+  }
+}
+
 export function createUser(
   email: string,
   passwordHash: string,
@@ -1002,21 +1061,47 @@ export function updateProfile(userId: number, fields: ProfileFields): void {
 // ---------- Usage ----------
 
 export function getUsage(userId: number, month: string): number {
-  const row = getDb()
+  const db = getDb();
+  const row = db
     .prepare("SELECT count FROM usage WHERE user_id = ? AND month = ?")
     .get(userId, month) as Row | undefined;
-  return row ? Number(row.count) : 0;
+  const own = row ? Number(row.count) : 0;
+  // Non-guest accounts sharing one canonical inbox share one usage pool,
+  // so alias accounts cannot multiply the free allowance. The shared
+  // ledger (quota_history) is incremented on every generation.
+  const user = db
+    .prepare("SELECT canonical_email_hash, is_guest FROM users WHERE id = ?")
+    .get(userId) as Row | undefined;
+  if (!user || Number(user.is_guest) === 1 || !String(user.canonical_email_hash)) {
+    return own;
+  }
+  const shared = db
+    .prepare("SELECT used FROM quota_history WHERE email_hash = ? AND month = ?")
+    .get(String(user.canonical_email_hash), month) as Row | undefined;
+  return Math.max(own, shared ? Number(shared.used) : 0);
 }
 
 export function incrementUsage(userId: number, month: string): number {
-  const row = getDb()
+  const db = getDb();
+  const row = db
     .prepare(
       `INSERT INTO usage (user_id, month, count) VALUES (?, ?, 1)
        ON CONFLICT(user_id, month) DO UPDATE SET count = count + 1
        RETURNING count`,
     )
     .get(userId, month) as Row;
-  return Number(row.count);
+  const user = db
+    .prepare("SELECT canonical_email_hash, is_guest FROM users WHERE id = ?")
+    .get(userId) as Row | undefined;
+  if (user && Number(user.is_guest) === 0 && String(user.canonical_email_hash)) {
+    // Shared pool ledger: starts from at least this account's own count
+    // (pre-existing usage before this ledger existed), then +1 per use.
+    db.prepare(
+      `INSERT INTO quota_history (email_hash, month, used) VALUES (?, ?, ?)
+       ON CONFLICT(email_hash, month) DO UPDATE SET used = MAX(used, excluded.used - 1) + 1`,
+    ).run(String(user.canonical_email_hash), month, Number(row.count));
+  }
+  return getUsage(userId, month);
 }
 
 // ---------- Content ----------
@@ -1105,10 +1190,7 @@ export function insertContentBatchWithUsage(
   const db = getDb();
   db.exec("BEGIN IMMEDIATE");
   try {
-    const row = db
-      .prepare("SELECT count FROM usage WHERE user_id = ? AND month = ?")
-      .get(userId, month) as Row | undefined;
-    if ((row ? Number(row.count) : 0) >= limit) {
+    if (getUsage(userId, month) >= limit) {
       db.exec("ROLLBACK");
       return null;
     }
@@ -1518,6 +1600,26 @@ export function consumeEmailChange(
       db.prepare(
         "INSERT OR IGNORE INTO trial_history (email_hash, first_used_at) VALUES (?, ?)",
       ).run(trialEmailHash(expectedNewEmail), String(user.trial_used_at));
+    }
+    // Stamp quota + referral history under BOTH identities. Without this,
+    // use-up-quota on A -> change A to B -> delete -> re-register A would
+    // launder a fresh free quota and a second referral bonus.
+    const stampMonth = new Date().toISOString().slice(0, 7);
+    const stampUsed = Math.max(
+      Number((db.prepare("SELECT count FROM usage WHERE user_id = ? AND month = ?").get(expectedUserId, stampMonth) as Row | undefined)?.count ?? 0),
+      Number((db.prepare("SELECT used FROM quota_history WHERE email_hash = ? AND month = ?").get(trialEmailHash(oldEmail), stampMonth) as Row | undefined)?.used ?? 0),
+    );
+    for (const identity of [oldEmail, expectedNewEmail]) {
+      if (stampUsed > 0) {
+        db.prepare(
+          "INSERT INTO quota_history(email_hash,month,used) VALUES(?,?,?) ON CONFLICT(email_hash,month) DO UPDATE SET used=MAX(used,excluded.used)",
+        ).run(trialEmailHash(identity), stampMonth, stampUsed);
+      }
+      if (Number(user.referred_by) > 0) {
+        db.prepare(
+          "INSERT OR IGNORE INTO referral_history(email_hash,first_earned_at) VALUES(?,?)",
+        ).run(trialEmailHash(identity), now);
+      }
     }
     db.exec("COMMIT");
     return {
@@ -2321,7 +2423,11 @@ export function createClient(
 ): Client {
   // Consent only ever arrives as an explicit imported value; a phone or
   // email on the row never implies opt-in (defaults stay "unknown").
-  if (countClients(userId) >= MAX_CLIENTS_PER_SALON) {
+  // Plan cap enforced at the data layer so every path (manual add, CSV
+  // import, public join) honours it — not only the routes that remember.
+  const owner = getDb().prepare("SELECT plan FROM users WHERE id = ?").get(userId) as Row | undefined;
+  const cap = Math.min(MAX_CLIENTS_PER_SALON, entitlementsFor(String(owner?.plan ?? "free")).maxClients);
+  if (countClients(userId) >= cap) {
     throw new Error("client_limit_reached");
   }
   const sms = cleanConsent(fields.consentSms);
@@ -3107,7 +3213,9 @@ function recordConsentSignupInner(input: {
     };
   }
   const existing = byPhone ?? byEmail;
-  if (!existing && countClients(input.salonUserId) >= MAX_CLIENTS_PER_SALON) {
+  const salon = db.prepare("SELECT plan FROM users WHERE id = ?").get(input.salonUserId) as Row | undefined;
+  const joinCap = Math.min(MAX_CLIENTS_PER_SALON, entitlementsFor(String(salon?.plan ?? "free")).maxClients);
+  if (!existing && countClients(input.salonUserId) >= joinCap) {
     return { status:"already", discountCode:"", confirmToken:"", unsubscribeToken:"", cardToken:"", clientId:0 };
   }
   const identityConflict =
@@ -3447,7 +3555,9 @@ export function referralCount(userId: number): number {
 
 /**
  * Extra monthly generations earned through referrals. A referred salon only
- * counts once its email is verified — mirroring aiRequiresVerification, the
+ * counts once it is on a PAID plan (aged free alt accounts must not farm a
+ * permanent bonus) and its email is verified — mirroring
+ * aiRequiresVerification, the
  * check is skipped when email sending is not configured, otherwise nobody
  * could ever earn the bonus. Guests never earn or grant it.
  */
@@ -3467,7 +3577,7 @@ export function referralBonus(userId: number): number {
        WHERE invited.referred_by = ? AND invited.is_guest = 0
          AND invited.canonical_email_hash != owner.canonical_email_hash
          AND NOT EXISTS (SELECT 1 FROM referral_history rh WHERE rh.email_hash=invited.canonical_email_hash)
-         AND (invited.plan IN ('starter','pro') OR (invited.created_at <= datetime('now','-30 days') AND EXISTS (SELECT 1 FROM usage u WHERE u.user_id=invited.id AND u.count>0 AND u.month >= strftime('%Y-%m','now','-30 days'))))
+         AND invited.plan IN ('starter','pro')
          ${verified.replaceAll("email_verified_at", "invited.email_verified_at")}
          AND NOT EXISTS (
            SELECT 1 FROM users earlier
@@ -3483,7 +3593,7 @@ export function referralBonus(userId: number): number {
        WHERE me.id = ? AND me.is_guest = 0 AND referrer.is_guest = 0
          AND me.canonical_email_hash != referrer.canonical_email_hash
          AND NOT EXISTS (SELECT 1 FROM referral_history rh WHERE rh.email_hash=me.canonical_email_hash)
-         AND (me.plan IN ('starter','pro') OR (me.created_at <= datetime('now','-30 days') AND EXISTS (SELECT 1 FROM usage u WHERE u.user_id=me.id AND u.count>0 AND u.month >= strftime('%Y-%m','now','-30 days'))))
+         AND me.plan IN ('starter','pro')
          ${requireVerified ? "AND me.email_verified_at != ''" : ""}
          AND NOT EXISTS (
            SELECT 1 FROM users earlier

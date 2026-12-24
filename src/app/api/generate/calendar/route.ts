@@ -73,7 +73,7 @@ export async function POST(req: Request) {
   const toneOverride = isTone(toneRaw) ? toneRaw : null;
   const budget = checkGenerationBudget(user);
   if (budget.response) return budget.response;
-  const { month, limit, allowAi, releaseLock } = budget;
+  const { month, limit, allowAi, aiFree, releaseLock } = budget;
   let result;
   try {
     const baseProfile = getProfile(user.id);
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
     result = await generateCalendar(
       profile,
       { goal: goalRaw, platforms, days, notes, startDate },
-      { allowAi, recent },
+      { allowAi, aiFree, recent },
     );
   } finally {
     releaseLock();

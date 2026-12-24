@@ -5,12 +5,16 @@ import {
   createSessionForUser,
 } from "@/lib/auth";
 import { createDemoWorkspace } from "@/lib/demo";
+import { claimDurableRate } from "@/lib/db";
 import { checkRateLimit, clientIp, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function POST(req: Request) {
   const ip = clientIp(req);
   const limited = checkRateLimit(`demo:${ip}`, 10, 10 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
+  if (!claimDurableRate(`demo-day:${ip}`, 6, 24 * 60 * 60 * 1000)) {
+    return rateLimitResponse(3600);
+  }
 
   let user;
   try {

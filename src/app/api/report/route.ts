@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { moneyReport, recordOutcome, setAvgTicketCents, undoLastOutcome, type OutcomeKind } from "@/lib/db";
 import { getStr, readJsonObject } from "@/lib/http";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { planHasFeature, planRequiredBody } from "@/lib/plans";
 
 const KINDS: OutcomeKind[] = ["chair_filled", "client_returned", "review_received"];
 
@@ -10,6 +11,10 @@ const KINDS: OutcomeKind[] = ["chair_filled", "client_returned", "review_receive
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  // Money report is a paid feature; gate the API, not only the screen.
+  if (!planHasFeature(user.plan, "money_report")) {
+    return NextResponse.json(planRequiredBody("money_report"), { status: 403 });
+  }
   const limited = checkRateLimit(`report:${user.id}`, 120, 5 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
   const body = await readJsonObject(req);

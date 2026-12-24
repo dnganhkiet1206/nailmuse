@@ -26,9 +26,9 @@ const svc = await import("../src/lib/publishService.ts");
 const stripe = await import("../src/lib/stripe.ts");
 
 let seq = 0;
-function makeUser() {
+function makeUser(plan = "pro") {
   seq += 1;
-  return db.createUser(`p0c-${seq}@example.com`, "hash", "free");
+  return db.createUser(`p0c-${seq}@example.com`, "hash", plan);
 }
 function connect(
   userId: number,
@@ -766,7 +766,7 @@ test("webhook checkout: reservation identity, plan from reservation, dedup atomi
 });
 
 test("webhook checkout rejects: no reservation, wrong mode, empty subscription, session mismatch", async () => {
-  const user = makeUser();
+  const user = makeUser("free");
   const base = {
     id: "cs_nope", mode: "subscription", payment_status: "paid",
     customer: "cus_x", subscription: "sub_x",

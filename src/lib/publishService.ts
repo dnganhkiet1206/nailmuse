@@ -9,6 +9,7 @@ import {
   getAutomationRule,
   getUserById,
   heartbeatPublishJob,
+  listConnectedAccounts,
   listDuePublishJobs,
   listJobsNeedingConfirm,
   markConfirmSent,
@@ -20,6 +21,7 @@ import {
   updatePublishJobWithLease,
 } from "./db.ts";
 import { generateWeeklyForUser, processAutoWeekly } from "./autoWeekly.ts";
+import { entitlementsFor, planHasFeature } from "./plans.ts";
 import { sendEmail } from "./email.ts";
 import {
   decryptToken,
@@ -56,12 +58,34 @@ function leaseExpiry(from = Date.now()): string {
   return new Date(from + PUBLISH_LEASE_MS).toISOString();
 }
 
+
+/**
+ * Plan gate rechecked at approve AND at run time: a trial/downgrade must
+ * not keep posting for free from jobs queued while paid. Channel cap is
+ * by distinct channel type (Starter 1, Pro 3), earliest connected first;
+ * jobs on extra channels pause (never deleted) until upgrade.
+ */
+export function publishAllowedForChannel(userId: number, channel: string): boolean {
+  const user = getUserById(userId);
+  if (!user || user.isGuest) return false;
+  if (!planHasFeature(user.plan, "direct_publishing")) return false;
+  const cap = entitlementsFor(user.plan).publishChannels;
+  const channels: string[] = [];
+  for (const account of listConnectedAccounts(userId)) {
+    if (account.status === "connected" && !channels.includes(account.channel)) {
+      channels.push(account.channel);
+    }
+  }
+  return channels.slice(0, cap).includes(channel);
+}
+
 export async function approvePublishJob(
   userId: number,
   jobId: number,
 ): Promise<PublishJob | null> {
   const job = getPublishJob(userId, jobId);
   if (!job) return null;
+  if (!publishAllowedForChannel(userId, job.channel)) return job;
   if (
     job.status !== "pending_approval" &&
     job.status !== "failed" &&
@@ -151,6 +175,15 @@ export async function runPublishJob(
   fetchFn: typeof fetch = fetch,
   pollDelayMs = 3000,
 ): Promise<void> {
+  // Final gate before any provider call, whatever path approved the job
+  // (approve_all, email confirm, auto-approve, queued during trial).
+  if (!publishAllowedForChannel(userId, job.channel)) {
+    transitionPublishJob(userId, job.id, ["approved"], {
+      status: "approved",
+      error: "plan_paused: direct publishing needs an active paid plan for this channel. Upgrade to resume — this post is kept, not deleted.",
+    });
+    return;
+  }
   const leaseToken = randomUUID();
   const claimed = claimPublishJob(
     job.id,

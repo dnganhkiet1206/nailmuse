@@ -39,7 +39,7 @@ export async function POST(
 
   const budget = checkGenerationBudget(user);
   if (budget.response) return budget.response;
-  const { month, limit, allowAi, releaseLock } = budget;
+  const { month, limit, allowAi, aiFree, releaseLock } = budget;
   let result;
   try {
     result = await generateVariation(
@@ -50,7 +50,7 @@ export async function POST(
         body: original.body,
         hashtags: original.hashtags,
       },
-      { allowAi },
+      { allowAi, aiFree },
     );
   } finally {
     releaseLock();

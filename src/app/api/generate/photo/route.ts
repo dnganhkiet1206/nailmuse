@@ -59,13 +59,13 @@ export async function POST(req: Request) {
 
   const budget = checkGenerationBudget(user);
   if (budget.response) return budget.response;
-  const { month, limit, allowAi, releaseLock } = budget;
+  const { month, limit, allowAi, aiFree, releaseLock } = budget;
   let result;
   try {
     result = await generatePhotoCaption(
       getProfile(user.id),
       { imageDataUrl, note },
-      { allowAi },
+      { allowAi, aiFree },
     );
   } finally {
     releaseLock();

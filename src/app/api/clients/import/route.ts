@@ -6,7 +6,7 @@ import { getStr, readJsonObject } from "@/lib/http";
 import { previewClientImport } from "@/lib/clientImport";
 import { isCycleDays } from "@/lib/serviceCycles";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
-import { planHasFeature, planRequiredBody } from "@/lib/plans";
+import { entitlementsFor, planHasFeature, planRequiredBody } from "@/lib/plans";
 
 // Two-step import: mode "preview" (default) parses and classifies every row
 // without writing; the owner reviews valid/duplicate/error rows and only
@@ -42,6 +42,12 @@ export async function POST(req: Request) {
     existing,
   );
 
+  if (mode === "confirm" && user.isGuest) {
+    return NextResponse.json(
+      { error: "demo", message: "Create your free account to import real clients — the demo workspace is wiped within 24 hours." },
+      { status: 403 },
+    );
+  }
   if (mode === "confirm" && !planHasFeature(user.plan, "client_import")) {
     return NextResponse.json(planRequiredBody("client_import"), { status: 403 });
   }
@@ -74,9 +80,10 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
-  if (existing.length + preview.clients.length > MAX_CLIENTS_PER_SALON) {
+  const clientCap = Math.min(MAX_CLIENTS_PER_SALON, entitlementsFor(user.plan).maxClients);
+  if (existing.length + preview.clients.length > clientCap) {
     return NextResponse.json(
-      { error: "client_limit", message: "This import would exceed 10,000 clients. Delete old clients first." },
+      { error: "client_limit", message: `This import would exceed your plan's ${clientCap.toLocaleString("en-US")} clients. Upgrade in Settings → Plan & billing, or delete old clients first.` },
       { status: 413 },
     );
   }

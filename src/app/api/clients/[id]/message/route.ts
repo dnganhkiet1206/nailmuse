@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { generateRebookMessage } from "@/lib/ai";
 import { getCurrentUser } from "@/lib/auth";
-import { getClient, getProfile } from "@/lib/db";
+import { claimDurableRate, getClient, getProfile } from "@/lib/db";
+import { trialEmailHash } from "@/lib/trial";
 import { acquireGenerationLock, checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 import { aiRequiresVerification } from "@/lib/verification";
 import { canMessageClient } from "@/lib/consent";
@@ -21,8 +22,12 @@ export async function POST(
   }
   const limited = checkRateLimit(`rebook:${user.id}`, 30, 60 * 60 * 1000);
   if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
-  const daily = checkRateLimit(`rebook-day:${user.id}`, user.plan==="free"||user.isGuest?10:50, 24 * 60 * 60 * 1000);
-  if (!daily.ok) return rateLimitResponse(daily.retryAfterSec);
+  // Durable per canonical inbox: alias accounts share one rebook-AI
+  // allowance and a restart never resets it.
+  const dailyLimit = user.plan === "free" || user.isGuest ? 10 : 50;
+  if (!claimDurableRate(`rebook-day:${trialEmailHash(user.email)}`, dailyLimit, 24 * 60 * 60 * 1000)) {
+    return rateLimitResponse(3600);
+  }
 
   const { id } = await params;
   const clientId = Number(id);
@@ -62,7 +67,7 @@ export async function POST(
     const result = await generateRebookMessage(
       getProfile(user.id),
       { name: client.name, service: client.service, weeks: Math.max(1, Math.round(days / 7)) },
-      { allowAi: !user.isGuest && !aiRequiresVerification(user.emailVerified), channel },
+      { allowAi: !user.isGuest && !aiRequiresVerification(user.emailVerified), aiFree: user.plan === "free", channel },
     );
     return NextResponse.json(result);
   } finally {
