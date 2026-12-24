@@ -385,8 +385,12 @@ export default function PublishingPanel({
       )}
 
       {!isDemo && (
-        <div className="rounded-2xl border border-gold/40 bg-cream p-4">
-          <h3 className="font-semibold">{vi ? "Tự động hoá" : "Automation"}</h3>
+        <details open={rule.enabled || pendingJobs.length > 0} className="rounded-2xl border border-gold/40 bg-cream p-4">
+          <summary className="min-h-11 cursor-pointer font-semibold">
+            {vi ? "Tự động hoá" : "Automation"}
+            {rule.enabled ? (vi ? " · đang bật" : " · on") : ""}
+            {pendingJobs.length > 0 ? (vi ? ` · ${pendingJobs.length} bài chờ duyệt` : ` · ${pendingJobs.length} waiting`) : ""}
+          </summary>
           <p className="mt-1 text-sm text-muted">
             {vi
               ? "Bật một lần: mỗi tuần AI tự sinh lịch bài mới và xếp vào hàng đợi trên kênh bạn chọn. Mặc định web gửi email xác nhận, bạn duyệt mới đăng; bài nào cũng xem/huỷ được trước giờ đăng, tắt tự động một chạm."
@@ -524,7 +528,7 @@ export default function PublishingPanel({
             </button>
           </div>
           {autoMsg && <p role="status" className="mt-2 text-sm text-gold">{autoMsg}</p>}
-        </div>
+        </details>
       )}
 
       {consentFor && (
@@ -555,16 +559,11 @@ export default function PublishingPanel({
         </div>
       )}
 
-      {!isDemo && connectedAccounts.length === 0 && pendingAccounts.length === 0 && (
-        <p className="text-sm text-muted">{vi ? "Để tự đăng, còn thiếu: kết nối ít nhất một kênh ở trên. Instagram còn cần ảnh JPG cho mỗi bài." : "To auto-post, still missing: connect at least one channel above. Instagram also needs a JPG photo per post."}</p>
-      )}
 
+      {state.jobs.length > 0 && (
       <div>
         <h3 className="font-semibold">{t.queueTitle}</h3>
-        {state.jobs.length === 0 ? (
-          <p className="mt-1 text-sm text-muted">{t.queueEmpty}</p>
-        ) : (
-          <ul className="mt-3 space-y-2">
+        <ul className="mt-3 space-y-2">
             {state.jobs.map((job) => (
               <li key={job.id} className="rounded-2xl border border-line px-4 py-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -660,9 +659,9 @@ export default function PublishingPanel({
                 )}
               </li>
             ))}
-          </ul>
-        )}
+        </ul>
       </div>
+      )}
     </div>
   );
 }

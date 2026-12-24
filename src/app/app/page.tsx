@@ -249,7 +249,7 @@ export default async function DashboardPage() {
 
       <details className="group rounded-3xl border border-line bg-white/60 p-4 sm:p-5">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold">
-          {vi ? "Xem thêm: gợi ý hôm nay, kế hoạch tuần, báo cáo tiền" : "More: today's tip, weekly plan, money report"}
+          {vi ? "Xem thêm" : "More"}
           <ArrowRightIcon className="h-4 w-4 transition group-open:rotate-90" />
         </summary>
         <div className="mt-4 space-y-6">
@@ -334,8 +334,9 @@ export default async function DashboardPage() {
                 platform, day/time, a visual matched to each post, caption
                 that expands in place, two uniform actions. */}
             {readyPosts.length > 0 && (
+              <>
               <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {readyPosts.map((item, index) => (
+                {readyPosts.slice(0, 3).map((item, index) => (
                   <li key={item.id} className="min-w-0">
                     <ReadyPostCard
                       item={item}
@@ -351,6 +352,29 @@ export default async function DashboardPage() {
                   </li>
                 ))}
               </ul>
+              {readyPosts.length > 3 && (
+                <details className="mt-4">
+                  <summary className="min-h-11 cursor-pointer text-sm font-semibold">
+                    {vi ? `Xem ${readyPosts.length - 3} bài còn lại` : `See ${readyPosts.length - 3} more posts`}
+                  </summary>
+                  <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {readyPosts.slice(3).map((item, index) => (
+                      <li key={item.id} className="min-w-0">
+                        <ReadyPostCard
+                          item={item}
+                          index={index + 3}
+                          salonName={profile.salonName}
+                          caption={captionWithTags(item.body, item.hashtags)}
+                          copyLabel={vi ? "Sao chép" : "Copy"}
+                          publishState={dashboardPublishState(jobsByContent.get(item.id) ?? []).state}
+                          vi={vi}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+              </>
             )}
             {(readyCampaigns.length > 0 || readyReplies.length > 0) && (
               <ul className="mt-4 grid gap-4 sm:grid-cols-2">

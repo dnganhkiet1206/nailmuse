@@ -57,3 +57,11 @@ test("join QR is a one-tap salon hub from owner facts only", () => {
   assert.match(join, /safeLink/);
   assert.doesNotMatch(join, /wifi|sudoku/i);
 });
+
+test("round2: dashboard caps ready posts, settings pickers fold when filled", () => {
+  assert.match(read("src/app/app/page.tsx"), /readyPosts\.slice\(0, 3\)/);
+  const pickers = read("src/components/ProfileTemplatePickers.tsx");
+  assert.match(pickers, /open=\{!hasServiceData\(rows\)\}/);
+  assert.match(pickers, /open=\{!hasData\}/);
+  assert.match(read("src/components/PublishingPanel.tsx"), /state\.jobs\.length > 0/);
+});
