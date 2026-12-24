@@ -146,6 +146,14 @@ export default function MoneyReport({
         </p>
       ) : null}
 
+      {r.cancellationFilled > 0 ? (
+        <p className="text-sm text-muted">
+          {vi
+            ? `Ghế huỷ đã lấp từ hàng đợi mời từng người: ${r.cancellationFilled} — đã tính trong khách quay lại ở trên.`
+            : `Cancelled chairs filled from your one-by-one queue: ${r.cancellationFilled} — already counted in clients returned above.`}
+        </p>
+      ) : null}
+
       <div className="flex flex-wrap gap-2">
         {logButtons.map((b) => (
           <button

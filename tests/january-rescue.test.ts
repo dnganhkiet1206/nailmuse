@@ -131,7 +131,7 @@ test("post-signup preserves activation and plan through welcome", async () => {
   assert.equal(postSignupHref("january", null), "/app/welcome?from=january");
   assert.equal(postSignupHref("referral", "pro"), "/app/welcome?from=referral&plan=pro");
   assert.equal(postSignupHref("evil", "enterprise"), "/app/welcome");
-  assert.equal(activationNextHref("cancellation"), "/app/campaigns?type=cancellation_fill");
+  assert.equal(activationNextHref("cancellation"), "/app/rebook");
   assert.equal(activationNextHref("review"), "/app/reviews");
 });
 

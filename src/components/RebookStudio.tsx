@@ -41,6 +41,10 @@ import {
 } from "@/lib/rescueFollowUp";
 import { CYCLE_DAY_OPTIONS, inferServiceCycle } from "@/lib/serviceCycles";
 import {
+  buildCancellationOfferText,
+  cancellationQueue,
+} from "@/lib/cancellationQueue";
+import {
   DEFAULT_LOYALTY,
   loyaltyProgress,
   loyaltyReasonLine,
@@ -168,6 +172,12 @@ export default function RebookStudio({
   const slowPerk = rescuePerk;
   const slowTimeA = rescueTimeA;
   const slowTimeB = rescueTimeB;
+  // Cancellation fill queue: one opened chair, offered one client at a
+  // time (never a blast). Skipped ids are session-only.
+  const [queueSlot, setQueueSlot] = useState("");
+  const [queueService, setQueueService] = useState("");
+  const [queueSkipped, setQueueSkipped] = useState<ReadonlySet<number>>(new Set());
+  const [queueFilled, setQueueFilled] = useState("");
   const [reviewPrompt, setReviewPrompt] = useState<{ clientId: number; bucket: RescueBucket } | null>(null);
   const [reviewText, setReviewText] = useState("");
   const [reviewLocale, setReviewLocale] = useState<"en" | "vi">(locale === "vi" ? "vi" : "en");
@@ -341,6 +351,10 @@ export default function RebookStudio({
     () => slowDayClients(sorted, channel, now).filter((c) => channelReady(c, channel)),
     [sorted, channel, now],
   );
+  const fillQueue = useMemo(
+    () => cancellationQueue(sorted, channel, queueService, now, queueSkipped),
+    [sorted, channel, queueService, now, queueSkipped],
+  );
   const segmentLabel: Record<RebookSegment, string> = {
     all: t.segments.all,
     "new-consent": t.segments.newConsent,
@@ -412,13 +426,17 @@ export default function RebookStudio({
     }
   }
 
-  async function act(client: RebookClient, action: "contacted" | "booked") {
+  async function act(
+    client: RebookClient,
+    action: "contacted" | "booked",
+    source?: "cancellation",
+  ) {
     setActionError("");
     try {
       const res = await fetch(`/api/clients/${client.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, localDate: todayIso() }),
+        body: JSON.stringify({ action, localDate: todayIso(), ...(source ? { source } : {}) }),
         keepalive: true,
       });
       const data = await res.json().catch(() => null);
@@ -1024,6 +1042,118 @@ export default function RebookStudio({
                     ? "Mỗi khách một tin có tên + dịch vụ + khung Tue–Thu + perk + STOP. Bạn tự gửi — không gửi tự động, không cọc/gift card/gói trả trước."
                     : "One text per client with her name, service, the Tue–Thu window, perk and STOP. You send them yourself — nothing automatic, no deposit/gift card/prepaid package."}
               </p>
+            </div>
+            <div className="mt-4 rounded-2xl border border-line bg-white p-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="font-semibold">
+                  {vi ? "Ghế vừa trống? Mời từng người một" : "A chair just opened? Offer it one by one"}
+                </h3>
+                <p className="meta-line">
+                  {vi
+                    ? `${fillQueue.length} khách trong hàng đợi · chỉ người đã đồng ý, đến kỳ, chưa nhắc 7 ngày`
+                    : `${fillQueue.length} in the queue · consented, due, not reminded in 7 days`}
+                </p>
+              </div>
+              <p className="mt-1 text-sm text-muted">
+                {vi
+                  ? "Ghế huỷ sát giờ mất trắng nếu nhắn cả danh sách. Hàng đợi xếp khách khớp dịch vụ + quá kỳ còn ấm lên trước; mời một người, im lặng thì người kế — không giảm giá, không cọc."
+                  : "A last-minute cancellation is lost if you blast the whole list. The queue ranks service matches and warm overdue clients first; offer one person, and if she's silent, the next — no discount, no deposit."}
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <input className="input" value={queueSlot} maxLength={60}
+                  onChange={(e) => { setQueueSlot(e.target.value); setQueueFilled(""); }}
+                  placeholder={vi ? "Ghế trống lúc nào? (today 2pm)" : "When is the chair open? (today 2pm)"}
+                  aria-label={vi ? "Giờ ghế trống" : "Open chair time"} />
+                <input className="input" value={queueService} maxLength={60}
+                  onChange={(e) => setQueueService(e.target.value)}
+                  placeholder={vi ? "Dịch vụ của ghế (gel fill)" : "Chair's service (gel fill)"}
+                  aria-label={vi ? "Dịch vụ của ghế trống" : "Open chair service"} />
+              </div>
+              {queueFilled ? (
+                <div className="mt-3 rounded-2xl border border-gold/50 bg-gold/10 p-4" role="status">
+                  <p className="text-sm font-semibold">
+                    {vi
+                      ? `Đã lấp ghế: ${queueFilled} nhận ghế${queueSlot.trim() ? ` ${queueSlot.trim()}` : ""}. Kết quả đã ghi vào báo cáo tiền.`
+                      : `Chair filled: ${queueFilled} took the chair${queueSlot.trim() ? ` ${queueSlot.trim()}` : ""}. Logged in your money report.`}
+                  </p>
+                  <button type="button"
+                    onClick={() => { setQueueFilled(""); setQueueSlot(""); setQueueSkipped(new Set()); }}
+                    className="btn-secondary mt-3 min-h-12">
+                    {vi ? "Ghế khác vừa trống" : "Another chair opened"}
+                  </button>
+                </div>
+              ) : fillQueue.length === 0 ? (
+                <p className="mt-3 text-sm text-muted">
+                  {vi
+                    ? "Chưa có khách nào đủ điều kiện mời: cần đã đồng ý kênh này, có thông tin liên hệ, đến kỳ/quá kỳ và chưa được nhắc 7 ngày qua. Không nhắn người chưa đồng ý — mời họ qua mã QR ở dưới."
+                    : "No client is eligible to offer yet: she needs consent on this channel, contact info, to be due or overdue, and no reminder in the last 7 days. Never text without consent — invite her via the QR below."}
+                </p>
+              ) : (
+                <div className="mt-3 space-y-3">
+                  {fillQueue.map((queued, index) => {
+                    const client = queued.client;
+                    const offerText = buildCancellationOfferText({
+                      salon: salonName,
+                      clientName: client.name,
+                      slot: queueSlot,
+                      slotService: queueService || client.service,
+                      bookingLink,
+                      channel,
+                    });
+                    const dueLabel = queued.dueDays > 0
+                      ? vi ? `đến kỳ trong ${queued.dueDays} ngày` : `due in ${queued.dueDays} day${queued.dueDays === 1 ? "" : "s"}`
+                      : queued.dueDays === 0
+                        ? vi ? "đến kỳ hôm nay" : "due today"
+                        : vi ? `trễ ${-queued.dueDays} ngày` : `${-queued.dueDays} day${queued.dueDays === -1 ? "" : "s"} overdue`;
+                    if (index > 0) {
+                      return (
+                        <p key={client.id} className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
+                          <span className="font-semibold text-ink">{index + 1}. {client.name}</span>
+                          <span>{client.service} · {dueLabel}{queued.serviceMatch ? (vi ? " · khớp dịch vụ" : " · service match") : ""}</span>
+                        </p>
+                      );
+                    }
+                    return (
+                      <div key={client.id} className="rounded-2xl border border-gold/50 bg-gold/10 p-4">
+                        <p className="text-sm">
+                          <span className="font-semibold">1. {client.name}</span>
+                          <span className="text-muted"> · {client.service} · {dueLabel}{queued.serviceMatch ? (vi ? " · khớp dịch vụ" : " · service match") : ""}</span>
+                        </p>
+                        <p className="mt-2 text-sm leading-relaxed">{offerText}</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <CopyButton text={offerText} label={vi ? "Sao chép tin mời" : "Copy offer text"} className="btn-primary min-h-12" />
+                          <button type="button"
+                            onClick={() => {
+                              setQueueSkipped((prev) => new Set(prev).add(client.id));
+                              void act(client, "contacted");
+                            }}
+                            className="btn-secondary min-h-12">
+                            {vi ? "Đã gửi — người kế" : "Sent — next person"}
+                          </button>
+                          <button type="button"
+                            onClick={() => {
+                              setQueueFilled(client.name);
+                              void act(client, "booked", "cancellation");
+                            }}
+                            className="btn-secondary min-h-12">
+                            {vi ? "Khách nhận ghế" : "She took the chair"}
+                          </button>
+                          <button type="button"
+                            onClick={() => setQueueSkipped((prev) => new Set(prev).add(client.id))}
+                            className="btn-secondary min-h-12">
+                            {vi ? "Bỏ qua" : "Skip"}
+                          </button>
+                        </div>
+                        <p className="mt-2 text-xs text-muted">
+                          {vi
+                            ? "Bạn tự gửi tin đã sao chép. “Đã gửi” ghi mốc liên hệ để không nhắc lại trong 7 ngày và chuyển người kế; khách nhận ghế thì kết quả vào báo cáo tiền."
+                            : "You send the copied text yourself. “Sent” logs the contact so she isn't reminded again for 7 days and moves to the next person; if she takes the chair, the result lands in your money report."}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
             {rescueBucket && (
               <p className="mt-3 text-xs text-muted">
