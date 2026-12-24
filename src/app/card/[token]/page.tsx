@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CardOptIn from "@/components/CardOptIn";
+import TiltCard from "@/components/TiltCard";
 import { getLoyaltyCardByToken } from "@/lib/db";
 import { getRequestLocale } from "@/lib/locale.server";
-import { doubleDaysLabel, loyaltyProgress } from "@/lib/loyalty";
+import { doubleDaysLabel, loyaltyProgress, stampProgress, visitsToPerk } from "@/lib/loyalty";
 
 export async function generateMetadata({
   params,
@@ -48,6 +49,8 @@ export default async function CardPage({
   const vi = locale === "vi";
   const { settings } = card;
   const progress = loyaltyProgress(card.balance, settings.rewardThreshold);
+  const stamps = stampProgress(card.balance, settings);
+  const visitsLeft = visitsToPerk(card.balance, settings);
   const firstName = card.clientName.split(" ")[0] || "";
   const doubleWindow =
     settings.enabled && settings.doubleDays.length > 0 && settings.doubleUntilHour > 0
@@ -58,8 +61,8 @@ export default async function CardPage({
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-4 py-10">
-      <section className="card anim-panel p-6 text-center" aria-label={vi ? "Thẻ điểm" : "Points card"}>
-        <p className="text-sm uppercase tracking-widest text-[#e8c987]">
+      <TiltCard className="liquid-glass shader-aura anim-panel rounded-3xl p-6 text-center" ariaLabel={vi ? "Thẻ điểm" : "Points card"}>
+        <p className="liquid-metal-text text-sm font-semibold uppercase tracking-widest">
           {card.salonName || (vi ? "Tiệm của bạn" : "Your salon")}
           {card.city ? ` · ${card.city}` : ""}
         </p>
@@ -79,17 +82,23 @@ export default async function CardPage({
         </p>
 
         <div
-          className="mt-4 h-3 overflow-hidden rounded-full bg-[#3d2a34]"
-          role="progressbar"
-          aria-valuenow={progress.percent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={vi ? "Tiến độ tới perk" : "Progress to your reward"}
+          className="mt-5 flex flex-wrap items-center justify-center gap-2"
+          role="img"
+          aria-label={
+            vi
+              ? `Đã có ${stamps.filled} trên ${stamps.total} dấu tới perk`
+              : `${stamps.filled} of ${stamps.total} stamps toward your reward`
+          }
         >
-          <div
-            className="h-full rounded-full bg-[#c9a45c] transition-[width] duration-500"
-            style={{ width: `${progress.percent}%` }}
-          />
+          {Array.from({ length: stamps.total }, (_, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className={`stamp-slot ${i < stamps.filled ? "stamp-slot-filled" : ""}`}
+            >
+              {i < stamps.filled ? "✓" : i + 1}
+            </span>
+          ))}
         </div>
         <p className="mt-2 text-sm font-medium">
           {progress.canRedeem
@@ -97,8 +106,8 @@ export default async function CardPage({
               ? "Perk đã sẵn sàng — đưa thẻ này ở lần ghé tới để đổi."
               : "Your reward is ready — show this card on your next visit to redeem it."
             : vi
-              ? `Còn ${progress.remaining} điểm nữa là tới perk.`
-              : `${progress.remaining} more point${progress.remaining === 1 ? "" : "s"} to your reward.`}
+              ? `Còn ${visitsLeft} lần ghé nữa là tới perk.`
+              : `${visitsLeft} more visit${visitsLeft === 1 ? "" : "s"} to your reward.`}
         </p>
 
         {doubleWindow && (
@@ -130,7 +139,7 @@ export default async function CardPage({
             {vi ? "Đặt lịch ghé tiệm" : "Book your next visit"}
           </a>
         )}
-      </section>
+      </TiltCard>
 
       <section className="card p-5" aria-label={vi ? "Lưu thẻ vào điện thoại" : "Save this card"}>
         <h2 className="text-base font-semibold">

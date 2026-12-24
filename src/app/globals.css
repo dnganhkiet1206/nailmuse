@@ -528,3 +528,82 @@ details[open] > p { animation: anim-panel 200ms var(--ease-out) both; }
 @media (min-width: 1024px) { .hero-title { font-size: 4.1rem; } }
 @media (min-width: 1200px) { .hero-title { font-size: 4.5rem; } }
 @media (min-width: 1440px) { .hero-title { font-size: 4.75rem; } }
+
+/* Reel 24/12/2026 — 4 hiệu ứng website cao cấp, bản nhẹ cho Polisha:
+   Liquid Glass (kính mờ trong), Shader Gradient (nền màu thở),
+   Liquid Logo (ánh kim loại lỏng trên tên tiệm), React Three Fiber
+   (cảm giác 3D vật lý) — tất cả bằng CSS/transform, 0 thư viện nặng,
+   chỉ transform/opacity, tắt hẳn dưới prefers-reduced-motion ở trên. */
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(74, 48, 62, 0.55), rgba(36, 22, 30, 0.72));
+  border: 1px solid rgba(250, 246, 239, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(250, 246, 239, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+}
+/* Shader-gradient aura: two colour pools breathing behind the glass.
+   Transform-only drift on a composited layer keeps Safari at 60fps. */
+.shader-aura::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 22% 18%, rgba(201, 164, 92, 0.5), transparent 70%),
+    radial-gradient(42% 34% at 82% 84%, rgba(176, 74, 99, 0.48), transparent 70%),
+    radial-gradient(30% 26% at 68% 22%, rgba(232, 201, 135, 0.28), transparent 70%);
+  animation: shader-breathe 14s var(--ease-in-out, ease-in-out) infinite alternate;
+  will-change: transform;
+}
+@keyframes shader-breathe {
+  from { transform: translate3d(-2.5%, -1.5%, 0) scale(1); }
+  to { transform: translate3d(2.5%, 2%, 0) scale(1.08); }
+}
+/* Liquid-metal sheen sweeping the salon name, once per breath cycle.
+   Text stays readable: the sweep is a highlight band, not a recolour. */
+.liquid-metal-text {
+  background: linear-gradient(100deg, #e8c987 20%, #fff6e0 42%, #c9a45c 58%, #e8c987 80%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: liquid-metal 7s ease-in-out infinite;
+}
+@keyframes liquid-metal {
+  0%, 55% { background-position: 120% 0; }
+  85%, 100% { background-position: -60% 0; }
+}
+/* Physical card tilt (the lightweight stand-in for a 3D scene):
+   pointer position drives rotateX/rotateY from the component. */
+.tilt-card {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 240ms var(--ease-out);
+  transform-style: preserve-3d;
+}
+.tilt-card[data-tilting="true"] { transition: transform 60ms linear; }
+/* Stamp slots: filled = champagne seal, empty = dashed outline. */
+.stamp-slot {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(232, 201, 135, 0.45);
+  color: rgba(232, 201, 135, 0.55);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.stamp-slot-filled {
+  border-style: solid;
+  border-color: #c9a45c;
+  background: radial-gradient(circle at 32% 28%, #f3ddab, #c9a45c 68%, #a37f3e);
+  color: #160d12;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.8), 0 6px 14px -8px rgba(201, 164, 92, 0.9);
+}

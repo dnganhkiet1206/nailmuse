@@ -440,3 +440,14 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   activation source `tet-valentine` dẫn thẳng campaign đó, dẫn về
   waitlist/trial. Đây là góc riêng tiệm Việt mà đối thủ generic không
   có: một tin nhắn tháng 1 lấp hai đỉnh tháng 2.
+- Khách lần đầu → khách quen (24/12/2026): bài học reel loyalty
+  mimocards_ — khách lần đầu ưng nhưng 3 tuần sau đặt tiệm xuất hiện
+  trước trên feed. Thẻ điểm nay hiện dấu tiến độ + "còn X lần ghé";
+  khách đúng 1 dấu tự xếp hàng đợi nhắc refill lần hai theo chu kỳ
+  dịch vụ đầu trang Nhắc lại, tin soạn sẵn kèm dấu/perk/2 giờ thật,
+  chỉ khách đồng ý đúng kênh, chủ tự gửi. Đặt lịch lần hai ghi
+  `first_visit_return` vào MoneyReport không cộng đôi. Kèm hiệu ứng
+  thẻ kính lỏng/gradient thở/kim loại lỏng/nghiêng 3D bằng CSS thuần
+  theo reel 4 skill website của tienlamseoai (React Three Fiber,
+  Liquid Glass JS, Shader Gradient, Liquid Logo) — nguyên tắc, không
+  thư viện nặng. Chi tiết docs/LOYALTY.md.

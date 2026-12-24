@@ -2194,6 +2194,8 @@ export interface MoneyReport {
   cancellationFilled: number;
   /** Lead hỏi giá/DM đã đặt qua Lead Rescue (đã nằm trong clientsReturned, không cộng đôi). */
   leadBooked: number;
+  /** Khách lần đầu quay lại lần hai từ hàng đợi refill (đã nằm trong clientsReturned, không cộng đôi). */
+  firstVisitReturned: number;
 }
 
 export function moneyReport(userId: number, days: number): MoneyReport {
@@ -2231,6 +2233,10 @@ export function moneyReport(userId: number, days: number): MoneyReport {
     "SELECT COUNT(*) n FROM outcome_events WHERE user_id = ? AND kind = 'client_returned' AND source = 'lead_rescue' AND created_at >= ?",
     userId, since,
   );
+  const firstVisitReturned = one(
+    "SELECT COUNT(*) n FROM outcome_events WHERE user_id = ? AND kind = 'client_returned' AND source = 'first_visit_return' AND created_at >= ?",
+    userId, since,
+  );
   return {
     days,
     postsPublished,
@@ -2242,6 +2248,7 @@ export function moneyReport(userId: number, days: number): MoneyReport {
     rescueBooked,
     cancellationFilled,
     leadBooked,
+    firstVisitReturned,
   };
 }
 
@@ -2377,6 +2384,8 @@ export interface Client {
   reviewAskedAt: string;
   /** Loyalty balance from the append-only ledger (SUM of events). */
   loyaltyPoints: number;
+  /** Stamped visits (earn events). Exactly 1 = first-visit client. */
+  loyaltyVisits: number;
   /** Whether a points-card link exists (raw token is never stored). */
   hasLoyaltyCard: boolean;
 }
@@ -2385,6 +2394,7 @@ export interface Client {
  *  can silently reset the points badge in the owner UI. */
 const CLIENT_SELECT = `SELECT clients.*,
   COALESCE((SELECT SUM(points) FROM loyalty_events WHERE client_id = clients.id), 0) AS loyalty_points,
+  (SELECT COUNT(*) FROM loyalty_events WHERE client_id = clients.id AND kind = 'earn') AS loyalty_visits,
   (clients.loyalty_card_token_hash != '') AS has_loyalty_card
   FROM clients`;
 
@@ -2409,6 +2419,7 @@ function mapClient(row: Row): Client {
     discountCode: String(row.discount_code ?? ""),
     reviewAskedAt: String(row.review_asked_at ?? ""),
     loyaltyPoints: Number(row.loyalty_points ?? 0),
+    loyaltyVisits: Number(row.loyalty_visits ?? 0),
     hasLoyaltyCard: Boolean(row.has_loyalty_card),
   };
 }
@@ -2607,7 +2618,7 @@ export function markClientBooked(
   id: number,
   now: Date = new Date(),
   localToday?: string,
-  source?: "cancellation",
+  source?: "cancellation" | "first_visit",
 ): { client: Client; bucket: RescueBucket | null; recorded: boolean } | null {
   const db = getDb();
   db.exec("BEGIN IMMEDIATE");
@@ -2626,7 +2637,11 @@ export function markClientBooked(
       recorded = recordOutcome(
         userId,
         "client_returned",
-        source === "cancellation" ? "cancellation_fill" : bucket ? `rescue:${bucket}` : "rebook",
+        source === "cancellation"
+          ? "cancellation_fill"
+          : source === "first_visit"
+            ? "first_visit_return"
+            : bucket ? `rescue:${bucket}` : "rebook",
       );
     }
     const client = updateClient(userId, id, { lastVisit: today, lastContactedAt: "" });

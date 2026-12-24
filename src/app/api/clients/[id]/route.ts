@@ -26,7 +26,10 @@ export async function PATCH(
   }
   if (body.action === "booked") {
     const localToday = plausibleLocalToday(getStr(body, "localDate", 10).trim()) ?? undefined;
-    const source = body.source === "cancellation" ? "cancellation" as const : undefined;
+    const source =
+      body.source === "cancellation" || body.source === "first_visit"
+        ? (body.source as "cancellation" | "first_visit")
+        : undefined;
     const result = markClientBooked(user.id, clientId, new Date(), localToday, source);
     if (!result) {
       return NextResponse.json({ error: "not_found", message: "Client not found." }, { status: 404 });

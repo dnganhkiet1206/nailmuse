@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import JoinOfferPanel from "@/components/JoinOfferPanel";
+import FirstVisitPanel from "@/components/FirstVisitPanel";
 import LeadRescuePanel from "@/components/LeadRescuePanel";
 import type { Lead } from "@/lib/leadRescue";
 import LoyaltyPanel from "@/components/LoyaltyPanel";
@@ -72,6 +73,7 @@ export interface RebookClient {
   discountCode?: string;
   reviewAskedAt?: string;
   loyaltyPoints?: number;
+  loyaltyVisits?: number;
   hasLoyaltyCard?: boolean;
 }
 
@@ -435,7 +437,7 @@ export default function RebookStudio({
   async function act(
     client: RebookClient,
     action: "contacted" | "booked",
-    source?: "cancellation",
+    source?: "cancellation" | "first_visit",
   ) {
     setActionError("");
     try {
@@ -905,6 +907,14 @@ export default function RebookStudio({
         salonName={salonName}
         bookingLink={bookingLink}
         maxOpenLeads={maxOpenLeads}
+      />
+
+      <FirstVisitPanel
+        clients={clients}
+        salonName={salonName}
+        bookingLink={bookingLink}
+        loyalty={loyalty}
+        onAct={(client, action, source) => void act(client, action, source)}
       />
 
       {clients.length === 0 && addImport}

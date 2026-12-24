@@ -154,6 +154,14 @@ export default function MoneyReport({
         </p>
       ) : null}
 
+      {r.firstVisitReturned > 0 ? (
+        <p className="text-sm text-muted">
+          {vi
+            ? `Khách lần đầu quay lại lần hai: ${r.firstVisitReturned} — đã tính trong khách quay lại ở trên.`
+            : `First-time clients who came back for visit two: ${r.firstVisitReturned} — already counted in clients returned above.`}
+        </p>
+      ) : null}
+
       {r.cancellationFilled > 0 ? (
         <p className="text-sm text-muted">
           {vi
