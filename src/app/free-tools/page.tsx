@@ -126,6 +126,12 @@ const TOOLS = [
     body: "Win the biggest block on the calendar: fast, complete reply to party inquiries, invite post, week-of headcount confirmation — your capacity, your per-person price.",
   },
   {
+    href: "/free-holiday-hours-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Holiday hours & closures",
+    body: "Book both sides of the holiday: exact closed dates + last real openings, a closed-day reply that still captures bookings, and the reopening text. Christmas, New Year, Lunar New Year (Tet).",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",
