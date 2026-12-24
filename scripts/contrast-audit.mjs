@@ -31,6 +31,7 @@ const PUBLIC = [
   '/free-bridal-party-nail-booking-text-generator',
   '/free-holiday-hours-text-generator',
   '/free-grand-opening-announcement-generator',
+  '/free-nail-fix-it-text-generator',
   '/empty-chair-calculator', '/login', '/signup', '/forgot-password',
   '/privacy', '/terms', '/polisha-vs-booking-software', '/polisha-vs-fresha',
   '/polisha-vs-glossgenius', '/polisha-vs-vagaro', '/polisha-vs-benadep',
