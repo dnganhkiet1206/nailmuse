@@ -30,6 +30,7 @@ const PUBLIC = [
   '/free-nail-tech-leaving-text-generator',
   '/free-bridal-party-nail-booking-text-generator',
   '/free-holiday-hours-text-generator',
+  '/free-grand-opening-announcement-generator',
   '/empty-chair-calculator', '/login', '/signup', '/forgot-password',
   '/privacy', '/terms', '/polisha-vs-booking-software', '/polisha-vs-fresha',
   '/polisha-vs-glossgenius', '/polisha-vs-vagaro', '/polisha-vs-benadep',

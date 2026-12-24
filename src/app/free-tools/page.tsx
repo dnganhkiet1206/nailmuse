@@ -132,6 +132,12 @@ const TOOLS = [
     body: "Book both sides of the holiday: exact closed dates + last real openings, a closed-day reply that still captures bookings, and the reopening text. Christmas, New Year, Lunar New Year (Tet).",
   },
   {
+    href: "/free-grand-opening-announcement-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Grand opening announcements",
+    body: "Fill the first month before the doors open: coming soon collects a neighbor list, bookings open gives them first pick, opening week shows the finished space — your date, address and perk.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",
