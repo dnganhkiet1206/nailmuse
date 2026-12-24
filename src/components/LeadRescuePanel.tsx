@@ -240,115 +240,6 @@ export default function LeadRescuePanel({
               : `No leads due today · ${openCount}/${maxOpenLeads} open`}
         </p>
       </div>
-      <p className="mt-1 text-sm text-muted">
-        {vi
-          ? "Khách hỏi giá/DM/gọi rồi im lặng là lead ấm nhất. Thêm trong vài giây, trả lời trong đúng kênh họ đã liên hệ — tối đa 3 lần nhắc rồi dừng, không gửi tự động."
-          : "A price question, DM or call that went quiet is your warmest lead. Add her in seconds, reply in the channel she used — up to 3 reminders, then stop. Nothing sends automatically."}
-      </p>
-
-      {/* Thêm lead cực nhanh: tên + kênh là đủ, còn lại tuỳ chọn. */}
-      <div className="mt-4 rounded-2xl border border-line p-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label className="label" htmlFor="lead-name">{vi ? "Tên khách" : "Her name"}</label>
-            <input
-              id="lead-name"
-              className="input"
-              value={name}
-              maxLength={80}
-              onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") void addLead(); }}
-              placeholder={vi ? "Mai" : "Mai"}
-              autoComplete="off"
-            />
-          </div>
-          <div>
-            <label className="label" htmlFor="lead-contact">
-              {vi ? "Liên hệ (tuỳ chọn)" : "Contact (optional)"}
-            </label>
-            <input
-              id="lead-contact"
-              className="input"
-              value={contact}
-              maxLength={120}
-              onChange={(e) => setContact(e.target.value)}
-              placeholder="@mai.nails / (713) 555-0100"
-              autoComplete="off"
-            />
-          </div>
-          <div>
-            <label className="label" htmlFor="lead-service">{vi ? "Hỏi dịch vụ gì" : "Asked about"}</label>
-            <input
-              id="lead-service"
-              className="input"
-              value={service}
-              maxLength={80}
-              onChange={(e) => setService(e.target.value)}
-              placeholder="gel-X set"
-              autoComplete="off"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="label" htmlFor="lead-price">{vi ? "Giá của bạn" : "Your price"}</label>
-              <input
-                id="lead-price"
-                className="input"
-                value={priceText}
-                maxLength={30}
-                onChange={(e) => setPriceText(e.target.value)}
-                placeholder="$55"
-                autoComplete="off"
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="lead-times">{vi ? "Giờ trống thật" : "Real open times"}</label>
-              <input
-                id="lead-times"
-                className="input"
-                value={openTimes}
-                maxLength={60}
-                onChange={(e) => setOpenTimes(e.target.value)}
-                placeholder="Thu 2pm"
-                autoComplete="off"
-              />
-            </div>
-          </div>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold" id="lead-channel-label">
-            {vi ? "Họ liên hệ qua:" : "She reached out via:"}
-          </span>
-          <span role="group" aria-labelledby="lead-channel-label" className="flex flex-wrap gap-1">
-            {LEAD_CHANNELS.map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={channel === value}
-                onClick={() => setChannel(value)}
-                className={`min-h-11 rounded-full border px-3 text-sm font-semibold transition active:scale-[0.98] ${
-                  channel === value ? "border-plum bg-plum text-white" : "border-line bg-white text-ink"
-                }`}
-              >
-                {CHANNEL_LABEL[value][vi ? "vi" : "en"]}
-              </button>
-            ))}
-          </span>
-          <button
-            type="button"
-            onClick={() => void addLead()}
-            disabled={busy || !name.trim()}
-            className="btn-primary ml-auto min-h-12 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {busy ? (vi ? "Đang thêm…" : "Adding…") : vi ? "+ Thêm lead" : "+ Add lead"}
-          </button>
-        </div>
-        <p className="mt-2 text-xs text-muted">
-          {vi
-            ? "Giá/giờ chỉ là chữ bạn gõ — để trống thì tin không bịa số. Trùng người + kênh sẽ không tạo lead thứ hai."
-            : "Price and times are only your own words — leave them blank and the text invents nothing. Same person + channel never creates a second lead."}
-        </p>
-      </div>
 
       {note && (
         <p className="mt-3 rounded-2xl border border-gold/50 bg-gold/10 px-4 py-3 text-sm font-medium" role="status">
@@ -362,10 +253,10 @@ export default function LeadRescuePanel({
       )}
 
       {queue.length === 0 && leads.length === 0 ? (
-        <div className="mt-4 rounded-2xl border border-line p-4">
-          <p className="text-sm font-semibold">
-            {vi ? "Ví dụ — lead đầu tiên của bạn sẽ trông như này:" : "Example — your first lead will look like this:"}
-          </p>
+        <details className="mt-4 rounded-2xl border border-line p-4">
+          <summary className="min-h-11 cursor-pointer text-sm font-semibold">
+            {vi ? "Xem ví dụ tin đầu tiên" : "See an example first message"}
+          </summary>
           <div className="mt-3 flex items-start gap-3">
             <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-plum font-display text-base font-semibold text-white">
               M
@@ -385,7 +276,7 @@ export default function LeadRescuePanel({
               </p>
             </div>
           </div>
-        </div>
+        </details>
       ) : queue.length === 0 ? (
         <p className="mt-4 text-sm text-muted" role="status">
           {vi
@@ -460,11 +351,6 @@ export default function LeadRescuePanel({
                         STOP
                       </button>
                     </div>
-                    <p className="mt-2 text-xs text-muted">
-                      {vi
-                        ? `Gửi trong đúng ${CHANNEL_LABEL[lead.channel].vi} họ đã liên hệ. “Đã gửi” bắt đầu nhịp nhắc kế tiếp; đủ ${LEAD_MAX_TOUCHES} lần là dừng hẳn.`
-                        : `Send it in the same ${CHANNEL_LABEL[lead.channel].en} thread she started. “Sent” starts the next reminder clock; it stops for good at ${LEAD_MAX_TOUCHES}.`}
-                    </p>
                   </div>
                 </div>
               </li>
@@ -473,11 +359,121 @@ export default function LeadRescuePanel({
         </ul>
       )}
 
+      <details className="mt-4 rounded-2xl border border-line p-4" open={queue.length === 0 && leads.length === 0}>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center font-semibold">
+          {vi ? "+ Thêm khách hỏi giá" : "+ Add a price inquiry"}
+        </summary>
+        <div className="mt-3">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+          <div>
+            <label className="label" htmlFor="lead-name">{vi ? "Tên khách hỏi giá" : "Who asked?"}</label>
+            <input
+              id="lead-name"
+              className="input"
+              value={name}
+              maxLength={80}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") void addLead(); }}
+              placeholder={vi ? "Mai" : "Mai"}
+              autoComplete="off"
+            />
+          </div>
+        </div>
+        <details className="mt-3">
+          <summary className="min-h-11 cursor-pointer text-sm font-semibold text-ink">
+            {vi ? "Thêm liên hệ, dịch vụ, giá, giờ trống" : "Add contact, service, price, open times"}
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label className="label" htmlFor="lead-contact">
+              {vi ? "Liên hệ (tuỳ chọn)" : "Contact (optional)"}
+            </label>
+            <input
+              id="lead-contact"
+              className="input"
+              value={contact}
+              maxLength={120}
+              onChange={(e) => setContact(e.target.value)}
+              placeholder="@mai.nails / (713) 555-0100"
+              autoComplete="off"
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="lead-service">{vi ? "Hỏi dịch vụ gì" : "Asked about"}</label>
+            <input
+              id="lead-service"
+              className="input"
+              value={service}
+              maxLength={80}
+              onChange={(e) => setService(e.target.value)}
+              placeholder="gel-X set"
+              autoComplete="off"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="label" htmlFor="lead-price">{vi ? "Giá của bạn" : "Your price"}</label>
+              <input
+                id="lead-price"
+                className="input"
+                value={priceText}
+                maxLength={30}
+                onChange={(e) => setPriceText(e.target.value)}
+                placeholder="$55"
+                autoComplete="off"
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="lead-times">{vi ? "Giờ trống thật" : "Real open times"}</label>
+              <input
+                id="lead-times"
+                className="input"
+                value={openTimes}
+                maxLength={60}
+                onChange={(e) => setOpenTimes(e.target.value)}
+                placeholder="Thu 2pm"
+                autoComplete="off"
+              />
+            </div>
+          </div>
+          </div>
+        </details>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold" id="lead-channel-label">
+            {vi ? "Họ liên hệ qua:" : "She reached out via:"}
+          </span>
+          <span role="group" aria-labelledby="lead-channel-label" className="flex flex-wrap gap-1">
+            {LEAD_CHANNELS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={channel === value}
+                onClick={() => setChannel(value)}
+                className={`min-h-11 rounded-full border px-3 text-sm font-semibold transition active:scale-[0.98] ${
+                  channel === value ? "border-plum bg-plum text-white" : "border-line bg-white text-ink"
+                }`}
+              >
+                {CHANNEL_LABEL[value][vi ? "vi" : "en"]}
+              </button>
+            ))}
+          </span>
+          <button
+            type="button"
+            onClick={() => void addLead()}
+            disabled={busy || !name.trim()}
+            className="btn-primary ml-auto min-h-12 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {busy ? (vi ? "Đang thêm…" : "Adding…") : vi ? "+ Thêm lead" : "+ Add lead"}
+          </button>
+        </div>
+        </div>
+      </details>
+
       {waiting.length > 0 && (
-        <div className="mt-4">
-          <h3 className="text-sm font-semibold">
+        <details className="mt-4">
+          <summary className="min-h-11 cursor-pointer text-sm font-semibold">
             {vi ? `Đang chờ nhịp (${waiting.length})` : `Waiting for their next nudge (${waiting.length})`}
-          </h3>
+          </summary>
           <ul className="mt-2 space-y-1">
             {waiting.map((lead) => (
               <li key={lead.id} className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
@@ -507,7 +503,7 @@ export default function LeadRescuePanel({
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       )}
 
       {done.length > 0 && (
@@ -556,23 +552,9 @@ export default function LeadRescuePanel({
       )}
 
       <p className="mt-4 text-xs text-muted">
-        {vi ? (
-          <>
-            Dữ liệu lead nằm trong bản xuất toàn bộ tài khoản;{" "}
-            <a href="/api/leads/export" className="font-semibold text-rose-dark hover:underline" download>
-              tải CSV lead
-            </a>{" "}
-            hoặc xoá từng lead ở mục Đã xong. Xoá tài khoản xoá luôn lead.
-          </>
-        ) : (
-          <>
-            Leads ride in your full account export;{" "}
-            <a href="/api/leads/export" className="font-semibold text-rose-dark hover:underline" download>
-              download the leads CSV
-            </a>{" "}
-            or delete a lead under Done. Deleting your account deletes leads too.
-          </>
-        )}
+        <a href="/api/leads/export" className="font-semibold text-rose-dark hover:underline" download>
+          {vi ? "Tải CSV lead" : "Download leads CSV"}
+        </a>
       </p>
     </section>
   );

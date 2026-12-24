@@ -175,9 +175,7 @@ export default function WelcomeForm({
 
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <p className="eyebrow">{t.eyebrow}</p>
-      <h1 className="page-title mt-2">{t.title}</h1>
-      <p className="mt-2 text-sm text-muted">{t.body}</p>
+      <h1 className="page-title">{t.title}</h1>
       {activationSource && (
         <p role="status" className="mt-4 rounded-xl border border-gold/50 bg-white px-4 py-3 text-sm font-semibold text-ink">
           {locale === "vi"
@@ -185,20 +183,6 @@ export default function WelcomeForm({
             : "Finish this step and you land straight where you left off — no first-week generation spent."}
         </p>
       )}
-
-      <ol className="mt-5 flex flex-wrap gap-2" aria-label={t.title}>
-        {t.steps.map((step, index) => (
-          <li
-            key={step}
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink"
-          >
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gold text-[11px] font-bold text-plum">
-              {index + 1}
-            </span>
-            {step}
-          </li>
-        ))}
-      </ol>
 
       <form onSubmit={handleSubmit} className="card mt-6 space-y-5 p-6 sm:p-7">
         <div>
@@ -241,11 +225,6 @@ export default function WelcomeForm({
               </button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-muted">
-            {locale === "vi"
-              ? "Giá trong mẫu chỉ là giá tham khảo — chỉnh theo menu tiệm trong Cài đặt trước khi dùng."
-              : "Template prices are reference samples — adjust them to your menu in Settings before relying on them."}
-          </p>
           {pendingTemplate && (
             <div role="alertdialog" aria-label={locale === "vi" ? "Xác nhận mẫu menu" : "Confirm menu template"} className="mt-3 rounded-xl border border-gold/60 bg-sand/70 p-3.5">
               <p className="text-sm font-semibold text-ink">
@@ -289,7 +268,9 @@ export default function WelcomeForm({
           </div>
         </fieldset>
 
-        <div>
+        <details>
+          <summary className="min-h-11 cursor-pointer text-sm font-semibold">{locale === "vi" ? "Link đặt lịch (tuỳ chọn)" : "Booking link (optional)"}</summary>
+          <div className="mt-3">
           <label htmlFor="welcome-booking" className="label">
             {t.bookingLink}
           </label>
@@ -307,7 +288,8 @@ export default function WelcomeForm({
             value={bookingLink}
             onChange={(e) => setBookingLink(e.target.value)}
           />
-        </div>
+          </div>
+        </details>
 
         {error && (
           <p id="welcome-error" role="alert" className="rounded-xl border border-rose/40 bg-blush/60 px-4 py-3 text-sm text-ink">

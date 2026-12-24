@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import JoinOfferPanel from "@/components/JoinOfferPanel";
 import FirstVisitPanel from "@/components/FirstVisitPanel";
@@ -76,6 +76,8 @@ export interface RebookClient {
   loyaltyVisits?: number;
   hasLoyaltyCard?: boolean;
 }
+
+const LOYALTY_KEYS = new Map<string, string>();
 
 function dueInfo(client: RebookClient) {
   const due = new Date(`${client.lastVisit}T12:00:00`);
@@ -159,6 +161,7 @@ export default function RebookStudio({
   const [importPreview, setImportPreview] = useState<ImportPreviewData | null>(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [segment, setSegment] = useState<RebookSegment>("all");
+  const [showAllClients, setShowAllClients] = useState(false);
   const [channel, setChannel] = useState<RebookChannel>("sms");
   const [rescueBucket, setRescueBucket] = useState<RescueBucket | null>(initialRescue);
   const [rescueTimeA, setRescueTimeA] = useState("");
@@ -196,18 +199,17 @@ export default function RebookStudio({
   const [loyaltyNotes, setLoyaltyNotes] = useState<Record<number, string>>({});
   // Idempotency keys survive a lost response: retrying the same tap
   // reuses its key, so the server can never double-award/redeem.
-  const loyaltyKeys = useRef<Record<string, string>>({});
-  const loyaltyKeySeq = useRef(0);
   function loyaltyKey(clientId: number, action: string): string {
     const slot = `${clientId}:${action}`;
-    if (!loyaltyKeys.current[slot]) {
-      loyaltyKeySeq.current += 1;
-      loyaltyKeys.current[slot] =
+    if (!LOYALTY_KEYS.has(slot)) {
+      LOYALTY_KEYS.set(
+        slot,
         typeof crypto !== "undefined" && "randomUUID" in crypto
           ? crypto.randomUUID()
-          : `tap-${clientId}-${action}-${loyaltyKeySeq.current}`;
+          : `tap-${clientId}-${action}-${LOYALTY_KEYS.size}`,
+      );
     }
-    return loyaltyKeys.current[slot];
+    return LOYALTY_KEYS.get(slot) as string;
   }
 
   async function loyaltyAct(client: RebookClient, action: "earn" | "redeem" | "card-link") {
@@ -233,7 +235,7 @@ export default function RebookStudio({
         return;
       }
       // Tap landed: next tap is a new intent with a fresh key.
-      delete loyaltyKeys.current[`${client.id}:${action}`];
+      LOYALTY_KEYS.delete(`${client.id}:${action}`);
       if (action === "card-link" && typeof data?.cardPath === "string") {
         const url = `${window.location.origin}${data.cardPath}`;
         setCardLinks((prev) => ({ ...prev, [client.id]: url }));
@@ -874,26 +876,21 @@ export default function RebookStudio({
 
   return (
     <div className="space-y-8">
-      <header>
-        <p className="eyebrow">{t.header.eyebrow}</p>
-        <h1 className="page-title mt-2">
-          {t.header.title}
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">
-          {t.header.body}
-          {clients.length > 0 && (
-            <span className="font-semibold text-ink">
-              {" "}
-              {locale === "vi" ? `${clients.length} khách trong danh sách.` : `${clients.length} clients on your list.`}
-            </span>
-          )}
-          {dueCount > 0 && (
-            <span className="font-semibold text-ink">
-              {" "}
-              {t.header.dueNow(dueCount)}
-            </span>
-          )}
+      <header className="flex flex-wrap items-end justify-between gap-2">
+        <h1 className="page-title">{locale === "vi" ? "Nhắc khách quay lại" : "Bring clients back"}</h1>
+        <p className="meta-line" role="status">
+          {clients.length > 0
+            ? locale === "vi" ? `${clients.length} khách${dueCount > 0 ? ` · ${dueCount} đến hạn` : ""}` : `${clients.length} clients${dueCount > 0 ? ` · ${dueCount} due` : ""}`
+            : locale === "vi" ? "Thêm khách đầu tiên ở dưới" : "Add your first client below"}
         </p>
+        <span role="group" aria-label={t.segments.channelAria} className="inline-flex overflow-hidden rounded-full border border-line">
+          {(["sms", "email"] as RebookChannel[]).map((value) => (
+            <button key={value} type="button" aria-pressed={channel === value} onClick={() => setChannel(value)}
+              className={`min-h-11 px-4 py-2 text-sm font-semibold transition duration-150 ${channel === value ? "bg-plum text-white" : "bg-white text-ink"}`}>
+              {value === "sms" ? t.segments.sms : t.segments.email}
+            </button>
+          ))}
+        </span>
       </header>
 
       {actionError && (
@@ -914,6 +911,11 @@ export default function RebookStudio({
         salonName={salonName}
         bookingLink={bookingLink}
         loyalty={loyalty}
+        channel={channel}
+        timeA={rescueTimeA}
+        timeB={rescueTimeB}
+        onTimeAChange={setRescueTimeA}
+        onTimeBChange={setRescueTimeB}
         onAct={(client, action, source) => void act(client, action, source)}
       />
 
@@ -951,39 +953,14 @@ export default function RebookStudio({
                   ? `${totalActionable} khách hành động được ngay · chỉ nhắn người đã đồng ý, chưa nhắc 7 ngày qua`
                   : `${totalActionable} clients you can act on now · consented only, not reminded in 7 days`}
               </p>
-              <span
-                role="group"
-                aria-label={t.segments.channelAria}
-                className="inline-flex overflow-hidden rounded-full border border-line"
-              >
-                {(["sms", "email"] as RebookChannel[]).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={channel === value}
-                    onClick={() => setChannel(value)}
-                    className={`min-h-11 px-4 py-2 text-sm font-semibold transition duration-150 ${
-                      channel === value ? "bg-plum text-white" : "bg-white text-ink"
-                    }`}
-                  >
-                    {value === "sms" ? t.segments.sms : t.segments.email}
-                  </button>
-                ))}
-              </span>
             </div>
-            <p className="mt-1 text-sm text-muted">
-              {vi
-                ? "Tiền tháng 1 mất ở lượt khách không xảy ra. Chốt tại ghế, nhắn đúng kỳ với 2 giờ thật, tặng perk nhỏ thay giảm giá đại trà — chủ chịu toàn bộ phần giảm, thợ ăn giá gốc."
-                : "January money is lost in visits that never happen. Pre-book at the chair, text on-cycle with two real times, and give a small perk instead of a blanket discount — you absorb every discount, your tech is paid on full price."}
-            </p>
             <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {RESCUE_BUCKETS.map((bucket) => (
                 <button key={bucket} type="button" aria-pressed={rescueBucket === bucket}
-                  onClick={() => setRescueBucket(rescueBucket === bucket ? null : bucket)}
-                  className={`min-h-20 rounded-2xl border p-3 text-left transition active:scale-[0.98] ${rescueBucket === bucket ? "border-gold bg-gold/20" : "border-line bg-white hover:border-gold/60"}`}>
+                  onClick={() => { setRescueBucket(rescueBucket === bucket ? null : bucket); setShowAllClients(false); }}
+                  className={`min-h-16 rounded-2xl border p-3 text-left transition active:scale-[0.98] ${rescueBucket === bucket ? "border-gold bg-gold/20" : "border-line bg-white hover:border-gold/60"}`}>
                   <span className="block text-2xl font-bold">{rescue.actionable[bucket]}</span>
                   <span className="block text-sm font-semibold">{labels[bucket].title}</span>
-                  <span className="mt-0.5 block text-xs text-muted">{labels[bucket].hint}</span>
                   {rescue.hasTicket && rescue.actionable[bucket] > 0 && (
                     <span className="mt-1 block text-xs font-semibold text-rose-dark">
                       {vi
@@ -1034,22 +1011,11 @@ export default function RebookStudio({
                 </div>
               )}
             </div>
-            <div className="mt-4 rounded-2xl border border-line bg-white p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-semibold">
-                  {vi ? `Giờ vắng Tue–Thu · ${slowWindow.labelVi}` : `Slow-day window Tue–Thu · ${slowWindow.labelEn}`}
-                </h3>
-                <p className="meta-line">
-                  {vi
-                    ? `${slowClients.length} khách đến kỳ nhắn được`
-                    : `${slowClients.length} due client${slowClients.length === 1 ? "" : "s"} you can text`}
-                </p>
-              </div>
-              <p className="mt-1 text-sm text-muted">
-                {vi
-                  ? "Ghế trống lặp lại Tue–Thu trưa–chiều. Mời đúng khách đến kỳ vào khung vắng với perk chi phí thấp — giảm % thì chủ chịu toàn bộ, thợ vẫn ăn giá gốc."
-                  : "Empty chairs repeat Tue–Thu midday. Invite due clients into the quiet window with a low-cost perk — with a % discount you absorb it all while your tech is paid on full price."}
-              </p>
+            <details className="mt-4 rounded-2xl border border-line bg-white p-4">
+              <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-2 font-semibold">
+                <span>{vi ? `Giờ vắng Tue–Thu · ${slowWindow.labelVi}` : `Slow-day window Tue–Thu · ${slowWindow.labelEn}`}</span>
+                <span className="meta-line">{vi ? `${slowClients.length} khách nhắn được` : `${slowClients.length} you can text`}</span>
+              </summary>
               <button type="button" onClick={prepareSlowDay} disabled={slowClients.length === 0}
                 className="btn-primary mt-3 max-w-full whitespace-normal text-center disabled:cursor-not-allowed disabled:opacity-50">
                 {vi
@@ -1065,23 +1031,12 @@ export default function RebookStudio({
                     ? "Mỗi khách một tin có tên + dịch vụ + khung Tue–Thu + perk + STOP. Bạn tự gửi — không gửi tự động, không cọc/gift card/gói trả trước."
                     : "One text per client with her name, service, the Tue–Thu window, perk and STOP. You send them yourself — nothing automatic, no deposit/gift card/prepaid package."}
               </p>
-            </div>
-            <div className="mt-4 rounded-2xl border border-line bg-white p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-semibold">
-                  {vi ? "Ghế vừa trống? Mời từng người một" : "A chair just opened? Offer it one by one"}
-                </h3>
-                <p className="meta-line">
-                  {vi
-                    ? `${fillQueue.length} khách trong hàng đợi · chỉ người đã đồng ý, đến kỳ, chưa nhắc 7 ngày`
-                    : `${fillQueue.length} in the queue · consented, due, not reminded in 7 days`}
-                </p>
-              </div>
-              <p className="mt-1 text-sm text-muted">
-                {vi
-                  ? "Ghế huỷ sát giờ mất trắng nếu nhắn cả danh sách. Hàng đợi xếp khách khớp dịch vụ + quá kỳ còn ấm lên trước; mời một người, im lặng thì người kế — không giảm giá, không cọc."
-                  : "A last-minute cancellation is lost if you blast the whole list. The queue ranks service matches and warm overdue clients first; offer one person, and if she's silent, the next — no discount, no deposit."}
-              </p>
+            </details>
+            <details className="mt-4 rounded-2xl border border-line bg-white p-4">
+              <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-2 font-semibold">
+                <span>{vi ? "Ghế vừa trống? Mời từng người một" : "A chair just opened? Offer it one by one"}</span>
+                <span className="meta-line">{vi ? `${fillQueue.length} khách trong hàng đợi` : `${fillQueue.length} in the queue`}</span>
+              </summary>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <input className="input" value={queueSlot} maxLength={60}
                   onChange={(e) => { setQueueSlot(e.target.value); setQueueFilled(""); }}
@@ -1177,7 +1132,7 @@ export default function RebookStudio({
                   })}
                 </div>
               )}
-            </div>
+            </details>
             {rescueBucket && (
               <p className="mt-3 text-xs text-muted">
                 {vi
@@ -1209,8 +1164,8 @@ export default function RebookStudio({
             </div>
             <p className="mt-1 text-sm text-muted">
               {vi
-                ? `Đây là lúc ấm nhất để xin Google review trung thực — cùng một lời xin cho mọi khách, tốt hay chưa tốt đều nghe, không mồi review tích cực, không giảm giá đổi review. Chỉ nhắn kênh đã đồng ý, mỗi khách tối đa một lần trong ${REVIEW_ASK_COOLDOWN_DAYS} ngày.`
-                : `This is the warmest moment to ask for an honest Google review — the same ask for every client, good or not-so-good, never steering for positive reviews and never trading a discount for one. Consented channel only, at most once per client every ${REVIEW_ASK_COOLDOWN_DAYS} days.`}
+                ? `Xin review trung thực, cùng lời xin cho mọi khách. Chỉ kênh đã đồng ý, tối đa một lần/${REVIEW_ASK_COOLDOWN_DAYS} ngày.`
+                : `Ask for an honest review, same ask for everyone. Consented channel only, once per ${REVIEW_ASK_COOLDOWN_DAYS} days.`}
             </p>
             {!effectiveReviewLink && (
               <>
@@ -1290,8 +1245,8 @@ export default function RebookStudio({
             </h2>
             <p className="mt-1 text-sm text-blush/90">
               {locale === "vi"
-                ? "Chuẩn bị tất cả tin nhắn một lần. Bạn vẫn tự gửi và tự xác nhận đã liên hệ."
-                : "Prepare every reminder at once. You still send them and confirm contact yourself."}
+                ? "Một chạm soạn hết. Bạn tự gửi."
+                : "One tap writes them all. You send."}
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -1312,9 +1267,16 @@ export default function RebookStudio({
         </section>
       )}
 
-      <LoyaltyPanel initialSettings={loyalty} onChange={setLoyalty} />
-
-      <JoinOfferPanel initialOffer={initialJoinOffer} />
+      <details className="card p-5 sm:p-6">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-semibold">
+          <span>{locale === "vi" ? "QR tham gia & thẻ điểm" : "Join QR & points card"}</span>
+          <span className="meta-line">{loyalty.enabled ? (locale === "vi" ? "Thẻ điểm đang bật" : "Points on") : (locale === "vi" ? "Thiết lập một lần" : "Set up once")}</span>
+        </summary>
+        <div className="mt-5 space-y-6">
+          <LoyaltyPanel initialSettings={loyalty} onChange={setLoyalty} />
+          <JoinOfferPanel initialOffer={initialJoinOffer} />
+        </div>
+      </details>
 
       {sorted.length > 0 && (
         <section aria-label={t.segments.aria} className="space-y-2">
@@ -1324,7 +1286,7 @@ export default function RebookStudio({
                 key={value}
                 type="button"
                 aria-pressed={segment === value}
-                onClick={() => { setSegment(value); setRescueBucket(null); }}
+                onClick={() => { setSegment(value); setRescueBucket(null); setShowAllClients(false); }}
                 className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition duration-150 active:scale-[0.98] ${
                   segment === value
                     ? "border-gold bg-gold text-plum"
@@ -1335,9 +1297,6 @@ export default function RebookStudio({
               </button>
             ))}
           </div>
-          <p className="text-xs text-muted">
-            {segment === "no-consent" ? t.segments.noConsentHint : t.segments.hint}
-          </p>
         </section>
       )}
 
@@ -1348,8 +1307,9 @@ export default function RebookStudio({
       ) : visible.length === 0 ? (
         <p className="card p-6 text-sm text-muted">{t.segments.empty}</p>
       ) : (
+        <div>
         <ul className="space-y-3">
-          {visible.map((client) => {
+          {visible.map((client, clientIndex) => {
             const { due, days, contacted } = dueInfo(client);
             const dueNow = days <= 3 && !contacted;
             const smsReady = channelReady(client, "sms");
@@ -1358,7 +1318,7 @@ export default function RebookStudio({
             return (
               <li
                 key={client.id}
-                className={`card p-4 sm:p-5 ${dueNow ? "border-gold/50" : ""}`}
+                className={`card p-4 sm:p-5 ${dueNow ? "border-gold/50" : ""} ${!showAllClients && clientIndex >= 10 ? "hidden" : ""}`}
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-semibold">{client.name}</p>
@@ -1385,9 +1345,6 @@ export default function RebookStudio({
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
-                  {client.lastContactedAt && (
-                    <p className="meta-line">{t.list.reminded}</p>
-                  )}
                   <span className="meta-line">
                     {joinT[
                       (client.consentStatus as keyof typeof joinT) in joinT
@@ -1411,9 +1368,6 @@ export default function RebookStudio({
                     );
                   })()}
                 </div>
-                {!smsReady && !emailReady && (
-                  <p className="mt-2 text-xs text-muted">{joinT.noConsentNote}</p>
-                )}
                 {messages[client.id] && (
                   <p
                     className="mt-3 rounded-2xl border border-line bg-white p-3 text-sm"
@@ -1424,16 +1378,16 @@ export default function RebookStudio({
                   </p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-1">
-                  <button
-                    type="button"
-                    onClick={() => void writeMessage(client)}
-                    disabled={msgBusy === client.id || contacted || (!smsReady && !emailReady)}
-                    className="btn-primary btn-sm disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {msgBusy === client.id
-                      ? t.list.writing
-                      : t.list.writeReminder}
-                  </button>
+                  {(smsReady || emailReady) && (
+                    <button
+                      type="button"
+                      onClick={() => void writeMessage(client)}
+                      disabled={msgBusy === client.id || contacted}
+                      className="btn-primary btn-sm disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {msgBusy === client.id ? t.list.writing : t.list.writeReminder}
+                    </button>
+                  )}
                   {messages[client.id] && (
                     <CopyButton
                       text={subjects[client.id] ? `${subjects[client.id]}\n\n${messages[client.id]}` : messages[client.id]}
@@ -1461,18 +1415,24 @@ export default function RebookStudio({
                   )}
                   <button
                     type="button"
+                    onClick={() => void act(client, "booked")}
+                    className="btn-secondary btn-sm"
+                  >
+                    {t.list.booked}
+                  </button>
+                  <details className="ml-auto">
+                    <summary className="btn-ghost btn-sm cursor-pointer list-none">
+                      {locale === "vi" ? "Thêm" : "More"}
+                    </summary>
+                    <div className="mt-1 flex flex-wrap items-center gap-1">
+                  <button
+                    type="button"
                     onClick={() => void act(client, "contacted")}
                     className="btn-ghost btn-sm"
                   >
                     {t.list.markReminded}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void act(client, "booked")}
-                    className="btn-ghost btn-sm"
-                  >
-                    {t.list.booked}
-                  </button>
+
                   {loyalty.enabled && (() => {
                     const offer = pointsForVisit(loyalty, todayIso(), new Date().getHours());
                     return (
@@ -1515,10 +1475,12 @@ export default function RebookStudio({
                   <button
                     type="button"
                     onClick={() => void remove(client)}
-                    className="btn-ghost btn-sm ml-auto text-rose-dark"
+                    className="btn-ghost btn-sm text-rose-dark"
                   >
                     {t.list.remove}
                   </button>
+                    </div>
+                  </details>
                 </div>
                 {loyaltyNotes[client.id] && (
                   <p className="mt-2 text-sm font-medium" role="status">{loyaltyNotes[client.id]}</p>
@@ -1537,6 +1499,12 @@ export default function RebookStudio({
             );
           })}
         </ul>
+        {!showAllClients && visible.length > 10 && (
+          <button type="button" onClick={() => setShowAllClients(true)} className="btn-secondary mt-3 min-h-12 w-full">
+            {locale === "vi" ? `Xem tất cả ${visible.length} khách` : `Show all ${visible.length} clients`}
+          </button>
+        )}
+        </div>
       )}
       <p className="text-xs text-muted">{t.footer}</p>
     </div>

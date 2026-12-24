@@ -451,3 +451,18 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   theo reel 4 skill website của tienlamseoai (React Three Fiber,
   Liquid Glass JS, Shader Gradient, Liquid Logo) — nguyên tắc, không
   thư viện nặng. Chi tiết docs/LOYALTY.md.
+- Hành động trước, chữ sau (24/12/2026): Kiệt chốt web còn nhiều chữ
+  ít hành động. Campaigns nay 4 việc thường gặp một chạm ra tin sẵn
+  sàng copy (lấp ngày vắng, kéo khách quay lại, xin review, xử lý
+  móng mẻ), 21 loại + kênh + ưu đãi/ghi chú gập vào tùy chỉnh.
+  Rebook đưa hàng đợi lead lên trước form thêm, gập giờ vắng/ghế huỷ/
+  QR-thẻ điểm/thao tác phụ, kênh + 2 giờ trống dùng chung, danh sách
+  hiện 10 khách đầu. Dashboard bỏ hành động nhanh trùng + copy tất cả;
+  Create/Library/Settings/Review/Welcome bỏ đoạn giới thiệu, gập
+  tùy chỉnh và thao tác phụ. Chuẩn giữ bằng test action-first-ui:
+  mỗi màn một hành động chính, chữ phụ gập hoặc xoá.
+- Trang tiệm một chạm (24/12/2026, bài học reel loyalty hospitality):
+  QR join nay là hub khách hàng không cần cài app — đặt lịch, dịch vụ
+  & giá thật của chủ, đánh giá Google, thẻ điểm/ưu đãi, giờ mở cửa;
+  chỉ hiện mục chủ đã nhập thật, link chỉ http(s). Không sao chép
+  chữ/hình/brand của reel; không bịa Wi-Fi/feedback/Wallet chưa có.

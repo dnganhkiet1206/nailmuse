@@ -23,12 +23,22 @@ export default function FirstVisitPanel({
   salonName,
   bookingLink,
   loyalty,
+  channel,
+  timeA,
+  timeB,
+  onTimeAChange,
+  onTimeBChange,
   onAct,
 }: {
   clients: RebookClient[];
   salonName: string;
   bookingLink: string;
   loyalty: LoyaltySettings;
+  channel: RebookChannel;
+  timeA: string;
+  timeB: string;
+  onTimeAChange: (value: string) => void;
+  onTimeBChange: (value: string) => void;
   onAct: (
     client: RebookClient,
     action: "contacted" | "booked",
@@ -37,9 +47,6 @@ export default function FirstVisitPanel({
 }) {
   const { locale } = useLocale();
   const vi = locale === "vi";
-  const [channel, setChannel] = useState<RebookChannel>("sms");
-  const [timeA, setTimeA] = useState("");
-  const [timeB, setTimeB] = useState("");
   const [doneName, setDoneName] = useState("");
   const [now] = useState(() => new Date());
 
@@ -64,31 +71,7 @@ export default function FirstVisitPanel({
         <h2 className="font-display text-xl font-semibold tracking-tight">
           {vi ? "Khách lần đầu → khách quen" : "First visit → regular"}
         </h2>
-        <span
-          role="group"
-          aria-label={vi ? "Kênh nhắn tin" : "Message channel"}
-          className="inline-flex overflow-hidden rounded-full border border-line"
-        >
-          {(["sms", "email"] as RebookChannel[]).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={channel === value}
-              onClick={() => setChannel(value)}
-              className={`min-h-11 px-4 py-2 text-sm font-semibold transition duration-150 ${
-                channel === value ? "bg-plum text-white" : "bg-white text-ink"
-              }`}
-            >
-              {value === "sms" ? "SMS" : "Email"}
-            </button>
-          ))}
-        </span>
       </div>
-      <p className="mt-1 text-sm text-muted">
-        {vi
-          ? "Khách lần đầu ưng tiệm nhưng 3 tuần sau móng dài ra là lúc họ dễ đặt tiệm khác. Nhắc refill đúng kỳ kèm dấu tiến độ — xuất hiện trước đối thủ, không giảm giá."
-          : "First-time clients love the visit, but three weeks later, as nails grow out, they book whoever shows up first. Remind them at refill time with their stamp progress — show up before competitors, no discount needed."}
-      </p>
 
       {doneName ? (
         <div className="mt-4 rounded-2xl border border-gold/50 bg-gold/10 p-4" role="status">
@@ -106,14 +89,14 @@ export default function FirstVisitPanel({
           </button>
         </div>
       ) : queue.length === 0 ? (
-        <p className="mt-4 text-sm text-muted">
+        <p className="mt-3 text-sm text-muted" role="status">
           {waiting > 0
             ? vi
-              ? `Có ${waiting} khách lần đầu sắp đến kỳ refill nhưng chưa nhắn được ở kênh này (chưa đồng ý hoặc vừa nhắc). Không nhắn người chưa đồng ý — mời họ quét QR thẻ điểm tại quầy.`
-              : `${waiting} first-time client${waiting === 1 ? " is" : "s are"} nearing refill time but can't be messaged on this channel yet (no consent or just reminded). Never message without consent — invite her to scan the points-card QR at the counter.`
+              ? `${waiting} khách sắp đến kỳ nhưng chưa nhắn được ở kênh này.`
+              : `${waiting} nearing refill, not messageable on this channel yet.`
             : vi
-              ? "Chưa có khách lần đầu nào tới kỳ refill. Đóng dấu cho khách mới ở danh sách bên dưới, tới kỳ hệ thống tự xếp hàng tại đây."
-              : "No first-time client is due for a refill yet. Stamp new clients in the list below and they'll queue here right on cycle."}
+              ? "Chưa ai tới kỳ refill. Đóng dấu khách mới ở danh sách dưới."
+              : "Nobody due for refill yet. Stamp new clients below."}
         </p>
       ) : (
         <>
@@ -122,7 +105,7 @@ export default function FirstVisitPanel({
               className="input"
               value={timeA}
               maxLength={40}
-              onChange={(e) => setTimeA(e.target.value)}
+              onChange={(e) => onTimeAChange(e.target.value)}
               placeholder={vi ? "Giờ trống thật 1 (Thu 2pm)" : "Real open time 1 (Thu 2pm)"}
               aria-label={vi ? "Giờ trống thật 1 cho khách lần đầu" : "Real open time 1 for first-time clients"}
             />
@@ -130,7 +113,7 @@ export default function FirstVisitPanel({
               className="input"
               value={timeB}
               maxLength={40}
-              onChange={(e) => setTimeB(e.target.value)}
+              onChange={(e) => onTimeBChange(e.target.value)}
               placeholder={vi ? "Giờ trống thật 2 (Fri 11am)" : "Real open time 2 (Fri 11am)"}
               aria-label={vi ? "Giờ trống thật 2 cho khách lần đầu" : "Real open time 2 for first-time clients"}
             />
@@ -233,11 +216,6 @@ export default function FirstVisitPanel({
                       {vi ? "Đã đặt lịch lần hai" : "Booked visit two"}
                     </button>
                   </div>
-                  <p className="mt-2 text-xs text-muted">
-                    {vi
-                      ? "Bạn tự gửi tin đã sao chép. “Đã gửi” ghi mốc để không nhắc lại trong 7 ngày; khách đặt lịch thì kết quả vào báo cáo tiền."
-                      : "You send the copied text yourself. “Sent” logs the contact so she isn't reminded again for 7 days; a booking lands in your money report."}
-                  </p>
                 </div>
               );
             })}

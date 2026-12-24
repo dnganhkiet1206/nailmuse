@@ -48,18 +48,14 @@ export default async function SettingsPage({
 
   return (
     <div className="space-y-8">
-      <header>
-        <p className="eyebrow">{t.page.eyebrow}</p>
-        <h1 className="page-title mt-2">
-          {t.page.title}
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">{t.page.body}</p>
-      </header>
+      <h1 className="page-title">{t.page.title}</h1>
 
-      <p className="rounded-2xl border border-line bg-white px-4 py-3 text-xs text-muted">
-        <span className="font-semibold text-ink">{t.page.writingMode}</span>{" "}
-        {aiOn ? t.page.aiOn : t.page.aiOff}
-      </p>
+      {!aiOn && (
+        <p className="rounded-2xl border border-line bg-white px-4 py-3 text-xs text-muted">
+          <span className="font-semibold text-ink">{t.page.writingMode}</span>{" "}
+          {t.page.aiOff}
+        </p>
+      )}
 
       {billing === "success" && (
         <p
@@ -78,17 +74,6 @@ export default async function SettingsPage({
           {t.page.checkoutCancelled}
         </p>
       )}
-
-      <nav
-        aria-label={t.page.sectionsLabel}
-        className="flex flex-wrap gap-2"
-      >
-        <a href="#profile" className="chip">{t.page.nav.profile}</a>
-        <a href="#publishing" className="chip">{t.page.nav.publishing}</a>
-        <a href="#plan" className="chip">{t.page.nav.plan}</a>
-        <a href="#password" className="chip">{t.page.nav.password}</a>
-        <a href="#email" className="chip">{t.page.nav.email}</a>
-      </nav>
 
       <section id="profile" className="scroll-mt-24">
         <SettingsForm initialProfile={profile} />
@@ -113,13 +98,19 @@ export default async function SettingsPage({
       />
       </section>
 
-      <section id="password" className="scroll-mt-24">
-        <PasswordForm isDemo={isDemo} />
-      </section>
-
-      <section id="email" className="scroll-mt-24">
-        <EmailChangeForm currentEmail={user.email} isDemo={isDemo} />
-      </section>
+      <details className="card p-5 sm:p-6">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center font-semibold">
+          {locale === "vi" ? "Mật khẩu & email" : "Password & email"}
+        </summary>
+        <div className="mt-5 space-y-6">
+          <section id="password" className="scroll-mt-24">
+            <PasswordForm isDemo={isDemo} />
+          </section>
+          <section id="email" className="scroll-mt-24">
+            <EmailChangeForm currentEmail={user.email} isDemo={isDemo} />
+          </section>
+        </div>
+      </details>
 
     </div>
   );

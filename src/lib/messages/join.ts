@@ -54,7 +54,7 @@ const en = {
   },
   panel: {
     title: "Collect client consent",
-    body: "Share your join link or QR code in posts and at the front desk. Clients who sign up get your first-visit offer and agree to receive your offers — only consented clients can be messaged. Prefer a low-cost perk or a small discount: you absorb the whole discount while techs are paid on the full price.",
+    body: "One QR at the desk: book, services & prices, Google review, points card. Only consented clients can be messaged. You absorb any discount in full — prefer a low-cost perk.",
     enable: "Join offer on",
     discount: "First-visit discount",
     copyLink: "Copy join link",
@@ -149,7 +149,7 @@ const vi: typeof en = {
   },
   panel: {
     title: "Thu thập đồng ý của khách",
-    body: "Chia sẻ link hoặc mã QR trong bài đăng và tại quầy. Khách đăng ký nhận ưu đãi lần đầu và đồng ý nhận tin — chỉ khách đã đồng ý mới được nhắn. Ưu tiên perk chi phí thấp hoặc giảm nhỏ: chủ chịu toàn bộ phần giảm, thợ vẫn tính trên giá gốc.",
+    body: "Một QR tại quầy: đặt lịch, dịch vụ & giá, đánh giá Google, thẻ điểm. Chỉ khách đã đồng ý mới được nhắn. Chủ chịu toàn bộ phần giảm — ưu tiên perk chi phí thấp.",
     enable: "Bật ưu đãi tham gia",
     discount: "Giảm giá lần đầu",
     copyLink: "Copy link tham gia",

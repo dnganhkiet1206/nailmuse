@@ -131,10 +131,10 @@ function CampaignCard({
       )}
 
       {item.tips.length > 0 && (
-        <div className="mt-4 rounded-xl bg-cream p-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+        <details className="mt-4 rounded-xl bg-cream p-3.5">
+          <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-wider text-muted">
             {t.card.tipsTitle}
-          </p>
+          </summary>
           <ul className="mt-1.5 space-y-1.5 text-xs leading-relaxed text-ink">
             {item.tips.map((tip) => (
               <li key={tip} className="flex gap-2">
@@ -143,7 +143,7 @@ function CampaignCard({
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       )}
 
       <FeedbackPrompt item={item} onFeedback={onFeedback} />
@@ -334,15 +334,7 @@ export default function CampaignStudio({
   return (
     <div className="space-y-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="eyebrow">{t.header.eyebrow}</p>
-          <h1 className="page-title mt-2">
-            {t.header.title}
-          </h1>
-          <p className="mt-2 max-w-xl text-sm text-muted">
-            {t.header.body}
-          </p>
-        </div>
+        <h1 className="page-title">{t.header.title}</h1>
         <span className="pill-plum self-start whitespace-nowrap sm:self-auto">
           {t.header.usageLine(usage.used, usage.limit, planLabel)}
         </span>
@@ -359,18 +351,58 @@ export default function CampaignStudio({
         </div>
       )}
 
+      {initialType ? (
+        <button
+          type="button"
+          disabled={loading || remaining === 0}
+          onClick={() => void generate()}
+          className="btn-primary min-h-14 w-full px-6 text-base disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {loading ? t.actions.writing : `${t.actions.write}: ${campaignTypeText(locale, campaignType)}`}
+        </button>
+      ) : (
+      <section aria-label={locale === "vi" ? "Viết nhanh một chạm" : "One-tap messages"} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {([
+          { type: "slow_day", en: "Fill a slow day", vi: "Lấp ngày vắng" },
+          { type: "win_back", en: "Bring a client back", vi: "Kéo khách quay lại" },
+          { type: "review_request", en: "Ask for a review", vi: "Xin review" },
+          { type: "service_recovery", en: "Fix a chipped nail", vi: "Xử lý móng mẻ" },
+        ] as const).map((action) => (
+          <button
+            key={action.type}
+            type="button"
+            disabled={loading || remaining === 0}
+            onClick={() => {
+              setCampaignType(action.type);
+              setChannel(DEFAULT_CHANNEL[action.type]);
+              void generate(action.type, DEFAULT_CHANNEL[action.type]);
+            }}
+            className="min-h-16 rounded-3xl border border-gold/50 bg-white px-5 py-4 text-left font-semibold transition hover:border-gold active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {locale === "vi" ? action.vi : action.en}
+            <span className="mt-1 block text-xs font-medium text-muted">
+              {locale === "vi" ? "Một chạm · tin sẵn sàng copy" : "One tap · ready to copy"}
+            </span>
+          </button>
+        ))}
+      </section>
+      )}
+
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void generate();
         }}
-        className="card space-y-6 p-6 sm:p-7"
+        className="card p-5 sm:p-6"
       >
-        <p className="text-sm text-muted">
-          {locale === "vi"
-            ? "Chọn việc bạn cần, điền ưu đãi nếu có, rồi bấm Viết — chỉ trừ lượt khi bạn bấm."
-            : "Pick what you need, add an offer if you like, then tap Write — a use is only spent when you tap."}
-        </p>
+        <details open={Boolean(initialType)}>
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-semibold">
+            <span>{locale === "vi" ? "Việc khác / tùy chỉnh" : "Other job / customize"}</span>
+            <span className="text-xs font-medium text-muted">
+              {campaignTypeText(locale, campaignType)} · {channel}
+            </span>
+          </summary>
+          <div className="mt-5 space-y-6">
         <fieldset>
           <legend className="label">{t.form.typeLegend}</legend>
           <div className="space-y-4">
@@ -499,6 +531,8 @@ export default function CampaignStudio({
               : t.usage.exhausted(usage.limit, planLabel)}
           </p>
         </div>
+          </div>
+        </details>
       </form>
 
       {loading && (
@@ -566,19 +600,6 @@ export default function CampaignStudio({
         </section>
       )}
 
-      {!loading && campaigns.length === 0 && (
-        <section className="card flex flex-col items-center py-12 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blush text-rose-dark">
-            <MegaphoneIcon className="h-5 w-5" />
-          </span>
-          <h2 className="mt-4 text-xl font-semibold">
-            {t.empty.title}
-          </h2>
-          <p className="mt-1 max-w-md text-sm text-muted">
-            {t.empty.body}
-          </p>
-        </section>
-      )}
       {pendingItem && (
         <UndoDeleteToast message={t.toast.campaignRemoved} onUndo={undo} />
       )}

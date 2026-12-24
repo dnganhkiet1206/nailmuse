@@ -387,7 +387,7 @@ try {
   check(
     "brand memory saved and rendered in settings",
     brand.res.status === 200 &&
-      settingsHtml.includes("Brand memory (enter once)") &&
+      settingsHtml.includes("Real opening hours") &&
       settingsHtml.includes("Gel Manicure") &&
       settingsHtml.includes("$45") &&
       settingsHtml.includes("Find your salon address") &&

@@ -53,8 +53,8 @@ export default async function CampaignsPage({
         },
         {
           id: "campaign",
-          en: "Bring clients back & more",
-          vi: "Kéo khách quay lại & hơn nữa",
+          en: "Write a message",
+          vi: "Soạn tin nhắn",
           content: (
             <CampaignStudio
               profileIncomplete={!hasSalonCore(profile)}

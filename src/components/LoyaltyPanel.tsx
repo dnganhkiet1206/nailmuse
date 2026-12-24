@@ -80,13 +80,13 @@ export default function LoyaltyPanel({
     }`;
 
   return (
-    <section className="card anim-panel mb-6 p-5" aria-label={vi ? "Thẻ điểm khách quay lại" : "Loyalty points card"}>
+    <section className="card mb-6 p-5" aria-label={vi ? "Thẻ điểm khách quay lại" : "Loyalty points card"}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-xl">
           <h2 className="text-lg font-semibold">
             {vi ? "Thẻ điểm — lý do khách quay lại" : "Points card — a reason to come back"}
           </h2>
-          <p className="mt-1 text-sm opacity-80">
+          <p className="mt-1 text-sm text-[#d8c9bd]">
             {vi
               ? "Tiệm nào cũng đẹp, khách cần lý do quay lại đúng tiệm bạn. Khách quét QR tham gia nhận thẻ điểm trong điện thoại; bạn cộng điểm 1 chạm ở danh sách dưới. Giờ vắng nhân đôi điểm thay giảm giá — giảm % thì chủ chịu toàn bộ, thợ ăn giá gốc."
               : "Every salon nearby is beautiful — clients need a reason to return to yours. They scan your join QR and get a points card on their phone; you add points in one tap below. Quiet hours double points instead of discounts — with a % off you absorb it all while your tech is paid on full price."}
@@ -212,7 +212,7 @@ export default function LoyaltyPanel({
                 );
               })}
             </div>
-            <p className="mt-2 text-xs opacity-80">
+            <p className="mt-2 text-xs text-[#d8c9bd]">
               {settings.doubleDays.length > 0 && settings.doubleUntilHour > 0
                 ? vi
                   ? `Khách ghé ${doubleDaysLabel(settings.doubleDays, "vi")} trước ${settings.doubleUntilHour}h được gấp đôi điểm — lấp ghế vắng bằng điểm, không bằng giảm giá chủ chịu.`
@@ -222,7 +222,7 @@ export default function LoyaltyPanel({
                   : "Doubling is off. Turn it on for Tue–Thu before 12pm to pull clients into empty chairs."}
             </p>
           </div>
-          <p className="rounded-2xl border border-line p-3 text-xs leading-relaxed opacity-90">
+          <p className="rounded-2xl border border-line p-3 text-xs leading-relaxed text-[#e6d9ce]">
             {vi
               ? "Thông báo đẩy & perk theo vị trí: chưa bật (chưa có nhà cung cấp/VAPID) và không theo dõi vị trí khách. Khách tick đồng ý trên thẻ điểm thì lựa chọn được ghi vào sổ consent để bật sau — không hứa push miễn phí. Điểm không phải tiền: không cọc, không gift card, không gói trả trước."
               : "Push reminders & nearby perks: not turned on yet (no provider/VAPID) and client location is never tracked. When a client opts in on her card, the choice is recorded in the consent ledger for later — no free-push promises. Points are not money: no deposits, gift cards or prepaid packages."}

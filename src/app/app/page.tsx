@@ -221,6 +221,7 @@ export default async function DashboardPage() {
               {primary.cta}
               <ArrowRightIcon className="h-4 w-4" />
             </Link>
+            {doneCount < steps.length && (
             <ol className="mt-6 flex flex-wrap gap-2" aria-label={t.gettingStarted(doneCount)}>
               {steps.map((step, index) => (
                 <li key={step.label} className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${step.done ? "bg-white/10 text-white/85" : step === nextStep ? "bg-gold text-plum" : "border border-line bg-white/5 text-white/70"}`}>
@@ -229,6 +230,7 @@ export default async function DashboardPage() {
                 </li>
               ))}
             </ol>
+            )}
           </div>
           {/* Preview matches the one action on screen — template, week
               board, text bubble or the real ready post. No stock photo. */}
@@ -312,25 +314,7 @@ export default async function DashboardPage() {
       <section id="ready-to-post" aria-label={t.readyToPost} className="scroll-mt-24">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-xl font-semibold tracking-tight">{t.readyToPost}</h2>
-          <div className="flex flex-wrap items-center gap-3">
-            {readyPosts.length > 1 && <WeekQueueActions />}
-            {readyPosts.length > 1 && (
-              <CopyButton
-                text={readyPosts
-                  .map((i) => captionWithTags(i.body, i.hashtags))
-                  .join("\n\n---\n\n")}
-                label={vi ? "Copy tất cả" : "Copy all"}
-                className="btn-secondary btn-sm"
-              />
-            )}
-            <Link
-              href="/app/library"
-              className="inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-rose-dark hover:underline"
-            >
-              {t.openLibrary}
-              <ArrowRightIcon className="h-4 w-4" />
-            </Link>
-          </div>
+          {readyPosts.length > 1 && <WeekQueueActions />}
         </div>
 
         {readyPosts.length === 0 &&
@@ -419,27 +403,6 @@ export default async function DashboardPage() {
           </>
         )}
       </section>
-
-      <nav
-        aria-label={vi ? "Hành động nhanh" : "Quick actions"}
-        className="grid grid-cols-2 gap-3 lg:grid-cols-4"
-      >
-        {[
-          { href: "/app/create", en: "Create my week", vi: "Tạo tuần của tôi" },
-          { href: "/app/campaigns", en: "Fill an open chair", vi: "Lấp ghế trống" },
-          { href: "/app/rebook", en: "Bring clients back", vi: "Nhắc khách quay lại" },
-          { href: "/app/reviews?mode=kit", en: "Get Google reviews", vi: "Xin review Google" },
-        ].map((a) => (
-          <Link
-            key={a.en}
-            href={a.href}
-            className="group flex min-h-14 items-center justify-between gap-2 rounded-full border border-line bg-white px-4 py-2 text-left text-sm font-semibold text-ink transition duration-200 ease-[var(--ease-out)] hover:border-gold active:scale-[0.98]"
-          >
-            {vi ? a.vi : a.en}
-            <ArrowRightIcon className="h-3.5 w-3.5" />
-          </Link>
-        ))}
-      </nav>
 
     </div>
   );
