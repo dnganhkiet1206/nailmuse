@@ -13,6 +13,7 @@ const NEW_TYPES = [
   "mothers_day_prebook",
   "appointment_confirmation",
   "service_recovery",
+  "tet_valentine",
 ] as const;
 
 const profile = {

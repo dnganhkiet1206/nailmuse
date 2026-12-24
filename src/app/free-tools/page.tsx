@@ -144,6 +144,12 @@ const TOOLS = [
     body: "She just sent a photo of a chipped or lifted nail: a calm free-fix reply inside your guarantee window, a kind repair price after it, and a post that publishes your policy before complaints go public.",
   },
   {
+    href: "/free-tet-valentine-nail-booking-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Tet → Valentine's double peak",
+    body: "Two February deadlines a week apart: lucky red-and-gold Tet set for regulars first, then a short Valentine color-change refresh — both visits booked in one reply, paid at the salon.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",

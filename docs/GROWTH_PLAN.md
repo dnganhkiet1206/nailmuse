@@ -419,3 +419,24 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   dẫn thẳng `/app/rebook#lead-rescue`. Đây là vòng giữ tiền hằng
   ngày: mỗi lead hỏi giá được trả lời đúng lúc là một ghế có cơ hội
   lấp mà không tốn quảng cáo.
+- Tet → Valentine double peak (24/12/2026): nghiên cứu web cùng ngày —
+  tháng 2 vắng nhưng có hai deadline thật cách nhau một tuần với tiệm
+  Việt ở Mỹ: Tết thứ Bảy 6/2/2027 (set đỏ/vàng, hoa mai đặt trước vài
+  ngày, nhiều tiệm đóng cửa lễ) và Valentine Chủ nhật 14/2/2027 (đỉnh
+  thật thứ Năm 11 – thứ Bảy 13/2, Galentine's đặt hai ghế cạnh nhau);
+  phần mềm booking chung không viết cho dịp nào trong hai dịp này.
+  Thắng bằng bán CẢ HAI lượt trong một reply ngay tháng 1: set Tết cho
+  khách quen chọn trước, kèm giữ ghế refresh đổi màu ngắn tuần sau —
+  set Tết mới một tuần tuổi chưa cần fill đầy, refresh trả tiền tại
+  tiệm giữ set đẹp cho ảnh/date night thay vì để khách trôi sang tiệm
+  đăng bài trước. Perk nhỏ (accent nail vàng) thay giảm % (giảm ăn
+  thẳng phần chủ giữ), chữ may mắn giữ ở mức văn hoá không hứa vận.
+  Đã thêm free tool `/free-tet-valentine-nail-booking-text-generator`
+  (3 khoảnh khắc: Tết chọn trước, chốt hai lượt một reply, refresh
+  Valentine sau Tết; thiết kế/giờ/perk chỉ là chữ chủ tự gõ, để trống
+  thì trung tính chứ không bịa ngày/giờ/giá/khan hiếm, không cọc/gói
+  trả trước/gift card, cả hai lượt trả tại tiệm hôm đó) + campaign
+  trong app `tet_valentine` (template + luật AI cùng hàng rào),
+  activation source `tet-valentine` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là góc riêng tiệm Việt mà đối thủ generic không
+  có: một tin nhắn tháng 1 lấp hai đỉnh tháng 2.

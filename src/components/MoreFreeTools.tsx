@@ -24,6 +24,7 @@ const TOOLS = [
   { href: "/free-holiday-hours-text-generator", label: "Free holiday hours texts" },
   { href: "/free-grand-opening-announcement-generator", label: "Free grand opening announcements" },
   { href: "/free-nail-fix-it-text-generator", label: "Free nail fix-it texts" },
+  { href: "/free-tet-valentine-nail-booking-text-generator", label: "Free Tet & Valentine's booking texts" },
 ];
 
 /** Cross-links between free tools so one visit can become three. */
