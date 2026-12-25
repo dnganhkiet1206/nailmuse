@@ -168,6 +168,12 @@ const TOOLS = [
     body: "Mother's Day week fills first and the money booking is two chairs side by side: start three weeks ahead, regulars get first pick, small perk instead of a discount — no gift card, paid at the salon.",
   },
   {
+    href: "/free-rebooking-script-generator",
+    kind: "Ready-made scripts · Kịch bản nói sẵn",
+    title: "Checkout rebooking scripts",
+    body: "The next visit is easiest to book before she leaves: name the refresh timing by service cycle, offer two real choices, and turn \u201cI'll call later\u201d into one consented reminder — no discount, no deposit.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",

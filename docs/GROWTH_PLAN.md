@@ -518,3 +518,21 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   Mother's Day siết thêm cấm gift card/giảm đại trà, dẫn về
   waitlist/trial. Đây là cầu nối prom → Mother's Day → graduation:
   refresh cuối tháng 5 chốt tại ghế kéo khách vào mùa prom/tốt nghiệp.
+- Checkout rebook script (25/12/2026): nghiên cứu web cùng ngày —
+  tháng 1 doanh số salon thấp hơn tháng 12 ~8–12% (KIM/PBA) và tiền
+  mất là lượt khách không xảy ra; khoảnh khắc rẻ nhất là lúc khách
+  còn ở ghế đang ưng kết quả: thợ nêu thời điểm refresh theo chu kỳ
+  dịch vụ (lời khuyên nghề), quầy đưa 2 lựa chọn cụ thể thay hỏi mở,
+  "I'll call" thì xin phép nhắc một lần qua kênh khách chọn (consent
+  nối hàng đợi rebook), chưa chắc lịch thì giữ tentative + đổi một
+  reply. Trước đây January Rescue chỉ nhắn khách ĐÃ rời tiệm; chưa có
+  công cụ cho khoảnh khắc tại ghế. Nay panel "Chốt lịch tại ghế"
+  trong /app/rebook (1 chạm chọn dịch vụ → 5 câu EN nói nguyên văn +
+  nghĩa VI, ngày đến kỳ tính từ chu kỳ gel/acrylic 18d, Gel-X 21d,
+  dip 25d, pedicure 35d, sơn thường 14d; giờ trống chỉ chữ chủ gõ,
+  để trống hỏi same day/time quanh ngày đến kỳ, không bịa giờ/khan
+  hiếm/giảm giá/cọc) + free tool evergreen
+  `/free-rebooking-script-generator` bắt tìm kiếm "rebooking script",
+  activation `checkout-rebook` dẫn thẳng panel. Đây là thói quen
+  hằng ngày lấp tháng 1 ngay từ tháng 12 mà không tốn quảng cáo:
+  mỗi khách chốt tại ghế là một ghế tháng vắng đã có chủ.

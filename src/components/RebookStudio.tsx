@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import JoinOfferPanel from "@/components/JoinOfferPanel";
 import FirstVisitPanel from "@/components/FirstVisitPanel";
+import CheckoutRebookPanel from "@/components/CheckoutRebookPanel";
 import LeadRescuePanel from "@/components/LeadRescuePanel";
 import type { Lead } from "@/lib/leadRescue";
 import LoyaltyPanel from "@/components/LoyaltyPanel";
@@ -918,6 +919,8 @@ export default function RebookStudio({
         onTimeBChange={setRescueTimeB}
         onAct={(client, action, source) => void act(client, action, source)}
       />
+
+      <CheckoutRebookPanel />
 
       {clients.length === 0 && addImport}
 
