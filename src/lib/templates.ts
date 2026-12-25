@@ -66,6 +66,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   service_recovery: "our fix-it promise: tell us early and we make it right",
   tet_valentine: "first pick of Tet chairs, plus a Valentine refresh hold",
   tax_refund: "a treat-yourself upgrade for regulars — the full version, not the shortcut",
+  prom_prebook: "prom bookings open — send a dress photo, we match your set, friends sit side by side",
   default: "a little something special",
 };
 
@@ -842,6 +843,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the upgrade and its price difference in the offer field in your own words (for example: 'a full set instead of a fill, $15 more') plus two real times — a choice of two gets replies, an open question gets ignored.",
       "Raise the ticket, don't discount: a % off comes straight out of the owner's share when techs are paid on the full service total. A small perk (a nail-art accent) protects the margin.",
       "Keep it tasteful: treat-yourself season, never pressure, never tax advice, never a promise about refund timing or amounts. Paid at the salon on the day — no deposit, no prepaid plan, no gift card.",
+    ],
+  },
+  prom_prebook: {
+    title: "Prom season pre-book",
+    subject: "Prom bookings are open at {salon} 💅",
+    smsHeadline: "Prom bookings open",
+    sms: "{salon}: prom bookings are open — {offer}. Send a dress photo and we match your set. Book: {link}",
+    email:
+      "Hi there,\n\nProm bookings are open at {salon}: {offer}.\n\nSend us a photo of your dress and we will match your set to it. Booking with friends? We will seat you side by side, and parents are welcome to stop in. The week of prom goes first, so pick your time early — booking that week (not the morning of) leaves room for a quick fix if you need one.\n\nEveryone pays at the salon on the day. Book here: {link}\n\nSee you for prom,\n{salon}",
+    dmHeadline: "Prom bookings open 💅",
+    dm: "Hi! Prom bookings are open at {salon}: {offer}. Send me a dress photo and your prom date + how many chairs, and I will line your group up side by side.",
+    cta: "Book our prom chairs",
+    tips: [
+      "Open prom bookings in March: several schools hold prom within the same few April/May weekends, and the Fridays and Saturdays closest to prom fill first. Post last year's looks only with the client's permission.",
+      "Put the look, price and two real times in the offer field in your own words (for example: 'Gel-X chrome French, sets from $65, Thu 4pm or Fri 3pm') — a dress-photo match plus side-by-side chairs wins the group reply.",
+      "Confirm the headcount the week before with one friendly text to the organizer — that protects the chairs without a deposit. Everyone pays at the salon on the day; no prepaid plan, no gift card.",
+      "Prom clients are often young: keep copy parent-welcome, never mention alcohol, and never ask for personal details beyond the booking. A small perk beats a discount, which comes straight out of the owner's share.",
     ],
   },
 };
