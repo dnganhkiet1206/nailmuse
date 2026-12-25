@@ -69,6 +69,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   prom_prebook: "prom bookings open — send a dress photo, we match your set, friends sit side by side",
   graduation_prebook: "graduation bookings open — school-color sets, family sits side by side",
   summer_pedicure: "sandal season is open — regulars get first pick of pedicure times",
+  back_to_school: "back-to-school routine reset — weekday times for teachers and parents, September routine locked",
   default: "a little something special",
 };
 
@@ -896,6 +897,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the service, price and two real times in the offer field in your own words (for example: 'deluxe spa pedicure gel toes, from $45, Tue 11am or Thu 2pm') — first pick for regulars beats a blanket discount.",
       "Book the vacation pair in one reply: pedicure before the trip, refresh right after return. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
       "Add value instead of cutting price (paraffin, longer massage, gel toes) — a % discount comes straight out of the owner's share. No medical claims; pain, redness or swelling means see a doctor, not a pedicure.",
+    ],
+  },
+  back_to_school: {
+    title: "Back-to-school routine reset",
+    subject: "Back to school, back to your routine at {salon} 🎒",
+    smsHeadline: "Back-to-school routine reset",
+    sms: "{salon}: back to school, back to your routine — {offer}. Reply with a weekday time that suits you. Book: {link}",
+    email:
+      "Hi there,\n\nBack to school, back to your routine at {salon}: {offer}.\n\nLate August gets busy for families, so we are opening after-school and teacher-friendly weekday times — practical sets that hold up to a busy week. Coming with your student? We will seat you side by side. And while you are here, we will lock your regular September time so the routine never slips.\n\nPaid at the salon on the day. Book here: {link}\n\nSee you this school year,\n{salon}",
+    dmHeadline: "Back-to-school routine reset 🎒",
+    dm: "Hi! Back to school, back to your routine at {salon}: {offer}. Send me two weekday times that suit you — or book mom-and-student chairs side by side.",
+    cta: "Book my back-to-school set",
+    tips: [
+      "Late August is the quiet stretch (vacations end, school logistics take over, regulars drift until after Labor Day): front-run it two to three weeks before your local first day — timing depends on your school calendar.",
+      "Put the service, price and two real weekday times in the offer field in your own words (for example: 'short gel set, from $40, Tue 4:30pm or Thu 5pm') — after-school and teacher chairs are the ones that sit empty.",
+      "Lock the September routine slot in the same reply: first-day set now, regular refresh time set before they leave the chair. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
+      "Add value instead of a student % discount (simple nail-art accent, cuticle care) — a discount comes straight out of the owner's share. Students can be young: keep copy parent-welcome and never ask for personal details beyond the booking.",
     ],
   },
 };

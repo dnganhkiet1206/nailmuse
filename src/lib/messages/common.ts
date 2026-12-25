@@ -63,6 +63,7 @@ const en = {
       prom_prebook: "Fill prom season (group bookings)",
       graduation_prebook: "Fill graduation season (family bookings)",
       summer_pedicure: "Fill summer pedicure season (sandal season)",
+      back_to_school: "Fill back-to-school season (routine reset)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -140,6 +141,7 @@ const vi: CommonDictionary = {
       prom_prebook: "Mùa prom — đặt nhóm bạn",
       graduation_prebook: "Mùa tốt nghiệp — đặt ghế gia đình",
       summer_pedicure: "Mùa pedicure hè — mùa sandal",
+      back_to_school: "Mùa tựu trường — chốt nhịp thường kỳ",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

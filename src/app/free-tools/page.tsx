@@ -174,6 +174,12 @@ const TOOLS = [
     body: "Sandal weather plus vacation deadlines make pedicures the summer peak, rebooking every two to four weeks: text regulars first pick of two real times, book the pre-vacation pedicure and post-trip refresh together — no deposit, paid at the salon.",
   },
   {
+    href: "/free-back-to-school-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Back-to-school routine reset",
+    body: "Late August goes quiet while families reset for school: practical sets, after-school and teacher weekday times, mom-and-student chairs side by side, September routine locked in one reply — no student discount, no deposit, paid at the salon.",
+  },
+  {
     href: "/free-mothers-day-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Mother's Day mom-and-me booking",
