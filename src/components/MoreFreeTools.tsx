@@ -25,6 +25,7 @@ const TOOLS = [
   { href: "/free-grand-opening-announcement-generator", label: "Free grand opening announcements" },
   { href: "/free-nail-fix-it-text-generator", label: "Free nail fix-it texts" },
   { href: "/free-tet-valentine-nail-booking-text-generator", label: "Free Tet & Valentine's booking texts" },
+  { href: "/free-tax-refund-nail-upgrade-text-generator", label: "Free tax-refund upgrade texts" },
 ];
 
 /** Cross-links between free tools so one visit can become three. */

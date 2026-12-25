@@ -48,6 +48,7 @@ export const CAMPAIGN_TYPES = [
   { value: "appointment_confirmation", label: "Confirm appointments (cut no-shows)" },
   { value: "service_recovery", label: "Fix it & keep the client" },
   { value: "tet_valentine", label: "Tet → Valentine double peak" },
+  { value: "tax_refund", label: "Tax-refund season upgrade" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

@@ -65,6 +65,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   appointment_confirmation: "a friendly confirmation so your chair stays held for you",
   service_recovery: "our fix-it promise: tell us early and we make it right",
   tet_valentine: "first pick of Tet chairs, plus a Valentine refresh hold",
+  tax_refund: "a treat-yourself upgrade for regulars — the full version, not the shortcut",
   default: "a little something special",
 };
 
@@ -824,6 +825,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the two real time pairs in the offer field (for example: 'Tet Wed 10am or Thu 2pm; Valentine Fri 4pm or Sat 11am') — a choice of two gets replies, an open question gets ignored.",
       "The refresh is a short color-change, not a full fill: price it as its own quick service and add a small perk (a gold accent nail) instead of a discount, which comes straight out of the owner's share.",
       "Both visits are paid at the salon on the day — no deposit, no prepaid plan. If you close for Tet, say the exact closed days and book both sides of them.",
+    ],
+  },
+  tax_refund: {
+    title: "Tax-refund season upgrade",
+    subject: "Treat-yourself season at {salon} 💅",
+    smsHeadline: "Treat yourself: upgrade time",
+    sms: "{salon}: it's treat-yourself season — {offer}. Go for the full version this visit, paid at the salon on the day. Book: {link}",
+    email:
+      "Hi there,\n\nIt's treat-yourself season at {salon}: {offer}.\n\nYou did the sensible version all winter. This visit, choose the one you actually want — the fuller set, the longer pedicure, the nail art you saved — or bring a friend and take two chairs side by side.\n\nNo pressure and nothing to pay up front: you pay at the salon on the day, as always. Book here: {link}\n\nSee you soon,\n{salon}",
+    dmHeadline: "Treat-yourself season 💅",
+    dm: "Hi! It's treat-yourself season at {salon}: {offer}. Want me to hold your chair — or two, if you bring a friend?",
+    cta: "Book my upgrade",
+    tips: [
+      "Time it late February into March: most e-file refunds arrive within 21 days, and EITC/ACTC refunds held until mid-February mostly land by early March. Send when clients have cash, bridging Valentine's to spring and prom.",
+      "Put the upgrade and its price difference in the offer field in your own words (for example: 'a full set instead of a fill, $15 more') plus two real times — a choice of two gets replies, an open question gets ignored.",
+      "Raise the ticket, don't discount: a % off comes straight out of the owner's share when techs are paid on the full service total. A small perk (a nail-art accent) protects the margin.",
+      "Keep it tasteful: treat-yourself season, never pressure, never tax advice, never a promise about refund timing or amounts. Paid at the salon on the day — no deposit, no prepaid plan, no gift card.",
     ],
   },
 };
