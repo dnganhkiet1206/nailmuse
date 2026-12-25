@@ -28,6 +28,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/free-nail-fix-it-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-tet-valentine-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-tax-refund-nail-upgrade-text-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-prom-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-slow-day-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-referral-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/polisha-vs-booking-software", priority: 0.9, changeFrequency: "monthly" },

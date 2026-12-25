@@ -483,3 +483,22 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   hoàn thuế) + campaign trong app `tax_refund` (template + luật AI
   cùng hàng rào, nhóm tăng hoá đơn), activation source `tax-refund`
   dẫn thẳng campaign đó, dẫn về waitlist/trial.
+- Prom season group booking (24/12/2026): nghiên cứu web/social cùng
+  ngày — prom là đỉnh tiền mùa xuân sau cầu tax-refund: mở đặt lịch
+  tháng 3, nhiều trường prom cùng vài cuối tuần tháng 4–5, thứ Sáu/
+  thứ Bảy sát prom đầy trước; nhóm bạn đặt cùng nhau muốn ghế cạnh
+  nhau, bài đăng social đầy "prom bookings open / PROM special".
+  Thắng bằng trả lời nhóm nhanh: xin ảnh váy để khớp set, 2 giờ thật
+  trong tuần prom (không sáng hôm prom, còn cửa sửa mẻ), xác nhận số
+  người tuần trước để giữ ghế mà không lấy tiền trước, phụ huynh
+  được chào đón. Đã thêm free tool
+  `/free-prom-nail-booking-text-generator` (3 khoảnh khắc: bài mở đặt
+  prom, trả lời inquiry nhóm, xác nhận headcount; ngày prom/look/
+  giá/số người/giờ/perk chỉ là chữ chủ tự gõ, để trống thì trung tính
+  chứ không bịa ngày/giá/khan hiếm, không cọc/gói trả trước/gift
+  card, không nhắc rượu, không hỏi thông tin cá nhân ngoài đặt lịch)
+  + campaign trong app `prom_prebook` (template + luật AI cùng hàng
+  rào, nhóm lấp ghế, kênh mặc định Instagram DM), activation source
+  `prom` dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây là cầu
+  nối sau tax-refund tới Mother's Day/graduation: một nhóm prom là
+  nhiều ghế một lượt và khách trẻ mới cho mùa hè.

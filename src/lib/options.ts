@@ -49,6 +49,7 @@ export const CAMPAIGN_TYPES = [
   { value: "service_recovery", label: "Fix it & keep the client" },
   { value: "tet_valentine", label: "Tet → Valentine double peak" },
   { value: "tax_refund", label: "Tax-refund season upgrade" },
+  { value: "prom_prebook", label: "Fill prom season (group bookings)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

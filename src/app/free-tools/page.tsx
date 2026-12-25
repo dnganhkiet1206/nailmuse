@@ -156,6 +156,12 @@ const TOOLS = [
     body: "Late February into March, refunds land and clients upgrade: full set instead of a fill, deluxe pedicure, two chairs with a friend — raise the ticket, no discount, paid at the salon.",
   },
   {
+    href: "/free-prom-nail-booking-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Prom season booking",
+    body: "Prom weekends compress into a few Fridays and Saturdays: open bookings in March, match the set to a dress photo, seat friend groups side by side, confirm the headcount — no deposit, paid at the salon.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",

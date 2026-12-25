@@ -60,6 +60,7 @@ const en = {
       service_recovery: "Fix it & keep the client",
       tet_valentine: "Tet → Valentine double peak",
       tax_refund: "Tax-refund season upgrade",
+      prom_prebook: "Fill prom season (group bookings)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -134,6 +135,7 @@ const vi: CommonDictionary = {
       service_recovery: "Sửa lỗi & giữ khách",
       tet_valentine: "Đỉnh đôi Tết → Valentine",
       tax_refund: "Mùa hoàn thuế — mời nâng cấp",
+      prom_prebook: "Mùa prom — đặt nhóm bạn",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",
