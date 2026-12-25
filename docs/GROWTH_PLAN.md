@@ -575,3 +575,25 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   waitlist/trial. Đây là cầu nối graduation → pedicure hè →
   back-to-school: một khách pedicure tháng 5 là chuỗi ghế lặp lại
   suốt mùa hè.
+- Back-to-school routine reset (25/12/2026): nghiên cứu web/social cùng
+  ngày — cuối tháng 8 là hõm doanh thu thứ hai sau tháng 1 (du lịch,
+  logistics nhập học, mệt chi tiêu; nhịp khách quen lỏng tới sau Labor
+  Day, fill móng nhạy tháng 8 nhất); social đầy flyer "back-to-school
+  special" chủ tiệm tự viết dẫn bằng giảm 10–20% học sinh, mà giảm %
+  ăn thẳng phần chủ giữ khi thợ chia trên tổng service gốc. Thắng bằng
+  bán nhịp thường kỳ: set ngắn thực dụng chịu tuần bận, giờ ngày
+  thường sau giờ học/giáo viên (ghế hay trống), mẹ-con hai ghế cạnh
+  nhau, chốt luôn giờ thường kỳ tháng 9 trong một reply để nhịp không
+  đứt qua hõm. Đã thêm free tool
+  `/free-back-to-school-nail-text-generator` (3 khoảnh khắc: bài mở
+  mùa, nhắn giáo viên/phụ huynh giờ ngày thường, cặp ngày đầu +
+  tháng 9; dịch vụ/giá/thời điểm nhập học/giờ/perk chỉ là chữ chủ tự
+  gõ, để trống thì trung tính chứ không bịa ngày/giá/khan hiếm, không
+  giảm học sinh đại trà, không cọc/gói trả trước/gift card, trả tại
+  tiệm hôm đó; học sinh có thể nhỏ tuổi — chữ chào phụ huynh, không
+  hỏi thông tin cá nhân ngoài đặt lịch, không nhắc rượu) + campaign
+  trong app `back_to_school` (template + luật AI cùng hàng rào, nhóm
+  lấp ghế, kênh mặc định SMS), activation source `back-to-school`
+  dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây là cầu nối
+  pedicure hè → tựu trường → màu thu/Halloween: một khách chốt nhịp
+  tháng 9 là chuỗi ghế thường kỳ suốt mùa thu.
