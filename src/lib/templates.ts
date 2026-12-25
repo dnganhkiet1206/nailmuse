@@ -70,6 +70,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   graduation_prebook: "graduation bookings open — school-color sets, family sits side by side",
   summer_pedicure: "sandal season is open — regulars get first pick of pedicure times",
   back_to_school: "back-to-school routine reset — weekday times for teachers and parents, September routine locked",
+  halloween_prebook: "Halloween nails open — spooky-cute or fall neutral, regulars get first pick of party-weekend times",
   default: "a little something special",
 };
 
@@ -914,6 +915,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the service, price and two real weekday times in the offer field in your own words (for example: 'short gel set, from $40, Tue 4:30pm or Thu 5pm') — after-school and teacher chairs are the ones that sit empty.",
       "Lock the September routine slot in the same reply: first-day set now, regular refresh time set before they leave the chair. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
       "Add value instead of a student % discount (simple nail-art accent, cuticle care) — a discount comes straight out of the owner's share. Students can be young: keep copy parent-welcome and never ask for personal details beyond the booking.",
+    ],
+  },
+  halloween_prebook: {
+    title: "Halloween / fall nails",
+    subject: "Spooky-cute or fall neutral at {salon} 🎃",
+    smsHeadline: "Halloween nails open",
+    sms: "{salon}: Halloween nails are open — {offer}. Reply with a party-weekend time that suits you. Book: {link}",
+    email:
+      "Hi there,\n\nOctober nails are open at {salon}: {offer}.\n\nTwo lanes this year — spooky-cute themed sets, and deep fall neutrals if themed is not your thing. Regulars get first pick of party-weekend times; send us a costume or inspo photo and we will match your set. And while you are here, we will lock your after-Halloween refresh into warm fall browns so the set carries into November.\n\nPaid at the salon on the day. Book here: {link}\n\nSee you in October,\n{salon}",
+    dmHeadline: "Halloween nails open 🎃",
+    dm: "Hi! Halloween nails are open at {salon}: {offer}. Spooky-cute or fall neutral — send me your pick plus two party-weekend times that suit you.",
+    cta: "Book my Halloween set",
+    tips: [
+      "Post designs early in October, simple to bold, and run a vote (spooky-cute vs fall neutral): comments are free reach, and the fall lane keeps clients who skip themed nails booking too.",
+      "Put the designs, price and two real party-weekend times in the offer field in your own words (for example: 'tiny ghosts or tortoiseshell, art from $55, Thu 5pm or Fri 4:30pm') — the weekend before Halloween fills first.",
+      "Lock the after-Halloween refresh in the same reply: themed set now, warm fall browns for November set before they leave the chair. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
+      "Add value instead of a % discount (free accent nail, cuticle care) — a discount comes straight out of the owner's share. Keep it cute, never gory.",
     ],
   },
 };

@@ -36,6 +36,7 @@ export const ACTIVATION_SOURCES = [
   "graduation",
   "summer-pedicure",
   "back-to-school",
+  "halloween",
   "mothers-day",
   "checkout-rebook",
 ] as const;
@@ -76,6 +77,7 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   graduation: "/app/campaigns?type=graduation_prebook",
   "summer-pedicure": "/app/campaigns?type=summer_pedicure",
   "back-to-school": "/app/campaigns?type=back_to_school",
+  halloween: "/app/campaigns?type=halloween_prebook",
   "mothers-day": "/app/campaigns?type=mothers_day_prebook",
   "checkout-rebook": "/app/rebook#checkout-rebook",
 };

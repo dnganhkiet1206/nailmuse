@@ -597,3 +597,25 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây là cầu nối
   pedicure hè → tựu trường → màu thu/Halloween: một khách chốt nhịp
   tháng 9 là chuỗi ghế thường kỳ suốt mùa thu.
+- Halloween / fall nails (25/12/2026): nghiên cứu web/social cùng
+  ngày — tháng 10 là tháng nail được chia sẻ nhất mùa thu: đăng mẫu
+  Halloween sớm trong tháng, bài vote mẫu kéo bình luận, tiệm thắng
+  bằng hai làn (spooky-cute có chủ đề + màu thu trầm cho khách không
+  thích chủ đề) thay một kiểu duy nhất; social đầy flyer "October
+  special" chủ tiệm tự viết dẫn bằng giảm 10–20%, mà giảm % ăn thẳng
+  phần chủ giữ khi thợ chia trên tổng service gốc. Thắng bằng bài
+  vote mở cuộc trò chuyện, khách quen quyền chọn trước giờ cuối tuần
+  tiệc kèm ảnh trang phục/inspo để khớp set, và chốt luôn lượt refresh
+  sau Halloween sang màu nâu tháng 11 trong một reply để set chủ đề
+  thành ghế tháng 11 thay vì một lần rồi thôi. Đã thêm free tool
+  `/free-halloween-nail-text-generator` (3 khoảnh khắc: bài vote mẫu,
+  nhắn khách quen giờ cuối tuần tiệc, cặp Halloween + refresh; mẫu/
+  giá/thời điểm tiệc/giờ/perk chỉ là chữ chủ tự gõ, để trống thì trung
+  tính chứ không bịa ngày/giá/khan hiếm, không giảm đại trà, không
+  cọc/gói trả trước/gift card, trả tại tiệm hôm đó; giữ dễ thương
+  không gore, không nhắc rượu) + campaign trong app
+  `halloween_prebook` (template + luật AI cùng hàng rào, nhóm lấp
+  ghế, kênh mặc định Instagram DM), activation source `halloween`
+  dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây là cầu nối
+  tựu trường → Halloween → Thanksgiving/Giáng sinh: một set Halloween
+  chốt kèm refresh là ghế tháng 11 đã có chủ trước mùa lễ.

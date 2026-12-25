@@ -180,6 +180,12 @@ const TOOLS = [
     body: "Late August goes quiet while families reset for school: practical sets, after-school and teacher weekday times, mom-and-student chairs side by side, September routine locked in one reply — no student discount, no deposit, paid at the salon.",
   },
   {
+    href: "/free-halloween-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Halloween / fall nails",
+    body: "October is the most shareable nail month: a design-vote post (spooky-cute vs fall neutral), regulars first pick of party-weekend times, after-Halloween refresh into November locked in one reply — no % discount, no deposit, paid at the salon.",
+  },
+  {
     href: "/free-mothers-day-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Mother's Day mom-and-me booking",

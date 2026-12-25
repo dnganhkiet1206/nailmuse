@@ -19,6 +19,7 @@ const NEW_TYPES = [
   "graduation_prebook",
   "summer_pedicure",
   "back_to_school",
+  "halloween_prebook",
 ] as const;
 
 const profile = {
