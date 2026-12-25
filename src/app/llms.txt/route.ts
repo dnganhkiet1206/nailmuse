@@ -50,6 +50,7 @@ export function GET() {
 - [Free tax-refund season nail upgrade text generator](${base}/free-tax-refund-nail-upgrade-text-generator)
 - [Free prom nail booking text generator](${base}/free-prom-nail-booking-text-generator)
 - [Free Mother's Day nail booking text generator](${base}/free-mothers-day-nail-booking-text-generator)
+- [Free salon rebooking script generator](${base}/free-rebooking-script-generator)
 - [Free slow-day text generator](${base}/free-slow-day-text-generator)
 - [Free referral text generator](${base}/free-referral-text-generator)
 `;

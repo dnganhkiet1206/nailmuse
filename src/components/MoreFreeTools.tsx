@@ -28,6 +28,7 @@ const TOOLS = [
   { href: "/free-tax-refund-nail-upgrade-text-generator", label: "Free tax-refund upgrade texts" },
   { href: "/free-prom-nail-booking-text-generator", label: "Free prom booking texts" },
   { href: "/free-mothers-day-nail-booking-text-generator", label: "Free Mother's Day booking texts" },
+  { href: "/free-rebooking-script-generator", label: "Free rebooking scripts" },
 ];
 
 /** Cross-links between free tools so one visit can become three. */
