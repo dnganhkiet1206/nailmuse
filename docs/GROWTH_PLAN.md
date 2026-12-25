@@ -553,3 +553,25 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   thẳng campaign đó, dẫn về waitlist/trial. Đây là cầu nối prom →
   Mother's Day → graduation → pedicure mùa hè: một lễ tốt nghiệp là
   nhiều ghế gia đình một lượt và khách mới cho mùa hè.
+- Summer pedicure / sandal season (25/12/2026): nghiên cứu web/social
+  cùng ngày — pedicure là đỉnh hè ngay sau graduation: mùa sandal
+  (cuối tháng 3–đầu tháng 6 tùy khí hậu, Sun Belt dài hơn) cộng cửa
+  du lịch Memorial Day/4/7/vacation, và pedicure quay lại chu kỳ
+  2–4 tuần nên danh sách khách cũ là tài sản giá trị nhất; social
+  đầy flyer "summer special/July bookings" chủ tiệm tự viết, thường
+  dẫn bằng giảm %. Thắng bằng đi trước mùa 2–3 tuần, nhắn khách quen
+  quyền chọn trước với 2 giờ thật, chốt CẢ HAI lượt (trước vacation
+  + refresh sau khi về) trong một reply, thêm giá trị (paraffin,
+  massage dài hơn, gel toes) thay giảm giá — giảm % ăn thẳng phần
+  chủ giữ khi thợ chia trên tổng service gốc. Đã thêm free tool
+  `/free-summer-pedicure-text-generator` (3 khoảnh khắc: bài mở mùa
+  sandal, nhắn khách quen chọn trước, cặp vacation hai lượt; dịch
+  vụ/giá/giờ/perk/thời điểm đi chỉ là chữ chủ tự gõ, để trống thì
+  trung tính chứ không bịa giá/giờ/khan hiếm, không cọc/gói trả
+  trước/gift card, không hứa hẹn y khoa — đau/đỏ/sưng thì đi bác
+  sĩ) + campaign trong app `summer_pedicure` (template + luật AI
+  cùng hàng rào, nhóm lấp ghế, kênh mặc định SMS), activation
+  source `summer-pedicure` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối graduation → pedicure hè →
+  back-to-school: một khách pedicure tháng 5 là chuỗi ghế lặp lại
+  suốt mùa hè.

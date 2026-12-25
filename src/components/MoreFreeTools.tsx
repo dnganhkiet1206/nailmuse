@@ -28,6 +28,7 @@ const TOOLS = [
   { href: "/free-tax-refund-nail-upgrade-text-generator", label: "Free tax-refund upgrade texts" },
   { href: "/free-prom-nail-booking-text-generator", label: "Free prom booking texts" },
   { href: "/free-graduation-nail-booking-text-generator", label: "Free graduation booking texts" },
+  { href: "/free-summer-pedicure-text-generator", label: "Free summer pedicure texts" },
   { href: "/free-mothers-day-nail-booking-text-generator", label: "Free Mother's Day booking texts" },
   { href: "/free-rebooking-script-generator", label: "Free rebooking scripts" },
 ];

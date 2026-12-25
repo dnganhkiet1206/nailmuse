@@ -36,6 +36,7 @@ const PUBLIC = [
   '/free-tax-refund-nail-upgrade-text-generator',
   '/free-prom-nail-booking-text-generator',
   '/free-graduation-nail-booking-text-generator',
+  '/free-summer-pedicure-text-generator',
   '/free-mothers-day-nail-booking-text-generator',
   '/free-rebooking-script-generator',
   '/empty-chair-calculator', '/login', '/signup', '/forgot-password',

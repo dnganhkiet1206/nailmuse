@@ -51,6 +51,7 @@ export const CAMPAIGN_TYPES = [
   { value: "tax_refund", label: "Tax-refund season upgrade" },
   { value: "prom_prebook", label: "Fill prom season (group bookings)" },
   { value: "graduation_prebook", label: "Fill graduation season (family bookings)" },
+  { value: "summer_pedicure", label: "Fill summer pedicure season (sandal season)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];
