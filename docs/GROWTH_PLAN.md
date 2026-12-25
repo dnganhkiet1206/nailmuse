@@ -502,3 +502,19 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   `prom` dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây là cầu
   nối sau tax-refund tới Mother's Day/graduation: một nhóm prom là
   nhiều ghế một lượt và khách trẻ mới cho mùa hè.
+- Mother's Day mom-and-me free tool (25/12/2026): nghiên cứu web/social
+  cùng ngày — Mother's Day là đỉnh tháng 5 cạnh prom, promote ~3 tuần
+  trước, booking ra tiền là hai ghế cạnh nhau ("book for me and my
+  mom", pedicure mẹ-con) chứ không phải set lẻ; social đầy bài "Mom &
+  Daughter Special" giảm %, mà giảm % ăn thẳng phần chủ giữ khi thợ
+  chia trên tổng service gốc. Campaign `mothers_day_prebook` đã có
+  trong app nhưng chưa có free tool bắt tìm kiếm. Đã thêm
+  `/free-mothers-day-nail-booking-text-generator` (3 khoảnh khắc: bài
+  mom-and-me, nhắn khách quen quyền chọn trước, tuần lễ ghế thật còn
+  lại; dịch vụ/giá/giờ/perk chỉ là chữ chủ tự gõ, để trống thì trung
+  tính chứ không bịa giá/giờ/khan hiếm, không gift card/cọc/gói trả
+  trước dù ngành bán gift card mùa này, cả hai ghế trả tại tiệm),
+  activation source `mothers-day` dẫn thẳng campaign đó, luật AI
+  Mother's Day siết thêm cấm gift card/giảm đại trà, dẫn về
+  waitlist/trial. Đây là cầu nối prom → Mother's Day → graduation:
+  refresh cuối tháng 5 chốt tại ghế kéo khách vào mùa prom/tốt nghiệp.

@@ -27,6 +27,7 @@ const TOOLS = [
   { href: "/free-tet-valentine-nail-booking-text-generator", label: "Free Tet & Valentine's booking texts" },
   { href: "/free-tax-refund-nail-upgrade-text-generator", label: "Free tax-refund upgrade texts" },
   { href: "/free-prom-nail-booking-text-generator", label: "Free prom booking texts" },
+  { href: "/free-mothers-day-nail-booking-text-generator", label: "Free Mother's Day booking texts" },
 ];
 
 /** Cross-links between free tools so one visit can become three. */

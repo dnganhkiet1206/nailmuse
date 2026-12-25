@@ -33,6 +33,7 @@ export const ACTIVATION_SOURCES = [
   "tet-valentine",
   "tax-refund",
   "prom",
+  "mothers-day",
 ] as const;
 export type ActivationSource = (typeof ACTIVATION_SOURCES)[number];
 
@@ -68,6 +69,7 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   "tet-valentine": "/app/campaigns?type=tet_valentine",
   "tax-refund": "/app/campaigns?type=tax_refund",
   prom: "/app/campaigns?type=prom_prebook",
+  "mothers-day": "/app/campaigns?type=mothers_day_prebook",
 };
 
 export function activationNextHref(source: string | undefined | null): string | null {
