@@ -16,6 +16,7 @@ const NEW_TYPES = [
   "tet_valentine",
   "tax_refund",
   "prom_prebook",
+  "graduation_prebook",
 ] as const;
 
 const profile = {
