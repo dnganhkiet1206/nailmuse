@@ -47,6 +47,7 @@ export function GET() {
 - [Free grand opening announcement generator](${base}/free-grand-opening-announcement-generator)
 - [Free nail fix-it text generator](${base}/free-nail-fix-it-text-generator)
 - [Free Tet & Valentine's nail booking text generator](${base}/free-tet-valentine-nail-booking-text-generator)
+- [Free tax-refund season nail upgrade text generator](${base}/free-tax-refund-nail-upgrade-text-generator)
 - [Free slow-day text generator](${base}/free-slow-day-text-generator)
 - [Free referral text generator](${base}/free-referral-text-generator)
 `;

@@ -466,3 +466,20 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   & giá thật của chủ, đánh giá Google, thẻ điểm/ưu đãi, giờ mở cửa;
   chỉ hiện mục chủ đã nhập thật, link chỉ http(s). Không sao chép
   chữ/hình/brand của reel; không bịa Wi-Fi/feedback/Wallet chưa có.
+- Tax-refund season upgrade (24/12/2026): cầu nối tiền sau Valentine
+  tới xuân/prom — cuối tháng 2–tháng 3 tiền hoàn thuế về (IRS: đa số
+  e-file refund trong 21 ngày; EITC/ACTC bị luật giữ tới giữa tháng 2,
+  đa số về đầu tháng 3), khách có tiền mặt và chọn bản nâng cấp đã
+  nhịn cả mùa đông: full set thay fill, deluxe pedicure, add-on nail
+  art, hoặc hai ghế cùng bạn. Thắng bằng TĂNG hoá đơn thay vì giảm
+  giá — giảm % ăn thẳng phần chủ giữ khi thợ chia trên tổng service
+  gốc, nên khung là upgrade + perk nhỏ. Đã thêm free tool
+  `/free-tax-refund-nail-upgrade-text-generator` (3 khoảnh khắc: bài
+  đăng treat-yourself season, nhắn khách quen mời nâng cấp kèm 2 giờ
+  thật, mời bạn hai ghế; upgrade/chênh giá/giờ/perk chỉ là chữ chủ tự
+  gõ, để trống thì trung tính chứ không bịa giá/ngày/khan hiếm, không
+  cọc/gói trả trước/gift card, trả tại tiệm hôm đó; chữ gửi khách
+  lịch sự — không ép, không tư vấn thuế, không hứa thời điểm/số tiền
+  hoàn thuế) + campaign trong app `tax_refund` (template + luật AI
+  cùng hàng rào, nhóm tăng hoá đơn), activation source `tax-refund`
+  dẫn thẳng campaign đó, dẫn về waitlist/trial.

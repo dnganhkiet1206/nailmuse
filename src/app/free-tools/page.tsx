@@ -150,6 +150,12 @@ const TOOLS = [
     body: "Two February deadlines a week apart: lucky red-and-gold Tet set for regulars first, then a short Valentine color-change refresh — both visits booked in one reply, paid at the salon.",
   },
   {
+    href: "/free-tax-refund-nail-upgrade-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Tax-refund season upgrade",
+    body: "Late February into March, refunds land and clients upgrade: full set instead of a fill, deluxe pedicure, two chairs with a friend — raise the ticket, no discount, paid at the salon.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",
