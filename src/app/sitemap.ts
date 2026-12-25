@@ -32,6 +32,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/free-graduation-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-summer-pedicure-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-back-to-school-nail-text-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-halloween-nail-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-mothers-day-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-rebooking-script-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-slow-day-text-generator", priority: 0.9, changeFrequency: "monthly" },

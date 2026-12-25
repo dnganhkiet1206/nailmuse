@@ -53,6 +53,7 @@ export const CAMPAIGN_TYPES = [
   { value: "graduation_prebook", label: "Fill graduation season (family bookings)" },
   { value: "summer_pedicure", label: "Fill summer pedicure season (sandal season)" },
   { value: "back_to_school", label: "Fill back-to-school season (routine reset)" },
+  { value: "halloween_prebook", label: "Fill Halloween season (spooky-cute + fall)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];
