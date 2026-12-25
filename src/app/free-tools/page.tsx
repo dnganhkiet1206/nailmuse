@@ -162,6 +162,12 @@ const TOOLS = [
     body: "Prom weekends compress into a few Fridays and Saturdays: open bookings in March, match the set to a dress photo, seat friend groups side by side, confirm the headcount — no deposit, paid at the salon.",
   },
   {
+    href: "/free-mothers-day-nail-booking-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Mother's Day mom-and-me booking",
+    body: "Mother's Day week fills first and the money booking is two chairs side by side: start three weeks ahead, regulars get first pick, small perk instead of a discount — no gift card, paid at the salon.",
+  },
+  {
     href: "/empty-chair-calculator",
     kind: "Calculator · Máy tính",
     title: "Empty chair calculator",
