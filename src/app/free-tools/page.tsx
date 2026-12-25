@@ -162,6 +162,12 @@ const TOOLS = [
     body: "Prom weekends compress into a few Fridays and Saturdays: open bookings in March, match the set to a dress photo, seat friend groups side by side, confirm the headcount — no deposit, paid at the salon.",
   },
   {
+    href: "/free-graduation-nail-booking-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Graduation season booking",
+    body: "Ceremony dates are fixed and Saturdays go first: school-color sets one to three days ahead, mom or sister in the chair beside the graduate, confirm chairs ceremony week — no deposit, paid at the salon.",
+  },
+  {
     href: "/free-mothers-day-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Mother's Day mom-and-me booking",

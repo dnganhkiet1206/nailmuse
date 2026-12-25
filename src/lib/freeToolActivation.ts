@@ -33,6 +33,7 @@ export const ACTIVATION_SOURCES = [
   "tet-valentine",
   "tax-refund",
   "prom",
+  "graduation",
   "mothers-day",
   "checkout-rebook",
 ] as const;
@@ -70,6 +71,7 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   "tet-valentine": "/app/campaigns?type=tet_valentine",
   "tax-refund": "/app/campaigns?type=tax_refund",
   prom: "/app/campaigns?type=prom_prebook",
+  graduation: "/app/campaigns?type=graduation_prebook",
   "mothers-day": "/app/campaigns?type=mothers_day_prebook",
   "checkout-rebook": "/app/rebook#checkout-rebook",
 };

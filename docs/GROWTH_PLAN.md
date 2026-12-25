@@ -536,3 +536,20 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   activation `checkout-rebook` dẫn thẳng panel. Đây là thói quen
   hằng ngày lấp tháng 1 ngay từ tháng 12 mà không tốn quảng cáo:
   mỗi khách chốt tại ghế là một ghế tháng vắng đã có chủ.
+- Graduation season family booking (25/12/2026): nghiên cứu web/social
+  cùng ngày — graduation là đỉnh tháng 5–6 ngay sau prom/Mother's Day:
+  ngày lễ cố định không dời được, thứ Bảy tuần lễ đầy trước, và ghế ra
+  tiền hiếm khi là mình người tốt nghiệp — mẹ/chị/bạn đặt ghế cạnh để
+  chụp ảnh; set màu trường, làm trước lễ 1–3 ngày (không sáng hôm lễ)
+  để ảnh tươi và còn cửa sửa mẻ; social đầy flyer "grad bookings open"
+  chủ tiệm tự viết. Đã thêm free tool
+  `/free-graduation-nail-booking-text-generator` (3 khoảnh khắc: bài mở
+  đặt lịch, trả lời gia đình, xác nhận ghế tuần lễ; ngày lễ/màu trường/
+  look/giá/giờ/perk chỉ là chữ chủ tự gõ, để trống thì trung tính chứ
+  không bịa ngày/trường/giá/khan hiếm, không cọc/gói trả trước/gift
+  card, không nhắc rượu, cả nhà trả tại tiệm hôm đó) + campaign trong
+  app `graduation_prebook` (template + luật AI cùng hàng rào, nhóm lấp
+  ghế, kênh mặc định Instagram DM), activation source `graduation` dẫn
+  thẳng campaign đó, dẫn về waitlist/trial. Đây là cầu nối prom →
+  Mother's Day → graduation → pedicure mùa hè: một lễ tốt nghiệp là
+  nhiều ghế gia đình một lượt và khách mới cho mùa hè.

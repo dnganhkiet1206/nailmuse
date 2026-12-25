@@ -67,6 +67,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   tet_valentine: "first pick of Tet chairs, plus a Valentine refresh hold",
   tax_refund: "a treat-yourself upgrade for regulars — the full version, not the shortcut",
   prom_prebook: "prom bookings open — send a dress photo, we match your set, friends sit side by side",
+  graduation_prebook: "graduation bookings open — school-color sets, family sits side by side",
   default: "a little something special",
 };
 
@@ -860,6 +861,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the look, price and two real times in the offer field in your own words (for example: 'Gel-X chrome French, sets from $65, Thu 4pm or Fri 3pm') — a dress-photo match plus side-by-side chairs wins the group reply.",
       "Confirm the headcount the week before with one friendly text to the organizer — that protects the chairs without a deposit. Everyone pays at the salon on the day; no prepaid plan, no gift card.",
       "Prom clients are often young: keep copy parent-welcome, never mention alcohol, and never ask for personal details beyond the booking. A small perk beats a discount, which comes straight out of the owner's share.",
+    ],
+  },
+  graduation_prebook: {
+    title: "Graduation season pre-book",
+    subject: "Graduation bookings are open at {salon} 🎓",
+    smsHeadline: "Graduation bookings open",
+    sms: "{salon}: graduation bookings are open — {offer}. Send your school colors and we match your set. Book: {link}",
+    email:
+      "Hi there,\n\nGraduation bookings are open at {salon}: {offer}.\n\nSend us your school colors and we will match your set to them, photo-ready for cap-and-gown pictures. Booking with mom or your sister? We will seat you side by side. Ceremony-week Saturdays go first, so pick your time early — coming in one to three days before the ceremony (not the morning of) keeps the set fresh and leaves room for a quick fix.\n\nEveryone pays at the salon on the day. Book here: {link}\n\nSee you for graduation,\n{salon}",
+    dmHeadline: "Graduation bookings open 🎓",
+    dm: "Hi! Graduation bookings are open at {salon}: {offer}. Send me your ceremony date, school colors and how many chairs, and I will line your family up side by side.",
+    cta: "Book our graduation chairs",
+    tips: [
+      "Open graduation bookings right behind prom and Mother's Day: ceremonies land on fixed May/June dates, Saturdays go first, and December graduates need the same early word. Post school-color sets only with the client's permission.",
+      "Put the look, price and two real times in the offer field in your own words (for example: 'gel manicure chrome accent, sets from $55, Thu 4pm or Fri 2pm') — school colors plus family chairs side by side wins the reply.",
+      "Confirm the chairs ceremony week with one friendly text to the organizer — that protects the block without a deposit. Everyone pays at the salon on the day; no prepaid plan, no gift card.",
+      "Graduates can be young: keep copy family-welcome, never mention alcohol, and never ask for personal details beyond the booking. A small perk beats a discount, which comes straight out of the owner's share.",
     ],
   },
 };

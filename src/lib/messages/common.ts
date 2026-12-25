@@ -61,6 +61,7 @@ const en = {
       tet_valentine: "Tet → Valentine double peak",
       tax_refund: "Tax-refund season upgrade",
       prom_prebook: "Fill prom season (group bookings)",
+      graduation_prebook: "Fill graduation season (family bookings)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -136,6 +137,7 @@ const vi: CommonDictionary = {
       tet_valentine: "Đỉnh đôi Tết → Valentine",
       tax_refund: "Mùa hoàn thuế — mời nâng cấp",
       prom_prebook: "Mùa prom — đặt nhóm bạn",
+      graduation_prebook: "Mùa tốt nghiệp — đặt ghế gia đình",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",
