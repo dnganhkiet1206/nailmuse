@@ -62,6 +62,7 @@ const en = {
       tax_refund: "Tax-refund season upgrade",
       prom_prebook: "Fill prom season (group bookings)",
       graduation_prebook: "Fill graduation season (family bookings)",
+      summer_pedicure: "Fill summer pedicure season (sandal season)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -138,6 +139,7 @@ const vi: CommonDictionary = {
       tax_refund: "Mùa hoàn thuế — mời nâng cấp",
       prom_prebook: "Mùa prom — đặt nhóm bạn",
       graduation_prebook: "Mùa tốt nghiệp — đặt ghế gia đình",
+      summer_pedicure: "Mùa pedicure hè — mùa sandal",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

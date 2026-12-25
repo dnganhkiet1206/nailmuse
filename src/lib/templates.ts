@@ -68,6 +68,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   tax_refund: "a treat-yourself upgrade for regulars — the full version, not the shortcut",
   prom_prebook: "prom bookings open — send a dress photo, we match your set, friends sit side by side",
   graduation_prebook: "graduation bookings open — school-color sets, family sits side by side",
+  summer_pedicure: "sandal season is open — regulars get first pick of pedicure times",
   default: "a little something special",
 };
 
@@ -878,6 +879,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the look, price and two real times in the offer field in your own words (for example: 'gel manicure chrome accent, sets from $55, Thu 4pm or Fri 2pm') — school colors plus family chairs side by side wins the reply.",
       "Confirm the chairs ceremony week with one friendly text to the organizer — that protects the block without a deposit. Everyone pays at the salon on the day; no prepaid plan, no gift card.",
       "Graduates can be young: keep copy family-welcome, never mention alcohol, and never ask for personal details beyond the booking. A small perk beats a discount, which comes straight out of the owner's share.",
+    ],
+  },
+  summer_pedicure: {
+    title: "Summer pedicure season",
+    subject: "Sandal season is open at {salon} ☀️",
+    smsHeadline: "Sandal season is open",
+    sms: "{salon}: sandal season is open — {offer}. Reply with a time that suits you. Book: {link}",
+    email:
+      "Hi there,\n\nSandal season is open at {salon}: {offer}.\n\nPedicures rebook every two to four weeks all summer, so regulars get first pick of times. Heading on vacation? Book the pedicure before you go and we will hold a refresh for right after you are back — sand and pool water are hard on polish. Coming with a friend? We will seat you side by side.\n\nPaid at the salon on the day. Book here: {link}\n\nSee you this summer,\n{salon}",
+    dmHeadline: "Sandal season is open ☀️",
+    dm: "Hi! Sandal season is open at {salon}: {offer}. Send me two times that suit you — or your travel dates and I will line up the before-and-after pedicures.",
+    cta: "Book my summer pedicure",
+    tips: [
+      "Front-run sandal season two to three weeks before warm weather and travel weekends: pedicure demand surges with open-toe shoes, and regulars who book first fill the chairs that walk-ins would take.",
+      "Put the service, price and two real times in the offer field in your own words (for example: 'deluxe spa pedicure gel toes, from $45, Tue 11am or Thu 2pm') — first pick for regulars beats a blanket discount.",
+      "Book the vacation pair in one reply: pedicure before the trip, refresh right after return. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
+      "Add value instead of cutting price (paraffin, longer massage, gel toes) — a % discount comes straight out of the owner's share. No medical claims; pain, redness or swelling means see a doctor, not a pedicure.",
     ],
   },
 };
