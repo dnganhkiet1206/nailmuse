@@ -713,3 +713,28 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   đó, dẫn về waitlist/trial. Đây là cầu nối tax-refund → spring break
   → prom: đợt pedicure đầu năm chốt kèm refresh là ghế xuân đã có chủ
   trước khi đối thủ đăng flyer.
+- Fourth of July pre-book (26/12/2026): nghiên cứu web/social cùng ngày —
+  tháng 7 là đỉnh Fourth of July + du lịch (set đỏ-trắng-xanh, pedicure
+  bền nước đặt 1–2 ngày trước cuối tuần biển/hồ/hồ bơi, quảng bá trước
+  2–3 tuần; lịch marketing chốt mở sổ giữa–cuối tháng 6); social đầy
+  flyer "GET READY TO SPARKLE" chủ tiệm tự viết cuối tháng 6 và bài
+  thông báo giờ mở cửa đầu tháng 7 — tiệm mở, mở ngắn giờ hay đóng cửa
+  ngày lễ tự nó là thông tin khách tìm kiếm. Thắng bằng mở cuối tháng 6
+  bằng bài vote mẫu (đỏ-trắng-xanh + làn neutral hè sạch cho khách
+  không thích chủ đề), khách quen chọn trước giờ trước lễ kèm giờ lễ
+  chủ tự gõ nói thẳng, chốt luôn lượt refresh giữa tháng 7 trong một
+  reply (set lễ có ngày hết hạn sẵn, ghế refresh có chủ trước pháo
+  hoa); không giảm đại trà (ghế trước lễ là ghế deadline, giảm % ăn
+  phần chủ). Đã thêm free tool
+  `/free-fourth-of-july-nail-booking-text-generator` (3 khoảnh khắc: bài
+  vote mẫu, nhắn khách quen chọn trước + giờ lễ, cặp set lễ + refresh;
+  mẫu/giá/thời điểm/giờ lễ/giờ/perk chỉ là chữ chủ tự gõ, trống thì
+  trung tính không bịa mở/đóng cửa, không cọc/gói trả trước/gift card,
+  trả tại tiệm hôm đó, cuối tuần gia đình nên chào gia đình/không nhắc
+  rượu/không hứa hẹn y khoa) + campaign trong app
+  `fourth_of_july_prebook` (template + luật AI cùng hàng rào, nhóm lấp
+  ghế, kênh mặc định Instagram DM), activation source `fourth-of-july`
+  dẫn thẳng campaign đó, mùa Fourth of July vào lịch mùa vụ một chạm,
+  dẫn về waitlist/trial. Đây là cầu nối summer pedicure → Fourth of
+  July → back-to-school: set lễ chốt kèm refresh là ghế tháng 7 đã có
+  chủ trước khi đối thủ đăng flyer.

@@ -42,6 +42,7 @@ const PUBLIC = [
   '/free-new-year-nail-text-generator',
   '/free-thanksgiving-nail-booking-text-generator',
   '/free-spring-break-nail-booking-text-generator',
+  '/free-fourth-of-july-nail-booking-text-generator',
   '/free-christmas-nail-booking-text-generator',
   '/free-mothers-day-nail-booking-text-generator',
   '/free-rebooking-script-generator',

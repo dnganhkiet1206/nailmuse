@@ -75,6 +75,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   christmas_prebook: "Christmas nails open — classic red or clean winter neutral, regulars get first pick of Christmas-week times",
   new_year_prebook: "New Year's nails open — sparkle or clean neutral, regulars get first pick of the last times of the year",
   spring_break_prebook: "spring break nails open — pastel or clean spring neutral, regulars get first pick before the trip",
+  fourth_of_july_prebook: "Fourth of July nails open — red, white and blue or clean summer neutral, regulars get first pick before the holiday",
   default: "a little something special",
 };
 
@@ -1004,6 +1005,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Text regulars before the public post and put the designs, price and two real times in the offer field in your own words (for example: 'pastel chrome or clean spring neutral, art from $55, Wed 5pm or Thu 4:30pm') — the last few days before the trip fill first.",
       "Lock the after-trip refresh in the same reply: pre-trip set now, refresh set before they leave the chair. Sun, sand and pool water wear a set down — the refresh chair gets an owner before the client travels. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
       "Add value instead of a % discount (free accent nail, longer massage) — pre-trip chairs are deadline chairs, and a discount comes straight out of the owner's share. Spring-break clients can be young: keep copy parent-welcome and never mention alcohol.",
+    ],
+  },
+  fourth_of_july_prebook: {
+    title: "Fourth of July nails",
+    subject: "Red, white and blue or clean summer neutral at {salon} 🎆",
+    smsHeadline: "Fourth of July nails open",
+    sms: "{salon}: Fourth of July nails are open — {offer}. Reply with a time that suits you. Book: {link}",
+    email:
+      "Hi there,\n\nFourth of July nails are open at {salon}: {offer}.\n\nTwo lanes this year — red, white and blue, and clean summer neutrals if themed is not your thing. Regulars get first pick of pre-holiday times; send us an inspo photo and we will match your set, with a pedicure that holds up at the beach, lake or pool. And while you are here, we will lock your mid-July refresh before you go.\n\nPaid at the salon on the day. Book here: {link}\n\nSee you before the holiday,\n{salon}",
+    dmHeadline: "Fourth of July nails open 🎆",
+    dm: "Hi! Fourth of July nails are open at {salon}: {offer}. Red, white and blue or clean summer neutral — send me your pick plus two times that suit you.",
+    cta: "Book my Fourth of July set",
+    tips: [
+      "Open the July book in late June and run a vote (red, white and blue vs clean summer neutral): comments are free reach, and the neutral lane keeps clients who skip themed nails booking too.",
+      "Text regulars before the public post and put the designs, price, your holiday hours and two real times in the offer field in your own words (for example: 'red chrome or clean summer neutral, art from $55, open July 4 10am-2pm, Wed 5pm or Thu 4:30pm') — whether you are open, on short hours or closed on the holiday is itself the announcement clients search for, so state it plainly and only as you typed it.",
+      "Lock the mid-July refresh in the same reply: holiday set now, refresh set before they leave the chair. A patriotic set has a built-in expiry date — the refresh chair gets an owner before the fireworks. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
+      "Add value instead of a % discount (free accent nail, longer massage) — pre-holiday chairs are deadline chairs, and a discount comes straight out of the owner's share. Family weekend: keep copy family-welcome and never mention alcohol.",
     ],
   },
 };
