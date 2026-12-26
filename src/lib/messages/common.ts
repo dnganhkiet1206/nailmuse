@@ -69,6 +69,7 @@ const en = {
       christmas_prebook: "Fill Christmas week (holiday book + December pair)",
       new_year_prebook: "Fill New Year's week (last chairs + January)",
       spring_break_prebook: "Fill spring break season (pre-trip set + refresh)",
+      fourth_of_july_prebook: "Fill Fourth of July week (holiday set + refresh)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -152,6 +153,7 @@ const vi: CommonDictionary = {
       christmas_prebook: "Tuần Giáng sinh — mở sổ lễ + cặp tháng 12",
       new_year_prebook: "Tuần năm mới — ghế cuối năm + tháng 1",
       spring_break_prebook: "Mùa spring break — set trước chuyến đi + refresh",
+      fourth_of_july_prebook: "Tuần Fourth of July — set lễ + refresh",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

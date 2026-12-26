@@ -6,6 +6,7 @@ export const SEASONS = [
   { key: "mothersDay", name: "Mother's Day", month: 5, day: 10, theme: "mom-and-me appointments, soft elegant sets" },
   { key: "prom", name: "Prom & graduation", month: 5, day: 25, theme: "prom sets, group bookings, chrome and French tips" },
   { key: "summer", name: "Summer", month: 6, day: 21, theme: "neon, fruit art, pedicures, sandal season" },
+  { key: "fourthOfJuly", name: "Fourth of July", month: 7, day: 4, theme: "red, white and blue sets, vacation pedicures, holiday hours" },
   { key: "backToSchool", name: "Back to school", month: 8, day: 20, theme: "teacher sets, fresh-start colors, student specials" },
   { key: "halloween", name: "Halloween", month: 10, day: 31, theme: "spooky-cute art, black/orange sets, party nails" },
   { key: "thanksgiving", name: "Thanksgiving", month: 11, day: 26, theme: "warm browns, family-photo-ready sets, gratitude posts" },

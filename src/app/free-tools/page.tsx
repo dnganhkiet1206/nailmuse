@@ -204,6 +204,12 @@ const TOOLS = [
     body: "Spring break is the first pedicure wave after winter: a design-vote post (pastel vs clean spring neutral), regulars first pick in the last days before the trip, after-trip refresh locked in one reply — no % discount, no deposit, paid at the salon.",
   },
   {
+    href: "/free-fourth-of-july-nail-booking-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Fourth of July nails",
+    body: "July is the holiday and vacation peak: a design-vote post (red, white and blue vs clean summer neutral), regulars first pick with your holiday hours stated plainly, mid-July refresh locked in one reply — no % discount, no deposit, paid at the salon.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

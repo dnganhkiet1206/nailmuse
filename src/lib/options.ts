@@ -58,6 +58,7 @@ export const CAMPAIGN_TYPES = [
   { value: "christmas_prebook", label: "Fill Christmas week (holiday book + December pair)" },
   { value: "new_year_prebook", label: "Fill New Year's week (last chairs + January)" },
   { value: "spring_break_prebook", label: "Fill spring break season (pre-trip set + refresh)" },
+  { value: "fourth_of_july_prebook", label: "Fill Fourth of July week (holiday set + refresh)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];
