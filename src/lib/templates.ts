@@ -71,6 +71,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   summer_pedicure: "sandal season is open — regulars get first pick of pedicure times",
   back_to_school: "back-to-school routine reset — weekday times for teachers and parents, September routine locked",
   halloween_prebook: "Halloween nails open — spooky-cute or fall neutral, regulars get first pick of party-weekend times",
+  new_year_prebook: "New Year's nails open — sparkle or clean neutral, regulars get first pick of the last times of the year",
   default: "a little something special",
 };
 
@@ -932,6 +933,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the designs, price and two real party-weekend times in the offer field in your own words (for example: 'tiny ghosts or tortoiseshell, art from $55, Thu 5pm or Fri 4:30pm') — the weekend before Halloween fills first.",
       "Lock the after-Halloween refresh in the same reply: themed set now, warm fall browns for November set before they leave the chair. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
       "Add value instead of a % discount (free accent nail, cuticle care) — a discount comes straight out of the owner's share. Keep it cute, never gory.",
+    ],
+  },
+  new_year_prebook: {
+    title: "New Year's Eve nails",
+    subject: "Sparkle or clean neutral at {salon} ✨",
+    smsHeadline: "New Year's nails open",
+    sms: "{salon}: New Year's nails are open — {offer}. Reply with a time this week that suits you. Book: {link}",
+    email:
+      "Hi there,\n\nThe last chairs of the year are open at {salon}: {offer}.\n\nTwo lanes this year — sparkle and chrome, and clean neutrals if themed is not your thing. Regulars get first pick of the last times of the year; send us an outfit or inspo photo and we will match your set. And while you are here, we will lock your January refresh so the set carries into the new year instead of growing out.\n\nPaid at the salon on the day. Book here: {link}\n\nSee you before the new year,\n{salon}",
+    dmHeadline: "New Year's nails open ✨",
+    dm: "Hi! New Year's nails are open at {salon}: {offer}. Sparkle or clean neutral — send me your pick plus two times this week that suit you.",
+    cta: "Book my New Year's set",
+    tips: [
+      "Post designs in the quiet days after Christmas, simple to bold, and run a vote (sparkle vs clean neutral): comments are free reach, and the neutral lane keeps clients who skip themed nails booking too.",
+      "Put the designs, price and two real times in the offer field in your own words (for example: 'gold chrome or clean nude, art from $55, Mon 5pm or Tue 4:30pm') — the last days of the year fill first.",
+      "Lock the January refresh in the same reply: party set now, refresh two to three weeks later set before they leave the chair. January is the slow month — this is how its chairs get owners in December. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
+      "Add value instead of a % discount (free accent nail, cuticle care) — a discount comes straight out of the owner's share, and regulars who already love the salon do not need one.",
     ],
   },
 };

@@ -65,6 +65,7 @@ const en = {
       summer_pedicure: "Fill summer pedicure season (sandal season)",
       back_to_school: "Fill back-to-school season (routine reset)",
       halloween_prebook: "Fill Halloween season (spooky-cute + fall)",
+      new_year_prebook: "Fill New Year's week (last chairs + January)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -144,6 +145,7 @@ const vi: CommonDictionary = {
       summer_pedicure: "Mùa pedicure hè — mùa sandal",
       back_to_school: "Mùa tựu trường — chốt nhịp thường kỳ",
       halloween_prebook: "Mùa Halloween — spooky-cute + màu thu",
+      new_year_prebook: "Tuần năm mới — ghế cuối năm + tháng 1",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

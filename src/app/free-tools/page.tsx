@@ -186,6 +186,12 @@ const TOOLS = [
     body: "October is the most shareable nail month: a design-vote post (spooky-cute vs fall neutral), regulars first pick of party-weekend times, after-Halloween refresh into November locked in one reply — no % discount, no deposit, paid at the salon.",
   },
   {
+    href: "/free-new-year-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "New Year's Eve nails",
+    body: "January is won in the last week of December: a design-vote post (sparkle vs clean neutral), regulars first pick of the last chairs of the year, January refresh locked in one reply — no % discount, no deposit, paid at the salon.",
+  },
+  {
     href: "/free-mothers-day-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Mother's Day mom-and-me booking",

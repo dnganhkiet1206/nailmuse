@@ -31,6 +31,7 @@ const TOOLS = [
   { href: "/free-summer-pedicure-text-generator", label: "Free summer pedicure texts" },
   { href: "/free-back-to-school-nail-text-generator", label: "Free back-to-school nail texts" },
   { href: "/free-halloween-nail-text-generator", label: "Free Halloween nail texts" },
+  { href: "/free-new-year-nail-text-generator", label: "Free New Year's Eve nail texts" },
   { href: "/free-mothers-day-nail-booking-text-generator", label: "Free Mother's Day booking texts" },
   { href: "/free-rebooking-script-generator", label: "Free rebooking scripts" },
 ];
