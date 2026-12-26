@@ -76,6 +76,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   new_year_prebook: "New Year's nails open — sparkle or clean neutral, regulars get first pick of the last times of the year",
   spring_break_prebook: "spring break nails open — pastel or clean spring neutral, regulars get first pick before the trip",
   fourth_of_july_prebook: "Fourth of July nails open — red, white and blue or clean summer neutral, regulars get first pick before the holiday",
+  labor_day_prebook: "Labor Day nails open — last bright summer set or first fall color, regulars get first pick before the long weekend",
   default: "a little something special",
 };
 
@@ -1022,6 +1023,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Text regulars before the public post and put the designs, price, your holiday hours and two real times in the offer field in your own words (for example: 'red chrome or clean summer neutral, art from $55, open July 4 10am-2pm, Wed 5pm or Thu 4:30pm') — whether you are open, on short hours or closed on the holiday is itself the announcement clients search for, so state it plainly and only as you typed it.",
       "Lock the mid-July refresh in the same reply: holiday set now, refresh set before they leave the chair. A patriotic set has a built-in expiry date — the refresh chair gets an owner before the fireworks. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
       "Add value instead of a % discount (free accent nail, longer massage) — pre-holiday chairs are deadline chairs, and a discount comes straight out of the owner's share. Family weekend: keep copy family-welcome and never mention alcohol.",
+    ],
+  },
+  labor_day_prebook: {
+    title: "Labor Day nails",
+    subject: "Last summer set or first fall color at {salon} 🍂",
+    smsHeadline: "Labor Day nails open",
+    sms: "{salon}: Labor Day nails are open — {offer}. Reply with a time that suits you. Book: {link}",
+    email:
+      "Hi there,\n\nLabor Day nails are open at {salon}: {offer}.\n\nTwo lanes this year — one last bright summer set, and the first fall color if September already has you. Regulars get first pick of long-weekend times; send us an inspo photo and we will match your set. And while you are here, we will lock your September routine time before you go, so the rhythm restarts with the season.\n\nPaid at the salon on the day. Book here: {link}\n\nSee you before the long weekend,\n{salon}",
+    dmHeadline: "Labor Day nails open 🍂",
+    dm: "Hi! Labor Day nails are open at {salon}: {offer}. Last bright summer or first fall color — send me your pick plus two times that suit you.",
+    cta: "Book my Labor Day set",
+    tips: [
+      "Open the Labor Day book in late August and run a vote (last bright summer vs first fall color): comments are free reach, and the fall lane starts September bookings before routines restart without you.",
+      "Text regulars before the public post and put the designs, price, your holiday hours and two real times in the offer field in your own words (for example: 'espresso or last bright coral, art from $55, open Labor Day 10am-5pm, Fri 5pm or Sat 11am') — whether you are open, on short hours or closed on the holiday is itself the announcement clients search for, so state it plainly and only as you typed it.",
+      "Lock the September routine slot in the same reply: Labor Day set now, standing September time set before they leave the chair. Late summer drift ends when routines restart — the routine chair gets an owner before the long weekend. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
+      "Add value instead of a % discount (free accent nail, longer massage) — long-weekend chairs are deadline chairs, and a discount comes straight out of the owner's share. Family weekend: keep copy family-welcome and never mention alcohol.",
     ],
   },
 };

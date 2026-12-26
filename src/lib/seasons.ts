@@ -8,6 +8,7 @@ export const SEASONS = [
   { key: "summer", name: "Summer", month: 6, day: 21, theme: "neon, fruit art, pedicures, sandal season" },
   { key: "fourthOfJuly", name: "Fourth of July", month: 7, day: 4, theme: "red, white and blue sets, vacation pedicures, holiday hours" },
   { key: "backToSchool", name: "Back to school", month: 8, day: 20, theme: "teacher sets, fresh-start colors, student specials" },
+  { key: "laborDay", name: "Labor Day", month: 9, day: 6, theme: "last summer sets, first fall colors, holiday hours, September routine reset" },
   { key: "halloween", name: "Halloween", month: 10, day: 31, theme: "spooky-cute art, black/orange sets, party nails" },
   { key: "thanksgiving", name: "Thanksgiving", month: 11, day: 26, theme: "warm browns, family-photo-ready sets, gratitude posts" },
   { key: "christmas", name: "Christmas & New Year", month: 12, day: 25, theme: "red/gold sets, party nails, NYE sparkle" },

@@ -57,6 +57,7 @@ export function GET() {
 - [Free Thanksgiving nail booking text generator](${base}/free-thanksgiving-nail-booking-text-generator)
 - [Free spring break nail booking text generator](${base}/free-spring-break-nail-booking-text-generator)
 - [Free Fourth of July nail booking text generator](${base}/free-fourth-of-july-nail-booking-text-generator)
+- [Free Labor Day nail booking text generator](${base}/free-labor-day-nail-booking-text-generator)
 - [Free Christmas nail booking text generator](${base}/free-christmas-nail-booking-text-generator)
 - [Free Mother's Day nail booking text generator](${base}/free-mothers-day-nail-booking-text-generator)
 - [Free salon rebooking script generator](${base}/free-rebooking-script-generator)

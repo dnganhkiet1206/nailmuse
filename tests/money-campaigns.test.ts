@@ -25,6 +25,7 @@ const NEW_TYPES = [
   "new_year_prebook",
   "spring_break_prebook",
   "fourth_of_july_prebook",
+  "labor_day_prebook",
 ] as const;
 
 const profile = {
