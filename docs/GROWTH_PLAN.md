@@ -738,3 +738,28 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   dẫn về waitlist/trial. Đây là cầu nối summer pedicure → Fourth of
   July → back-to-school: set lễ chốt kèm refresh là ghế tháng 7 đã có
   chủ trước khi đối thủ đăng flyer.
+- Labor Day pre-book (26/12/2026): nghiên cứu web/social cùng ngày —
+  cuối tuần Labor Day là cuối tuần cuối hè và bản lề sang thu: cuối hè
+  là hõm mùa vụ, tháng 9 nhịp thường kỳ khởi động lại (lịch marketing
+  chốt nhắn khách trôi qua hè + cập nhật giờ lễ trên Google); social
+  đầy flyer "OPEN Labor Day" chủ tiệm tự viết cuối tháng 8 và special
+  giảm 20–25% — tiệm mở, mở ngắn giờ hay đóng cửa ngày lễ tự nó là
+  thông tin khách tìm kiếm, giảm đại trà là phản xạ mặc định. Thắng
+  bằng mở cuối tháng 8 bằng bài vote mẫu (set hè sáng cuối cùng + làn
+  màu thu đầu tiên espresso/cranberry/olive/neutral sạch), khách quen
+  chọn trước giờ cuối tuần dài kèm giờ lễ chủ tự gõ nói thẳng, chốt
+  luôn giờ thường kỳ tháng 9 trong một reply (set lễ thành ghế thường
+  kỳ thay vì một lần rồi thôi); không giảm đại trà (ghế cuối tuần dài
+  là ghế deadline, giảm % ăn phần chủ). Đã thêm free tool
+  `/free-labor-day-nail-booking-text-generator` (3 khoảnh khắc: bài
+  vote mẫu, nhắn khách quen chọn trước + giờ lễ, cặp set Labor Day +
+  nhịp tháng 9; mẫu/giá/thời điểm/giờ lễ/giờ/perk chỉ là chữ chủ tự
+  gõ, trống thì trung tính không bịa mở/đóng cửa, không cọc/gói trả
+  trước/gift card, trả tại tiệm hôm đó, cuối tuần gia đình nên chào
+  gia đình/không nhắc rượu/không hứa hẹn y khoa) + campaign trong app
+  `labor_day_prebook` (template + luật AI cùng hàng rào, nhóm lấp
+  ghế, kênh mặc định Instagram DM), activation source `labor-day`
+  dẫn thẳng campaign đó, mùa Labor Day vào lịch mùa vụ một chạm, dẫn
+  về waitlist/trial. Đây là cầu nối back-to-school → Labor Day →
+  Halloween: ghế thường kỳ tháng 9 chốt từ cuối tuần lễ là mùa thu
+  đã có chủ trước khi đối thủ đăng flyer giảm giá.

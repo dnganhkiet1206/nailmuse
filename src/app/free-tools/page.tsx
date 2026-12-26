@@ -210,6 +210,12 @@ const TOOLS = [
     body: "July is the holiday and vacation peak: a design-vote post (red, white and blue vs clean summer neutral), regulars first pick with your holiday hours stated plainly, mid-July refresh locked in one reply — no % discount, no deposit, paid at the salon.",
   },
   {
+    href: "/free-labor-day-nail-booking-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Labor Day nails",
+    body: "Labor Day weekend is the last summer weekend and the hinge into fall: a design-vote post (last bright summer vs first fall color), regulars first pick with your holiday hours stated plainly, September routine locked in one reply — no % discount, no deposit, paid at the salon.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
