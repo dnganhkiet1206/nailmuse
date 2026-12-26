@@ -20,6 +20,7 @@ const NEW_TYPES = [
   "summer_pedicure",
   "back_to_school",
   "halloween_prebook",
+  "christmas_prebook",
   "new_year_prebook",
 ] as const;
 

@@ -71,6 +71,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   summer_pedicure: "sandal season is open — regulars get first pick of pedicure times",
   back_to_school: "back-to-school routine reset — weekday times for teachers and parents, September routine locked",
   halloween_prebook: "Halloween nails open — spooky-cute or fall neutral, regulars get first pick of party-weekend times",
+  christmas_prebook: "Christmas nails open — classic red or clean winter neutral, regulars get first pick of Christmas-week times",
   new_year_prebook: "New Year's nails open — sparkle or clean neutral, regulars get first pick of the last times of the year",
   default: "a little something special",
 };
@@ -933,6 +934,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the designs, price and two real party-weekend times in the offer field in your own words (for example: 'tiny ghosts or tortoiseshell, art from $55, Thu 5pm or Fri 4:30pm') — the weekend before Halloween fills first.",
       "Lock the after-Halloween refresh in the same reply: themed set now, warm fall browns for November set before they leave the chair. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
       "Add value instead of a % discount (free accent nail, cuticle care) — a discount comes straight out of the owner's share. Keep it cute, never gory.",
+    ],
+  },
+  christmas_prebook: {
+    title: "Christmas nails",
+    subject: "Classic red or clean winter neutral at {salon} ✨",
+    smsHeadline: "Christmas nails open",
+    sms: "{salon}: Christmas nails are open — {offer}. Reply with a time that suits you. Book: {link}",
+    email:
+      "Hi there,\n\nThe holiday book is open at {salon}: {offer}.\n\nTwo lanes this year — classic red and gold, and clean winter neutrals if themed is not your thing. Regulars get first pick of Christmas-week times; send us an outfit or inspo photo and we will match your set. And while you are here, we will lock both December chairs: an early-December weekday refresh plus your Christmas set.\n\nPaid at the salon on the day. Book here: {link}\n\nSee you before Christmas,\n{salon}",
+    dmHeadline: "Christmas nails open ✨",
+    dm: "Hi! Christmas nails are open at {salon}: {offer}. Classic red or clean winter neutral — send me your pick plus two times that suit you.",
+    cta: "Book my Christmas set",
+    tips: [
+      "Open the holiday book in November, not December: post designs simple to bold and run a vote (classic red vs clean winter neutral) — comments are free reach, and the neutral lane keeps clients who skip themed nails booking too.",
+      "Text regulars before the public post and put the designs, price and two real times in the offer field in your own words (for example: 'velvet red or clean winter nude, art from $55, Tue 5pm or Wed 4:30pm') — the week before Christmas fills first.",
+      "Lock both December chairs in the same reply: an early-December weekday refresh plus the Christmas-week set, so the quiet weekday and the peak week fill together. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
+      "Add value instead of a % discount (free accent nail, cuticle care) — peak chairs sell at full price, and a discount comes straight out of the owner's share.",
     ],
   },
   new_year_prebook: {

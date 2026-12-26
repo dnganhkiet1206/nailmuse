@@ -54,6 +54,7 @@ export function GET() {
 - [Free back-to-school nail text generator](${base}/free-back-to-school-nail-text-generator)
 - [Free Halloween nail text generator](${base}/free-halloween-nail-text-generator)
 - [Free New Year's Eve nail text generator](${base}/free-new-year-nail-text-generator)
+- [Free Christmas nail booking text generator](${base}/free-christmas-nail-booking-text-generator)
 - [Free Mother's Day nail booking text generator](${base}/free-mothers-day-nail-booking-text-generator)
 - [Free salon rebooking script generator](${base}/free-rebooking-script-generator)
 - [Free slow-day text generator](${base}/free-slow-day-text-generator)
