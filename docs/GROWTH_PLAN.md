@@ -642,3 +642,26 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   source `new-year` dẫn thẳng campaign đó, dẫn về waitlist/trial.
   Đây là cầu nối Halloween/Giáng sinh → ghế cuối năm → tháng 1:
   một set tiệc chốt kèm refresh là ghế tháng vắng đã có chủ.
+- Christmas pre-book (25/12/2026): nghiên cứu web/social cùng ngày —
+  Thanksgiving → New Year's Eve là cửa sổ doanh thu cao nhất năm, booking
+  tăng ~30–40% vì tiệc lễ/gia đình/ảnh cuối năm; lịch lễ bắt đầu leo từ
+  tuần 3 tháng 10 và gấp đôi đầu tháng 11 nên tháng 12 thắng ở tháng 11;
+  tuần trước Giáng sinh đầy trước (thứ Bảy đầu tiên), ngày thường đầu
+  tháng 12 là ghế dễ lấy nhất; social đầy flyer "holiday prebooking
+  reminder" đếm ngược + lịch slot tháng 12 chủ tiệm tự viết, thường dẫn
+  bằng giảm %/gift card/cọc. Thắng bằng mở sổ lễ bằng bài vote mẫu (đỏ
+  cổ điển/vàng + neutral mùa đông sạch cho khách không thích chủ đề),
+  khách quen chọn trước giờ tuần Giáng sinh trước bài công khai, chốt
+  CẢ HAI ghế trong một reply (refresh ngày thường đầu tháng 12 + set
+  tuần Giáng sinh) để ngày vắng và tuần đỉnh đầy cùng lúc; không giảm
+  đại trà (ghế đỉnh bán giá đủ, giảm % ăn phần chủ). Đã thêm free tool
+  `/free-christmas-nail-booking-text-generator` (3 khoảnh khắc: bài mở
+  sổ lễ vote mẫu, nhắn khách quen chọn trước, cặp đầu tháng 12 + Giáng
+  sinh; mẫu/giá/thời điểm tiệc/giờ/perk chỉ là chữ chủ tự gõ, trống thì
+  trung tính không bịa, không cọc/gói trả trước/gift card, trả tại tiệm
+  hôm đó, không nhắc rượu) + campaign trong app `christmas_prebook`
+  (template + luật AI cùng hàng rào, nhóm lấp ghế, kênh mặc định
+  Instagram DM), activation source `christmas` dẫn thẳng campaign đó,
+  dẫn về waitlist/trial. Đây là cầu nối Halloween → Giáng sinh → tuần
+  năm mới → tháng 1: sổ lễ mở từ tháng 11 là tháng 12 đã có chủ trước
+  khi đối thủ đăng flyer.

@@ -1,0 +1,100 @@
+"use client";
+
+import CopyButton from "@/components/CopyButton";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { freeToolSignupHref } from "@/lib/freeToolActivation";
+import { CHRISTMAS_MOMENTS, buildChristmasTexts, type ChristmasMoment } from "@/lib/christmasTexts";
+
+export default function FreeChristmasTool() {
+  const [salon, setSalon] = useState("");
+  const [clientName, setClientName] = useState("");
+  const [service, setService] = useState("");
+  const [price, setPrice] = useState("");
+  const [partyTiming, setPartyTiming] = useState("");
+  const [times, setTimes] = useState("");
+  const [perk, setPerk] = useState("");
+  const [contact, setContact] = useState("");
+  const [moment, setMoment] = useState<ChristmasMoment>("regular-text");
+  const [seed, setSeed] = useState(0);
+  const results = useMemo(
+    () =>
+      buildChristmasTexts({
+        salon,
+        clientName,
+        service,
+        price,
+        partyTiming,
+        times,
+        perk,
+        contact,
+        moment,
+        seed,
+      }),
+    [salon, clientName, service, price, partyTiming, times, perk, contact, moment, seed],
+  );
+
+  return (
+    <div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+          onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
+        <input className="input" placeholder="Regular's first name, optional" value={clientName} maxLength={40}
+          onChange={(e) => setClientName(e.target.value)} aria-label="Regular first name" />
+        <input className="input" placeholder="Designs, optional (e.g. velvet red, gold French, clean winter nude)" value={service} maxLength={100}
+          onChange={(e) => setService(e.target.value)} aria-label="Service in your own words" />
+        <input className="input" placeholder="Price, optional (e.g. holiday art from $55)" value={price} maxLength={100}
+          onChange={(e) => setPrice(e.target.value)} aria-label="Price in your own words" />
+        <input className="input" placeholder="Party timing, optional (e.g. before your office party on Dec 18)" value={partyTiming} maxLength={100}
+          onChange={(e) => setPartyTiming(e.target.value)} aria-label="Party timing in your own words" />
+        <input className="input" placeholder="Two real times (e.g. Tue 5pm or Wed 4:30pm)" value={times} maxLength={100}
+          onChange={(e) => setTimes(e.target.value)} aria-label="Two real open times" />
+        <input className="input" placeholder="Small perk, optional (e.g. free accent nail)" value={perk} maxLength={100}
+          onChange={(e) => setPerk(e.target.value)} aria-label="Small perk in your own words" />
+        <input className="input" placeholder="Phone or booking link, optional" value={contact} maxLength={100}
+          onChange={(e) => setContact(e.target.value)} aria-label="Phone or booking link" />
+      </div>
+      {!times.trim() && (
+        <p className="mt-3 text-sm font-semibold text-rose-dark">
+          Tip: give two real times and text regulars first — the
+          week before Christmas fills before the rest, while
+          early-December weekdays are the easiest chairs to fill.
+        </p>
+      )}
+      <p className="mt-4 text-sm font-semibold">Which moment?</p>
+      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Which moment">
+        {CHRISTMAS_MOMENTS.map((m) => (
+          <button key={m.value} type="button" aria-pressed={moment === m.value}
+            onClick={() => setMoment(m.value)}
+            className={`min-h-12 rounded-full border px-4 text-sm font-semibold transition active:scale-[0.97] ${
+              moment === m.value ? "border-plum bg-plum text-white" : "border-line bg-white"
+            }`}>
+            {m.label}
+          </button>
+        ))}
+      </div>
+      <button type="button" className="btn-secondary mt-4" onClick={() => setSeed((s) => s + 1)}>
+        Shuffle texts
+      </button>
+      <div className="mt-6 space-y-4">
+        {results.map((text, i) => (
+          <div key={`${seed}-${moment}-${i}`} className="card p-5">
+            <p className="text-sm leading-relaxed">{text}</p>
+            <p className="meta-line mt-3">{text.length} characters</p>
+            <CopyButton text={text} label="Copy text" className="btn-primary min-h-12 mt-4 w-full sm:w-auto" />
+          </div>
+        ))}
+      </div>
+      <p className="mt-6 text-sm text-muted">
+        Christmas wins with two lanes — classic red and gold, clean winter neutrals — plus a design-vote post that starts the conversation and both December chairs locked in one reply, so the quiet weekday and the peak week fill together. Add value instead of a % discount, which comes straight out of the owner&apos;s share. Paid at the salon on the day, no deposit.
+      </p>
+      <p className="mt-4 text-sm text-muted">
+        Polisha times Christmas for you — holiday book open, regulars first, both December chairs locked.{" "}
+        <Link href={freeToolSignupHref("christmas", salon)} className="font-semibold text-rose-dark hover:underline">
+          Start free with Polisha AI
+        </Link>.
+      </p>
+    </div>
+  );
+}

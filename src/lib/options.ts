@@ -54,6 +54,7 @@ export const CAMPAIGN_TYPES = [
   { value: "summer_pedicure", label: "Fill summer pedicure season (sandal season)" },
   { value: "back_to_school", label: "Fill back-to-school season (routine reset)" },
   { value: "halloween_prebook", label: "Fill Halloween season (spooky-cute + fall)" },
+  { value: "christmas_prebook", label: "Fill Christmas week (holiday book + December pair)" },
   { value: "new_year_prebook", label: "Fill New Year's week (last chairs + January)" },
 ] as const;
 

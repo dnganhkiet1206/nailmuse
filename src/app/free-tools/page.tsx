@@ -192,6 +192,12 @@ const TOOLS = [
     body: "January is won in the last week of December: a design-vote post (sparkle vs clean neutral), regulars first pick of the last chairs of the year, January refresh locked in one reply — no % discount, no deposit, paid at the salon.",
   },
   {
+    href: "/free-christmas-nail-booking-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Christmas nails",
+    body: "December is won in November: open the holiday book with a design vote (classic red vs clean winter neutral), regulars first pick of Christmas-week chairs, early-December refresh plus Christmas set locked in one reply — no % discount, no deposit, paid at the salon.",
+  },
+  {
     href: "/free-mothers-day-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Mother's Day mom-and-me booking",
