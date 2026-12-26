@@ -45,6 +45,7 @@ export const ACTIVATION_SOURCES = [
   "spring-break",
   "fourth-of-july",
   "labor-day",
+  "memorial-day",
 ] as const;
 export type ActivationSource = (typeof ACTIVATION_SOURCES)[number];
 
@@ -92,6 +93,7 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   "spring-break": "/app/campaigns?type=spring_break_prebook",
   "fourth-of-july": "/app/campaigns?type=fourth_of_july_prebook",
   "labor-day": "/app/campaigns?type=labor_day_prebook",
+  "memorial-day": "/app/campaigns?type=memorial_day_prebook",
 };
 
 export function activationNextHref(source: string | undefined | null): string | null {

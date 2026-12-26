@@ -36,6 +36,7 @@ const TOOLS = [
   { href: "/free-spring-break-nail-booking-text-generator", label: "Free spring break nail booking texts" },
   { href: "/free-fourth-of-july-nail-booking-text-generator", label: "Free Fourth of July nail booking texts" },
   { href: "/free-labor-day-nail-booking-text-generator", label: "Free Labor Day nail booking texts" },
+  { href: "/free-memorial-day-nail-booking-text-generator", label: "Free Memorial Day nail booking texts" },
   { href: "/free-christmas-nail-booking-text-generator", label: "Free Christmas nail booking texts" },
   { href: "/free-mothers-day-nail-booking-text-generator", label: "Free Mother's Day booking texts" },
   { href: "/free-rebooking-script-generator", label: "Free rebooking scripts" },

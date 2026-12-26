@@ -216,6 +216,12 @@ const TOOLS = [
     body: "Labor Day weekend is the last summer weekend and the hinge into fall: a design-vote post (last bright summer vs first fall color), regulars first pick with your holiday hours stated plainly, September routine locked in one reply — no % discount, no deposit, paid at the salon.",
   },
   {
+    href: "/free-memorial-day-nail-booking-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Memorial Day nails",
+    body: "Memorial Day weekend opens summer: a design-vote post (first bright summer set and sandal-ready pedicure vs clean neutral), regulars first pick with your holiday hours stated plainly, June/summer routine locked in one reply — respectful tone, no % discount, no deposit, paid at the salon.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

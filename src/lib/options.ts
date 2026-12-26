@@ -60,6 +60,7 @@ export const CAMPAIGN_TYPES = [
   { value: "spring_break_prebook", label: "Fill spring break season (pre-trip set + refresh)" },
   { value: "fourth_of_july_prebook", label: "Fill Fourth of July week (holiday set + refresh)" },
   { value: "labor_day_prebook", label: "Fill Labor Day weekend (last summer + September routine)" },
+  { value: "memorial_day_prebook", label: "Fill Memorial Day weekend (first summer set + summer routine)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];
