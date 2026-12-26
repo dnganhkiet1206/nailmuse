@@ -198,6 +198,12 @@ const TOOLS = [
     body: "The days before Thanksgiving fill first: a design-vote post (cranberry vs clean nude with gold), regulars first pick before travel and family photos, December holiday chair locked in one reply — no % discount, no deposit, paid at the salon.",
   },
   {
+    href: "/free-spring-break-nail-booking-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Spring break nails",
+    body: "Spring break is the first pedicure wave after winter: a design-vote post (pastel vs clean spring neutral), regulars first pick in the last days before the trip, after-trip refresh locked in one reply — no % discount, no deposit, paid at the salon.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

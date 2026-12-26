@@ -47,7 +47,7 @@ const CAMPAIGN_GROUPS: Array<{
 }> = [
   {
     en: "Fill chairs", vi: "Lấp ghế trống",
-    types: ["slow_day", "cancellation_fill", "january_prebook", "valentine_prebook", "tet_valentine", "mothers_day_prebook", "prom_prebook", "graduation_prebook", "summer_pedicure", "back_to_school", "halloween_prebook", "thanksgiving_prebook", "christmas_prebook", "new_year_prebook", "group_party"],
+    types: ["slow_day", "cancellation_fill", "january_prebook", "valentine_prebook", "tet_valentine", "mothers_day_prebook", "prom_prebook", "graduation_prebook", "summer_pedicure", "back_to_school", "halloween_prebook", "thanksgiving_prebook", "christmas_prebook", "new_year_prebook", "spring_break_prebook", "group_party"],
   },
   {
     en: "Bring clients back", vi: "Kéo khách quay lại",
@@ -256,6 +256,7 @@ export default function CampaignStudio({
     thanksgiving_prebook: "Instagram DM",
     christmas_prebook: "Instagram DM",
     new_year_prebook: "Instagram DM",
+    spring_break_prebook: "Instagram DM",
   };
 
   async function generate(
