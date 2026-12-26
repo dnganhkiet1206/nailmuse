@@ -688,3 +688,28 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây là cầu nối
   Halloween → Thanksgiving → Giáng sinh: ghế tháng 12 chốt từ tháng 11
   là mùa lễ đã có chủ trước khi đối thủ đăng flyer.
+- Spring break pre-book (26/12/2026): nghiên cứu web/social cùng ngày —
+  Easter + spring break tháng 3–4 là đợt pedicure đầu tiên sau mùa đông
+  vắng (nail du lịch + chân sẵn sàng sandal lần đầu trong năm, quảng bá
+  trước 2–3 tuần; tuần ấm đầu tiên kéo nhu cầu pedicure trong 24–48 giờ,
+  spring break là đỉnh phụ ngay trước cửa sổ du lịch); set đẹp nhất ở
+  vài ngày cuối trước khi đi chứ không phải tuần trước, gel/dip tay +
+  gel chân chịu cát/nước/gói ghém; social đầy flyer "BOOK YOUR SPRING
+  BREAK NAILS"/"Books Open" chủ tiệm tự viết. Thắng bằng mở tháng 3
+  bằng bài vote mẫu (pastel/màu xuân tươi + làn neutral xuân sạch cho
+  khách không thích chủ đề), khách quen chọn trước giờ trước chuyến đi
+  trước bài công khai, chốt luôn lượt refresh sau chuyến đi trong một
+  reply (nắng/cát/nước hồ bơi bào set, ghế refresh có chủ trước khi
+  khách đi); không giảm đại trà (ghế trước chuyến đi là ghế deadline,
+  giảm % ăn phần chủ). Đã thêm free tool
+  `/free-spring-break-nail-booking-text-generator` (3 khoảnh khắc: bài
+  vote mẫu, nhắn khách quen chọn trước, cặp trước chuyến đi + refresh;
+  mẫu/giá/thời điểm đi/giờ/perk chỉ là chữ chủ tự gõ, trống thì trung
+  tính không bịa, không cọc/gói trả trước/gift card, trả tại tiệm hôm
+  đó, khách có thể nhỏ tuổi nên chào phụ huynh/không nhắc rượu/không
+  hứa hẹn y khoa) + campaign trong app `spring_break_prebook`
+  (template + luật AI cùng hàng rào, nhóm lấp ghế, kênh mặc định
+  Instagram DM), activation source `spring-break` dẫn thẳng campaign
+  đó, dẫn về waitlist/trial. Đây là cầu nối tax-refund → spring break
+  → prom: đợt pedicure đầu năm chốt kèm refresh là ghế xuân đã có chủ
+  trước khi đối thủ đăng flyer.

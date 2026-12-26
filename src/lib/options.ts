@@ -57,6 +57,7 @@ export const CAMPAIGN_TYPES = [
   { value: "thanksgiving_prebook", label: "Fill Thanksgiving week (fall set + December lock)" },
   { value: "christmas_prebook", label: "Fill Christmas week (holiday book + December pair)" },
   { value: "new_year_prebook", label: "Fill New Year's week (last chairs + January)" },
+  { value: "spring_break_prebook", label: "Fill spring break season (pre-trip set + refresh)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

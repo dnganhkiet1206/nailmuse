@@ -74,6 +74,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   thanksgiving_prebook: "Thanksgiving nails open — cranberry or clean nude with gold, regulars get first pick before the holiday",
   christmas_prebook: "Christmas nails open — classic red or clean winter neutral, regulars get first pick of Christmas-week times",
   new_year_prebook: "New Year's nails open — sparkle or clean neutral, regulars get first pick of the last times of the year",
+  spring_break_prebook: "spring break nails open — pastel or clean spring neutral, regulars get first pick before the trip",
   default: "a little something special",
 };
 
@@ -986,6 +987,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the designs, price and two real times in the offer field in your own words (for example: 'gold chrome or clean nude, art from $55, Mon 5pm or Tue 4:30pm') — the last days of the year fill first.",
       "Lock the January refresh in the same reply: party set now, refresh two to three weeks later set before they leave the chair. January is the slow month — this is how its chairs get owners in December. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
       "Add value instead of a % discount (free accent nail, cuticle care) — a discount comes straight out of the owner's share, and regulars who already love the salon do not need one.",
+    ],
+  },
+  spring_break_prebook: {
+    title: "Spring break nails",
+    subject: "Pastel or clean spring neutral at {salon} 🌸",
+    smsHeadline: "Spring break nails open",
+    sms: "{salon}: spring break nails are open — {offer}. Reply with a time that suits you. Book: {link}",
+    email:
+      "Hi there,\n\nSpring break nails are open at {salon}: {offer}.\n\nTwo lanes this year — pastel and bright spring color, and clean spring neutrals if themed is not your thing. Regulars get first pick of pre-trip times; send us an inspo photo and we will match your set, timed for the last few days before you leave so it still looks fresh in photos. And while you are here, we will lock your after-trip refresh before you go.\n\nPaid at the salon on the day. Book here: {link}\n\nSee you before the trip,\n{salon}",
+    dmHeadline: "Spring break nails open 🌸",
+    dm: "Hi! Spring break nails are open at {salon}: {offer}. Pastel or clean spring neutral — send me your pick plus two times that suit you.",
+    cta: "Book my spring break set",
+    tips: [
+      "Open the spring break book two to three weeks ahead and run a vote (pastel vs clean spring neutral): comments are free reach, and the neutral lane keeps clients who skip themed nails booking too.",
+      "Text regulars before the public post and put the designs, price and two real times in the offer field in your own words (for example: 'pastel chrome or clean spring neutral, art from $55, Wed 5pm or Thu 4:30pm') — the last few days before the trip fill first.",
+      "Lock the after-trip refresh in the same reply: pre-trip set now, refresh set before they leave the chair. Sun, sand and pool water wear a set down — the refresh chair gets an owner before the client travels. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
+      "Add value instead of a % discount (free accent nail, longer massage) — pre-trip chairs are deadline chairs, and a discount comes straight out of the owner's share. Spring-break clients can be young: keep copy parent-welcome and never mention alcohol.",
     ],
   },
 };
