@@ -71,6 +71,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   summer_pedicure: "sandal season is open — regulars get first pick of pedicure times",
   back_to_school: "back-to-school routine reset — weekday times for teachers and parents, September routine locked",
   halloween_prebook: "Halloween nails open — spooky-cute or fall neutral, regulars get first pick of party-weekend times",
+  thanksgiving_prebook: "Thanksgiving nails open — cranberry or clean nude with gold, regulars get first pick before the holiday",
   christmas_prebook: "Christmas nails open — classic red or clean winter neutral, regulars get first pick of Christmas-week times",
   new_year_prebook: "New Year's nails open — sparkle or clean neutral, regulars get first pick of the last times of the year",
   default: "a little something special",
@@ -934,6 +935,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the designs, price and two real party-weekend times in the offer field in your own words (for example: 'tiny ghosts or tortoiseshell, art from $55, Thu 5pm or Fri 4:30pm') — the weekend before Halloween fills first.",
       "Lock the after-Halloween refresh in the same reply: themed set now, warm fall browns for November set before they leave the chair. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
       "Add value instead of a % discount (free accent nail, cuticle care) — a discount comes straight out of the owner's share. Keep it cute, never gory.",
+    ],
+  },
+  thanksgiving_prebook: {
+    title: "Thanksgiving nails",
+    subject: "Cranberry or clean nude with gold at {salon} 🍂",
+    smsHeadline: "Thanksgiving nails open",
+    sms: "{salon}: Thanksgiving nails are open — {offer}. Reply with a time that suits you. Book: {link}",
+    email:
+      "Hi there,\n\nNovember nails are open at {salon}: {offer}.\n\nTwo lanes this year — warm cranberry and espresso, and clean nude with gold if themed is not your thing. Regulars get first pick of the days before Thanksgiving; send us an inspo photo and we will match your set. And while you are here, we will lock your December holiday chair before Christmas week fills.\n\nPaid at the salon on the day. Book here: {link}\n\nSee you before Thanksgiving,\n{salon}",
+    dmHeadline: "Thanksgiving nails open 🍂",
+    dm: "Hi! Thanksgiving nails are open at {salon}: {offer}. Cranberry or clean nude with gold — send me your pick plus two times that suit you.",
+    cta: "Book my Thanksgiving set",
+    tips: [
+      "Open November early and run a vote (cranberry vs clean nude with gold): comments are free reach, and the nude lane keeps clients who skip themed nails booking too — and carries into December.",
+      "Text regulars before the public post and put the designs, price and two real times in the offer field in your own words (for example: 'cranberry gloss or clean nude with gold, art from $55, Mon 5pm or Tue 4:30pm') — the Monday to Wednesday before Thanksgiving fills first.",
+      "Lock the December holiday chair in the same reply: Thanksgiving set now, December set before Christmas week fills. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
+      "Add value instead of a % discount (free accent nail, cuticle care) — peak chairs sell at full price, and a discount comes straight out of the owner's share.",
     ],
   },
   christmas_prebook: {

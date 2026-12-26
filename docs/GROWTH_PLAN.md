@@ -665,3 +665,26 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   dẫn về waitlist/trial. Đây là cầu nối Halloween → Giáng sinh → tuần
   năm mới → tháng 1: sổ lễ mở từ tháng 11 là tháng 12 đã có chủ trước
   khi đối thủ đăng flyer.
+- Thanksgiving pre-book (26/12/2026): nghiên cứu web/social cùng ngày —
+  thứ Hai–Tư trước Thanksgiving là những ngày đông nhất mùa thu (bữa
+  gia đình, travel, ảnh dồn vào một thứ Năm; set phải xong trước khi
+  nấu, gel/builder chịu nước rửa chén, cửa đẹp nhất Chủ nhật–thứ Ba);
+  bảng màu thắng là ấm/trưởng thành: cranberry, espresso/nâu socola,
+  tortoiseshell, cam cháy, olive, điểm vàng + làn nude sạch điểm vàng
+  cho khách không thích chủ đề và mang set sang tháng 12; social đầy
+  flyer "November availability" + danh sách slot tháng 11 chủ tiệm tự
+  viết. Thắng bằng mở tháng 11 bằng bài vote mẫu, khách quen chọn
+  trước giờ trước lễ trước bài công khai, chốt luôn ghế lễ tháng 12
+  trong một reply (set Thanksgiving mọc ra đúng lúc tuần Giáng sinh
+  đầy nên sổ tháng 12 có chủ từ tháng 11); không giảm đại trà (ghế
+  đỉnh bán giá đủ, giảm % ăn phần chủ). Đã thêm free tool
+  `/free-thanksgiving-nail-booking-text-generator` (3 khoảnh khắc: bài
+  vote mẫu, nhắn khách quen chọn trước, cặp Thanksgiving + chốt tháng
+  12; mẫu/giá/thời điểm travel/giờ/perk chỉ là chữ chủ tự gõ, trống
+  thì trung tính không bịa, không cọc/gói trả trước/gift card, trả tại
+  tiệm hôm đó, không nhắc rượu) + campaign trong app
+  `thanksgiving_prebook` (template + luật AI cùng hàng rào, nhóm lấp
+  ghế, kênh mặc định Instagram DM), activation source `thanksgiving`
+  dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây là cầu nối
+  Halloween → Thanksgiving → Giáng sinh: ghế tháng 12 chốt từ tháng 11
+  là mùa lễ đã có chủ trước khi đối thủ đăng flyer.
