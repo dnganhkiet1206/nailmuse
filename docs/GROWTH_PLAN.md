@@ -619,3 +619,26 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây là cầu nối
   tựu trường → Halloween → Thanksgiving/Giáng sinh: một set Halloween
   chốt kèm refresh là ghế tháng 11 đã có chủ trước mùa lễ.
+- New Year's Eve nails (25/12/2026): nghiên cứu web/social cùng
+  ngày — tháng 1 là mùa vắng và thắng ở tháng 12 (doanh thu salon
+  tháng 1/2026 giảm 8,3% solo–11,9% commission so tháng 12 theo
+  The KIM Report/PBA, mất vì lượt khách không xảy ra; social đầy
+  bài "nail tech in January" ghế trống). Tuần cuối tháng 12 là cầu
+  nối: set tiệc New Year's Eve là ghế đỉnh cuối cùng của năm (làn
+  sparkle/chrome/đỏ trầm + neutral sạch cho khách không thích chủ
+  đề), và khách ngồi ghế tuần đó đến kỳ lại sau 2–3 tuần — đúng
+  đáy tháng 1. Thắng bằng bài vote mẫu trong ngày yên sau Giáng
+  sinh, khách quen quyền chọn trước giờ cuối năm kèm ảnh trang
+  phục/inspo khớp set, chốt luôn lượt refresh tháng 1 trong một
+  reply để set tiệc thành ghế tháng 1 thay vì một lần rồi thôi;
+  không giảm đại trà (khách quen không cần, giảm % ăn phần chủ).
+  Đã thêm free tool `/free-new-year-nail-text-generator` (3 khoảnh
+  khắc: bài vote mẫu, nhắn khách quen giờ cuối năm, cặp New Year
+  + refresh tháng 1; mẫu/giá/thời điểm tiệc/giờ/perk chỉ là chữ
+  chủ tự gõ, trống thì trung tính không bịa, không cọc/gói trả
+  trước/gift card, trả tại tiệm hôm đó, không nhắc rượu) +
+  campaign trong app `new_year_prebook` (template + luật AI cùng
+  hàng rào, nhóm lấp ghế, kênh mặc định Instagram DM), activation
+  source `new-year` dẫn thẳng campaign đó, dẫn về waitlist/trial.
+  Đây là cầu nối Halloween/Giáng sinh → ghế cuối năm → tháng 1:
+  một set tiệc chốt kèm refresh là ghế tháng vắng đã có chủ.
