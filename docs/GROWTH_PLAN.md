@@ -763,3 +763,33 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   về waitlist/trial. Đây là cầu nối back-to-school → Labor Day →
   Halloween: ghế thường kỳ tháng 9 chốt từ cuối tuần lễ là mùa thu
   đã có chủ trước khi đối thủ đăng flyer giảm giá.
+- Memorial Day pre-book (26/12/2026): nghiên cứu web/social cùng ngày —
+  cuối tuần Memorial Day là mốc mở hè không chính thức, lần refresh đầu
+  tiên trước đám cưới/tốt nghiệp/du lịch biển/sự kiện ngoài trời; không
+  có chuẩn quốc gia cho ngày lễ — tiệm đóng, tiệm mở ngắn giờ — nên giờ
+  lễ tự nó là thông tin khách tìm kiếm (hướng dẫn giờ lễ của salon +
+  Google special hours). Nhu cầu pedicure tăng ngay trước các cửa sổ du
+  lịch gồm cuối tuần Memorial Day, khách đặt trước 2–3 tuần. Social đầy
+  flyer chủ tiệm tự viết "OPEN ON MEMORIAL DAY", "Last minute openings",
+  "MEMORIAL DAY Special 15% OFF PEDICURE" — giảm % đại trà là phản xạ mặc
+  định. Thắng bằng mở sổ đầu–giữa tháng 5 bằng bài vote mẫu (set hè sáng
+  đầu tiên + pedicure sẵn sàng sandal, kèm làn neutral sạch cho khách
+  không theo theme), khách quen chọn trước giờ cuối tuần dài kèm giờ lễ
+  chủ tự gõ nói thẳng (trống thì không bịa mở/đóng cửa), chốt luôn
+  refresh nhịp tháng 6/hè trong một reply (set lễ thành ghế hè thường
+  kỳ); không giảm đại trà (giảm % ăn phần chủ vì thợ nhận theo tổng
+  service gốc, thay bằng perk giá trị thấp). Đã thêm free tool
+  `/free-memorial-day-nail-booking-text-generator` (3 khoảnh khắc: bài
+  vote mẫu, nhắn khách quen chọn trước + giờ lễ, cặp set Memorial Day +
+  nhịp hè; mẫu/giá/thời điểm/giờ lễ/giờ/perk chỉ là chữ chủ tự gõ, trống
+  thì trung tính không bịa mở/đóng cửa, không cọc/gói trả trước/gift
+  card, trả tại tiệm hôm đó, chào gia đình/không nhắc rượu/không hứa hẹn
+  y khoa; Memorial Day là ngày tưởng niệm nên giọng nhẹ, tôn trọng,
+  không khung tiệc/ăn mừng, không "happy Memorial Day" bán hàng) +
+  campaign trong app `memorial_day_prebook` (template + luật AI cùng
+  hàng rào, nhóm lấp ghế, kênh mặc định Instagram DM), activation source
+  `memorial-day` dẫn thẳng campaign đó, mùa Memorial Day vào lịch mùa vụ
+  một chạm, dẫn về waitlist/trial. Đây là cầu nối prom/tốt nghiệp/Ngày
+  của Mẹ → Memorial Day → pedicure hè/Fourth of July: ghế hè thường kỳ
+  chốt từ cuối tuần lễ là mùa hè đã có chủ trước khi đối thủ đăng flyer
+  giảm giá.

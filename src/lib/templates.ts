@@ -77,6 +77,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   spring_break_prebook: "spring break nails open — pastel or clean spring neutral, regulars get first pick before the trip",
   fourth_of_july_prebook: "Fourth of July nails open — red, white and blue or clean summer neutral, regulars get first pick before the holiday",
   labor_day_prebook: "Labor Day nails open — last bright summer set or first fall color, regulars get first pick before the long weekend",
+  memorial_day_prebook: "Memorial Day weekend nails open — first bright summer set or clean neutral, regulars get first pick before the long weekend",
   default: "a little something special",
 };
 
@@ -1040,6 +1041,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Text regulars before the public post and put the designs, price, your holiday hours and two real times in the offer field in your own words (for example: 'espresso or last bright coral, art from $55, open Labor Day 10am-5pm, Fri 5pm or Sat 11am') — whether you are open, on short hours or closed on the holiday is itself the announcement clients search for, so state it plainly and only as you typed it.",
       "Lock the September routine slot in the same reply: Labor Day set now, standing September time set before they leave the chair. Late summer drift ends when routines restart — the routine chair gets an owner before the long weekend. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
       "Add value instead of a % discount (free accent nail, longer massage) — long-weekend chairs are deadline chairs, and a discount comes straight out of the owner's share. Family weekend: keep copy family-welcome and never mention alcohol.",
+    ],
+  },
+  memorial_day_prebook: {
+    title: "Memorial Day nails",
+    subject: "First summer set or clean neutral at {salon} ☀️",
+    smsHeadline: "Memorial Day weekend nails open",
+    sms: "{salon}: Memorial Day weekend nails are open — {offer}. Reply with a time that suits you. Book: {link}",
+    email:
+      "Hi there,\n\nMemorial Day weekend booking is open at {salon}: {offer}.\n\nTwo lanes this year — the first bright summer set with a sandal-ready pedicure, and a clean neutral if you prefer the quiet lane. Regulars get first pick of long-weekend times; send us an inspo photo and we will match your set. And while you are here, we will lock your June refresh time before you go, so summer stays on rhythm.\n\nPaid at the salon on the day. Book here: {link}\n\nSee you before the long weekend,\n{salon}",
+    dmHeadline: "Memorial Day weekend nails open ☀️",
+    dm: "Hi! Memorial Day weekend nails are open at {salon}: {offer}. First bright summer set or clean neutral — send me your pick plus two times that suit you.",
+    cta: "Book my Memorial Day set",
+    tips: [
+      "Open the Memorial Day book in early to mid-May and run a vote (first bright summer set and sandal-ready pedicure vs clean neutral): comments are free reach, clients book pedicures two to three weeks ahead of travel weekends, and the neutral lane keeps clients who skip the theme booking too.",
+      "Text regulars before the public post and put the designs, price, your holiday hours and two real times in the offer field in your own words (for example: 'bright coral or clean neutral, art from $55, open Memorial Day 10am-5pm, Fri 5pm or Sat 11am') — some salons close, some run short hours, so whether you are open is itself the announcement clients search for; state it plainly and only as you typed it.",
+      "Lock the June/summer routine refresh in the same reply: holiday set now, standing summer time set before they leave the chair. The first summer set becomes a standing summer chair instead of a one-off. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
+      "Add value instead of a % discount (free accent nail, longer massage) — long-weekend chairs are deadline chairs, and a discount comes straight out of the owner's share. Memorial Day is a remembrance holiday: keep copy light, respectful and family-welcome, never party-framed, never mention alcohol.",
     ],
   },
 };
