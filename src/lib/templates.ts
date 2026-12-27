@@ -79,6 +79,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   labor_day_prebook: "Labor Day nails open — last bright summer set or first fall color, regulars get first pick before the long weekend",
   memorial_day_prebook: "Memorial Day weekend nails open — first bright summer set or clean neutral, regulars get first pick before the long weekend",
   fathers_day_prebook: "Father's Day dad-and-me chairs open — two chairs side by side or dad solo for his first pedicure, regulars get first pick",
+  standing_appointment: "your standing chair — same day and time on your usual rhythm, reminder before each visit, move any visit with one reply",
   default: "a little something special",
 };
 
@@ -1076,6 +1077,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Text regulars before the public post and put dad's service, price and two real times in the offer field in your own words (for example: 'dad-and-me pedicures $70 for two, Sat 11am or Sun 10am') — a specific pair of times gets a reply, a vague announcement does not.",
       "Lock dad's next visit or summer routine in the same reply: salons that run Father's Day men's services see male clientele keep trickling in year-round, so the first pedicure becomes a standing summer chair instead of a one-off. Both visits paid at the salon on the day; no prepaid plan, no gift card.",
       "Add value instead of a % discount (a free longer massage for dad) — the industry reflex is gift cards and 10% off flyers, and a discount comes straight out of the owner's share. Keep copy family-welcome, honor father figures, stepdads and grandpas too, and never mention alcohol.",
+    ],
+  },
+  standing_appointment: {
+    title: "Standing appointment",
+    subject: "Your standing chair at {salon} 💅",
+    smsHeadline: "Your standing chair, same time every cycle",
+    sms: "{salon}: want your chair held on your usual rhythm — {offer}. Reply YES and we will hold it; move any visit with one reply. Book: {link}",
+    email:
+      "Hi there,\n\nYou already come back on a rhythm, so let us make it effortless: a standing appointment at {salon} — {offer}.\n\nSame day, same time, your chair held before the weekend book fills. We send a reminder before every visit, and moving or skipping one visit is a single reply — no pressure, no lock-in. Each visit is paid at the salon on the day, just like always.\n\nReply and we will set your standing time: {link}\n\nSee you on rhythm,\n{salon}",
+    dmHeadline: "Standing chairs open 💅",
+    dm: "Hi! Standing chairs are open at {salon}: {offer}. Same time on your usual rhythm, reminder before each visit, move any visit with one reply. Want me to hold yours?",
+    cta: "Hold my standing chair",
+    tips: [
+      "Offer the standing chair at checkout first, while the set is fresh: regulars who rebook one visit at a time drift in slow months, but a standing same-time slot survives January because the decision is already made.",
+      "Put the service, cadence and the exact standing time in the offer field in your own words (for example: 'gel fill every 3 weeks, Sat 11am') — a named rhythm and time gets a YES, a vague invite does not. Only state what you can really hold.",
+      "Sell the easy exit out loud: reminder before every visit, move or skip with one reply, no lock-in. A standing appointment with an easy exit is kept; one that feels like a contract is refused.",
+      "Never turn it into a prepaid plan, membership or gift card, and skip the % discount — each visit is paid at the salon on the day, and a discount comes straight out of the owner's share. The perk is the held chair itself.",
     ],
   },
 };

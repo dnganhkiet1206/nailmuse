@@ -53,7 +53,7 @@ const CAMPAIGN_GROUPS: Array<{
   },
   {
     en: "Bring clients back", vi: "Kéo khách quay lại",
-    types: ["win_back", "rebook", "first_visit_followup", "birthday", "referral"],
+    types: ["win_back", "rebook", "standing_appointment", "first_visit_followup", "birthday", "referral"],
   },
   {
     en: "Grow trust & ticket", vi: "Tăng tin tưởng & hoá đơn",
@@ -263,6 +263,7 @@ export default function CampaignStudio({
     labor_day_prebook: "Instagram DM",
     memorial_day_prebook: "Instagram DM",
     fathers_day_prebook: "Instagram DM",
+    standing_appointment: "SMS",
   };
 
   async function generate(

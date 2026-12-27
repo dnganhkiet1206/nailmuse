@@ -40,6 +40,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/free-labor-day-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-memorial-day-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-fathers-day-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-standing-appointment-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-christmas-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-mothers-day-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-rebooking-script-generator", priority: 0.9, changeFrequency: "monthly" },

@@ -28,6 +28,7 @@ const NEW_TYPES = [
   "labor_day_prebook",
   "memorial_day_prebook",
   "fathers_day_prebook",
+  "standing_appointment",
 ] as const;
 
 const profile = {
