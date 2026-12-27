@@ -82,6 +82,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   standing_appointment: "your standing chair — same day and time on your usual rhythm, reminder before each visit, move any visit with one reply",
   aftercare: "your aftercare in writing — oil every day, gloves for wet work, never peel, and a photo first if anything lifts",
   walkin_wait: "walk-ins welcome — honest wait quoted at the counter, one text the moment your chair opens",
+  tech_callout: "a change today, handled with two real choices — another tech today or your tech's next opening, reply 1 or 2",
   default: "a little something special",
 };
 
@@ -1130,6 +1131,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put today's real wait and hold in the offer field in your own words (for example: 'about a 30-minute wait today, we hold your chair 10 minutes after we text') — only state a wait and hold you will really honor, and update it when the day changes.",
       "Promise exactly one text to the number she gave for this, then keep the promise. One text fills today's gap; a second marketing text burns the trust that made her leave the number.",
       "If today never opens, book tomorrow in the same thread before she cools off — a tomorrow chair beats a lost client. Never attach a deposit, prepaid plan, membership or gift card; she pays at the salon on the day.",
+    ],
+  },
+  tech_callout: {
+    title: "Tech call-out rescue",
+    subject: "A change today — two real choices from {salon} 💅",
+    smsHeadline: "Two real choices, reply 1 or 2",
+    sms: "{salon}: {offer}. Reply 1 or 2 and your chair is saved: {link}",
+    email:
+      "Hi there,\n\nA change on our side at {salon}: {offer}.\n\nWe are sorry for the short notice, and we would rather give you two real choices than a vague apology. Reply 1 for another tech today, or 2 for your usual tech's next opening — nothing moves until you choose, and there is no surprise tech waiting at the chair.\n\nPick your chair here: {link}\n\nThank you for rolling with us,\n{salon}",
+    dmHeadline: "Two real choices 💅",
+    dm: "Hi! A change today at {salon}: {offer}. Reply 1 or 2 and we will confirm right away — nothing moves without your reply.",
+    cta: "Reply 1 or 2",
+    tips: [
+      "Start with the book, not the phone: list every affected client, then find two real options for each before texting anyone. Never contact a client until the same message can offer a real alternative — another tech today, or her usual tech's next opening.",
+      "Put both real times and both tech names in the offer field in your own words (for example: 'Maya today at 3pm, or Jess Thursday at 11am') — only state times and names you will really honor, and update it as chairs fill.",
+      "Apologize once, never share why the tech is out, and never move anyone without their reply. A surprise tech at the chair loses the client twice: once for the switch, once for the surprise. Call anyone booked within about 3 hours, then text so it is in writing.",
+      "No reply gets one call before her time; cancelled gets one next-morning text with first pick, then stop. Never attach a deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };

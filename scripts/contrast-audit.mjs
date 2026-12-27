@@ -50,6 +50,7 @@ const PUBLIC = [
   '/free-nail-add-on-script-generator',
   '/free-nail-aftercare-text-generator',
   '/free-walk-in-wait-text-generator',
+  '/free-tech-call-out-reschedule-text-generator',
   '/free-christmas-nail-booking-text-generator',
   '/free-mothers-day-nail-booking-text-generator',
   '/free-rebooking-script-generator',

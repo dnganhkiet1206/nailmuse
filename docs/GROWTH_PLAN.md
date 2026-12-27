@@ -936,3 +936,27 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   waitlist/trial. Đây là cầu nối khách tại cửa → ghế hôm nay/ngày
   mai: chi phí kiếm khách bằng 0, mất là mất cả vé lẫn khách quen
   tương lai vào tay tiệm bên cạnh.
+- Tech call-out rescue (27/12/2026): nghiên cứu web cùng ngày —
+  buổi sáng mọi chủ tiệm đều biết: thợ gọi nghỉ trước giờ mở cửa,
+  cả sổ lịch 6–10 khách mang tên cô ấy. Ngày đó cứu được hay mất
+  nằm ở tin nhắn đầu tiên: không nhắn khách khi chưa có lựa chọn
+  thật trong cùng tin, đúng hai lựa chọn thật (thợ khác hôm nay
+  hoặc giờ trống kế tiếp của thợ quen), trả lời 1 hoặc 2, xin lỗi
+  một lần, không chia sẻ lý do thợ nghỉ, không tự dời lịch khi
+  khách chưa trả lời — thợ lạ bất ngờ tại ghế làm mất khách hai
+  lần (Curivanta guide thợ gọi nghỉ; Pronto/AI Setup For guide dời
+  lịch, 12/2026). Khách không trả lời: một cuộc gọi trước giờ hẹn;
+  khách huỷ: một tin sáng hôm sau với quyền chọn trước, rồi dừng.
+  Tháng 1 vắng + mùa ốm đông làm lát này đúng thời điểm, nhưng
+  dùng quanh năm. Đã thêm free tool
+  `/free-tech-call-out-reschedule-text-generator` (3 khoảnh khắc:
+  hai lựa chọn hôm nay, thợ khác cùng giờ, một follow-up nhẹ;
+  dịch vụ/giờ gốc/hai lựa chọn/perk chỉ là chip chủ tự chọn, tên
+  thợ là định danh gập tuỳ chọn, trống thì trung tính không bịa
+  giờ/thợ/lý do/giá, không cọc/gói trả trước/gift card) +
+  campaign trong app `tech_callout` (template + luật AI cùng hàng
+  rào, nhóm vận hành tiệm, kênh mặc định SMS), activation source
+  `tech-callout` dẫn thẳng campaign đó, dẫn về waitlist/trial.
+  Đây là cầu nối buổi sáng vỡ lịch → giữ nguyên sổ lịch: mỗi khách
+  giữ được là một vé không rơi sang tiệm bên cạnh đúng lúc họ cần
+  nhất.
