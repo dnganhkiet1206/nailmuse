@@ -1,5 +1,7 @@
 import { rescueClients } from "./januaryRescue.ts";
 import {
+  dueDaysFor,
+  followUpSentThisCycle,
   hasChannelConsent,
   type RebookChannel,
   type SegmentClient,
@@ -206,6 +208,86 @@ export function buildSlowDayText(input: SlowDayTextInput): string {
   const loyalty = clean(input.loyaltyLine ?? "", 200);
   const points = loyalty ? ` ${loyalty}` : "";
   const body = `${hi} ${salon} here 💅 ${svc.charAt(0).toUpperCase()}${svc.slice(1)} is due for a refresh, and our quietest chairs are Tue–Thu${windowLabel ? ` (${windowLabel})` : ""}. ${perkSentence}${points}${when}${book}`;
+  return input.channel === "email"
+    ? `${body}\n\nReply to this email to unsubscribe.`
+    : `${body} Reply STOP to opt out.`;
+}
+
+// ---------- Second touch: one gentle follow-up, then stop ----------
+
+/**
+ * Nghiên cứu 26/12/2026 (Ruta/AdminifAI): tháng vắng thắng bằng nhắn
+ * khách quá kỳ theo thứ tự + MỘT follow-up cho người chưa trả lời với
+ * giờ còn trống thật, rồi dừng. App trước đây sau 7 ngày đưa khách trở
+ * lại segment như chưa từng nhắn — chủ hoặc quên hẳn, hoặc nhắc lặp vô
+ * hạn. Hàng đợi này tách đúng nhóm "đã nhắn 7–21 ngày, chưa đặt, chưa
+ * follow-up chu kỳ này"; gửi xong ghi mốc và mọi segment marketing
+ * dừng nhắc khách đó tới lần đến tiếp theo (không lần ba).
+ */
+export const SECOND_TOUCH_MIN_DAYS = 7;
+export const SECOND_TOUCH_MAX_DAYS = 21;
+/** Quá kỳ hơn mức này là win-back dài hạn, không phải follow-up nhẹ. */
+export const SECOND_TOUCH_MAX_OVERDUE_DAYS = 45;
+
+export interface SecondTouchRow<T extends SegmentClient> {
+  client: T;
+  dueDays: number;
+  contactedDaysAgo: number;
+}
+
+export function secondTouchQueue<T extends SegmentClient>(
+  clients: T[],
+  channel: RebookChannel,
+  now: Date = new Date(),
+): SecondTouchRow<T>[] {
+  const rows: SecondTouchRow<T>[] = [];
+  for (const client of clients) {
+    if (!hasChannelConsent(client, channel)) continue;
+    if (followUpSentThisCycle(client)) continue;
+    const contacted = client.lastContactedAt
+      ? Date.parse(client.lastContactedAt)
+      : NaN;
+    if (!Number.isFinite(contacted)) continue;
+    const ageDays = Math.floor((now.getTime() - contacted) / DAY_MS);
+    if (ageDays < SECOND_TOUCH_MIN_DAYS || ageDays > SECOND_TOUCH_MAX_DAYS) continue;
+    const visit = Date.parse(`${client.lastVisit}T12:00:00`);
+    if (!Number.isFinite(visit) || visit >= contacted) continue;
+    const dueDays = dueDaysFor(client, now);
+    if (!Number.isFinite(dueDays)) continue;
+    if (dueDays > 3 || dueDays < -SECOND_TOUCH_MAX_OVERDUE_DAYS) continue;
+    rows.push({ client, dueDays, contactedDaysAgo: ageDays });
+  }
+  return rows.sort((a, b) => a.dueDays - b.dueDays);
+}
+
+export interface SecondTouchTextInput {
+  salon: string;
+  clientName: string;
+  service?: string;
+  timeA?: string;
+  timeB?: string;
+  bookingLink?: string;
+  channel?: RebookChannel;
+}
+
+/**
+ * Tin nhắc lại duy nhất: nhẹ, giờ thật chủ chọn, nói thẳng sẽ không
+ * nhắc nữa. Không giảm giá leo thang, không guilt, không cọc/gift
+ * card/gói trả trước, không bịa giờ/khan hiếm.
+ */
+export function buildSecondTouchText(input: SecondTouchTextInput): string {
+  const salon = clean(input.salon, 60) || "our salon";
+  const first = clean(input.clientName, 40).split(" ")[0] || "";
+  const service = clean(input.service ?? "", 60);
+  const times = [clean(input.timeA ?? "", 40), clean(input.timeB ?? "", 40)].filter(Boolean);
+  const link = clean(input.bookingLink ?? "", 200);
+  const hi = first ? `Hi ${first}!` : "Hi!";
+  const svc = service ? ` for your ${service}` : "";
+  const when = times.length
+    ? ` I still have ${times.join(" or ")} open if either works for you.`
+    : " Reply with a day that works and I'll find you a chair.";
+  const book = link ? ` Book here: ${link}` : "";
+  const body = `${hi} ${salon} here 💅 Just floating this back up${svc} — no rush at all.${when}${book} And no worries if the timing is off: I won't keep nudging, just reply whenever you're ready.`;
   return input.channel === "email"
     ? `${body}\n\nReply to this email to unsubscribe.`
     : `${body} Reply STOP to opt out.`;

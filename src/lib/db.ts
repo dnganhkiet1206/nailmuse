@@ -558,6 +558,7 @@ function openDb(): DatabaseSync {
     ["consent_email_at", "TEXT NOT NULL DEFAULT ''"],
     ["unsubscribe_token_hash", "TEXT NOT NULL DEFAULT ''"],
     ["review_asked_at", "TEXT NOT NULL DEFAULT ''"],
+    ["follow_up_sent_at", "TEXT NOT NULL DEFAULT ''"],
   ];
   for (const [name, decl] of consentClientColumns) {
     if (!clientColumns.some((col) => col.name === name)) {
@@ -2382,6 +2383,7 @@ export interface Client {
   consentEmailAt: string;
   discountCode: string;
   reviewAskedAt: string;
+  followUpSentAt: string;
   /** Loyalty balance from the append-only ledger (SUM of events). */
   loyaltyPoints: number;
   /** Stamped visits (earn events). Exactly 1 = first-visit client. */
@@ -2418,6 +2420,7 @@ function mapClient(row: Row): Client {
     consentEmailAt: String(row.consent_email_at ?? ""),
     discountCode: String(row.discount_code ?? ""),
     reviewAskedAt: String(row.review_asked_at ?? ""),
+    followUpSentAt: String(row.follow_up_sent_at ?? ""),
     loyaltyPoints: Number(row.loyalty_points ?? 0),
     loyaltyVisits: Number(row.loyalty_visits ?? 0),
     hasLoyaltyCard: Boolean(row.has_loyalty_card),
@@ -2588,19 +2591,20 @@ export function getClient(userId: number, id: number): Client | null {
 export function updateClient(
   userId: number,
   id: number,
-  fields: Partial<{ lastVisit: string; lastContactedAt: string; service: string; cycleDays: number }>,
+  fields: Partial<{ lastVisit: string; lastContactedAt: string; service: string; cycleDays: number; followUpSentAt: string }>,
 ): Client | null {
   const current = getClient(userId, id);
   if (!current) return null;
   getDb()
     .prepare(
-      "UPDATE clients SET last_visit = ?, last_contacted_at = ?, service = ?, cycle_days = ? WHERE id = ? AND user_id = ?",
+      "UPDATE clients SET last_visit = ?, last_contacted_at = ?, service = ?, cycle_days = ?, follow_up_sent_at = ? WHERE id = ? AND user_id = ?",
     )
     .run(
       fields.lastVisit ?? current.lastVisit,
       fields.lastContactedAt ?? current.lastContactedAt,
       fields.service ?? current.service,
       fields.cycleDays ?? current.cycleDays,
+      fields.followUpSentAt ?? current.followUpSentAt,
       id,
       userId,
     );
@@ -2644,7 +2648,7 @@ export function markClientBooked(
             : bucket ? `rescue:${bucket}` : "rebook",
       );
     }
-    const client = updateClient(userId, id, { lastVisit: today, lastContactedAt: "" });
+    const client = updateClient(userId, id, { lastVisit: today, lastContactedAt: "", followUpSentAt: "" });
     db.exec("COMMIT");
     return client ? { client, bucket, recorded } : null;
   } catch (error) {
@@ -2679,6 +2683,31 @@ export function markReviewAsked(
     .prepare("UPDATE clients SET review_asked_at = ? WHERE id = ? AND user_id = ?")
     .run(now.toISOString(), id, userId);
   const client = getClient(userId, id);
+  return client ? { client, recorded: true } : null;
+}
+
+/**
+ * Chủ đã gửi tin nhắc lại duy nhất của chu kỳ này: ghi mốc follow-up +
+ * mốc liên hệ. Đã gửi trong chu kỳ hiện tại (sau lần đến gần nhất) thì
+ * không ghi đè (recorded=false) — bấm đúp không mở lại cửa nhắc lần ba.
+ * Khách đặt lịch/đến lại thì markClientBooked xoá mốc, chu kỳ mới tính lại.
+ */
+export function markFollowUpSent(
+  userId: number,
+  id: number,
+  now: Date = new Date(),
+): { client: Client; recorded: boolean } | null {
+  const current = getClient(userId, id);
+  if (!current) return null;
+  const sent = current.followUpSentAt ? Date.parse(current.followUpSentAt) : NaN;
+  const visit = Date.parse(`${current.lastVisit}T12:00:00`);
+  if (Number.isFinite(sent) && Number.isFinite(visit) && sent > visit) {
+    return { client: current, recorded: false };
+  }
+  const client = updateClient(userId, id, {
+    lastContactedAt: now.toISOString(),
+    followUpSentAt: now.toISOString(),
+  });
   return client ? { client, recorded: true } : null;
 }
 

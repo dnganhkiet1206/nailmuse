@@ -40,7 +40,9 @@ import {
   DEFAULT_SLOW_DAY_PERK,
   REVIEW_ASK_COOLDOWN_DAYS,
   buildReviewAskText,
+  buildSecondTouchText,
   buildSlowDayText,
+  secondTouchQueue,
   reviewAskEligibility,
   slowDayClients,
   slowDayWindow,
@@ -75,6 +77,7 @@ export interface RebookClient {
   consentEmailAt?: string;
   discountCode?: string;
   reviewAskedAt?: string;
+  followUpSentAt?: string;
   loyaltyPoints?: number;
   loyaltyVisits?: number;
   hasLoyaltyCard?: boolean;
@@ -192,6 +195,7 @@ export default function RebookStudio({
   const [queueService, setQueueService] = useState("");
   const [queueSkipped, setQueueSkipped] = useState<ReadonlySet<number>>(new Set());
   const [queueFilled, setQueueFilled] = useState("");
+  const [followUpSkipped, setFollowUpSkipped] = useState<ReadonlySet<number>>(new Set());
   const [reviewPrompt, setReviewPrompt] = useState<{ clientId: number; bucket: RescueBucket } | null>(null);
   const [reviewText, setReviewText] = useState("");
   const [reviewLocale, setReviewLocale] = useState<"en" | "vi">(locale === "vi" ? "vi" : "en");
@@ -364,6 +368,13 @@ export default function RebookStudio({
     () => slowDayClients(sorted, channel, now).filter((c) => channelReady(c, channel)),
     [sorted, channel, now],
   );
+  const followUpQueue = useMemo(
+    () =>
+      secondTouchQueue(sorted, channel, now).filter(
+        (row) => channelReady(row.client, channel) && !followUpSkipped.has(row.client.id),
+      ),
+    [sorted, channel, now, followUpSkipped],
+  );
   const fillQueue = useMemo(
     () => cancellationQueue(sorted, channel, queueService, now, queueSkipped),
     [sorted, channel, queueService, now, queueSkipped],
@@ -529,6 +540,24 @@ export default function RebookStudio({
       }
     } catch {
       /* cooldown ghi không được thì lần sau eligibility vẫn chặn theo mốc cũ */
+    }
+  }
+
+  async function markFollowUpSent(client: RebookClient) {
+    setFollowUpSkipped((prev) => new Set(prev).add(client.id));
+    try {
+      const res = await fetch(`/api/clients/${client.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "follow-up-sent" }),
+        keepalive: true,
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.client) {
+        setClients((prev) => prev.map((c) => (c.id === client.id ? (data.client as RebookClient) : c)));
+      }
+    } catch {
+      /* mốc ghi không được thì khách vẫn hiện lại lần sau — không mất tin đã soạn */
     }
   }
 
@@ -1037,6 +1066,82 @@ export default function RebookStudio({
                     ? "Mỗi khách một tin có tên + dịch vụ + khung Tue–Thu + perk + STOP. Bạn tự gửi — không gửi tự động, không cọc/gift card/gói trả trước."
                     : "One text per client with her name, service, the Tue–Thu window, perk and STOP. You send them yourself — nothing automatic, no deposit/gift card/prepaid package."}
               </p>
+            </details>
+            <details className="mt-4 rounded-2xl border border-line bg-white p-4">
+              <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-2 font-semibold">
+                <span>{vi ? "Đã nhắn mà chưa đặt? Nhắc lại một lần rồi dừng" : "Texted, no booking yet? One gentle follow-up, then stop"}</span>
+                <span className="meta-line">{vi ? `${followUpQueue.length} khách chờ nhắc lại` : `${followUpQueue.length} waiting on a follow-up`}</span>
+              </summary>
+              {followUpQueue.length === 0 ? (
+                <p className="mt-3 text-sm text-muted">
+                  {vi
+                    ? "Chưa có khách nào đã nhắn 7–21 ngày mà chưa đặt lịch. Nhắc lại đúng một lần với 2 giờ thật ở trên, gửi xong app dừng nhắc khách đó tới lần đến tiếp theo — không lần ba."
+                    : "Nobody was texted 7–21 days ago without booking yet. One follow-up with your two real times above, then the app stops nudging her until her next visit — no third text."}
+                </p>
+              ) : (
+                <div className="mt-3 space-y-3">
+                  {followUpQueue.map((row, index) => {
+                    const client = row.client;
+                    const dueLabel = row.dueDays > 0
+                      ? vi ? `đến kỳ trong ${row.dueDays} ngày` : `due in ${row.dueDays} day${row.dueDays === 1 ? "" : "s"}`
+                      : row.dueDays === 0
+                        ? vi ? "đến kỳ hôm nay" : "due today"
+                        : vi ? `trễ ${-row.dueDays} ngày` : `${-row.dueDays} day${row.dueDays === -1 ? "" : "s"} overdue`;
+                    if (index > 0) {
+                      return (
+                        <p key={client.id} className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
+                          <span className="font-semibold text-ink">{index + 1}. {client.name}</span>
+                          <span>{client.service} · {dueLabel} · {vi ? `đã nhắn ${row.contactedDaysAgo} ngày trước` : `texted ${row.contactedDaysAgo}d ago`}</span>
+                        </p>
+                      );
+                    }
+                    const followText = buildSecondTouchText({
+                      salon: salonName,
+                      clientName: client.name,
+                      service: client.service,
+                      timeA: rescueTimeA,
+                      timeB: rescueTimeB,
+                      bookingLink,
+                      channel,
+                    });
+                    return (
+                      <div key={client.id} className="rounded-2xl border border-gold/50 bg-gold/10 p-4">
+                        <p className="text-sm">
+                          <span className="font-semibold">1. {client.name}</span>
+                          <span className="text-muted"> · {client.service} · {dueLabel} · {vi ? `đã nhắn ${row.contactedDaysAgo} ngày trước` : `texted ${row.contactedDaysAgo}d ago`}</span>
+                        </p>
+                        <p className="mt-2 text-sm leading-relaxed">{followText}</p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <CopyButton text={followText} label={vi ? "Sao chép tin nhắc lại" : "Copy follow-up text"} className="btn-primary min-h-12" />
+                          <button type="button"
+                            onClick={() => void markFollowUpSent(client)}
+                            className="btn-secondary min-h-12">
+                            {vi ? "Đã gửi — người kế" : "Sent — next person"}
+                          </button>
+                          <button type="button"
+                            onClick={() => {
+                              setFollowUpSkipped((prev) => new Set(prev).add(client.id));
+                              void act(client, "booked");
+                            }}
+                            className="btn-secondary min-h-12">
+                            {vi ? "Khách đã đặt lịch" : "She booked"}
+                          </button>
+                          <button type="button"
+                            onClick={() => setFollowUpSkipped((prev) => new Set(prev).add(client.id))}
+                            className="btn-secondary min-h-12">
+                            {vi ? "Bỏ qua" : "Skip"}
+                          </button>
+                        </div>
+                        <p className="mt-2 text-xs text-muted">
+                          {vi
+                            ? "Bạn tự gửi tin đã sao chép. “Đã gửi” ghi mốc để app không nhắc khách này lần ba trong chu kỳ — đúng lời hứa trong tin."
+                            : "You send the copied text yourself. “Sent” logs it so the app never nudges her a third time this cycle — exactly what the text promises."}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </details>
             <details className="mt-4 rounded-2xl border border-line bg-white p-4">
               <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-2 font-semibold">
