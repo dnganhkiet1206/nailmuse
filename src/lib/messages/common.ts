@@ -74,6 +74,7 @@ const en = {
       memorial_day_prebook: "Fill Memorial Day weekend (first summer set + summer routine)",
       fathers_day_prebook: "Fill Father's Day weekend (dad-and-me chairs + dad's next visit)",
       standing_appointment: "Standing appointment (same chair, same time, every cycle)",
+      aftercare: "Aftercare (make the set last, book the return)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -162,6 +163,7 @@ const vi: CommonDictionary = {
       memorial_day_prebook: "Cuối tuần Memorial Day — set hè đầu tiên + nhịp hè",
       fathers_day_prebook: "Cuối tuần Ngày của Cha — ghế cha con + lần tới của ba",
       standing_appointment: "Lịch cố định — cùng ghế, cùng giờ, mỗi chu kỳ",
+      aftercare: "Chăm sóc sau làm — giữ set bền, chốt lượt về",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",
