@@ -852,3 +852,22 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   không ghi đè); khách đặt lịch thì mốc xoá, chu kỳ mới tính lại.
   Đây là cầu nối rescue → ghế thật: lượt nhắn thứ hai đúng lúc cứu
   ghế tháng vắng mà không đốt niềm tin khách quen.
+- Standing appointment / lịch cố định thường kỳ (26/12/2026): nghiên cứu
+  web/social cùng ngày — tháng 1–2 là mùa vắng (doanh thu salon tháng
+  1/2026 giảm 8,3% solo–11,9% commission so tháng 12, KIM Report/PBA;
+  tiền mất là lượt khách không xảy ra), social đầy reel "nail tech in
+  January" ghế trống; phần mềm booking đang bán recurring appointment
+  (khách quen giữ ghế yêu thích mỗi 2–12 tuần thay vì quyết lại từng
+  lượt). Checkout rebook (#179) mới chốt MỘT lượt kế tiếp; khách quen
+  đặt từng lượt vẫn trôi ở tháng vắng. Đã thêm free tool
+  `/free-standing-appointment-text-generator` (3 khoảnh khắc: nhắn khách
+  quen chào ghế cố định, xác nhận chuỗi + lối ra dễ, bài đăng ghế cố
+  định; dịch vụ/chu kỳ/giờ cố định/perk chỉ là chữ chủ tự chọn/gõ, trống
+  thì trung tính không bịa giờ/chu kỳ/khan hiếm, nhắc trước mỗi lượt,
+  dời/bỏ một lượt bằng một reply, không khoá chặt, không cọc/gói trả
+  trước/membership/gift card/giảm đại trà, trả tại tiệm từng lượt) +
+  campaign trong app `standing_appointment` (template + luật AI cùng
+  hàng rào, nhóm kéo khách quay lại, kênh mặc định SMS), activation
+  source `standing-appointment` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối checkout → ghế thường kỳ: quyết một
+  lần, tháng vắng thừa hưởng sổ đã có chủ.

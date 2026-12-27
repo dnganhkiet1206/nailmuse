@@ -38,6 +38,7 @@ const TOOLS = [
   { href: "/free-labor-day-nail-booking-text-generator", label: "Free Labor Day nail booking texts" },
   { href: "/free-memorial-day-nail-booking-text-generator", label: "Free Memorial Day nail booking texts" },
   { href: "/free-fathers-day-nail-booking-text-generator", label: "Free Father's Day nail booking texts" },
+  { href: "/free-standing-appointment-text-generator", label: "Free standing appointment texts" },
   { href: "/free-christmas-nail-booking-text-generator", label: "Free Christmas nail booking texts" },
   { href: "/free-mothers-day-nail-booking-text-generator", label: "Free Mother's Day booking texts" },
   { href: "/free-rebooking-script-generator", label: "Free rebooking scripts" },

@@ -46,6 +46,7 @@ const PUBLIC = [
   '/free-labor-day-nail-booking-text-generator',
   '/free-memorial-day-nail-booking-text-generator',
   '/free-fathers-day-nail-booking-text-generator',
+  '/free-standing-appointment-text-generator',
   '/free-christmas-nail-booking-text-generator',
   '/free-mothers-day-nail-booking-text-generator',
   '/free-rebooking-script-generator',

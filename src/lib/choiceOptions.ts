@@ -127,6 +127,11 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
     case "hostPerk":
     case "perks":
       return { emptyLabel: "No perk", values: PERKS };
+    case "cadence":
+      return {
+        emptyLabel: "Her usual rhythm",
+        values: ["every 2 weeks", "every 3 weeks", "every 4 weeks", "every 5 weeks"],
+      };
     case "partyTiming":
     case "tripTiming":
     case "schoolTiming":

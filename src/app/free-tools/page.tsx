@@ -228,6 +228,12 @@ const TOOLS = [
     body: "Father's Day is bought by wives and daughters who already sit in your chairs: a dad-and-me post (two chairs side by side vs dad solo first pedicure), regulars first pick of the weekend, dad's next visit locked in one reply — no gift card, no % discount, no deposit, paid at the salon.",
   },
   {
+    href: "/free-standing-appointment-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Standing appointment",
+    body: "Turn regulars who rebook one visit at a time into a standing chair: same day and time on her usual rhythm, reminder before every visit, move or skip with one reply — no prepaid plan, no membership, no % discount, paid at the salon each visit.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
