@@ -234,6 +234,12 @@ const TOOLS = [
     body: "Turn regulars who rebook one visit at a time into a standing chair: same day and time on her usual rhythm, reminder before every visit, move or skip with one reply — no prepaid plan, no membership, no % discount, paid at the salon each visit.",
   },
   {
+    href: "/free-nail-add-on-script-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Add-on script at the chair",
+    body: "Raise the ticket without raising prices: one calm question mid-service, two add-on options with price and minutes said out loud, an easy no — plus the pre-visit text and menu post. No % discount, paid at the salon.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

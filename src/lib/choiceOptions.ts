@@ -127,6 +127,34 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
     case "hostPerk":
     case "perks":
       return { emptyLabel: "No perk", values: PERKS };
+    case "addOn":
+      return {
+        emptyLabel: "A small upgrade",
+        values: [
+          "chrome finish",
+          "cat-eye gel",
+          "French tips",
+          "nail-art accent",
+          "paraffin treatment",
+          "callus care",
+          "longer massage",
+          "builder-gel overlay",
+        ],
+      };
+    case "addOnPrice":
+      return {
+        emptyLabel: "No price shown",
+        values: [5, 8, 10, 12, 15, 20].map((n) => `$${n}`),
+      };
+    case "addOnMinutes":
+      return {
+        emptyLabel: "No minutes shown",
+        values: [
+          "about 5 extra minutes",
+          "about 10 extra minutes",
+          "about 15 extra minutes",
+        ],
+      };
     case "cadence":
       return {
         emptyLabel: "Her usual rhythm",

@@ -871,3 +871,24 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   source `standing-appointment` dẫn thẳng campaign đó, dẫn về
   waitlist/trial. Đây là cầu nối checkout → ghế thường kỳ: quyết một
   lần, tháng vắng thừa hưởng sổ đã có chủ.
+- Add-on script tại ghế (27/12/2026): nghiên cứu web/social cùng ngày —
+  tăng hoá đơn trung bình là đòn nhanh nhất không cần khách mới: một câu
+  hỏi add-on giữa dịch vụ (không hỏi ở quầy tính tiền), hai lựa chọn có
+  giá để khách chọn CÁI NÀO chứ không phải CÓ/KHÔNG, nói giá + số phút
+  trong cùng một câu, hỏi một lần kèm lối từ chối dễ (Gratsio; Zenoti
+  ghi ~$872/tháng/điểm từ add-on online; add-on $10 được 1/3 khách gật
+  là ~+$200/tháng ở 60 lượt). Social đầy ảnh bảng giá add-on và special
+  chrome/cat-eye chủ tiệm tự đăng, nhưng không ai đưa thợ câu tiếng Anh
+  để nói tại ghế — với tiệm Việt đó là rào cản thật: thợ im lặng vì sợ
+  nghe như ép bán. App đã có campaign `add_on_upsell` nhưng thiếu cửa
+  phễu. Đã thêm free tool `/free-nail-add-on-script-generator` (3 khoảnh
+  khắc: câu thợ nói tại ghế, tin nhắn trước lượt hẹn reply 1/2 để đặt
+  trước số phút thêm, bài đăng menu add-on; add-on/giá/phút/dịch vụ chỉ
+  là chip chủ tự chọn, trống thì trung tính không bịa giá/phút/khan
+  hiếm, không hứa hẹn y khoa, không cọc/gói trả trước/gift card/giảm đại
+  trà — giảm % ăn phần chủ vì thợ nhận theo tổng service gốc, add-on
+  nâng hoá đơn thay vì cắt giá, trả tại tiệm hôm đó), activation source
+  `add-on` dẫn thẳng campaign `add_on_upsell`, đồng thời siết tips +
+  luật AI của campaign theo chuẩn hai lựa chọn/giá+phút/hỏi một lần.
+  Đây là cầu nối ghế đã đầy → hoá đơn cao hơn: mỗi lượt hẹn sẵn có đều
+  là một cơ hội +$10 mà không tốn quảng cáo.
