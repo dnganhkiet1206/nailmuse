@@ -892,3 +892,24 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   luật AI của campaign theo chuẩn hai lựa chọn/giá+phút/hỏi một lần.
   Đây là cầu nối ghế đã đầy → hoá đơn cao hơn: mỗi lượt hẹn sẵn có đều
   là một cơ hội +$10 mà không tốn quảng cáo.
+- Aftercare text/card (27/12/2026): nghiên cứu web/social cùng ngày —
+  tuần đầu sau khi làm quyết định set bền bao lâu và ai trả tiền khi
+  nó hỏng: mọi hướng dẫn aftercare hội tụ 5 dòng (dầu cuticle mỗi
+  ngày, găng tay khi rửa/dọn, không cạy/bóc, móng không phải dụng cụ,
+  cửa sổ sửa free có tên + gửi ảnh trước — Glossfolio/Nelsy: khách
+  theo aftercare viết sẵn giữ set tốt hơn, ít yêu cầu sửa hơn, và
+  thẻ viết sẵn là bằng chứng giấy làm cuộc nói chuyện sửa móng dễ
+  thay vì cãi nhau). Social đầy carousel/card aftercare thợ tự thiết
+  kế, không ai đưa chủ tiệm tin nhắn gửi ngay tối nay. Tiền mất ở
+  ghế sửa free 15 phút ăn ghế trả tiền, lift bị đổ lỗi thành review
+  1 sao, và ngày quay lại trong tin aftercare là mỏ neo rebook. Đã
+  thêm free tool `/free-nail-aftercare-text-generator` (3 khoảnh
+  khắc: tin gửi hôm nay, thẻ/bài đăng quầy, check-in nhẹ vài ngày
+  sau; dịch vụ/cửa sổ sửa/nhịp quay lại/dầu chỉ là chip chủ tự
+  chọn, trống thì trung tính không bịa cửa sổ/ngày/giá/bảo hành,
+  đau/đỏ/sưng thì đi bác sĩ, không cọc/gói trả trước/gift card) +
+  campaign trong app `aftercare` (template + luật AI cùng hàng rào,
+  nhóm vận hành tiệm, kênh mặc định SMS), activation source
+  `aftercare` dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây là
+  cầu nối ghế đã làm → ghế quay lại: set bền là khách về đúng nhịp
+  thay vì ghế sửa free ăn ghế trả tiền.

@@ -240,6 +240,12 @@ const TOOLS = [
     body: "Raise the ticket without raising prices: one calm question mid-service, two add-on options with price and minutes said out loud, an easy no — plus the pre-visit text and menu post. No % discount, paid at the salon.",
   },
   {
+    href: "/free-nail-aftercare-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Nail aftercare texts",
+    body: "Send aftercare in writing the same day: oil every day, gloves for wet work, never peel, your free-fix window with a photo first, and the return date that books the next visit — text today, counter card, gentle check-in.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

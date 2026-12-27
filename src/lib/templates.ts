@@ -80,6 +80,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   memorial_day_prebook: "Memorial Day weekend nails open — first bright summer set or clean neutral, regulars get first pick before the long weekend",
   fathers_day_prebook: "Father's Day dad-and-me chairs open — two chairs side by side or dad solo for his first pedicure, regulars get first pick",
   standing_appointment: "your standing chair — same day and time on your usual rhythm, reminder before each visit, move any visit with one reply",
+  aftercare: "your aftercare in writing — oil every day, gloves for wet work, never peel, and a photo first if anything lifts",
   default: "a little something special",
 };
 
@@ -1094,6 +1095,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the service, cadence and the exact standing time in the offer field in your own words (for example: 'gel fill every 3 weeks, Sat 11am') — a named rhythm and time gets a YES, a vague invite does not. Only state what you can really hold.",
       "Sell the easy exit out loud: reminder before every visit, move or skip with one reply, no lock-in. A standing appointment with an easy exit is kept; one that feels like a contract is refused.",
       "Never turn it into a prepaid plan, membership or gift card, and skip the % discount — each visit is paid at the salon on the day, and a discount comes straight out of the owner's share. The perk is the held chair itself.",
+    ],
+  },
+  aftercare: {
+    title: "Aftercare",
+    subject: "Make your set last — aftercare from {salon} 💅",
+    smsHeadline: "Your aftercare, in writing",
+    sms: "{salon}: keep your set beautiful — {offer}. Book your return before it grows out: {link}",
+    email:
+      "Hi there,\n\nThank you for coming to {salon}. What you do in the first week decides how long your set lasts, so here is your aftercare in writing: {offer}.\n\nCuticle oil every day, gloves for dishes and cleaning, and please never pick or peel — peeling takes your own nail with it. If anything chips or lifts, message us a photo first and we will take care of it; pain, redness or swelling means see a doctor, then let us know.\n\nBook your next visit before this set grows out: {link}\n\nSee you on rhythm,\n{salon}",
+    dmHeadline: "Aftercare that makes it last 💅",
+    dm: "Hi! Your aftercare from {salon}: {offer}. Oil every day, gloves for wet work, never peel — and message us a photo first if anything lifts.",
+    cta: "Book my return visit",
+    tips: [
+      "Send aftercare in writing the same day, while she still loves the set: clients who follow written aftercare keep sets longer and ask for fewer repairs, and the written card is the paper trail that makes any fix conversation easy instead of an argument.",
+      "Put your free-fix window, return rhythm and oil in the offer field in your own words (for example: 'free fixes within 7 days with a photo, back in about 3 weeks, cuticle oil pen at the front desk') — only state a window you really honor.",
+      "Ask for a photo before any fix decision and check in once a few days later: a small lift caught early is a short fix, while a peeled set is a rescue that eats a paying chair.",
+      "The return date inside the aftercare text is the rebook anchor — name it every time. Never attach a deposit, prepaid plan, membership or gift card, and make no medical claims; pain, redness or swelling means see a doctor.",
     ],
   },
 };

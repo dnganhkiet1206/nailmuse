@@ -250,6 +250,25 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
         emptyLabel: "No window shown",
         values: ["3 days", "5 days", "7 days", "10 days"],
       };
+    case "returnIn":
+      return {
+        emptyLabel: "No return date shown",
+        values: [
+          "in about 2 weeks",
+          "in about 3 weeks",
+          "in about 4 weeks",
+          "in about 5 weeks",
+        ],
+      };
+    case "aftercareOil":
+      return {
+        emptyLabel: "Cuticle oil",
+        values: [
+          "cuticle oil pen",
+          "cuticle oil at our front desk",
+          "jojoba cuticle oil",
+        ],
+      };
     case "schoolColors":
       return {
         emptyLabel: "No colors shown",
