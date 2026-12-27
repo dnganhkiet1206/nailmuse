@@ -246,6 +246,12 @@ const TOOLS = [
     body: "Send aftercare in writing the same day: oil every day, gloves for wet work, never peel, your free-fix window with a photo first, and the return date that books the next visit — text today, counter card, gentle check-in.",
   },
   {
+    href: "/free-walk-in-wait-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Walk-in wait texts",
+    body: "The walk-in at your counter already chose you: quote the wait honestly, take her number for one text, and text her the moment a chair opens — or book tomorrow in the same thread instead of sending her to the next salon. No deposit, paid at the salon.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

@@ -269,6 +269,21 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "jojoba cuticle oil",
         ],
       };
+    case "waitTime":
+      return {
+        emptyLabel: "No wait shown",
+        values: [
+          "about 20 minutes",
+          "about 30 minutes",
+          "about 45 minutes",
+          "about an hour",
+        ],
+      };
+    case "holdFor":
+      return {
+        emptyLabel: "No hold shown",
+        values: ["5 minutes", "10 minutes", "15 minutes"],
+      };
     case "schoolColors":
       return {
         emptyLabel: "No colors shown",
