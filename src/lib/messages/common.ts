@@ -78,6 +78,7 @@ const en = {
       walkin_wait: "Walk-in wait (keep the client at your door)",
       tech_callout: "Tech call-out rescue (save today's book)",
       late_arrival: "Late arrival rescue (keep the day on time)",
+      no_show: "No-show rescue (rebook the missed chair)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -170,6 +171,7 @@ const vi: CommonDictionary = {
       walkin_wait: "Khách walk-in chờ — giữ khách ngay tại cửa",
       tech_callout: "Thợ nghỉ đột xuất — cứu sổ lịch hôm nay",
       late_arrival: "Khách đến trễ — giữ cả ngày đúng giờ",
+      no_show: "Khách không đến — chốt lại ghế đã lỡ",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",
