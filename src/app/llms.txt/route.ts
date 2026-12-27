@@ -65,6 +65,7 @@ export function GET() {
 - [Free nail aftercare text generator](${base}/free-nail-aftercare-text-generator)
 - [Free walk-in wait text generator](${base}/free-walk-in-wait-text-generator)
 - [Free tech call-out reschedule text generator](${base}/free-tech-call-out-reschedule-text-generator)
+- [Free late arrival text generator](${base}/free-late-arrival-text-generator)
 - [Free Christmas nail booking text generator](${base}/free-christmas-nail-booking-text-generator)
 - [Free Mother's Day nail booking text generator](${base}/free-mothers-day-nail-booking-text-generator)
 - [Free salon rebooking script generator](${base}/free-rebooking-script-generator)

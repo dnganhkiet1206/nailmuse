@@ -284,6 +284,21 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
         emptyLabel: "No hold shown",
         values: ["5 minutes", "10 minutes", "15 minutes"],
       };
+    case "gracePeriod":
+      return {
+        emptyLabel: "No number shown",
+        values: ["10 minutes", "15 minutes"],
+      };
+    case "simplerService":
+      return {
+        emptyLabel: "A simpler version",
+        values: [
+          "a clean one-color set",
+          "simple art instead of detailed art",
+          "gel polish without art today",
+          "a shorter pedicure today",
+        ],
+      };
     case "schoolColors":
       return {
         emptyLabel: "No colors shown",
