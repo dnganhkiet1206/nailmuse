@@ -1,6 +1,7 @@
 import { computeMargin } from "./marginGuard.ts";
 import {
   dueDaysFor,
+  followUpSentThisCycle,
   hasChannelConsent,
   isRecentlyContacted,
   type RebookChannel,
@@ -62,7 +63,11 @@ export function rescueTextable(
   channel: RebookChannel,
   now: Date,
 ): boolean {
-  return hasChannelConsent(client, channel) && !isRecentlyContacted(client, now);
+  return (
+    hasChannelConsent(client, channel) &&
+    !isRecentlyContacted(client, now) &&
+    !followUpSentThisCycle(client)
+  );
 }
 
 export interface RescueSummary {

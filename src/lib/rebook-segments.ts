@@ -48,6 +48,8 @@ export interface SegmentClient {
   consentAt?: string;
   consentSmsAt?: string;
   consentEmailAt?: string;
+  /** When the one gentle follow-up for this visit cycle was sent. */
+  followUpSentAt?: string;
 }
 
 const DAY_MS = 86400000;
@@ -91,6 +93,14 @@ function consentGrantedAt(
   return Number.isFinite(time) ? time : parseTime(client.consentAt);
 }
 
+/** True once the single follow-up for the current visit cycle is sent:
+ *  after that, marketing segments stop — no third nudge this cycle. */
+export function followUpSentThisCycle(client: SegmentClient): boolean {
+  const sent = parseTime(client.followUpSentAt);
+  const visit = parseTime(`${client.lastVisit}T12:00:00`);
+  return Number.isFinite(sent) && Number.isFinite(visit) && sent > visit;
+}
+
 export function isRecentlyContacted(
   client: SegmentClient,
   now: Date,
@@ -117,6 +127,7 @@ export function inSegment(
   // Marketing segments: channel consent AND not reminded recently.
   if (!hasChannelConsent(client, channel)) return false;
   if (isRecentlyContacted(client, now)) return false;
+  if (followUpSentThisCycle(client)) return false;
   if (segment === "new-consent") {
     const granted = consentGrantedAt(client, channel);
     if (!Number.isFinite(granted)) return false;

@@ -837,3 +837,18 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   waitlist/trial. Đây là cầu nối tốt nghiệp/Memorial Day → Father's Day
   → Fourth of July: ghế hè của ba chốt từ cuối tuần lễ là phân khúc khách
   nam thường kỳ đã có chủ trước khi đối thủ đăng flyer giảm giá.
+- Second-touch queue (26/12/2026): nghiên cứu web/social cùng ngày —
+  tháng vắng thắng bằng nhắn khách quá kỳ theo thứ tự, MỘT follow-up
+  cho người chưa trả lời với giờ còn trống thật rồi dừng (Ruta/AdminifAI);
+  social đầy flyer "January books open" tự viết. App trước đây sau 7
+  ngày đưa khách trở lại segment như chưa từng nhắn: chủ quên hẳn hoặc
+  nhắc lặp vô hạn. Đã thêm hàng đợi "nhắc lại một lần rồi dừng" trong
+  Rebook: khách đã đồng ý kênh, đã nhắn 7–21 ngày, chưa đặt, còn đến
+  kỳ/quá kỳ ≤45 ngày, xếp quá kỳ nhất trước; tin soạn sẵn tên + dịch
+  vụ + 2 giờ thật chủ chọn + lời hứa không nhắc nữa + STOP, không giảm
+  giá leo thang/cọc/gift card/gói trả trước, chủ tự gửi từng người.
+  Gửi xong ghi mốc `follow_up_sent_at`: mọi segment marketing + rescue
+  dừng nhắc khách đó tới lần đến tiếp theo (không lần ba, bấm đúp
+  không ghi đè); khách đặt lịch thì mốc xoá, chu kỳ mới tính lại.
+  Đây là cầu nối rescue → ghế thật: lượt nhắn thứ hai đúng lúc cứu
+  ghế tháng vắng mà không đốt niềm tin khách quen.
