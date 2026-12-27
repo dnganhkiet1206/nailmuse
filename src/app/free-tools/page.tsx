@@ -222,6 +222,12 @@ const TOOLS = [
     body: "Memorial Day weekend opens summer: a design-vote post (first bright summer set and sandal-ready pedicure vs clean neutral), regulars first pick with your holiday hours stated plainly, June/summer routine locked in one reply — respectful tone, no % discount, no deposit, paid at the salon.",
   },
   {
+    href: "/free-fathers-day-nail-booking-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Father's Day nails",
+    body: "Father's Day is bought by wives and daughters who already sit in your chairs: a dad-and-me post (two chairs side by side vs dad solo first pedicure), regulars first pick of the weekend, dad's next visit locked in one reply — no gift card, no % discount, no deposit, paid at the salon.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

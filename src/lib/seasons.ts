@@ -6,6 +6,7 @@ export const SEASONS = [
   { key: "mothersDay", name: "Mother's Day", month: 5, day: 10, theme: "mom-and-me appointments, soft elegant sets" },
   { key: "prom", name: "Prom & graduation", month: 5, day: 25, theme: "prom sets, group bookings, chrome and French tips" },
   { key: "memorialDay", name: "Memorial Day", month: 5, day: 25, theme: "first bright summer sets, sandal-ready pedicures, clean neutrals, holiday hours, summer routine" },
+  { key: "fathersDay", name: "Father's Day", month: 6, day: 18, theme: "dad-and-me chairs side by side, dad's first pedicure, clean buffed nails, longer massage, dad's summer routine" },
   { key: "summer", name: "Summer", month: 6, day: 21, theme: "neon, fruit art, pedicures, sandal season" },
   { key: "fourthOfJuly", name: "Fourth of July", month: 7, day: 4, theme: "red, white and blue sets, vacation pedicures, holiday hours" },
   { key: "backToSchool", name: "Back to school", month: 8, day: 20, theme: "teacher sets, fresh-start colors, student specials" },
