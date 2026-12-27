@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import { freeToolSignupHref } from "@/lib/freeToolActivation";
@@ -37,16 +38,21 @@ export default function FreeCancellationTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="service" hint="Service (e.g. gel fill)" value={service} onChange={setService} className="sm:col-span-2" />
+        <ChoiceChips field="slot" hint="The opening (e.g. today 3pm)" value={slot} onChange={setSlot} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Service (e.g. gel fill)" value={service} maxLength={60}
-          onChange={(e) => setService(e.target.value)} aria-label="Service" />
-        <input className="input" placeholder="Her first name (optional)" value={clientName} maxLength={30}
+          <input className="input" placeholder="Her first name (optional)" value={clientName} maxLength={30}
           onChange={(e) => setClientName(e.target.value)} aria-label="Client first name" />
-        <input className="input" placeholder="Booking link (optional)" value={bookingLink} maxLength={200}
+          <input className="input" placeholder="Booking link (optional)" value={bookingLink} maxLength={200}
           onChange={(e) => setBookingLink(e.target.value)} aria-label="Booking link" />
-        <input className="input" placeholder="The opening (e.g. today 3pm)" value={slot} maxLength={40}
-          onChange={(e) => setSlot(e.target.value)} aria-label="The opening" />
+          </div>
+        </details>
       </div>
       <p className="mt-4 text-sm font-semibold">Which moment are you in?</p>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Which moment are you in">

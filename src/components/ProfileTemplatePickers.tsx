@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import {
   SERVICE_TEMPLATES,
@@ -127,7 +127,6 @@ export function ServiceRowsEditor({
   const vi = locale === "vi";
   const t = TEXT[vi ? "vi" : "en"];
   const [pending, setPending] = useState<ServiceTemplate | null>(null);
-  const nameRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   function chooseTemplate(template: ServiceTemplate) {
     if (!hasServiceData(rows)) {
@@ -145,7 +144,6 @@ export function ServiceRowsEditor({
   function addRow() {
     const next = [...rows, { name: "", price: "" }];
     onChange(next);
-    window.setTimeout(() => nameRefs.current[next.length - 1]?.focus(), 0);
   }
 
   return (
@@ -195,43 +193,31 @@ export function ServiceRowsEditor({
             <label className="sr-only" htmlFor={`service-name-${index}`}>
               {t.serviceName} {index + 1}
             </label>
-            <input
+            <select
               id={`service-name-${index}`}
-              ref={(el) => {
-                nameRefs.current[index] = el;
-              }}
-              type="text"
               className="input min-h-11 min-w-0 flex-1"
-              maxLength={80}
-              placeholder={t.servicePlaceholder}
               value={row.name}
               onChange={(e) => updateRow(index, { name: e.target.value })}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addRow();
-                }
-              }}
-            />
+            >
+              <option value="">{vi ? "Chọn dịch vụ" : "Choose service"}</option>
+              {[...new Set([row.name, "Gel Manicure", "Gel Fill", "Gel-X Set", "Acrylic Set", "Dip Powder", "Spa Pedicure", "French Manicure", "Chrome Nails", "Nail Art", "Builder Gel", "Kids Manicure"].filter(Boolean))].map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
             <label className="sr-only" htmlFor={`service-price-${index}`}>
               {t.price} {index + 1}
             </label>
-            <input
+            <select
               id={`service-price-${index}`}
-              type="text"
-              inputMode="decimal"
-              className="input min-h-11 w-24 shrink-0 text-center sm:w-28"
-              maxLength={20}
-              placeholder={t.pricePlaceholder}
+              className="input min-h-11 w-28 shrink-0 text-center"
               value={row.price}
               onChange={(e) => updateRow(index, { price: e.target.value })}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addRow();
-                }
-              }}
-            />
+            >
+              <option value="">{vi ? "Chọn giá" : "Price"}</option>
+              {[...new Set([row.price, ...[25,30,35,40,45,50,55,60,65,70,75,80,90,100].map((n) => `$${n}`)].filter(Boolean))].map((price) => (
+                <option key={price} value={price}>{price}</option>
+              ))}
+            </select>
             <button
               type="button"
               aria-label={t.remove(row.name)}
@@ -242,14 +228,28 @@ export function ServiceRowsEditor({
             </button>
           </div>
         ))}
-        <button
-          type="button"
-          onClick={addRow}
-          className="btn-secondary min-h-11 px-4 text-sm"
-        >
-          <PlusIcon className="h-4 w-4" />
-          {t.addRow}
-        </button>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t.addRow}>
+          {["Gel Manicure", "Gel Fill", "Gel-X Set", "Acrylic Set", "Dip Powder", "Spa Pedicure", "French Manicure", "Nail Art"]
+            .filter((name) => !rows.some((r) => r.name.toLowerCase() === name.toLowerCase()))
+            .map((name) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => onChange([...rows.filter((r) => r.name.trim() || r.price.trim()), { name, price: "" }])}
+                className="chip min-h-11 px-4 text-sm font-semibold"
+              >
+                + {name}
+              </button>
+            ))}
+          <button
+            type="button"
+            onClick={addRow}
+            className="btn-secondary min-h-11 px-4 text-sm"
+          >
+            <PlusIcon className="h-4 w-4" />
+            {t.addRow}
+          </button>
+        </div>
       </div>
     </div>
   );

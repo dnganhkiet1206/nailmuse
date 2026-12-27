@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -38,18 +39,29 @@ export default function FreePriceInquiryTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="service" hint="What she asked about (e.g. gel-X set)" value={service} onChange={setService} className="sm:col-span-2" />
+        <ChoiceChips field="price" hint="Your price (e.g. $55) — only what you type" value={price} onChange={setPrice} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            More choices (optional)
+          </summary>
+          <div className="mt-3 space-y-4">
+          <ChoiceChips field="openTimes" hint="Two open times (e.g. Thu 2pm or Sat 11am)" value={openTimes} onChange={setOpenTimes} className="sm:col-span-2" />
+          </div>
+        </details>
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Her first name (optional)" value={clientName} maxLength={30}
+          <input className="input" placeholder="Her first name (optional)" value={clientName} maxLength={30}
           onChange={(e) => setClientName(e.target.value)} aria-label="Client first name" />
-        <input className="input" placeholder="What she asked about (e.g. gel-X set)" value={service} maxLength={60}
-          onChange={(e) => setService(e.target.value)} aria-label="Service she asked about" />
-        <input className="input" placeholder="Your price (e.g. $55) — only what you type" value={price} maxLength={30}
-          onChange={(e) => setPrice(e.target.value)} aria-label="Your price" />
-        <input className="input" placeholder="Two open times (e.g. Thu 2pm or Sat 11am)" value={openTimes} maxLength={60}
-          onChange={(e) => setOpenTimes(e.target.value)} aria-label="Open times" />
-        <input className="input" placeholder="Booking link (optional)" value={bookingLink} maxLength={200}
+          <input className="input" placeholder="Booking link (optional)" value={bookingLink} maxLength={200}
           onChange={(e) => setBookingLink(e.target.value)} aria-label="Booking link" />
+          </div>
+        </details>
       </div>
       <p className="mt-4 text-sm font-semibold">Where did she go quiet?</p>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Where did she go quiet">

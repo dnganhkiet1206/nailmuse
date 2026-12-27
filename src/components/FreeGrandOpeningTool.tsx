@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -40,20 +41,30 @@ export default function FreeGrandOpeningTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="openingDate" hint="Opening date (e.g. Saturday, January 10)" value={openingDate} onChange={setOpeningDate} className="sm:col-span-2" />
+        <ChoiceChips field="services" hint="Featured services (e.g. gel manicures, spa pedicures, nail art)" value={services} onChange={setServices} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            More choices (optional)
+          </summary>
+          <div className="mt-3 space-y-4">
+          <ChoiceChips field="hours" hint="Hours, optional (e.g. open Mon-Sat 9am-7pm)" value={hours} onChange={setHours} className="sm:col-span-2" />
+          <ChoiceChips field="perk" hint="Opening perk, optional (e.g. a free accent nail)" value={perk} onChange={setPerk} className="sm:col-span-2" />
+          </div>
+        </details>
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Address / neighborhood (e.g. 123 Main St, Riverside)" value={location} maxLength={90}
+          <input className="input" placeholder="Address / neighborhood (e.g. 123 Main St, Riverside)" value={location} maxLength={90}
           onChange={(e) => setLocation(e.target.value)} aria-label="Address or neighborhood in your own words" />
-        <input className="input" placeholder="Opening date (e.g. Saturday, January 10)" value={openingDate} maxLength={60}
-          onChange={(e) => setOpeningDate(e.target.value)} aria-label="Opening date in your own words" />
-        <input className="input" placeholder="Featured services (e.g. gel manicures, spa pedicures, nail art)" value={services} maxLength={110}
-          onChange={(e) => setServices(e.target.value)} aria-label="Featured services in your own words" />
-        <input className="input" placeholder="Hours, optional (e.g. open Mon-Sat 9am-7pm)" value={hours} maxLength={80}
-          onChange={(e) => setHours(e.target.value)} aria-label="Hours in your own words" />
-        <input className="input" placeholder="Opening perk, optional (e.g. a free accent nail)" value={perk} maxLength={90}
-          onChange={(e) => setPerk(e.target.value)} aria-label="Opening perk in your own words" />
-        <input className="input" placeholder="Booking link or phone (optional)" value={contact} maxLength={100}
+          <input className="input" placeholder="Booking link or phone (optional)" value={contact} maxLength={100}
           onChange={(e) => setContact(e.target.value)} aria-label="Booking link or phone" />
+          </div>
+        </details>
       </div>
       {!location.trim() && (
         <p className="mt-3 text-sm font-semibold text-rose-dark">

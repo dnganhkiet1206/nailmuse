@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import ChoiceChips from "@/components/ChoiceChips";
+import { localizedChoiceOptions } from "@/lib/choiceOptions";
 import CopyButton from "@/components/CopyButton";
 import { useLocale } from "./LocaleProvider";
 import { todayIso } from "@/lib/dates";
@@ -398,43 +400,29 @@ export default function LeadRescuePanel({
               autoComplete="off"
             />
           </div>
-          <div>
-            <label className="label" htmlFor="lead-service">{vi ? "Hỏi dịch vụ gì" : "Asked about"}</label>
-            <input
-              id="lead-service"
-              className="input"
+          <div className="sm:col-span-2 lg:col-span-3">
+            <ChoiceChips
+              label={vi ? "Hỏi dịch vụ gì" : "Asked about"}
               value={service}
-              maxLength={80}
-              onChange={(e) => setService(e.target.value)}
-              placeholder="gel-X set"
-              autoComplete="off"
+              onChange={setService}
+              options={localizedChoiceOptions("service", vi)}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="label" htmlFor="lead-price">{vi ? "Giá của bạn" : "Your price"}</label>
-              <input
-                id="lead-price"
-                className="input"
-                value={priceText}
-                maxLength={30}
-                onChange={(e) => setPriceText(e.target.value)}
-                placeholder="$55"
-                autoComplete="off"
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="lead-times">{vi ? "Giờ trống thật" : "Real open times"}</label>
-              <input
-                id="lead-times"
-                className="input"
-                value={openTimes}
-                maxLength={60}
-                onChange={(e) => setOpenTimes(e.target.value)}
-                placeholder="Thu 2pm"
-                autoComplete="off"
-              />
-            </div>
+          <div className="sm:col-span-2 lg:col-span-3">
+            <ChoiceChips
+              label={vi ? "Giá của bạn" : "Your price"}
+              value={priceText}
+              onChange={setPriceText}
+              options={localizedChoiceOptions("price", vi)}
+            />
+          </div>
+          <div className="sm:col-span-2 lg:col-span-3">
+            <ChoiceChips
+              label={vi ? "Giờ trống thật" : "Real open times"}
+              value={openTimes}
+              onChange={setOpenTimes}
+              options={localizedChoiceOptions("timePair", vi)}
+            />
           </div>
           </div>
         </details>

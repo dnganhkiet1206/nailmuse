@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import ChoiceChips from "@/components/ChoiceChips";
+import { localizedChoiceOptions } from "@/lib/choiceOptions";
 import CopyButton from "@/components/CopyButton";
 import JoinOfferPanel from "@/components/JoinOfferPanel";
 import FirstVisitPanel from "@/components/FirstVisitPanel";
@@ -665,21 +667,16 @@ export default function RebookStudio({
             <label className="label" htmlFor="client-email">Email</label>
             <input id="client-email" type="email" autoComplete="email" className="input" value={email} maxLength={200} onChange={(e) => setEmail(e.target.value)} placeholder="client@example.com" />
           </div>
-          <div>
-            <label className="label" htmlFor="client-service">
-              {t.add.service}
-            </label>
-            <input
-              id="client-service"
-              className="input"
+          <div className="sm:col-span-2 lg:col-span-4">
+            <ChoiceChips
+              label={t.add.service}
               value={service}
-              maxLength={80}
-              onChange={(e) => {
-                setService(e.target.value);
-                const inferred = inferServiceCycle(e.target.value);
+              onChange={(value) => {
+                setService(value);
+                const inferred = inferServiceCycle(value);
                 if (inferred) setCycleDays(inferred.days);
               }}
-              placeholder={t.add.servicePlaceholder}
+              options={localizedChoiceOptions("service", locale === "vi")}
             />
           </div>
           {inferServiceCycle(service) && (
@@ -702,23 +699,15 @@ export default function RebookStudio({
               onChange={(e) => setLastVisit(e.target.value)}
             />
           </div>
-          <div>
-            <label className="label" htmlFor="client-cycle">
-              {t.add.cycle}
-            </label>
-            <select
-              id="client-cycle"
-              className="input"
-              value={cycleDays}
-              onChange={(e) => setCycleDays(Number(e.target.value))}
-            >
-              {CYCLE_DAY_OPTIONS.map((days) => (
-                <option key={days} value={days}>
-                  {locale === "vi" ? `${days} ngày` : `${days} days`}
-                </option>
-              ))}
-            </select>
-          </div>
+          <ChoiceChips
+            label={t.add.cycle}
+            value={String(cycleDays)}
+            onChange={(value) => setCycleDays(Number(value))}
+            options={CYCLE_DAY_OPTIONS.map((days) => ({
+              value: String(days),
+              label: locale === "vi" ? `${days} ngày` : `${days} days`,
+            }))}
+          />
           <div className="flex items-end">
             <button
               type="button"
@@ -977,22 +966,32 @@ export default function RebookStudio({
             {/* One shared times/perk/margin block for rescue + slow-day:
                 3 fields entered once, not 6 duplicated ones. */}
             <div className="mt-4 space-y-3">
-              <div className="grid gap-3 sm:grid-cols-3">
-                <input className="input" value={rescueTimeA} maxLength={40} onChange={(e) => setRescueTimeA(e.target.value)}
-                  placeholder={vi ? "Giờ trống thật 1 (Thu 2pm)" : "Real open time 1 (Thu 2pm)"} aria-label={vi ? "Giờ trống thật 1" : "Real open time 1"} />
-                <input className="input" value={rescueTimeB} maxLength={40} onChange={(e) => setRescueTimeB(e.target.value)}
-                  placeholder={vi ? "Giờ trống thật 2 (Fri 11am)" : "Real open time 2 (Fri 11am)"} aria-label={vi ? "Giờ trống thật 2" : "Real open time 2"} />
-                <input className="input" value={rescuePerk} maxLength={80} onChange={(e) => setRescuePerk(e.target.value)}
-                  placeholder={vi ? "Perk nhỏ (tuỳ chọn)" : "Small perk (optional)"} aria-label={vi ? "Perk nhỏ" : "Small perk"} />
+              <div className="grid gap-4 lg:grid-cols-2">
+                <ChoiceChips
+                  label={vi ? "Giờ trống thật 1" : "Real open time 1"}
+                  value={rescueTimeA}
+                  onChange={setRescueTimeA}
+                  options={localizedChoiceOptions("singleTime", vi)}
+                />
+                <ChoiceChips
+                  label={vi ? "Giờ trống thật 2" : "Real open time 2"}
+                  value={rescueTimeB}
+                  onChange={setRescueTimeB}
+                  options={localizedChoiceOptions("singleTime", vi)}
+                />
               </div>
-              <div className="flex flex-wrap gap-2">
-                {LOW_COST_PERKS.map((perk) => (
-                  <button key={perk.id} type="button" aria-pressed={rescuePerk === perk.en} onClick={() => setRescuePerk(perk.en)}
-                    className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition active:scale-[0.98] ${rescuePerk === perk.en ? "border-gold bg-gold/20" : "border-line bg-white"}`}>
-                    {vi ? perk.vi : perk.en}
-                  </button>
-                ))}
-              </div>
+              <ChoiceChips
+                label={vi ? "Perk nhỏ" : "Small perk"}
+                value={rescuePerk}
+                onChange={setRescuePerk}
+                options={[
+                  { value: "", label: vi ? "Không perk" : "No perk" },
+                  ...LOW_COST_PERKS.map((perk) => ({
+                    value: perk.en,
+                    label: vi ? perk.vi : perk.en,
+                  })),
+                ]}
+              />
               {warning && (
                 <div className="rounded-2xl border border-rose/40 bg-blush/60 p-3 text-sm" role="alert">
                   <p className="font-semibold">
@@ -1001,8 +1000,12 @@ export default function RebookStudio({
                       : `${warning.discountPercent}% off: you keep only $${warning.ownerKeeps.toFixed(2)} (${warning.ownerKeepsPercent}% of full price) because your tech is paid on full price (50/50–60/40–62/38 splits). A small perk keeps your share whole.`}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <label className="text-xs font-semibold">{vi ? "Giá vé $" : "Ticket $"}</label>
-                    <input className="input w-24" inputMode="decimal" value={rescueTicket} onChange={(e) => setRescueTicket(e.target.value)} aria-label={vi ? "Giá vé" : "Ticket price"} />
+                    <ChoiceChips
+                      label={vi ? "Giá vé" : "Ticket price"}
+                      value={rescueTicket ? `$${rescueTicket}` : ""}
+                      onChange={(value) => setRescueTicket(value.replace("$", ""))}
+                      options={localizedChoiceOptions("price", vi)}
+                    />
                     {SPLIT_OPTIONS.map((split) => (
                       <button key={split.id} type="button" aria-pressed={rescueSplit === split.techPercent}
                         onClick={() => setRescueSplit(split.techPercent)}
@@ -1040,15 +1043,19 @@ export default function RebookStudio({
                 <span>{vi ? "Ghế vừa trống? Mời từng người một" : "A chair just opened? Offer it one by one"}</span>
                 <span className="meta-line">{vi ? `${fillQueue.length} khách trong hàng đợi` : `${fillQueue.length} in the queue`}</span>
               </summary>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <input className="input" value={queueSlot} maxLength={60}
-                  onChange={(e) => { setQueueSlot(e.target.value); setQueueFilled(""); }}
-                  placeholder={vi ? "Ghế trống lúc nào? (today 2pm)" : "When is the chair open? (today 2pm)"}
-                  aria-label={vi ? "Giờ ghế trống" : "Open chair time"} />
-                <input className="input" value={queueService} maxLength={60}
-                  onChange={(e) => setQueueService(e.target.value)}
-                  placeholder={vi ? "Dịch vụ của ghế (gel fill)" : "Chair's service (gel fill)"}
-                  aria-label={vi ? "Dịch vụ của ghế trống" : "Open chair service"} />
+              <div className="mt-3 grid gap-4 lg:grid-cols-2">
+                <ChoiceChips
+                  label={vi ? "Ghế trống lúc nào?" : "When is the chair open?"}
+                  value={queueSlot}
+                  onChange={(value) => { setQueueSlot(value); setQueueFilled(""); }}
+                  options={localizedChoiceOptions("singleTime", vi)}
+                />
+                <ChoiceChips
+                  label={vi ? "Dịch vụ của ghế" : "Chair's service"}
+                  value={queueService}
+                  onChange={setQueueService}
+                  options={localizedChoiceOptions("service", vi)}
+                />
               </div>
               {queueFilled ? (
                 <div className="mt-3 rounded-2xl border border-gold/50 bg-gold/10 p-4" role="status">

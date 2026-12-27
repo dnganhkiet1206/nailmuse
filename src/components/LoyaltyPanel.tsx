@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ChoiceChips from "@/components/ChoiceChips";
 import { useLocale } from "./LocaleProvider";
 import { useTicketSplit } from "./useTicketSplit";
 import { perkMarginWarning } from "@/lib/januaryRescue";
@@ -124,33 +125,37 @@ export default function LoyaltyPanel({
           </div>
 
           <div>
-            <label className="label" htmlFor="loyalty-perk">
-              {vi ? "Perk khi đủ điểm (ưu tiên chi phí thấp)" : "Reward perk (low-cost wins)"}
-            </label>
-            <div className="flex gap-2">
-              <input
-                id="loyalty-perk"
-                className="input flex-1"
-                value={perkDraft}
-                maxLength={80}
-                onChange={(e) => { setPerkDraft(e.target.value); setPendingMargin(null); }}
-              />
-              <button type="button" disabled={busy || perkDraft.trim() === settings.rewardPerk}
-                onClick={() => void save({ rewardPerk: perkDraft.trim() })}
-                className="btn-secondary shrink-0 disabled:opacity-50">
-                {vi ? "Lưu perk" : "Save perk"}
-              </button>
-            </div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {LOW_COST_PERKS.map((perk) => (
-                <button key={perk.id} type="button" disabled={busy}
-                  aria-pressed={perkDraft === perk.en}
-                  onClick={() => { setPerkDraft(perk.en); void save({ rewardPerk: perk.en }); }}
-                  className={chip(perkDraft === perk.en)}>
-                  {vi ? perk.vi : perk.en}
+            <ChoiceChips
+              label={vi ? "Perk khi đủ điểm (ưu tiên chi phí thấp)" : "Reward perk (low-cost wins)"}
+              value={perkDraft}
+              onChange={(value) => { setPerkDraft(value); setPendingMargin(null); void save({ rewardPerk: value }); }}
+              options={LOW_COST_PERKS.map((perk) => ({
+                value: perk.en,
+                label: vi ? perk.vi : perk.en,
+              }))}
+            />
+            <details className="mt-2">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+                {vi ? "Perk khác (gõ tay)" : "Different perk (type it)"}
+              </summary>
+              <label className="label" htmlFor="loyalty-perk">
+                {vi ? "Perk khi đủ điểm" : "Reward perk"}
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="loyalty-perk"
+                  className="input flex-1"
+                  value={perkDraft}
+                  maxLength={80}
+                  onChange={(e) => { setPerkDraft(e.target.value); setPendingMargin(null); }}
+                />
+                <button type="button" disabled={busy || perkDraft.trim() === settings.rewardPerk}
+                  onClick={() => void save({ rewardPerk: perkDraft.trim() })}
+                  className="btn-secondary shrink-0 disabled:opacity-50">
+                  {vi ? "Lưu perk" : "Save perk"}
                 </button>
-              ))}
-            </div>
+              </div>
+            </details>
             {warning && (
               <div className="mt-3 rounded-2xl border border-rose/40 bg-blush/60 p-3 text-sm" role="alert">
                 <p className="font-semibold">
@@ -182,20 +187,18 @@ export default function LoyaltyPanel({
             <span className="text-sm font-medium">
               {vi ? "Nhân đôi điểm ngày vắng, trước" : "Double points on slow days, before"}
             </span>
-            <select
-              className="input ml-2 w-auto"
-              aria-label={vi ? "Giờ kết thúc nhân đôi" : "Double-points end hour"}
-              value={settings.doubleUntilHour}
-              disabled={busy}
-              onChange={(e) => void save({ doubleUntilHour: Number(e.target.value) })}
-            >
-              <option value={0}>{vi ? "Tắt nhân đôi" : "No doubling"}</option>
-              {[10, 11, 12, 13, 14].map((h) => (
-                <option key={h} value={h}>
-                  {h === 12 ? "12pm" : h < 12 ? `${h}am` : `${h - 12}pm`}
-                </option>
-              ))}
-            </select>
+            <ChoiceChips
+              label={vi ? "Giờ kết thúc nhân đôi" : "Double-points end hour"}
+              value={String(settings.doubleUntilHour)}
+              onChange={(value) => void save({ doubleUntilHour: Number(value) })}
+              options={[
+                { value: "0", label: vi ? "Tắt nhân đôi" : "No doubling" },
+                ...[10, 11, 12, 13, 14].map((h) => ({
+                  value: String(h),
+                  label: h === 12 ? "12pm" : h < 12 ? `${h}am` : `${h - 12}pm`,
+                })),
+              ]}
+            />
             <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={vi ? "Ngày nhân đôi" : "Double-points days"}>
               {DAY_ORDER.map((day) => {
                 const active = settings.doubleDays.includes(day);

@@ -1,0 +1,376 @@
+// "Choose, don't type" option banks for content fields.
+//
+// Rule (Kiệt, 26/12/2026): users pick instead of typing. Only unique
+// identity (salon/client/tech names, email, phone, links, address search,
+// pasted data, editing generated copy) stays typed.
+//
+// Safety rule: the empty option is always first and always the default.
+// Empty means the generated copy shows no price, no time and no perk —
+// nothing is invented. A price/time/perk only appears when the owner
+// explicitly taps that chip, which makes it their own claim.
+
+export interface ChoiceOption {
+  value: string;
+  label: string;
+}
+
+const opt = (value: string, label = value): ChoiceOption => ({ value, label });
+
+const SERVICES = [
+  "gel manicure",
+  "gel fill",
+  "Gel-X set",
+  "spa pedicure",
+  "French manicure",
+  "chrome nails",
+];
+
+const DESIGNS = [
+  "clean nude",
+  "deep red",
+  "gold chrome",
+  "French tips",
+  "cat eye",
+  "simple nail art",
+];
+
+const PERKS = [
+  "a free accent nail on us",
+  "a free paraffin dip on us",
+  "a free longer massage on us",
+  "a free simple nail-art accent on us",
+];
+
+const TIME_PAIRS = [
+  "Thu 2pm or Sat 11am",
+  "Fri 5pm or Sat 11am",
+  "Tue 10am or Thu 2pm",
+  "today 3pm or tomorrow 10am",
+];
+
+const SINGLE_TIMES = [
+  "today 3pm",
+  "tomorrow 10am",
+  "Thu 2pm",
+  "Fri 5pm",
+  "Sat 11am",
+];
+
+const PRICES_FROM = [40, 45, 50, 55, 65].map((n) => `from $${n}`);
+
+const TIMINGS = [
+  "this weekend",
+  "next weekend",
+  "before the holiday",
+  "this week",
+];
+
+const HOLIDAY_HOURS = [
+  "open 10am–5pm on the holiday",
+  "open 9am–7pm on the holiday",
+  "closed on the holiday",
+  "open the day before, closed on the holiday",
+];
+
+function bankFor(field: string): { emptyLabel: string; values: string[] } {
+  switch (field) {
+    case "service":
+    case "services":
+    case "skills":
+    case "upgrade":
+      return { emptyLabel: "Any service", values: SERVICES };
+    case "design":
+    case "look":
+      return { emptyLabel: "Seasonal designs", values: DESIGNS };
+    case "price":
+      return { emptyLabel: "No price shown", values: PRICES_FROM };
+    case "pricePerPerson":
+      return {
+        emptyLabel: "No price shown",
+        values: [45, 55, 65, 75].map((n) => `$${n} per person`),
+      };
+    case "repairPrice":
+      return {
+        emptyLabel: "No price shown",
+        values: [5, 8, 10, 15].map((n) => `$${n} per nail`),
+      };
+    case "priceDifference":
+      return {
+        emptyLabel: "No price shown",
+        values: [10, 15, 20].map((n) => `$${n} more`),
+      };
+    case "newPrices":
+      return {
+        emptyLabel: "No prices shown",
+        values: [
+          "gel manicure $45, fill $40, pedicure $50",
+          "gel manicure $50, fill $45, pedicure $55",
+          "gel manicure $40, fill $35, pedicure $45",
+        ],
+      };
+    case "times":
+    case "openTimes":
+    case "tetTimes":
+    case "valentineTimes":
+    case "openings":
+    case "lastOpenings":
+      return { emptyLabel: "Let them reply with a day", values: TIME_PAIRS };
+    case "timeA":
+    case "timeB":
+    case "appointment":
+    case "slot":
+    case "nextOpening":
+      return { emptyLabel: "No time shown", values: SINGLE_TIMES };
+    case "perk":
+    case "treat":
+    case "welcomePerk":
+    case "hostPerk":
+    case "perks":
+      return { emptyLabel: "No perk", values: PERKS };
+    case "partyTiming":
+    case "tripTiming":
+    case "schoolTiming":
+    case "windowText":
+      return { emptyLabel: "No timing shown", values: TIMINGS };
+    case "holidayHours":
+    case "specialHours":
+    case "hours":
+      return { emptyLabel: "No hours shown", values: HOLIDAY_HOURS };
+    case "closedDates":
+      return {
+        emptyLabel: "No dates shown",
+        values: ["closed on the holiday", "closed Dec 25–26", "closed Jan 1"],
+      };
+    case "reopening":
+      return {
+        emptyLabel: "No date shown",
+        values: ["back the next day at 10am", "back Monday at 10am"],
+      };
+    case "openingDate":
+    case "effectiveDate":
+    case "promDate":
+    case "ceremonyDate":
+      return {
+        emptyLabel: "No date shown",
+        values: ["this Saturday", "next Saturday", "the first of next month"],
+      };
+    case "groupSize":
+    case "capacity":
+      return {
+        emptyLabel: "Any group size",
+        values: [
+          "2 guests",
+          "3 guests",
+          "4 friends",
+          "5 guests",
+          "6 guests",
+          "up to 8 guests side by side",
+        ],
+      };
+    case "occasion":
+      return {
+        emptyLabel: "Any occasion",
+        values: [
+          "bridal party",
+          "bachelorette",
+          "birthday party",
+          "Christmas",
+          "Lunar New Year (Tet)",
+          "graduation",
+        ],
+      };
+    case "reason":
+      return {
+        emptyLabel: "No reason shown",
+        values: [
+          "rising product costs",
+          "higher supply costs",
+          "more time and care in every set",
+        ],
+      };
+    case "newTechStrength":
+      return {
+        emptyLabel: "No strength shown",
+        values: [
+          "gentle, loves French",
+          "great with Gel-X",
+          "detailed nail art",
+          "fast, clean fills",
+        ],
+      };
+    case "pay":
+      return {
+        emptyLabel: "Message us to ask",
+        values: [
+          "5/5 split, keep 100% tips",
+          "6/4 split, keep 100% tips",
+          "62/38 split, keep 100% tips",
+        ],
+      };
+    case "schedule":
+      return {
+        emptyLabel: "Flexible schedule",
+        values: ["full-time Tue–Sat", "part-time", "weekends", "Tue–Fri"],
+      };
+    case "fixWindow":
+      return {
+        emptyLabel: "No window shown",
+        values: ["3 days", "5 days", "7 days", "10 days"],
+      };
+    case "schoolColors":
+      return {
+        emptyLabel: "No colors shown",
+        values: ["navy and gold", "red and black", "green and gold", "blue and white"],
+      };
+    default:
+      return { emptyLabel: "Skip this", values: [] };
+  }
+}
+
+/** Extract the "(e.g. …)" example from a placeholder, if present. */
+export function exampleFromHint(hint: string): string {
+  const match = hint.match(/\(e\.g\.\s*([^)]+)\)/i);
+  return match ? match[1].trim() : "";
+}
+
+/**
+ * Options for one content field. The placeholder's own example becomes the
+ * first concrete chip so seasonal tools keep their specific wording
+ * (e.g. "tiny ghosts, matte black") without anyone typing it.
+ */
+export function optionsForChoiceField(field: string, hint = ""): ChoiceOption[] {
+  const bank = bankFor(field);
+  const example = exampleFromHint(hint);
+  const values = [...bank.values];
+  if (example && !values.includes(example)) values.unshift(example);
+  return [opt("", bank.emptyLabel), ...values.map((v) => opt(v))];
+}
+
+/** Short visible label for a field, derived from its old placeholder. */
+export function labelForChoiceField(hint: string): string {
+  const label = hint
+    .replace(/\(e\.g\.[^)]*\)/gi, "")
+    .replace(/,?\s*optional\b/gi, "")
+    .replace(/\s+—.*$/, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/[,.:]$/, "");
+  return label || "Choose";
+}
+
+/** Fields that stay typed: unique identity the user alone knows. */
+export const IDENTITY_FIELDS = new Set([
+  "salon",
+  "clientName",
+  "friendName",
+  "contact",
+  "bookingLink",
+  "reviewLink",
+  "city",
+  "location",
+  "leavingTech",
+  "newTech",
+  "techName",
+]);
+
+/** Bilingual banks for the signed-in app; values stay English for copy/AI. */
+export type LocalizedChoiceKind =
+  | "perk"
+  | "offer"
+  | "campaignNotes"
+  | "calendarNotes"
+  | "photoNote"
+  | "replyNotes"
+  | "service"
+  | "singleTime"
+  | "timePair"
+  | "price"
+  | "hours"
+  | "whenWindow";
+
+const LOCALIZED: Record<
+  LocalizedChoiceKind,
+  Array<{ value: string; en: string; vi: string }>
+> = {
+  perk: [
+    { value: "", en: "No perk", vi: "Không perk" },
+    { value: "a free accent nail on us", en: "Free accent nail", vi: "Tặng accent nail" },
+    { value: "a free paraffin dip on us", en: "Free paraffin dip", vi: "Tặng paraffin" },
+    { value: "a free longer massage on us", en: "Longer massage", vi: "Massage lâu hơn" },
+  ],
+  offer: [
+    { value: "", en: "No offer", vi: "Không ưu đãi" },
+    { value: "Free accent nail with your first set", en: "Free accent nail, first set", vi: "Tặng accent nail set đầu" },
+    { value: "Free paraffin dip Tue–Thu before noon", en: "Free paraffin, weekday mornings", vi: "Tặng paraffin sáng ngày thường" },
+    { value: "Bring a friend, both get a free accent nail", en: "Bring a friend perk", vi: "Đi cùng bạn, tặng accent" },
+  ],
+  campaignNotes: [
+    { value: "", en: "No extra note", vi: "Không ghi chú" },
+    { value: "Fill quiet Tue–Thu chairs", en: "Fill Tue–Thu chairs", vi: "Lấp ghế Tue–Thu" },
+    { value: "Bring regulars back this week", en: "Bring regulars back", vi: "Kéo khách quen lại" },
+    { value: "Show this week's new designs", en: "New designs this week", vi: "Mẫu mới tuần này" },
+    { value: "Weekend chairs first", en: "Weekend chairs", vi: "Ghế cuối tuần" },
+  ],
+  calendarNotes: [
+    { value: "", en: "No extra note", vi: "Không ghi chú" },
+    { value: "Push weekday chairs", en: "Weekday chairs", vi: "Đẩy ghế ngày thường" },
+    { value: "Seasonal designs", en: "Seasonal designs", vi: "Mẫu theo mùa" },
+    { value: "Regulars first pick", en: "Regulars first", vi: "Khách quen chọn trước" },
+    { value: "Ask for Google reviews", en: "Google reviews", vi: "Xin review Google" },
+  ],
+  photoNote: [
+    { value: "", en: "Just the photo", vi: "Chỉ dùng ảnh" },
+    { value: "almond chrome", en: "Almond chrome", vi: "Hạnh nhân chrome" },
+    { value: "French tips", en: "French tips", vi: "French" },
+    { value: "Gel-X set", en: "Gel-X set", vi: "Set Gel-X" },
+    { value: "spa pedicure", en: "Spa pedicure", vi: "Pedicure spa" },
+    { value: "simple nail art", en: "Nail art", vi: "Vẽ móng" },
+  ],
+  replyNotes: [
+    { value: "", en: "No extra note", vi: "Không ghi chú" },
+    { value: "Invite her back for a free fix", en: "Invite back, free fix", vi: "Mời lại sửa free" },
+    { value: "Thank the tech by name", en: "Thank the tech", vi: "Cảm ơn thợ" },
+    { value: "Offer the next quiet weekday chair", en: "Next quiet chair", vi: "Ghế vắng kế tiếp" },
+  ],
+  service: [
+    { value: "", en: "Any service", vi: "Dịch vụ nào cũng được" },
+    ...SERVICES.map((s) => ({ value: s, en: s, vi: s })),
+  ],
+  singleTime: [
+    { value: "", en: "No time shown", vi: "Không hiện giờ" },
+    ...SINGLE_TIMES.map((s) => ({ value: s, en: s, vi: s })),
+  ],
+  timePair: [
+    { value: "", en: "Let them reply with a day", vi: "Để khách reply chọn ngày" },
+    ...TIME_PAIRS.map((s) => ({ value: s, en: s, vi: s })),
+  ],
+  price: [
+    { value: "", en: "No price shown", vi: "Không hiện giá" },
+    ...[35, 40, 45, 50, 55, 65, 75].map((n) => ({
+      value: `$${n}`,
+      en: `$${n}`,
+      vi: `$${n}`,
+    })),
+  ],
+  hours: [
+    { value: "", en: "No hours shown", vi: "Không hiện giờ" },
+    { value: "Mon–Sat 9am–7pm, Sun closed", en: "Mon–Sat 9–7, Sun closed", vi: "T2–T7 9–7, CN đóng" },
+    { value: "Mon–Sat 10am–7pm, Sun 11am–5pm", en: "Mon–Sat 10–7, Sun 11–5", vi: "T2–T7 10–7, CN 11–5" },
+    { value: "Tue–Sat 9am–6pm, Sun–Mon closed", en: "Tue–Sat 9–6", vi: "T3–T7 9–6" },
+    { value: "Open 7 days, 10am–8pm", en: "7 days, 10–8", vi: "7 ngày, 10–8" },
+  ],
+  whenWindow: [
+    { value: "today 2–5pm", en: "Today 2–5pm", vi: "Hôm nay 2–5 giờ" },
+    { value: "tomorrow 10am–1pm", en: "Tomorrow 10am–1pm", vi: "Mai 10–1 giờ" },
+    { value: "Thu 2–5pm", en: "Thu 2–5pm", vi: "Thứ Năm 2–5 giờ" },
+    { value: "Fri 11am–2pm", en: "Fri 11am–2pm", vi: "Thứ Sáu 11–2 giờ" },
+    { value: "Sat 11am–2pm", en: "Sat 11am–2pm", vi: "Thứ Bảy 11–2 giờ" },
+  ],
+};
+
+export function localizedChoiceOptions(
+  kind: LocalizedChoiceKind,
+  vi: boolean,
+): ChoiceOption[] {
+  return LOCALIZED[kind].map((o) => ({ value: o.value, label: vi ? o.vi : o.en }));
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import { freeToolSignupHref } from "@/lib/freeToolActivation";
@@ -22,12 +23,18 @@ export default function FreeGbpTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-3">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="service" hint="Service (e.g. Gel-X sets)" value={service} onChange={setService} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="City, ST (e.g. Austin, TX)" value={city} maxLength={40}
+          <input className="input" placeholder="City, ST (e.g. Austin, TX)" value={city} maxLength={40}
           onChange={(e) => setCity(e.target.value)} aria-label="City" />
-        <input className="input" placeholder="Service (e.g. Gel-X sets)" value={service} maxLength={60}
-          onChange={(e) => setService(e.target.value)} aria-label="Service" />
+          </div>
+        </details>
       </div>
       <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Post goal">
         {GBP_GOALS.map((g) => (

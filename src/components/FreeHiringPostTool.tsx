@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -40,20 +41,30 @@ export default function FreeHiringPostTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="skills" hint="Skills needed (e.g. acrylic, gel-X, pedicure)" value={skills} onChange={setSkills} className="sm:col-span-2" />
+        <ChoiceChips field="pay" hint="Pay, your words (e.g. 6/4 split, keep 100% tips)" value={pay} onChange={setPay} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            More choices (optional)
+          </summary>
+          <div className="mt-3 space-y-4">
+          <ChoiceChips field="schedule" hint="Schedule (e.g. full-time Tue–Sat)" value={schedule} onChange={setSchedule} className="sm:col-span-2" />
+          <ChoiceChips field="perks" hint="True perks (e.g. busy salon, fair turns, supplies provided)" value={perks} onChange={setPerks} className="sm:col-span-2" />
+          </div>
+        </details>
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="City, state (e.g. Houston, TX)" value={city} maxLength={60}
+          <input className="input" placeholder="City, state (e.g. Houston, TX)" value={city} maxLength={60}
           onChange={(e) => setCity(e.target.value)} aria-label="City and state" />
-        <input className="input" placeholder="Skills needed (e.g. acrylic, gel-X, pedicure)" value={skills} maxLength={120}
-          onChange={(e) => setSkills(e.target.value)} aria-label="Skills needed" />
-        <input className="input" placeholder="Pay, your words (e.g. 6/4 split, keep 100% tips)" value={pay} maxLength={120}
-          onChange={(e) => setPay(e.target.value)} aria-label="Pay in your own words" />
-        <input className="input" placeholder="Schedule (e.g. full-time Tue–Sat)" value={schedule} maxLength={80}
-          onChange={(e) => setSchedule(e.target.value)} aria-label="Schedule" />
-        <input className="input" placeholder="True perks (e.g. busy salon, fair turns, supplies provided)" value={perks} maxLength={160}
-          onChange={(e) => setPerks(e.target.value)} aria-label="Perks that are true today" />
-        <input className="input sm:col-span-2" placeholder="One way to apply — a phone number you actually answer" value={contact} maxLength={80}
+          <input className="input sm:col-span-2" placeholder="One way to apply — a phone number you actually answer" value={contact} maxLength={80}
           onChange={(e) => setContact(e.target.value)} aria-label="How to apply" />
+          </div>
+        </details>
       </div>
       {!pay.trim() && (
         <p className="mt-3 text-sm font-semibold text-rose-dark">

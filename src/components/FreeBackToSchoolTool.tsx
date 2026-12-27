@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -38,22 +39,31 @@ export default function FreeBackToSchoolTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="service" hint="Service, optional (e.g. short gel set with simple nail art)" value={service} onChange={setService} className="sm:col-span-2" />
+        <ChoiceChips field="price" hint="Price, optional (e.g. gel sets from $40)" value={price} onChange={setPrice} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            More choices (optional)
+          </summary>
+          <div className="mt-3 space-y-4">
+          <ChoiceChips field="schoolTiming" hint="School timing, optional (e.g. before the first day on Aug 18)" value={schoolTiming} onChange={setSchoolTiming} className="sm:col-span-2" />
+          <ChoiceChips field="times" hint="Two real weekday times (e.g. Tue 4:30pm or Thu 5pm)" value={times} onChange={setTimes} className="sm:col-span-2" />
+          <ChoiceChips field="perk" hint="Small perk, optional (e.g. free simple nail-art accent)" value={perk} onChange={setPerk} className="sm:col-span-2" />
+          </div>
+        </details>
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Regular's first name, optional" value={clientName} maxLength={40}
+          <input className="input" placeholder="Regular's first name, optional" value={clientName} maxLength={40}
           onChange={(e) => setClientName(e.target.value)} aria-label="Regular first name" />
-        <input className="input" placeholder="Service, optional (e.g. short gel set with simple nail art)" value={service} maxLength={100}
-          onChange={(e) => setService(e.target.value)} aria-label="Service in your own words" />
-        <input className="input" placeholder="Price, optional (e.g. gel sets from $40)" value={price} maxLength={100}
-          onChange={(e) => setPrice(e.target.value)} aria-label="Price in your own words" />
-        <input className="input" placeholder="School timing, optional (e.g. before the first day on Aug 18)" value={schoolTiming} maxLength={100}
-          onChange={(e) => setSchoolTiming(e.target.value)} aria-label="School timing in your own words" />
-        <input className="input" placeholder="Two real weekday times (e.g. Tue 4:30pm or Thu 5pm)" value={times} maxLength={100}
-          onChange={(e) => setTimes(e.target.value)} aria-label="Two real open times" />
-        <input className="input" placeholder="Small perk, optional (e.g. free simple nail-art accent)" value={perk} maxLength={100}
-          onChange={(e) => setPerk(e.target.value)} aria-label="Small perk in your own words" />
-        <input className="input" placeholder="Phone or booking link, optional" value={contact} maxLength={100}
+          <input className="input" placeholder="Phone or booking link, optional" value={contact} maxLength={100}
           onChange={(e) => setContact(e.target.value)} aria-label="Phone or booking link" />
+          </div>
+        </details>
       </div>
       {!times.trim() && (
         <p className="mt-3 text-sm font-semibold text-rose-dark">

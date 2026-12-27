@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import { freeToolSignupHref } from "@/lib/freeToolActivation";
@@ -59,16 +60,19 @@ export default function FreeCaptionTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon}
+        <ChoiceChips label="Service" value={service} onChange={setService} options={SERVICES.map((s) => ({ value: s, label: s }))} className="sm:col-span-2" />
+        <ChoiceChips label="Goal" value={goal} onChange={setGoal} options={GOALS.map((g) => ({ value: g.id, label: g.label }))} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="City (e.g. Houston)" value={city}
+          <input className="input" placeholder="City (e.g. Houston)" value={city}
           onChange={(e) => setCity(e.target.value)} aria-label="City" />
-        <select className="input" value={service} onChange={(e) => setService(e.target.value)} aria-label="Service">
-          {SERVICES.map((s) => <option key={s}>{s}</option>)}
-        </select>
-        <select className="input" value={goal} onChange={(e) => setGoal(e.target.value)} aria-label="Goal">
-          {GOALS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
-        </select>
+          </div>
+        </details>
       </div>
       <button type="button" className="btn-secondary mt-4" onClick={() => setSeed((s) => s + 1)}>
         Shuffle captions

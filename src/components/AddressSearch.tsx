@@ -310,7 +310,13 @@ export default function AddressSearch({
         )}
       </div>
 
-      <div className={`grid gap-3 ${compact ? "sm:grid-cols-2" : "sm:grid-cols-[1fr_1fr]"}`}>
+      <details>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+          {value.addressLine || value.cityName
+            ? [value.addressLine, value.cityName, value.stateCode, value.postalCode].filter(Boolean).join(", ")
+            : locale === "vi" ? "Nhập tay / sửa địa chỉ" : "Type or fix address by hand"}
+        </summary>
+      <div className={`mt-3 grid gap-3 ${compact ? "sm:grid-cols-2" : "sm:grid-cols-[1fr_1fr]"}`}>
         <div className={compact ? "sm:col-span-2" : "sm:col-span-2"}>
           <label htmlFor={`${prefix}-street`} className="label">{t.street}</label>
           <input
@@ -371,6 +377,7 @@ export default function AddressSearch({
           </div>
         </div>
       </div>
+      </details>
 
       {value.addressSource && (
         <p role="status" className="flex items-start gap-1.5 text-xs text-muted">

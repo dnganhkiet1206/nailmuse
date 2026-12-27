@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -40,24 +41,32 @@ export default function FreeMemorialDayTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="service" hint="Designs, optional (e.g. bright coral, sandal-ready pedicure, clean neutral)" value={service} onChange={setService} className="sm:col-span-2" />
+        <ChoiceChips field="price" hint="Price, optional (e.g. summer art from $55)" value={price} onChange={setPrice} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            More choices (optional)
+          </summary>
+          <div className="mt-3 space-y-4">
+          <ChoiceChips field="partyTiming" hint="Holiday timing, optional (e.g. before the long weekend)" value={partyTiming} onChange={setPartyTiming} className="sm:col-span-2" />
+          <ChoiceChips field="holidayHours" hint="Holiday hours, optional (e.g. open Memorial Day, 10am-5pm)" value={holidayHours} onChange={setHolidayHours} className="sm:col-span-2" />
+          <ChoiceChips field="times" hint="Two real times (e.g. Fri 5pm or Sat 11am)" value={times} onChange={setTimes} className="sm:col-span-2" />
+          <ChoiceChips field="perk" hint="Small perk, optional (e.g. free accent nail)" value={perk} onChange={setPerk} className="sm:col-span-2" />
+          </div>
+        </details>
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Regular's first name, optional" value={clientName} maxLength={40}
+          <input className="input" placeholder="Regular's first name, optional" value={clientName} maxLength={40}
           onChange={(e) => setClientName(e.target.value)} aria-label="Regular first name" />
-        <input className="input" placeholder="Designs, optional (e.g. bright coral, sandal-ready pedicure, clean neutral)" value={service} maxLength={100}
-          onChange={(e) => setService(e.target.value)} aria-label="Service in your own words" />
-        <input className="input" placeholder="Price, optional (e.g. summer art from $55)" value={price} maxLength={100}
-          onChange={(e) => setPrice(e.target.value)} aria-label="Price in your own words" />
-        <input className="input" placeholder="Holiday timing, optional (e.g. before the long weekend)" value={partyTiming} maxLength={100}
-          onChange={(e) => setPartyTiming(e.target.value)} aria-label="Holiday timing in your own words" />
-        <input className="input" placeholder="Holiday hours, optional (e.g. open Memorial Day, 10am-5pm)" value={holidayHours} maxLength={100}
-          onChange={(e) => setHolidayHours(e.target.value)} aria-label="Holiday hours in your own words" />
-        <input className="input" placeholder="Two real times (e.g. Fri 5pm or Sat 11am)" value={times} maxLength={100}
-          onChange={(e) => setTimes(e.target.value)} aria-label="Two real open times" />
-        <input className="input" placeholder="Small perk, optional (e.g. free accent nail)" value={perk} maxLength={100}
-          onChange={(e) => setPerk(e.target.value)} aria-label="Small perk in your own words" />
-        <input className="input" placeholder="Phone or booking link, optional" value={contact} maxLength={100}
+          <input className="input" placeholder="Phone or booking link, optional" value={contact} maxLength={100}
           onChange={(e) => setContact(e.target.value)} aria-label="Phone or booking link" />
+          </div>
+        </details>
       </div>
       {!times.trim() && (
         <p className="mt-3 text-sm font-semibold text-rose-dark">

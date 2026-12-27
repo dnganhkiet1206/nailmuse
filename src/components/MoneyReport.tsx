@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import ChoiceChips from "@/components/ChoiceChips";
+import { localizedChoiceOptions } from "@/lib/choiceOptions";
 import { useTicketSplit } from "./useTicketSplit";
 import { useLocale } from "./LocaleProvider";
 import type { MoneyReport as Report, OutcomeKind } from "@/lib/db";
@@ -190,21 +192,16 @@ export default function MoneyReport({
         >
           {vi ? "Hoàn tác" : "Undo"}
         </button>
-        <label className="flex min-h-12 items-center gap-2 text-sm text-muted">
-          {vi ? "Giá vé trung bình $" : "Average ticket $"}
-          <input
-            inputMode="decimal"
-            value={ticket}
-            onChange={(e) => setTicket(e.target.value.replace(/[^0-9.]/g, ""))}
-            onBlur={() => {
-              if (!ticket.trim()) return;
-              const v = Number(ticket);
-              if (Number.isFinite(v) && v > 0) { setSharedTicket(v); post({ avgTicketDollars: v }); }
-            }}
-            placeholder="45"
-            className="w-20 rounded-full border border-line bg-transparent px-3 py-2 text-ink"
-          />
-        </label>
+        <ChoiceChips
+          label={vi ? "Giá vé trung bình" : "Average ticket"}
+          value={ticket ? `$${ticket}` : ""}
+          onChange={(value) => {
+            const v = Number(value.replace("$", ""));
+            setTicket(String(v));
+            if (Number.isFinite(v) && v > 0) { setSharedTicket(v); post({ avgTicketDollars: v }); }
+          }}
+          options={localizedChoiceOptions("price", vi).filter((o) => o.value)}
+        />
       </div>
       {error ? (
         <p role="alert" className="text-sm font-medium text-rose-300">{error}</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import { freeToolSignupHref } from "@/lib/freeToolActivation";
@@ -35,14 +36,20 @@ export default function FreeMissedCallTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="nextOpening" hint="Next opening (e.g. today 3:30pm)" value={nextOpening} onChange={setNextOpening} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Her first name (optional)" value={clientName} maxLength={30}
+          <input className="input" placeholder="Her first name (optional)" value={clientName} maxLength={30}
           onChange={(e) => setClientName(e.target.value)} aria-label="Client first name" />
-        <input className="input" placeholder="Next opening (e.g. today 3:30pm)" value={nextOpening} maxLength={40}
-          onChange={(e) => setNextOpening(e.target.value)} aria-label="Next opening" />
-        <input className="input" placeholder="Booking link (optional)" value={bookingLink} maxLength={200}
+          <input className="input" placeholder="Booking link (optional)" value={bookingLink} maxLength={200}
           onChange={(e) => setBookingLink(e.target.value)} aria-label="Booking link" />
+          </div>
+        </details>
       </div>
       <p className="mt-4 text-sm font-semibold">When did she call?</p>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="When did she call">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ChoiceChips from "@/components/ChoiceChips";
 import CopyButton from "./CopyButton";
 import { useLocale } from "./LocaleProvider";
 import {
@@ -103,16 +104,35 @@ export default function AttributionPanel({
         </p>
       ) : (
         <div className="flex flex-wrap items-end gap-2">
-          <label className="min-w-44 flex-1 text-sm text-muted">
-            {vi ? "Tên campaign" : "Campaign name"}
-            <input
+          <div className="min-w-44 flex-1">
+            <ChoiceChips
+              label={vi ? "Tên campaign" : "Campaign name"}
               value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={80}
-              placeholder={vi ? "Vd: Lấp ghế tháng 1" : "e.g. January fill"}
-              className="input mt-1"
+              onChange={setName}
+              options={[
+                { value: "January fill", label: vi ? "Lấp ghế tháng 1" : "January fill" },
+                { value: "Slow-day fill", label: vi ? "Lấp ngày vắng" : "Slow-day fill" },
+                { value: "Regulars first pick", label: vi ? "Khách quen chọn trước" : "Regulars first pick" },
+                { value: "New designs", label: vi ? "Mẫu mới" : "New designs" },
+                { value: "Review ask", label: vi ? "Xin review" : "Review ask" },
+              ]}
             />
-          </label>
+            <details className="mt-1">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+                {vi ? "Tên khác (gõ tay)" : "Different name (type it)"}
+              </summary>
+              <label className="text-sm text-muted">
+                {vi ? "Tên campaign" : "Campaign name"}
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={80}
+                  placeholder={vi ? "Vd: Lấp ghế tháng 1" : "e.g. January fill"}
+                  className="input mt-1"
+                />
+              </label>
+            </details>
+          </div>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={vi ? "Kênh" : "Channel"}>
             {ATTRIBUTION_SOURCES.map((s) => (
               <button

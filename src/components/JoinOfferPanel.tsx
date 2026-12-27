@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ChoiceChips from "@/components/ChoiceChips";
+import { localizedChoiceOptions } from "@/lib/choiceOptions";
 import CopyButton from "./CopyButton";
 import { useLocale } from "./LocaleProvider";
 import { getJoinDictionary } from "@/lib/messages/join";
@@ -161,20 +163,15 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
           />
           {t.enable}
         </label>
-        <label className="flex items-center gap-2 text-sm">
-          {t.discount}
-          <select
-            className="input w-auto"
-            value={shownPercent}
-            onChange={(event) => choosePercent(Number(event.target.value))}
-          >
-            {percentOptions.map((percent) => (
-              <option key={percent} value={percent}>
-                {percent}%
-              </option>
-            ))}
-          </select>
-        </label>
+        <ChoiceChips
+          label={t.discount}
+          value={String(shownPercent)}
+          onChange={(value) => choosePercent(Number(value))}
+          options={percentOptions.map((percent) => ({
+            value: String(percent),
+            label: `${percent}%`,
+          }))}
+        />
         <CopyButton text={offer.url} label={t.copyLink} />
         <a
           href={offer.qrDataUrl}
@@ -187,18 +184,12 @@ export default function JoinOfferPanel({ initialOffer = null }: { initialOffer?:
       <div className={`mt-4 rounded-2xl border ${level.border} p-4`}>
         <h3 className="text-sm font-semibold">{t.marginTitle}</h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <label className="block text-sm">
-            <span className="mb-1.5 block font-medium">{t.ticket}</span>
-            <input
-              type="number"
-              min={1}
-              max={1000}
-              inputMode="decimal"
-              className="input"
-              value={ticket}
-              onChange={(e) => setTicket(Math.max(0, Number(e.target.value) || 0))}
-            />
-          </label>
+          <ChoiceChips
+            label={t.ticket}
+            value={ticket ? `$${ticket}` : ""}
+            onChange={(value) => setTicket(Number(value.replace("$", "")) || 0)}
+            options={localizedChoiceOptions("price", false).filter((o) => o.value)}
+          />
           <div className="text-sm">
             <span className="mb-1.5 block font-medium">{t.split}</span>
             <div className="flex gap-2" role="group" aria-label={t.split}>

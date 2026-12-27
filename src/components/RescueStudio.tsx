@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import ChoiceChips from "./ChoiceChips";
+import { localizedChoiceOptions } from "@/lib/choiceOptions";
 import MarginWarning from "./MarginWarning";
 import CopyButton from "@/components/CopyButton";
 import { useLocale } from "./LocaleProvider";
@@ -18,7 +20,7 @@ interface RescueItem {
 export default function RescueStudio() {
   const { locale } = useLocale();
   const t = getRescueDictionary(locale);
-  const [when, setWhen] = useState("today 2–5pm");
+  const [when, setWhen] = useState("");
   const [service, setService] = useState("");
   const [incentive, setIncentive] = useState("");
   const [busy, setBusy] = useState(false);
@@ -58,48 +60,29 @@ export default function RescueStudio() {
     >
       <h1 className="text-xl font-semibold tracking-tight">{t.title}</h1>
       <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-        <div>
-          <label className="label" htmlFor="rescue-when">
-            {t.form.whenLabel}
-          </label>
-          <input
-            id="rescue-when"
-            className="input"
-            value={when}
-            maxLength={80}
-            onChange={(e) => setWhen(e.target.value)}
-            placeholder={t.form.whenPlaceholder}
-          />
-        </div>
+        <ChoiceChips
+          label={t.form.whenLabel}
+          value={when}
+          onChange={setWhen}
+          options={localizedChoiceOptions("whenWindow", locale === "vi")}
+        />
         <details className="sm:col-span-2">
           <summary className="min-h-11 cursor-pointer text-sm font-semibold">
             {locale === "vi" ? "Dịch vụ & perk (không bắt buộc)" : "Service & perk (optional)"}
           </summary>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <ChoiceChips
+          label={t.form.serviceLabel}
+          value={service}
+          onChange={setService}
+          options={localizedChoiceOptions("service", locale === "vi")}
+        />
         <div>
-          <label className="label" htmlFor="rescue-service">
-            {t.form.serviceLabel}
-          </label>
-          <input
-            id="rescue-service"
-            className="input"
-            value={service}
-            maxLength={80}
-            onChange={(e) => setService(e.target.value)}
-            placeholder={t.form.servicePlaceholder}
-          />
-        </div>
-        <div>
-          <label className="label" htmlFor="rescue-incentive">
-            {t.form.incentiveLabel}
-          </label>
-          <input
-            id="rescue-incentive"
-            className="input"
+          <ChoiceChips
+            label={t.form.incentiveLabel}
             value={incentive}
-            maxLength={120}
-            onChange={(e) => setIncentive(e.target.value)}
-            placeholder={t.form.incentivePlaceholder}
+            onChange={setIncentive}
+            options={localizedChoiceOptions("perk", locale === "vi")}
           />
           <MarginWarning value={incentive} locale={locale} />
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -40,24 +41,32 @@ export default function FreePromTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="promDate" hint="Prom date, optional (e.g. Sat May 9)" value={promDate} onChange={setPromDate} className="sm:col-span-2" />
+        <ChoiceChips field="look" hint="Look, optional (e.g. Gel-X with chrome French tips)" value={look} onChange={setLook} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            More choices (optional)
+          </summary>
+          <div className="mt-3 space-y-4">
+          <ChoiceChips field="price" hint="Price, optional (e.g. sets from $65)" value={price} onChange={setPrice} className="sm:col-span-2" />
+          <ChoiceChips field="groupSize" hint="Group size, optional (e.g. 4 friends)" value={groupSize} onChange={setGroupSize} className="sm:col-span-2" />
+          <ChoiceChips field="times" hint="Two real times (e.g. Thu 4pm or Fri 3pm)" value={times} onChange={setTimes} className="sm:col-span-2" />
+          <ChoiceChips field="perk" hint="Small perk, optional (e.g. a free accent nail)" value={perk} onChange={setPerk} className="sm:col-span-2" />
+          </div>
+        </details>
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Organizer first name, optional" value={clientName} maxLength={40}
+          <input className="input" placeholder="Organizer first name, optional" value={clientName} maxLength={40}
           onChange={(e) => setClientName(e.target.value)} aria-label="Organizer first name" />
-        <input className="input" placeholder="Prom date, optional (e.g. Sat May 9)" value={promDate} maxLength={60}
-          onChange={(e) => setPromDate(e.target.value)} aria-label="Prom date in your own words" />
-        <input className="input" placeholder="Look, optional (e.g. Gel-X with chrome French tips)" value={look} maxLength={100}
-          onChange={(e) => setLook(e.target.value)} aria-label="Look in your own words" />
-        <input className="input" placeholder="Price, optional (e.g. sets from $65)" value={price} maxLength={100}
-          onChange={(e) => setPrice(e.target.value)} aria-label="Price in your own words" />
-        <input className="input" placeholder="Group size, optional (e.g. 4 friends)" value={groupSize} maxLength={60}
-          onChange={(e) => setGroupSize(e.target.value)} aria-label="Group size in your own words" />
-        <input className="input" placeholder="Two real times (e.g. Thu 4pm or Fri 3pm)" value={times} maxLength={100}
-          onChange={(e) => setTimes(e.target.value)} aria-label="Two real open times" />
-        <input className="input" placeholder="Small perk, optional (e.g. a free accent nail)" value={perk} maxLength={100}
-          onChange={(e) => setPerk(e.target.value)} aria-label="Small perk in your own words" />
-        <input className="input" placeholder="Phone or booking link, optional" value={contact} maxLength={100}
+          <input className="input" placeholder="Phone or booking link, optional" value={contact} maxLength={100}
           onChange={(e) => setContact(e.target.value)} aria-label="Phone or booking link" />
+          </div>
+        </details>
       </div>
       {!times.trim() && (
         <p className="mt-3 text-sm font-semibold text-rose-dark">

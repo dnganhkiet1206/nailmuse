@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -40,20 +41,30 @@ export default function FreeTaxRefundTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="upgrade" hint="Upgrade, optional (e.g. a full set instead of a fill)" value={upgrade} onChange={setUpgrade} className="sm:col-span-2" />
+        <ChoiceChips field="priceDifference" hint="Price difference, optional (e.g. $15 more than a fill)" value={priceDifference} onChange={setPriceDifference} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            More choices (optional)
+          </summary>
+          <div className="mt-3 space-y-4">
+          <ChoiceChips field="times" hint="Two real times (e.g. Thu 2pm or Sat 11am)" value={times} onChange={setTimes} className="sm:col-span-2" />
+          <ChoiceChips field="perk" hint="Small perk, optional (e.g. a free nail-art accent)" value={perk} onChange={setPerk} className="sm:col-span-2" />
+          </div>
+        </details>
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Client first name, optional" value={clientName} maxLength={40}
+          <input className="input" placeholder="Client first name, optional" value={clientName} maxLength={40}
           onChange={(e) => setClientName(e.target.value)} aria-label="Client first name" />
-        <input className="input" placeholder="Upgrade, optional (e.g. a full set instead of a fill)" value={upgrade} maxLength={100}
-          onChange={(e) => setUpgrade(e.target.value)} aria-label="Upgrade in your own words" />
-        <input className="input" placeholder="Price difference, optional (e.g. $15 more than a fill)" value={priceDifference} maxLength={100}
-          onChange={(e) => setPriceDifference(e.target.value)} aria-label="Price difference in your own words" />
-        <input className="input" placeholder="Two real times (e.g. Thu 2pm or Sat 11am)" value={times} maxLength={100}
-          onChange={(e) => setTimes(e.target.value)} aria-label="Two real open times" />
-        <input className="input" placeholder="Small perk, optional (e.g. a free nail-art accent)" value={perk} maxLength={100}
-          onChange={(e) => setPerk(e.target.value)} aria-label="Small perk in your own words" />
-        <input className="input" placeholder="Phone or booking link, optional" value={contact} maxLength={100}
+          <input className="input" placeholder="Phone or booking link, optional" value={contact} maxLength={100}
           onChange={(e) => setContact(e.target.value)} aria-label="Phone or booking link" />
+          </div>
+        </details>
       </div>
       {!times.trim() && (
         <p className="mt-3 text-sm font-semibold text-rose-dark">

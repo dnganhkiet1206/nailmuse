@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import ChoiceChips from "@/components/ChoiceChips";
 import CopyButton from "@/components/CopyButton";
 import { useLocale } from "./LocaleProvider";
 import {
@@ -87,17 +88,15 @@ export default function CheckoutRebookPanel() {
             onChange={(e) => setTechName(e.target.value)}
             aria-label={vi ? "Tên thợ" : "Tech name"}
           />
-          <input
-            className="input"
-            placeholder={
-              vi
-                ? `2 giờ thật (vd ${script.dueLabel} 11am hoặc ${script.altLabel} 2pm)`
-                : `Two real times (e.g. ${script.dueLabel} 11am or ${script.altLabel} 2pm)`
-            }
+          <ChoiceChips
+            label={vi ? "Hai giờ trống thật" : "Two real open times"}
             value={times}
-            maxLength={120}
-            onChange={(e) => setTimes(e.target.value)}
-            aria-label={vi ? "Hai giờ trống thật" : "Two real open times"}
+            onChange={setTimes}
+            options={[
+              { value: "", label: vi ? "Để khách reply chọn ngày" : "Let them reply with a day" },
+              { value: `${script.dueLabel} 11am or ${script.altLabel} 2pm`, label: `${script.dueLabel} 11am or ${script.altLabel} 2pm` },
+              { value: `${script.dueLabel} 10am or ${script.altLabel} 5pm`, label: `${script.dueLabel} 10am or ${script.altLabel} 5pm` },
+            ]}
           />
         </div>
         <p className="meta-line mt-2">

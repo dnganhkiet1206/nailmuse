@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import ChoiceChips from "./ChoiceChips";
+import { localizedChoiceOptions } from "@/lib/choiceOptions";
 import CopyButton from "@/components/CopyButton";
 import ReadyPostActions from "@/components/ReadyPostActions";
 import type { ContentItem } from "@/lib/types";
@@ -146,17 +148,28 @@ export default function PhotoCaptionStudio() {
           onChange={(event) => void onFile(event.target.files?.[0])}
         />
         <div className="flex-1">
-          <label className="label" htmlFor="photo-note">
-            {t.noteLabel}
-          </label>
-          <input
-            id="photo-note"
-            className="input"
+          <ChoiceChips
+            label={t.noteLabel}
             value={note}
-            maxLength={300}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder={t.notePlaceholder}
+            onChange={setNote}
+            options={localizedChoiceOptions("photoNote", locale === "vi")}
           />
+          <details className="mt-2">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+              {locale === "vi" ? "Mô tả khác (gõ tay)" : "Different note (type it)"}
+            </summary>
+            <label className="label" htmlFor="photo-note">
+              {t.noteLabel}
+            </label>
+            <input
+              id="photo-note"
+              className="input"
+              value={note}
+              maxLength={300}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder={t.notePlaceholder}
+            />
+          </details>
           <button
             type="button"
             onClick={() => void generate()}
