@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import ChoiceChips from "@/components/ChoiceChips";
+import { localizedChoiceOptions } from "@/lib/choiceOptions";
 import MarginWarning from "./MarginWarning";
 import type { FormEvent } from "react";
 import { CheckIcon } from "./icons";
@@ -265,16 +267,21 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             chips={SPECIALTY_CHIPS}
             idPrefix="specialties"
           />
-          <input
-            id="specialties"
-            name="specialties"
-            type="text"
-            className="input mt-3 min-h-11"
-            maxLength={1000}
-            placeholder={t.profile.specialtiesPlaceholder}
-            value={specialties}
-            onChange={(e) => setSpecialties(e.target.value)}
-          />
+          <details className="mt-2">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+              {vi ? "Khác (gõ tay)" : "Different (type it)"}
+            </summary>
+            <input
+              id="specialties"
+              name="specialties"
+              type="text"
+              className="input mt-2 min-h-11"
+              maxLength={1000}
+              placeholder={t.profile.specialtiesPlaceholder}
+              value={specialties}
+              onChange={(e) => setSpecialties(e.target.value)}
+            />
+          </details>
         </div>
         <h3 className="border-t border-line pt-5 text-sm font-bold uppercase tracking-wide text-muted sm:col-span-2">
           {vi ? "3 · Link đặt lịch & review" : "3 · Booking & review links"}
@@ -370,49 +377,76 @@ export default function SettingsForm({ initialProfile }: { initialProfile: Profi
             chips={AUDIENCE_CHIPS}
             idPrefix="audience"
           />
-          <input
-            id="audience"
-            name="audience"
-            type="text"
-            className="input mt-3 min-h-11"
-            maxLength={1000}
-            placeholder={t.profile.audiencePlaceholder}
-            value={audience}
-            onChange={(e) => setAudience(e.target.value)}
-          />
+          <details className="mt-2">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+              {vi ? "Khác (gõ tay)" : "Different (type it)"}
+            </summary>
+            <input
+              id="audience"
+              name="audience"
+              type="text"
+              className="input mt-2 min-h-11"
+              maxLength={1000}
+              placeholder={t.profile.audiencePlaceholder}
+              value={audience}
+              onChange={(e) => setAudience(e.target.value)}
+            />
+          </details>
         </div>
-        <div>
-          <label htmlFor="offer" className="label">
-            {t.profile.offer}
-          </label>
-          <input
-            id="offer"
-            name="offer"
-            type="text"
-            className="input"
-            maxLength={300}
-            placeholder={t.profile.offerPlaceholder}
+        <div className="sm:col-span-2">
+          <ChoiceChips
+            label={t.profile.offer}
             value={offer}
-            onChange={(e) => setOffer(e.target.value)}
+            onChange={setOffer}
+            options={localizedChoiceOptions("offer", vi)}
           />
+          <details className="mt-2">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+              {vi ? "Ưu đãi khác (gõ tay)" : "Different offer (type it)"}
+            </summary>
+            <label htmlFor="offer" className="label">
+              {t.profile.offer}
+            </label>
+            <input
+              id="offer"
+              name="offer"
+              type="text"
+              className="input"
+              maxLength={300}
+              placeholder={t.profile.offerPlaceholder}
+              value={offer}
+              onChange={(e) => setOffer(e.target.value)}
+            />
+          </details>
           <MarginWarning value={offer} locale={locale} />
         </div>
       </div>
 
       <div>
-        <label htmlFor="hours" className="label">
-          {vi ? "Giờ mở cửa thật" : "Real opening hours"}
-        </label>
-        <input
-          id="hours"
-          name="hours"
-          type="text"
-          className="input"
-          maxLength={300}
-          placeholder="Mon–Sat 9am–7pm, Sun closed"
+        <ChoiceChips
+          label={vi ? "Giờ mở cửa thật" : "Real opening hours"}
           value={hours}
-          onChange={(e) => setHours(e.target.value)}
+          onChange={setHours}
+          options={localizedChoiceOptions("hours", vi)}
         />
+        <details className="mt-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            {vi ? "Giờ khác (gõ tay)" : "Different hours (type it)"}
+          </summary>
+          <label htmlFor="hours" className="label">
+            {vi ? "Giờ mở cửa thật" : "Real opening hours"}
+          </label>
+          <input
+            id="hours"
+            name="hours"
+            type="text"
+            className="input"
+            maxLength={300}
+            placeholder="Mon–Sat 9am–7pm, Sun closed"
+            value={hours}
+            onChange={(e) => setHours(e.target.value)}
+          />
+        </details>
       </div>
 
       {error && (

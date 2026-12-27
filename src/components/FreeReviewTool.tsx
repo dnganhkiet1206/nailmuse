@@ -40,9 +40,7 @@ export default function FreeReviewTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon}
-          onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <div className="flex items-center gap-1" role="group" aria-label="Star rating">
+        <div className="flex items-center gap-1 sm:col-span-2" role="group" aria-label="Star rating">
           {[1, 2, 3, 4, 5].map((n) => (
             <button key={n} type="button" aria-pressed={stars === n}
               onClick={() => setStars(n)}
@@ -53,6 +51,15 @@ export default function FreeReviewTool() {
             </button>
           ))}
         </div>
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon}
+          onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
+          </div>
+        </details>
       </div>
       <button type="button" className="btn-secondary mt-4" onClick={() => setSeed((s) => s + 1)}>
         Shuffle replies

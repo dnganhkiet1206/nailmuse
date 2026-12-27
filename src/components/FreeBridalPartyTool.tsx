@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -42,22 +43,30 @@ export default function FreeBridalPartyTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="occasion" hint="Occasion (e.g. bridal party, bachelorette)" value={occasion} onChange={setOccasion} className="sm:col-span-2" />
+        <ChoiceChips field="capacity" hint="Group size you can seat (e.g. up to 8 guests side by side)" value={capacity} onChange={setCapacity} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            More choices (optional)
+          </summary>
+          <div className="mt-3 space-y-4">
+          <ChoiceChips field="services" hint="Services groups choose (e.g. Gel-X sets and luxury pedicures)" value={services} onChange={setServices} className="sm:col-span-2" />
+          <ChoiceChips field="pricePerPerson" hint="Price per person (e.g. $65 per person)" value={pricePerPerson} onChange={setPricePerPerson} className="sm:col-span-2" />
+          <ChoiceChips field="hostPerk" hint="Host perk, optional (e.g. refreshments on us for the group)" value={hostPerk} onChange={setHostPerk} className="sm:col-span-2" />
+          <ChoiceChips field="openings" hint="Group openings (e.g. Saturday mornings this spring)" value={openings} onChange={setOpenings} className="sm:col-span-2" />
+          </div>
+        </details>
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Occasion (e.g. bridal party, bachelorette)" value={occasion} maxLength={40}
-          onChange={(e) => setOccasion(e.target.value)} aria-label="Occasion in your own words" />
-        <input className="input" placeholder="Group size you can seat (e.g. up to 8 guests side by side)" value={capacity} maxLength={80}
-          onChange={(e) => setCapacity(e.target.value)} aria-label="Group capacity in your own words" />
-        <input className="input" placeholder="Services groups choose (e.g. Gel-X sets and luxury pedicures)" value={services} maxLength={100}
-          onChange={(e) => setServices(e.target.value)} aria-label="Group services in your own words" />
-        <input className="input" placeholder="Price per person (e.g. $65 per person)" value={pricePerPerson} maxLength={60}
-          onChange={(e) => setPricePerPerson(e.target.value)} aria-label="Price per person in your own words" />
-        <input className="input" placeholder="Host perk, optional (e.g. refreshments on us for the group)" value={hostPerk} maxLength={100}
-          onChange={(e) => setHostPerk(e.target.value)} aria-label="Host perk in your own words" />
-        <input className="input" placeholder="Group openings (e.g. Saturday mornings this spring)" value={openings} maxLength={80}
-          onChange={(e) => setOpenings(e.target.value)} aria-label="Group openings in your own words" />
-        <input className="input" placeholder="Booking link or phone (optional)" value={contact} maxLength={100}
+          <input className="input" placeholder="Booking link or phone (optional)" value={contact} maxLength={100}
           onChange={(e) => setContact(e.target.value)} aria-label="Booking link or phone" />
+          </div>
+        </details>
       </div>
       {!pricePerPerson.trim() && (
         <p className="mt-3 text-sm font-semibold text-rose-dark">

@@ -1,6 +1,8 @@
 "use client";
 
 import { FormatPreviews } from "@/components/MeaningfulPreviews";
+import ChoiceChips from "./ChoiceChips";
+import { localizedChoiceOptions } from "@/lib/choiceOptions";
 import Link from "next/link";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import CopyButton from "./CopyButton";
@@ -425,23 +427,15 @@ export default function CalendarStudio({
         </fieldset>
 
         <div className="grid gap-5 sm:grid-cols-[150px_170px_1fr]">
-          <div>
-            <label htmlFor="days" className="label">
-              {t.form.daysLabel}
-            </label>
-            <select
-              id="days"
-              className="input"
-              value={days}
-              onChange={(e) => setDays(Number(e.target.value))}
-            >
-              {DAY_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {t.form.postCount(option)}
-                </option>
-              ))}
-            </select>
-          </div>
+          <ChoiceChips
+            label={t.form.daysLabel}
+            value={String(days)}
+            onChange={(value) => setDays(Number(value))}
+            options={DAY_OPTIONS.map((option) => ({
+              value: String(option),
+              label: t.form.postCount(option),
+            }))}
+          />
           <div>
             <label htmlFor="startDate" className="label">
               {t.form.startDateLabel}
@@ -455,18 +449,29 @@ export default function CalendarStudio({
             />
           </div>
           <div>
-            <label htmlFor="notes" className="label">
-              {t.form.notesLabel}
-            </label>
-            <textarea
-              id="notes"
-              className="input min-h-[44px] resize-y"
-              rows={2}
-              maxLength={400}
-              placeholder={t.form.notesPlaceholder}
+            <ChoiceChips
+              label={t.form.notesLabel}
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={setNotes}
+              options={localizedChoiceOptions("calendarNotes", locale === "vi")}
             />
+            <details className="mt-2">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+                {locale === "vi" ? "Ghi chú khác (gõ tay)" : "Different note (type it)"}
+              </summary>
+              <label htmlFor="notes" className="label">
+                {t.form.notesLabel}
+              </label>
+              <textarea
+                id="notes"
+                className="input min-h-[44px] resize-y"
+                rows={2}
+                maxLength={400}
+                placeholder={t.form.notesPlaceholder}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </details>
           </div>
         </div>
 

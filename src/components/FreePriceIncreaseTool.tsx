@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -38,16 +39,27 @@ export default function FreePriceIncreaseTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="effectiveDate" hint="New prices start (e.g. January 5)" value={effectiveDate} onChange={setEffectiveDate} className="sm:col-span-2" />
+        <ChoiceChips field="newPrices" hint="New prices, your words (e.g. gel manicure $45, fill $40, pedicure $50)" value={newPrices} onChange={setNewPrices} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            More choices (optional)
+          </summary>
+          <div className="mt-3 space-y-4">
+          <ChoiceChips field="reason" hint="One honest reason (e.g. rising product costs)" value={reason} onChange={setReason} className="sm:col-span-2" />
+          </div>
+        </details>
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="New prices start (e.g. January 5)" value={effectiveDate} maxLength={40}
-          onChange={(e) => setEffectiveDate(e.target.value)} aria-label="Date new prices start" />
-        <input className="input sm:col-span-2" placeholder="New prices, your words (e.g. gel manicure $45, fill $40, pedicure $50)" value={newPrices} maxLength={200}
-          onChange={(e) => setNewPrices(e.target.value)} aria-label="New prices in your own words" />
-        <input className="input" placeholder="One honest reason (e.g. rising product costs)" value={reason} maxLength={120}
-          onChange={(e) => setReason(e.target.value)} aria-label="One honest reason" />
-        <input className="input" placeholder="Booking link or phone (optional)" value={contact} maxLength={100}
+          <input className="input" placeholder="Booking link or phone (optional)" value={contact} maxLength={100}
           onChange={(e) => setContact(e.target.value)} aria-label="Booking link or phone" />
+          </div>
+        </details>
       </div>
       <label className="mt-4 flex min-h-12 cursor-pointer items-center gap-3 text-sm font-semibold">
         <input type="checkbox" checked={honorBooked}

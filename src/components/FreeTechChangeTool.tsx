@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -42,20 +43,31 @@ export default function FreeTechChangeTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="newTechStrength" hint="Her real strength (e.g. gentle, loves French)" value={newTechStrength} onChange={setNewTechStrength} className="sm:col-span-2" />
+        <ChoiceChips field="openings" hint="Two real openings (e.g. Thu 2pm or Sat 11am)" value={openings} onChange={setOpenings} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            More choices (optional)
+          </summary>
+          <div className="mt-3 space-y-4">
+          <ChoiceChips field="welcomePerk" hint="Welcome perk, optional (e.g. a free accent nail)" value={welcomePerk} onChange={setWelcomePerk} className="sm:col-span-2" />
+          </div>
+        </details>
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Tech who left (e.g. Mai)" value={leavingTech} maxLength={40}
+          <input className="input" placeholder="Tech who left (e.g. Mai)" value={leavingTech} maxLength={40}
           onChange={(e) => setLeavingTech(e.target.value)} aria-label="Tech who left" />
-        <input className="input" placeholder="Tech taking over (e.g. Linh)" value={newTech} maxLength={40}
+          <input className="input" placeholder="Tech taking over (e.g. Linh)" value={newTech} maxLength={40}
           onChange={(e) => setNewTech(e.target.value)} aria-label="Tech taking over" />
-        <input className="input" placeholder="Her real strength (e.g. gentle, loves French)" value={newTechStrength} maxLength={120}
-          onChange={(e) => setNewTechStrength(e.target.value)} aria-label="New tech strength in your own words" />
-        <input className="input" placeholder="Two real openings (e.g. Thu 2pm or Sat 11am)" value={openings} maxLength={80}
-          onChange={(e) => setOpenings(e.target.value)} aria-label="Two real openings" />
-        <input className="input" placeholder="Welcome perk, optional (e.g. a free accent nail)" value={welcomePerk} maxLength={80}
-          onChange={(e) => setWelcomePerk(e.target.value)} aria-label="Welcome perk in your own words" />
-        <input className="input sm:col-span-2" placeholder="Booking link or phone (optional)" value={contact} maxLength={100}
+          <input className="input sm:col-span-2" placeholder="Booking link or phone (optional)" value={contact} maxLength={100}
           onChange={(e) => setContact(e.target.value)} aria-label="Booking link or phone" />
+          </div>
+        </details>
       </div>
       <label className="mt-4 flex min-h-12 cursor-pointer items-center gap-3 text-sm font-semibold">
         <input type="checkbox" checked={notesSaved}

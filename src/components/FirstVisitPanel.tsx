@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import ChoiceChips from "@/components/ChoiceChips";
+import { localizedChoiceOptions } from "@/lib/choiceOptions";
 import CopyButton from "@/components/CopyButton";
 import { useLocale } from "./LocaleProvider";
 import type { RebookClient } from "./RebookStudio";
@@ -100,22 +102,18 @@ export default function FirstVisitPanel({
         </p>
       ) : (
         <>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <input
-              className="input"
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <ChoiceChips
+              label={vi ? "Giờ trống thật 1" : "Real open time 1"}
               value={timeA}
-              maxLength={40}
-              onChange={(e) => onTimeAChange(e.target.value)}
-              placeholder={vi ? "Giờ trống thật 1 (Thu 2pm)" : "Real open time 1 (Thu 2pm)"}
-              aria-label={vi ? "Giờ trống thật 1 cho khách lần đầu" : "Real open time 1 for first-time clients"}
+              onChange={onTimeAChange}
+              options={localizedChoiceOptions("singleTime", vi)}
             />
-            <input
-              className="input"
+            <ChoiceChips
+              label={vi ? "Giờ trống thật 2" : "Real open time 2"}
               value={timeB}
-              maxLength={40}
-              onChange={(e) => onTimeBChange(e.target.value)}
-              placeholder={vi ? "Giờ trống thật 2 (Fri 11am)" : "Real open time 2 (Fri 11am)"}
-              aria-label={vi ? "Giờ trống thật 2 cho khách lần đầu" : "Real open time 2 for first-time clients"}
+              onChange={onTimeBChange}
+              options={localizedChoiceOptions("singleTime", vi)}
             />
           </div>
           <div className="mt-4 space-y-3">

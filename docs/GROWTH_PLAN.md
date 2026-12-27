@@ -33,6 +33,21 @@
   llms.txt + link từ trang so sánh chung), định vị "giữ booking cũ, thêm lớp
   marketing $19 phẳng, không hoa hồng, không tính theo ghế".
 
+## Luật "chọn thay vì gõ" (Kiệt chốt 26/12/2026)
+- Người dùng chọn, không type từng chữ: mọi trường nội dung (dịch vụ, giá,
+  giờ, perk, dịp, sức chứa, lý do, thế mạnh, tone/goal, ghi chú) là chip/card
+  một chạm, select, stepper hoặc chọn ngày/giờ qua `ChoiceChips` +
+  `src/lib/choiceOptions.ts`. Free tool mới phải dùng ngân hàng lựa chọn này,
+  không thêm ô gõ nội dung.
+- Chỉ định danh duy nhất còn gõ: tên tiệm/khách/thợ, email/mật khẩu, SĐT/link,
+  tìm địa chỉ thật, dữ liệu dán/import, sửa nội dung đã sinh. Các ô này gập
+  sau lựa chọn, không chặn kết quả.
+- Mặc định an toàn: không chọn giá = không hiện giá, không chọn giờ = để
+  khách reply chọn ngày, không chọn perk = không perk. Giá/giờ/perk chỉ xuất
+  hiện khi chủ tiệm tự bấm chọn — đó là khẳng định của họ, app không bịa.
+- Ghi chú/offer gõ tay chỉ còn là "tuỳ chỉnh" gập sau lựa chọn, không phải
+  đường chính. Chip chạm tối thiểu 44px, semantics radio, VoiceOver rõ.
+
 ## Nút thắt ngoài code
 Deploy + domain + khóa AI/Stripe/Resend + 5–10 tiệm thử thật. Chưa deploy theo
 quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong một ngày.

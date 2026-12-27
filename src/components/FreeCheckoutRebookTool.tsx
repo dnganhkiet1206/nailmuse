@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 import { freeToolSignupHref } from "@/lib/freeToolActivation";
 import {
   CHECKOUT_SERVICES,
@@ -43,16 +44,29 @@ export default function FreeCheckoutRebookTool() {
           </button>
         ))}
       </div>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
-          onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Tech name, optional (e.g. Emma)" value={techName} maxLength={40}
-          onChange={(e) => setTechName(e.target.value)} aria-label="Tech name" />
-        <input className="input sm:col-span-2"
-          placeholder={`Two real open times, optional (e.g. ${script.dueLabel} 11am or ${script.altLabel} 2pm)`}
-          value={times} maxLength={120}
-          onChange={(e) => setTimes(e.target.value)} aria-label="Two real open times" />
-      </div>
+      <ChoiceChips
+        label="Two real open times"
+        value={times}
+        onChange={setTimes}
+        className="mt-4"
+        options={[
+          { value: "", label: "Let them reply with a day" },
+          { value: `${script.dueLabel} 11am or ${script.altLabel} 2pm`, label: `${script.dueLabel} 11am or ${script.altLabel} 2pm` },
+          { value: `${script.dueLabel} 10am or ${script.altLabel} 5pm`, label: `${script.dueLabel} 10am or ${script.altLabel} 5pm` },
+          { value: `${script.dueLabel} 2pm or ${script.altLabel} 11am`, label: `${script.dueLabel} 2pm or ${script.altLabel} 11am` },
+        ]}
+      />
+      <details className="mt-3">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+          Add names (optional)
+        </summary>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+            onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
+          <input className="input" placeholder="Tech name, optional" value={techName} maxLength={40}
+            onChange={(e) => setTechName(e.target.value)} aria-label="Tech name" />
+        </div>
+      </details>
       <p className="mt-3 text-sm font-semibold text-rose-dark">
         Refresh lands around {script.dueLabel}. Name the timing in the
         chair, offer two choices at the desk — ask when, not if.

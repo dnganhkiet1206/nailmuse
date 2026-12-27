@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -39,18 +40,23 @@ export default function FreeReferralTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="perk" hint="Thank-you for both (e.g. a free accent nail)" value={perk} onChange={setPerk} className="sm:col-span-2" />
+        <ChoiceChips field="openTimes" hint="Two open times (e.g. Thu 2pm or Fri 11am)" value={openTimes} onChange={setOpenTimes} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Her first name (optional)" value={clientName} maxLength={30}
+          <input className="input" placeholder="Her first name (optional)" value={clientName} maxLength={30}
           onChange={(e) => setClientName(e.target.value)} aria-label="Client first name" />
-        <input className="input" placeholder="Thank-you for both (e.g. a free accent nail)" value={perk} maxLength={60}
-          onChange={(e) => setPerk(e.target.value)} aria-label="Referral thank-you perk" />
-        <input className="input" placeholder="Her friend's name (thank-you text)" value={friendName} maxLength={30}
+          <input className="input" placeholder="Her friend's name (thank-you text)" value={friendName} maxLength={30}
           onChange={(e) => setFriendName(e.target.value)} aria-label="Friend first name" />
-        <input className="input" placeholder="Two open times (e.g. Thu 2pm or Fri 11am)" value={openTimes} maxLength={60}
-          onChange={(e) => setOpenTimes(e.target.value)} aria-label="Open times" />
-        <input className="input" placeholder="Booking link (optional)" value={bookingLink} maxLength={200}
+          <input className="input" placeholder="Booking link (optional)" value={bookingLink} maxLength={200}
           onChange={(e) => setBookingLink(e.target.value)} aria-label="Booking link" />
+          </div>
+        </details>
       </div>
       <p className="mt-4 text-sm font-semibold">Which referral moment?</p>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Which referral moment">

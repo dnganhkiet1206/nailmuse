@@ -4,6 +4,8 @@ import Link from "next/link";
 import MarginWarning from "./MarginWarning";
 import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import CopyButton from "./CopyButton";
+import ChoiceChips from "./ChoiceChips";
+import { localizedChoiceOptions } from "@/lib/choiceOptions";
 import FeedbackPrompt from "./FeedbackPrompt";
 import { UndoDeleteToast, useUndoDelete } from "./useUndoDelete";
 // Lazy: dialog only loads when the user actually opens the editor.
@@ -472,18 +474,29 @@ export default function CampaignStudio({
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="offer" className="label">
-              {t.form.offerLabel}
-            </label>
-            <input
-              id="offer"
-              type="text"
-              className="input"
-              maxLength={200}
-              placeholder={t.form.offerPlaceholder}
+            <ChoiceChips
+              label={t.form.offerLabel}
               value={offer}
-              onChange={(e) => setOffer(e.target.value)}
+              onChange={setOffer}
+              options={localizedChoiceOptions("offer", locale === "vi")}
             />
+            <details className="mt-2">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+                {locale === "vi" ? "Ưu đãi khác (gõ tay)" : "Different offer (type it)"}
+              </summary>
+              <label htmlFor="offer" className="label">
+                {t.form.offerLabel}
+              </label>
+              <input
+                id="offer"
+                type="text"
+                className="input"
+                maxLength={200}
+                placeholder={t.form.offerPlaceholder}
+                value={offer}
+                onChange={(e) => setOffer(e.target.value)}
+              />
+            </details>
             <MarginWarning value={offer} locale={locale} />
             <p className="mt-1.5 flex justify-between text-xs text-muted">
               <span>{t.form.offerHint}</span>
@@ -491,18 +504,29 @@ export default function CampaignStudio({
             </p>
           </div>
           <div>
-            <label htmlFor="campaign-notes" className="label">
-              {t.form.notesLabel}
-            </label>
-            <textarea
-              id="campaign-notes"
-              className="input min-h-[44px] resize-y"
-              rows={2}
-              maxLength={400}
-              placeholder={t.form.notesPlaceholder}
+            <ChoiceChips
+              label={t.form.notesLabel}
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={setNotes}
+              options={localizedChoiceOptions("campaignNotes", locale === "vi")}
             />
+            <details className="mt-2">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+                {locale === "vi" ? "Ghi chú khác (gõ tay)" : "Different note (type it)"}
+              </summary>
+              <label htmlFor="campaign-notes" className="label">
+                {t.form.notesLabel}
+              </label>
+              <textarea
+                id="campaign-notes"
+                className="input min-h-[44px] resize-y"
+                rows={2}
+                maxLength={400}
+                placeholder={t.form.notesPlaceholder}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </details>
             <p className="mt-1.5 text-right text-xs tabular-nums text-muted">
               {notes.length}/400
             </p>

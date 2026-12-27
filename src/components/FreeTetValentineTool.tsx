@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -40,20 +41,30 @@ export default function FreeTetValentineTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="design" hint="Tet design, optional (e.g. red cat eye + gold hoa mai)" value={design} onChange={setDesign} className="sm:col-span-2" />
+        <ChoiceChips field="tetTimes" hint="Two pre-Tet times (e.g. Wed 10am or Thu 2pm)" value={tetTimes} onChange={setTetTimes} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            More choices (optional)
+          </summary>
+          <div className="mt-3 space-y-4">
+          <ChoiceChips field="valentineTimes" hint="Two Valentine times (e.g. Fri 4pm or Sat 11am)" value={valentineTimes} onChange={setValentineTimes} className="sm:col-span-2" />
+          <ChoiceChips field="perk" hint="Small perk, optional (e.g. a gold accent nail on us)" value={perk} onChange={setPerk} className="sm:col-span-2" />
+          </div>
+        </details>
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Client first name, optional" value={clientName} maxLength={40}
+          <input className="input" placeholder="Client first name, optional" value={clientName} maxLength={40}
           onChange={(e) => setClientName(e.target.value)} aria-label="Client first name" />
-        <input className="input" placeholder="Tet design, optional (e.g. red cat eye + gold hoa mai)" value={design} maxLength={100}
-          onChange={(e) => setDesign(e.target.value)} aria-label="Tet design in your own words" />
-        <input className="input" placeholder="Two pre-Tet times (e.g. Wed 10am or Thu 2pm)" value={tetTimes} maxLength={100}
-          onChange={(e) => setTetTimes(e.target.value)} aria-label="Two real pre-Tet times" />
-        <input className="input" placeholder="Two Valentine times (e.g. Fri 4pm or Sat 11am)" value={valentineTimes} maxLength={100}
-          onChange={(e) => setValentineTimes(e.target.value)} aria-label="Two real Valentine-week times" />
-        <input className="input" placeholder="Small perk, optional (e.g. a gold accent nail on us)" value={perk} maxLength={100}
-          onChange={(e) => setPerk(e.target.value)} aria-label="Small perk in your own words" />
-        <input className="input" placeholder="Phone or booking link, optional" value={contact} maxLength={100}
+          <input className="input" placeholder="Phone or booking link, optional" value={contact} maxLength={100}
           onChange={(e) => setContact(e.target.value)} aria-label="Phone or booking link" />
+          </div>
+        </details>
       </div>
       {!tetTimes.trim() && !valentineTimes.trim() && (
         <p className="mt-3 text-sm font-semibold text-rose-dark">

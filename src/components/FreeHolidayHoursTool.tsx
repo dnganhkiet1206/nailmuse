@@ -1,6 +1,7 @@
 "use client";
 
 import CopyButton from "@/components/CopyButton";
+import ChoiceChips from "@/components/ChoiceChips";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -40,20 +41,29 @@ export default function FreeHolidayHoursTool() {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input className="input" placeholder="Salon name" value={salon} maxLength={60}
+        <ChoiceChips field="occasion" hint="Occasion (e.g. Christmas, Lunar New Year (Tet))" value={occasion} onChange={setOccasion} className="sm:col-span-2" />
+        <ChoiceChips field="closedDates" hint="Closed dates (e.g. closed Dec 25-26)" value={closedDates} onChange={setClosedDates} className="sm:col-span-2" />
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            More choices (optional)
+          </summary>
+          <div className="mt-3 space-y-4">
+          <ChoiceChips field="specialHours" hint="Special hours, optional (e.g. Dec 24 open 9am-4pm)" value={specialHours} onChange={setSpecialHours} className="sm:col-span-2" />
+          <ChoiceChips field="lastOpenings" hint="Last openings before closing (e.g. 2 chairs left Thu morning)" value={lastOpenings} onChange={setLastOpenings} className="sm:col-span-2" />
+          <ChoiceChips field="reopening" hint="Reopening (e.g. back Sat Dec 27 at 10am)" value={reopening} onChange={setReopening} className="sm:col-span-2" />
+          </div>
+        </details>
+        <details className="sm:col-span-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+            Add names &amp; contact (optional)
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <input className="input" placeholder="Salon name" value={salon} maxLength={60}
           onChange={(e) => setSalon(e.target.value)} aria-label="Salon name" />
-        <input className="input" placeholder="Occasion (e.g. Christmas, Lunar New Year (Tet))" value={occasion} maxLength={50}
-          onChange={(e) => setOccasion(e.target.value)} aria-label="Occasion in your own words" />
-        <input className="input" placeholder="Closed dates (e.g. closed Dec 25-26)" value={closedDates} maxLength={90}
-          onChange={(e) => setClosedDates(e.target.value)} aria-label="Closed dates in your own words" />
-        <input className="input" placeholder="Special hours, optional (e.g. Dec 24 open 9am-4pm)" value={specialHours} maxLength={90}
-          onChange={(e) => setSpecialHours(e.target.value)} aria-label="Special hours in your own words" />
-        <input className="input" placeholder="Last openings before closing (e.g. 2 chairs left Thu morning)" value={lastOpenings} maxLength={90}
-          onChange={(e) => setLastOpenings(e.target.value)} aria-label="Last openings in your own words" />
-        <input className="input" placeholder="Reopening (e.g. back Sat Dec 27 at 10am)" value={reopening} maxLength={90}
-          onChange={(e) => setReopening(e.target.value)} aria-label="Reopening in your own words" />
-        <input className="input" placeholder="Booking link or phone (optional)" value={contact} maxLength={100}
+          <input className="input" placeholder="Booking link or phone (optional)" value={contact} maxLength={100}
           onChange={(e) => setContact(e.target.value)} aria-label="Booking link or phone" />
+          </div>
+        </details>
       </div>
       {!closedDates.trim() && (
         <p className="mt-3 text-sm font-semibold text-rose-dark">

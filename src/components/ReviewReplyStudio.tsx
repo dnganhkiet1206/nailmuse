@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import ChoiceChips from "./ChoiceChips";
+import { localizedChoiceOptions } from "@/lib/choiceOptions";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import CopyButton from "./CopyButton";
@@ -346,18 +348,29 @@ export default function ReviewReplyStudio({
         <details>
           <summary className="min-h-11 cursor-pointer text-sm font-semibold">{locale === "vi" ? "Ghi chú thêm (tuỳ chọn)" : "Extra notes (optional)"}</summary>
           <div className="mt-3">
-          <label htmlFor="reply-notes" className="label">
-            {t.form.notes}
-          </label>
-          <textarea
-            id="reply-notes"
-            className="input min-h-[44px] resize-y"
-            rows={2}
-            maxLength={400}
-            placeholder={t.form.notesPlaceholder}
+          <ChoiceChips
+            label={t.form.notes}
             value={notes}
-            onChange={(e) => setNotes(e.target.value)}
+            onChange={setNotes}
+            options={localizedChoiceOptions("replyNotes", locale === "vi")}
           />
+          <details className="mt-2">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold">
+              {locale === "vi" ? "Ghi chú khác (gõ tay)" : "Different note (type it)"}
+            </summary>
+            <label htmlFor="reply-notes" className="label">
+              {t.form.notes}
+            </label>
+            <textarea
+              id="reply-notes"
+              className="input min-h-[44px] resize-y"
+              rows={2}
+              maxLength={400}
+              placeholder={t.form.notesPlaceholder}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </details>
           </div>
         </details>
           </div>
