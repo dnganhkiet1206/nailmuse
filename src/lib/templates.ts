@@ -84,6 +84,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   walkin_wait: "walk-ins welcome — honest wait quoted at the counter, one text the moment your chair opens",
   tech_callout: "a change today, handled with two real choices — another tech today or your tech's next opening, reply 1 or 2",
   late_arrival: "your chair is held just for you — running late? Text us and we will make a plan together",
+  no_show: "we missed you today and hope you are okay — reply with a day and we will hold a new chair for you",
   default: "a little something special",
 };
 
@@ -1166,6 +1167,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put your real grace period and simpler-service option in the offer field in your own words (for example: 'we hold your chair 10 minutes; after that a clean one-color set today, or a new time for the full set') — only state a number and options you will really honor for everyone, every time.",
       "In the moment, greet her warmly first and state the plan, not the problem: two real choices, reply 1 or 2 — simpler set today, or a new time for the full service. Never lecture, never guilt, and tell her to drive safe; a rushed client is worse than a late one.",
       "No late fee, deposit, prepaid plan, membership or gift card — she pays at the salon on the day. The win is the day staying on time and the next client never waiting, not a penalty that costs you the regular.",
+    ],
+  },
+  no_show: {
+    title: "No-show rescue",
+    subject: "We missed you at {salon} — hope you are okay 💅",
+    smsHeadline: "We missed you today — want a new chair?",
+    sms: "{salon}: {offer}. Reply 1 or 2 for a new time: {link}",
+    email:
+      "Hi there,\n\nWe missed you at {salon} today and just wanted to check you are okay: {offer}.\n\nLife happens — no stress and no apology needed. If you would like a new chair, reply with a day that suits you (or 1 or 2 if we offered two times) and we will hold it for you. If now is not the right season, no hard feelings; our door stays open.\n\nTake care,\n{salon}",
+    dmHeadline: "We missed you today 💅",
+    dm: "Hi! We missed you at {salon} today and hope you are okay. Want us to hold a new chair? Reply with a day that suits you — no stress at all.",
+    cta: "Reply for a new chair",
+    tips: [
+      "Most salons quietly accept a 10–15% no-show rate; at a $65 ticket, three missed chairs a week is roughly $10,000 a year from one chair. The recovery most owners skip: reach out the same day, warmly — about a third of one-time no-shows rebook when the salon checks in instead of writing them off.",
+      "Put two real rebook times in the offer field in your own words (for example: 'we missed you today — Thu 2pm or Fri 10am, reply 1 or 2') — only offer times you will really hold, and check she is okay before you sell anything.",
+      "One same-day text, one gentle follow-up the next morning, then stop. Never guilt, lecture or keep messaging; a client who feels shamed never comes back, and the regular is worth more than the one chair.",
+      "A second no-show gets a kind boundary, not a penalty: the next chair is confirmed by reply the day before, or released to the waitlist. No no-show fee, deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };

@@ -264,6 +264,12 @@ const TOOLS = [
     body: "One late client pushes every chair after her: one warm grace-period line in the confirmation, two real choices when she's running late — simpler set today or a new time, reply 1 or 2 — and a no-lecture plan at the chair. No late fee, paid at the salon.",
   },
   {
+    href: "/free-no-show-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "No-show rescue texts",
+    body: "She never showed and the chair sat empty: one warm same-day text — check she is okay, two real times, reply 1 or 2 — one gentle follow-up, then stop. A second no-show gets a kind boundary, never a fee.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

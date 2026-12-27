@@ -33,6 +33,7 @@ const NEW_TYPES = [
   "walkin_wait",
   "tech_callout",
   "late_arrival",
+  "no_show",
 ] as const;
 
 const profile = {

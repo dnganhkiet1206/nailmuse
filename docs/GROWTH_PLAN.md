@@ -983,3 +983,23 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   `late-arrival` dẫn thẳng campaign đó, dẫn về waitlist/trial.
   Đây là cầu nối một khách trễ → cả ngày đúng giờ: khách sau
   không phải chờ là review 5 sao và ghế quay lại được giữ.
+- No-show rescue (27/12/2026): nghiên cứu web cùng ngày — đa
+  số tiệm lặng lẽ chấp nhận tỷ lệ no-show 10–15% (Stylera
+  07/2026; SimplyBook: salon chưa quản lý 15–25%), vé $65 thì
+  3 ghế lỡ/tuần ≈ $10.000/năm từ một ghế (Fiyr 10/2026). Đòn
+  cứu đa số chủ bỏ qua: nhắn lại cùng ngày, giọng ấm — khoảng
+  30–40% khách lỡ một lần đặt lại khi tiệm hỏi thăm thay vì
+  lặng lẽ bỏ (Stylera). Tin chạy được: hỏi khách có ổn không
+  trước, không trách/giảng đạo, hai giờ thật reply 1/2; sáng
+  hôm sau một lần nhắc nhẹ rồi dừng; lỡ lần hai thì ranh giới
+  tử tế thay hình phạt — ghế sau xác nhận bằng reply trước
+  một ngày, không xác nhận thì nhả cho waitlist. Đã thêm free
+  tool `/free-no-show-text-generator` (3 khoảnh khắc trên;
+  dịch vụ/hai giờ chỉ là chip chủ tự chọn, trống thì trung
+  tính không bịa giờ/giá, không phí no-show/cọc/gói trả
+  trước/gift card) + campaign trong app `no_show` (template +
+  luật AI cùng hàng rào, nhóm vận hành tiệm, kênh mặc định
+  SMS), activation source `no-show` dẫn thẳng campaign đó,
+  dẫn về waitlist/trial. Đây là cầu nối ghế đã lỡ → khách
+  quen quay lại: khách cảm thấy bị trách là mất luôn, khách
+  được hỏi thăm là đặt lại.

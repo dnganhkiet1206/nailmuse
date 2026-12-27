@@ -61,7 +61,7 @@ const CAMPAIGN_GROUPS: Array<{
   },
   {
     en: "Run the salon", vi: "Vận hành tiệm",
-    types: ["appointment_confirmation", "service_recovery", "aftercare", "walkin_wait", "tech_callout", "late_arrival", "price_increase", "hours_update"],
+    types: ["appointment_confirmation", "service_recovery", "aftercare", "walkin_wait", "tech_callout", "late_arrival", "no_show", "price_increase", "hours_update"],
   },
 ];
 
@@ -268,6 +268,7 @@ export default function CampaignStudio({
     walkin_wait: "SMS",
     tech_callout: "SMS",
     late_arrival: "SMS",
+    no_show: "SMS",
   };
 
   async function generate(
