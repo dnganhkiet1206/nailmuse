@@ -50,6 +50,7 @@ export const ACTIVATION_SOURCES = [
   "standing-appointment",
   "add-on",
   "aftercare",
+  "walk-in",
 ] as const;
 export type ActivationSource = (typeof ACTIVATION_SOURCES)[number];
 
@@ -102,6 +103,7 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   "standing-appointment": "/app/campaigns?type=standing_appointment",
   "add-on": "/app/campaigns?type=add_on_upsell",
   aftercare: "/app/campaigns?type=aftercare",
+  "walk-in": "/app/campaigns?type=walkin_wait",
 };
 
 export function activationNextHref(source: string | undefined | null): string | null {

@@ -913,3 +913,26 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   `aftercare` dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây là
   cầu nối ghế đã làm → ghế quay lại: set bền là khách về đúng nhịp
   thay vì ghế sửa free ăn ghế trả tiền.
+- Walk-in wait capture (27/12/2026): nghiên cứu web/social cùng
+  ngày — khách rẻ nhất là khách đã đứng tại quầy: nhu cầu dồn vào
+  vài ngày/giờ (thứ Bảy kín, thứ Ba 1 giờ chiều trống nửa tiệm),
+  khoảng trống giữa ngày bận và ghế huỷ không lấp lại rò tiền hơn
+  no-show (picshaw 2026; Zenoti 2025 qua các guide salon: huỷ lịch
+  16%, tiệm giỏi chốt lại 69% trước khi khách rời ghế so với trung
+  bình 40%). Khách walk-in nghe "chờ khoảng 40 phút" mà không có
+  lựa chọn khác sẽ sang tiệm kế tiếp trên Google và có thể thành
+  khách quen của họ. Missed-call text-back cứu lỗ hổng điện thoại;
+  lát này cứu lỗ hổng ngay tại cửa: báo chờ trung thực, xin số cho
+  đúng một tin nhắn, cho khách đi việc gần đó, nhắn ngay khi ghế
+  trống, hôm nay không mở ghế thì chốt ngày mai trong cùng luồng
+  tin. Đã thêm free tool `/free-walk-in-wait-text-generator` (3
+  khoảnh khắc: kịch bản tại quầy, tin nhắn ghế trống, chốt ngày
+  mai; dịch vụ/thời gian chờ/giữ ghế/giờ ngày mai chỉ là chip chủ
+  tự chọn, trống thì trung tính không bịa chờ/giữ ghế/giờ/giá,
+  hứa đúng một tin tới số khách tự cho, không cọc/gói trả
+  trước/gift card) + campaign trong app `walkin_wait` (template +
+  luật AI cùng hàng rào, nhóm vận hành tiệm, kênh mặc định SMS),
+  activation source `walk-in` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối khách tại cửa → ghế hôm nay/ngày
+  mai: chi phí kiếm khách bằng 0, mất là mất cả vé lẫn khách quen
+  tương lai vào tay tiệm bên cạnh.

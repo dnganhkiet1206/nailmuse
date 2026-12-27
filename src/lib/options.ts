@@ -64,6 +64,7 @@ export const CAMPAIGN_TYPES = [
   { value: "fathers_day_prebook", label: "Fill Father's Day weekend (dad-and-me chairs + dad's next visit)" },
   { value: "standing_appointment", label: "Standing appointment (same chair, same time, every cycle)" },
   { value: "aftercare", label: "Aftercare (make the set last, book the return)" },
+  { value: "walkin_wait", label: "Walk-in wait (keep the client at your door)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

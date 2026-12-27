@@ -30,6 +30,7 @@ const NEW_TYPES = [
   "fathers_day_prebook",
   "standing_appointment",
   "aftercare",
+  "walkin_wait",
 ] as const;
 
 const profile = {

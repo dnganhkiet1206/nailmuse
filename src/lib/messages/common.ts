@@ -75,6 +75,7 @@ const en = {
       fathers_day_prebook: "Fill Father's Day weekend (dad-and-me chairs + dad's next visit)",
       standing_appointment: "Standing appointment (same chair, same time, every cycle)",
       aftercare: "Aftercare (make the set last, book the return)",
+      walkin_wait: "Walk-in wait (keep the client at your door)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -164,6 +165,7 @@ const vi: CommonDictionary = {
       fathers_day_prebook: "Cuối tuần Ngày của Cha — ghế cha con + lần tới của ba",
       standing_appointment: "Lịch cố định — cùng ghế, cùng giờ, mỗi chu kỳ",
       aftercare: "Chăm sóc sau làm — giữ set bền, chốt lượt về",
+      walkin_wait: "Khách walk-in chờ — giữ khách ngay tại cửa",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

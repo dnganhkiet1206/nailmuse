@@ -81,6 +81,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   fathers_day_prebook: "Father's Day dad-and-me chairs open — two chairs side by side or dad solo for his first pedicure, regulars get first pick",
   standing_appointment: "your standing chair — same day and time on your usual rhythm, reminder before each visit, move any visit with one reply",
   aftercare: "your aftercare in writing — oil every day, gloves for wet work, never peel, and a photo first if anything lifts",
+  walkin_wait: "walk-ins welcome — honest wait quoted at the counter, one text the moment your chair opens",
   default: "a little something special",
 };
 
@@ -1112,6 +1113,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put your free-fix window, return rhythm and oil in the offer field in your own words (for example: 'free fixes within 7 days with a photo, back in about 3 weeks, cuticle oil pen at the front desk') — only state a window you really honor.",
       "Ask for a photo before any fix decision and check in once a few days later: a small lift caught early is a short fix, while a peeled set is a rescue that eats a paying chair.",
       "The return date inside the aftercare text is the rebook anchor — name it every time. Never attach a deposit, prepaid plan, membership or gift card, and make no medical claims; pain, redness or swelling means see a doctor.",
+    ],
+  },
+  walkin_wait: {
+    title: "Walk-in wait",
+    subject: "Walk-ins welcome — we text you when your chair opens 💅",
+    smsHeadline: "Your chair, without the waiting room",
+    sms: "{salon}: {offer}. Reply with your service and we will text you once when a chair opens: {link}",
+    email:
+      "Hi there,\n\nWalk-ins are welcome at {salon}: {offer}.\n\nBusy days mean a wait, and we would rather quote it honestly than keep you guessing in the waiting area. Leave your number at the counter, run an errand nearby, and we send exactly one text the moment a chair opens. If today stays full, we book tomorrow in the same thread so you skip the wait entirely.\n\nBook ahead or just walk in: {link}\n\nSee you soon,\n{salon}",
+    dmHeadline: "Walk-ins welcome 💅",
+    dm: "Hi! Walk-ins are welcome at {salon}: {offer}. Leave your number and we text you once when a chair opens — no waiting room, no guessing.",
+    cta: "Book my chair",
+    tips: [
+      "The walk-in at your counter is the cheapest client you will ever get — she already chose you. Told only 'about 40 minutes' she walks to the next salon on Google and may become their regular; an honest quote plus one promised text keeps her nearby.",
+      "Put today's real wait and hold in the offer field in your own words (for example: 'about a 30-minute wait today, we hold your chair 10 minutes after we text') — only state a wait and hold you will really honor, and update it when the day changes.",
+      "Promise exactly one text to the number she gave for this, then keep the promise. One text fills today's gap; a second marketing text burns the trust that made her leave the number.",
+      "If today never opens, book tomorrow in the same thread before she cools off — a tomorrow chair beats a lost client. Never attach a deposit, prepaid plan, membership or gift card; she pays at the salon on the day.",
     ],
   },
 };
