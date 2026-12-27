@@ -738,7 +738,7 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
     cta: "Add it to my appointment",
     tips: [
       "Name the exact add-on and price in the offer field (for example: 'add a paraffin treatment for $12') — a clear small number sells, a vague upgrade does not.",
-      "Sell it at the chair first: one calm sentence while her hands are soaking beats any post. Train every tech on the same sentence.",
+      "Sell it at the chair first: one calm question mid-service (never at the register), two priced options with minutes said out loud so she chooses which, not whether — and an easy no. Train every tech on the same sentence.",
       "Attach add-ons to services she already buys (fill + repair, pedicure + callus care) so the ticket rises without a new visit.",
     ],
   },
