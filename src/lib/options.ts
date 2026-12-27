@@ -61,6 +61,7 @@ export const CAMPAIGN_TYPES = [
   { value: "fourth_of_july_prebook", label: "Fill Fourth of July week (holiday set + refresh)" },
   { value: "labor_day_prebook", label: "Fill Labor Day weekend (last summer + September routine)" },
   { value: "memorial_day_prebook", label: "Fill Memorial Day weekend (first summer set + summer routine)" },
+  { value: "fathers_day_prebook", label: "Fill Father's Day weekend (dad-and-me chairs + dad's next visit)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

@@ -78,6 +78,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   fourth_of_july_prebook: "Fourth of July nails open — red, white and blue or clean summer neutral, regulars get first pick before the holiday",
   labor_day_prebook: "Labor Day nails open — last bright summer set or first fall color, regulars get first pick before the long weekend",
   memorial_day_prebook: "Memorial Day weekend nails open — first bright summer set or clean neutral, regulars get first pick before the long weekend",
+  fathers_day_prebook: "Father's Day dad-and-me chairs open — two chairs side by side or dad solo for his first pedicure, regulars get first pick",
   default: "a little something special",
 };
 
@@ -1058,6 +1059,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Text regulars before the public post and put the designs, price, your holiday hours and two real times in the offer field in your own words (for example: 'bright coral or clean neutral, art from $55, open Memorial Day 10am-5pm, Fri 5pm or Sat 11am') — some salons close, some run short hours, so whether you are open is itself the announcement clients search for; state it plainly and only as you typed it.",
       "Lock the June/summer routine refresh in the same reply: holiday set now, standing summer time set before they leave the chair. The first summer set becomes a standing summer chair instead of a one-off. Two visits locked, each paid at the salon on the day; no prepaid plan, no gift card.",
       "Add value instead of a % discount (free accent nail, longer massage) — long-weekend chairs are deadline chairs, and a discount comes straight out of the owner's share. Memorial Day is a remembrance holiday: keep copy light, respectful and family-welcome, never party-framed, never mention alcohol.",
+    ],
+  },
+  fathers_day_prebook: {
+    title: "Father's Day pre-book",
+    subject: "Two chairs for you and dad at {salon} 💙",
+    smsHeadline: "Father's Day dad-and-me chairs open",
+    sms: "{salon}: Father's Day chairs are open — {offer}. Reply with a time that suits you both. Book: {link}",
+    email:
+      "Hi there,\n\nFather's Day booking is open at {salon}: {offer}.\n\nTwo ways to do it — take two chairs side by side, you and dad, or send dad in solo for his first pedicure or manicure: clean buffed nails, a longer massage, no polish unless he asks. Dads, stepdads and grandpas all welcome. Regulars get first pick of Father's Day weekend times, and while you are here we will lock dad's next visit before you go, so his first pedicure becomes a summer routine.\n\nBoth chairs paid at the salon on the day. Book here: {link}\n\nSee you and dad soon,\n{salon}",
+    dmHeadline: "Father's Day dad-and-me chairs open 💙",
+    dm: "Hi! Father's Day chairs are open at {salon}: {offer}. Two chairs side by side for you and dad, or dad solo — send me your pick plus two times that suit you.",
+    cta: "Book our Father's Day chairs",
+    tips: [
+      "Open the Father's Day book in early June and aim the post at regulars buying for dad: the buyer is usually a wife or daughter who already sits in your chairs, so she books two chairs side by side — or sends dad in solo for his first pedicure.",
+      "Text regulars before the public post and put dad's service, price and two real times in the offer field in your own words (for example: 'dad-and-me pedicures $70 for two, Sat 11am or Sun 10am') — a specific pair of times gets a reply, a vague announcement does not.",
+      "Lock dad's next visit or summer routine in the same reply: salons that run Father's Day men's services see male clientele keep trickling in year-round, so the first pedicure becomes a standing summer chair instead of a one-off. Both visits paid at the salon on the day; no prepaid plan, no gift card.",
+      "Add value instead of a % discount (a free longer massage for dad) — the industry reflex is gift cards and 10% off flyers, and a discount comes straight out of the owner's share. Keep copy family-welcome, honor father figures, stepdads and grandpas too, and never mention alcohol.",
     ],
   },
 };

@@ -72,6 +72,7 @@ const en = {
       fourth_of_july_prebook: "Fill Fourth of July week (holiday set + refresh)",
       labor_day_prebook: "Fill Labor Day weekend (last summer + September routine)",
       memorial_day_prebook: "Fill Memorial Day weekend (first summer set + summer routine)",
+      fathers_day_prebook: "Fill Father's Day weekend (dad-and-me chairs + dad's next visit)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -158,6 +159,7 @@ const vi: CommonDictionary = {
       fourth_of_july_prebook: "Tuần Fourth of July — set lễ + refresh",
       labor_day_prebook: "Cuối tuần Labor Day — cuối hè + nhịp tháng 9",
       memorial_day_prebook: "Cuối tuần Memorial Day — set hè đầu tiên + nhịp hè",
+      fathers_day_prebook: "Cuối tuần Ngày của Cha — ghế cha con + lần tới của ba",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

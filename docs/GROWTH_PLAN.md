@@ -793,3 +793,32 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   của Mẹ → Memorial Day → pedicure hè/Fourth of July: ghế hè thường kỳ
   chốt từ cuối tuần lễ là mùa hè đã có chủ trước khi đối thủ đăng flyer
   giảm giá.
+- Father's Day dad-and-me pre-book (26/12/2026): nghiên cứu web/social
+  cùng ngày — Ngày của Cha (Chủ nhật thứ ba tháng 6) chủ yếu do vợ/con
+  gái mua, tức khách quen sẵn có của tiệm; NAILS Magazine ghi nhận tiệm
+  chạy dịch vụ nam dịp Father's Day thấy khách nam tăng và tiếp tục lai
+  rai quanh năm, nên lần pedicure đầu tiên của ba là một phân khúc khách
+  quen mới chứ không phải ghế một lần. Social tháng 6 đầy flyer chủ tiệm
+  tự viết "Father's Day Special 10% OFF", tặng manicure khi làm pedicure,
+  reel về ba — phản xạ mặc định của ngành là gift card + giảm % đại trà.
+  Thắng bằng đặt HAI ghế cạnh nhau (ba + con gái/vợ/con trai) trả tại
+  tiệm hôm đó, kèm làn ba đi một mình cho lần pedicure/manicure đầu tiên
+  (móng sạch bóng, massage lâu hơn, không mặc định sơn, không hứa hẹn y
+  khoa; đau/đỏ/sưng thì đi bác sĩ): mở sổ đầu tháng 6 bằng bài đăng nhắm
+  khách quen mua cho ba, khách quen chọn trước giờ cuối tuần Father's
+  Day, chốt luôn lần tới/nhịp hè của ba trong một reply; không giảm đại
+  trà (giảm % ăn phần chủ vì thợ nhận theo tổng service gốc, thay bằng
+  perk giá trị thấp như massage lâu hơn cho ba). Đã thêm free tool
+  `/free-fathers-day-nail-booking-text-generator` (3 khoảnh khắc: bài
+  đăng dad-and-me hai ghế vs ba solo, nhắn khách quen chọn trước, cặp
+  ghế Father's Day + lần tới của ba; dịch vụ/giá/thời điểm/giờ/perk chỉ
+  là chữ chủ tự gõ, trống thì trung tính không bịa giá/ngày/giờ/khan
+  hiếm, không cọc/gói trả trước/gift card, trả tại tiệm hôm đó, chào gia
+  đình/tôn trọng cả cha dượng/ông, không nhắc rượu/không hứa hẹn y khoa)
+  + campaign trong app `fathers_day_prebook` (template + luật AI cùng
+  hàng rào, nhóm lấp ghế, kênh mặc định Instagram DM), activation source
+  `fathers-day` dẫn thẳng campaign đó, mùa Father's Day vào lịch mùa vụ
+  một chạm (giữa Memorial Day/tốt nghiệp và Fourth of July), dẫn về
+  waitlist/trial. Đây là cầu nối tốt nghiệp/Memorial Day → Father's Day
+  → Fourth of July: ghế hè của ba chốt từ cuối tuần lễ là phân khúc khách
+  nam thường kỳ đã có chủ trước khi đối thủ đăng flyer giảm giá.
