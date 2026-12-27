@@ -76,6 +76,7 @@ const en = {
       standing_appointment: "Standing appointment (same chair, same time, every cycle)",
       aftercare: "Aftercare (make the set last, book the return)",
       walkin_wait: "Walk-in wait (keep the client at your door)",
+      tech_callout: "Tech call-out rescue (save today's book)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -166,6 +167,7 @@ const vi: CommonDictionary = {
       standing_appointment: "Lịch cố định — cùng ghế, cùng giờ, mỗi chu kỳ",
       aftercare: "Chăm sóc sau làm — giữ set bền, chốt lượt về",
       walkin_wait: "Khách walk-in chờ — giữ khách ngay tại cửa",
+      tech_callout: "Thợ nghỉ đột xuất — cứu sổ lịch hôm nay",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

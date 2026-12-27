@@ -31,6 +31,7 @@ const NEW_TYPES = [
   "standing_appointment",
   "aftercare",
   "walkin_wait",
+  "tech_callout",
 ] as const;
 
 const profile = {

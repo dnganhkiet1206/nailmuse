@@ -252,6 +252,12 @@ const TOOLS = [
     body: "The walk-in at your counter already chose you: quote the wait honestly, take her number for one text, and text her the moment a chair opens — or book tomorrow in the same thread instead of sending her to the next salon. No deposit, paid at the salon.",
   },
   {
+    href: "/free-tech-call-out-reschedule-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Tech call-out rescue texts",
+    body: "A tech calls out and her whole book needs moving: one text per client with two real choices — another tech today or her tech's next opening, reply 1 or 2 — apologise once, never share why she is out, never move anyone without their reply.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
