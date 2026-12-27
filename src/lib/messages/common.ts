@@ -77,6 +77,7 @@ const en = {
       aftercare: "Aftercare (make the set last, book the return)",
       walkin_wait: "Walk-in wait (keep the client at your door)",
       tech_callout: "Tech call-out rescue (save today's book)",
+      late_arrival: "Late arrival rescue (keep the day on time)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -168,6 +169,7 @@ const vi: CommonDictionary = {
       aftercare: "Chăm sóc sau làm — giữ set bền, chốt lượt về",
       walkin_wait: "Khách walk-in chờ — giữ khách ngay tại cửa",
       tech_callout: "Thợ nghỉ đột xuất — cứu sổ lịch hôm nay",
+      late_arrival: "Khách đến trễ — giữ cả ngày đúng giờ",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

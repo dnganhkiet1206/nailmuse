@@ -45,6 +45,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/free-nail-aftercare-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-walk-in-wait-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-tech-call-out-reschedule-text-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-late-arrival-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-christmas-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-mothers-day-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-rebooking-script-generator", priority: 0.9, changeFrequency: "monthly" },

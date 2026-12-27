@@ -83,6 +83,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   aftercare: "your aftercare in writing — oil every day, gloves for wet work, never peel, and a photo first if anything lifts",
   walkin_wait: "walk-ins welcome — honest wait quoted at the counter, one text the moment your chair opens",
   tech_callout: "a change today, handled with two real choices — another tech today or your tech's next opening, reply 1 or 2",
+  late_arrival: "your chair is held just for you — running late? Text us and we will make a plan together",
   default: "a little something special",
 };
 
@@ -1148,6 +1149,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put both real times and both tech names in the offer field in your own words (for example: 'Maya today at 3pm, or Jess Thursday at 11am') — only state times and names you will really honor, and update it as chairs fill.",
       "Apologize once, never share why the tech is out, and never move anyone without their reply. A surprise tech at the chair loses the client twice: once for the switch, once for the surprise. Call anyone booked within about 3 hours, then text so it is in writing.",
       "No reply gets one call before her time; cancelled gets one next-morning text with first pick, then stop. Never attach a deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  late_arrival: {
+    title: "Late arrival rescue",
+    subject: "Your chair at {salon} is held just for you 💅",
+    smsHeadline: "Running late? Text us, we will make a plan",
+    sms: "{salon}: {offer}. Reply here if you are running behind: {link}",
+    email:
+      "Hi there,\n\nYour chair at {salon} is held just for you: {offer}.\n\nOne kind heads-up so there are no surprises: if you arrive well past your time, we may need to shorten your service or find you a new time, so the next client is not kept waiting. Running behind? Just reply here and we will make a plan together — a simpler set today, or a new time for the full service. Please drive safe and never rush for us.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Running late? 💅",
+    dm: "Hi! Your chair at {salon} is held just for you. Running behind? Message us here and we will make a plan — simpler set today or a new time. Drive safe!",
+    cta: "Text us if you're late",
+    tips: [
+      "One late client pushes every chair after her — the cascade, not the single appointment, is where the day's money leaks. Pick one grace number (10 or 15 minutes is the published salon standard) and put the same warm line in every confirmation and reminder: a late policy only works if she saw it before she was late.",
+      "Put your real grace period and simpler-service option in the offer field in your own words (for example: 'we hold your chair 10 minutes; after that a clean one-color set today, or a new time for the full set') — only state a number and options you will really honor for everyone, every time.",
+      "In the moment, greet her warmly first and state the plan, not the problem: two real choices, reply 1 or 2 — simpler set today, or a new time for the full service. Never lecture, never guilt, and tell her to drive safe; a rushed client is worse than a late one.",
+      "No late fee, deposit, prepaid plan, membership or gift card — she pays at the salon on the day. The win is the day staying on time and the next client never waiting, not a penalty that costs you the regular.",
     ],
   },
 };

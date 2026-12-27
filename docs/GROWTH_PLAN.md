@@ -960,3 +960,26 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   Đây là cầu nối buổi sáng vỡ lịch → giữ nguyên sổ lịch: mỗi khách
   giữ được là một vé không rơi sang tiệm bên cạnh đúng lúc họ cần
   nhất.
+- Late-arrival rescue (27/12/2026): nghiên cứu web cùng ngày —
+  một khách trễ 15 phút ép chủ chọn xấu: rút ngắn dịch vụ, đẩy
+  mọi ghế sau, hoặc đuổi khách về; tiền rò ở cascade (trễ 10
+  phút chồng thành 30–40 phút ở lượt thứ 4–5, chờ đợi là phàn
+  nàn số một). Policy tiệm công bố hội tụ một khuôn: grace
+  10–15 phút (Booksy gọi 10 phút là chuẩn tiệm nail bận, mẫu
+  Square dùng 15), quá grace thì dịch vụ đơn giản hơn hoặc giờ
+  mới, và policy chỉ chạy khi khách thấy TRƯỚC lúc trễ — trong
+  confirmation/reminder, giọng ấm, "text us if you're running
+  behind" một chạm (Lumidara; Tapenda; policy Element/The Paint
+  Nail/WKY). Trong khoảnh khắc: chào ấm trước, nói kế hoạch
+  không nói vấn đề, không giảng đạo, dặn lái xe an toàn. Đã
+  thêm free tool `/free-late-arrival-text-generator` (3 khoảnh
+  khắc: dòng policy cho confirmation/reminder, tin hai lựa chọn
+  reply 1/2 khi đang trễ, kịch bản tại ghế không giảng đạo;
+  grace/dịch vụ/bản đơn giản/giờ mới chỉ là chip chủ tự chọn,
+  trống thì trung tính không bịa số/giờ/giá, không phí trễ/
+  cọc/gói trả trước/gift card) + campaign trong app
+  `late_arrival` (template + luật AI cùng hàng rào, nhóm vận
+  hành tiệm, kênh mặc định SMS), activation source
+  `late-arrival` dẫn thẳng campaign đó, dẫn về waitlist/trial.
+  Đây là cầu nối một khách trễ → cả ngày đúng giờ: khách sau
+  không phải chờ là review 5 sao và ghế quay lại được giữ.

@@ -258,6 +258,12 @@ const TOOLS = [
     body: "A tech calls out and her whole book needs moving: one text per client with two real choices — another tech today or her tech's next opening, reply 1 or 2 — apologise once, never share why she is out, never move anyone without their reply.",
   },
   {
+    href: "/free-late-arrival-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Late arrival rescue texts",
+    body: "One late client pushes every chair after her: one warm grace-period line in the confirmation, two real choices when she's running late — simpler set today or a new time, reply 1 or 2 — and a no-lecture plan at the chair. No late fee, paid at the salon.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

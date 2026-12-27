@@ -43,6 +43,7 @@ const TOOLS = [
   { href: "/free-nail-aftercare-text-generator", label: "Free nail aftercare texts" },
   { href: "/free-walk-in-wait-text-generator", label: "Free walk-in wait texts" },
   { href: "/free-tech-call-out-reschedule-text-generator", label: "Free tech call-out rescue texts" },
+  { href: "/free-late-arrival-text-generator", label: "Free late arrival rescue texts" },
   { href: "/free-christmas-nail-booking-text-generator", label: "Free Christmas nail booking texts" },
   { href: "/free-mothers-day-nail-booking-text-generator", label: "Free Mother's Day booking texts" },
   { href: "/free-rebooking-script-generator", label: "Free rebooking scripts" },
