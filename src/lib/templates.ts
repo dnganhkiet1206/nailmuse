@@ -85,6 +85,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   tech_callout: "a change today, handled with two real choices — another tech today or your tech's next opening, reply 1 or 2",
   late_arrival: "your chair is held just for you — running late? Text us and we will make a plan together",
   no_show: "we missed you today and hope you are okay — reply with a day and we will hold a new chair for you",
+  running_behind: "running a little behind today — come a bit later and walk straight into the chair, no wait",
   default: "a little something special",
 };
 
@@ -1184,6 +1185,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put two real rebook times in the offer field in your own words (for example: 'we missed you today — Thu 2pm or Fri 10am, reply 1 or 2') — only offer times you will really hold, and check she is okay before you sell anything.",
       "One same-day text, one gentle follow-up the next morning, then stop. Never guilt, lecture or keep messaging; a client who feels shamed never comes back, and the regular is worth more than the one chair.",
       "A second no-show gets a kind boundary, not a penalty: the next chair is confirmed by reply the day before, or released to the waitlist. No no-show fee, deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  running_behind: {
+    title: "Running behind rescue",
+    subject: "Quick heads-up from {salon} — come a little later, skip the wait 💅",
+    smsHeadline: "Running behind today — new arrival time inside",
+    sms: "{salon}: {offer}. Reply 1 to come later, 2 to move it: {link}",
+    email:
+      "Hi there,\n\nQuick heads-up from {salon}: {offer}.\n\nWe would rather tell you now than have you wait here — your chair is still yours, just a calmer arrival. If a later start throws off your day, reply and we will find a better time this week, no stress either way.\n\nThank you for understanding,\n{salon}",
+    dmHeadline: "Running a little behind today 💅",
+    dm: "Hi! Quick heads-up from {salon}: we are running a little behind, so please come a bit later and walk straight into the chair — no wait. Reply if a later start does not work and we will move it.",
+    cta: "Reply 1 or 2",
+    tips: [
+      "Sets run over all the time — a removal takes longer than booked, the art gets detailed. The delay is not what loses the client; the ambush is. A client warned before she leaves home feels looked after, while a client who discovers the wait in your lobby is the one who leaves the bad review.",
+      "Put the concrete new arrival time in the offer field in your own words (for example: 'running about 20 minutes behind — come at 3:20 instead of 3:00, no wait'). A new time beats a delay number: she can plan around 3:20, she cannot plan around '20 minutes'.",
+      "Send the moment you know, apologize once, and do not over-explain why or name the client before her. Past about 30 minutes, add the real exit — come later, or move the visit, reply 1 or 2 — most will push the time, and the ones who cannot will remember you offered.",
+      "After she waits, one warm thank-you that rebooks the next chair banks the goodwill. No deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };
