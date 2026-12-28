@@ -238,6 +238,26 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "until tomorrow morning",
         ],
       };
+    case "awayLength":
+      return {
+        emptyLabel: "Away (no length shown)",
+        values: [
+          "for a few days",
+          "for a week",
+          "for two weeks",
+          "for three weeks",
+          "for about a month",
+        ],
+      };
+    case "coverPlan":
+      return {
+        emptyLabel: "No cover plan shown",
+        values: [
+          "while she is away, a teammate she trusts will look after you",
+          "while she is away, our team will look after you — just reply and we will hold your chair",
+          "while she is away, we will keep your usual rhythm with the team",
+        ],
+      };
     case "reason":
       return {
         emptyLabel: "No reason shown",

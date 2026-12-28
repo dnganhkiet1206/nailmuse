@@ -1104,3 +1104,30 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   waitlist/trial. Đây là cầu nối thứ Bảy kín lịch → sổ lịch
   tuần sau vẫn đầy: đầy hôm nay nghĩa là kín ngày mai,
   không phải mất khách vào tiệm bên cạnh.
+- Tech vacation capture (28/12/2026): nghiên cứu web/social
+  cùng ngày — thợ nghỉ dài về quê (đặc biệt quanh Tết, vài
+  tuần tới một tháng) đặt mọi khách quen vào giữa khoảng
+  trống đúng chu kỳ fill 2–3 tuần; khách không nghe gì sẽ
+  lặng lẽ đặt tiệm kế tiếp và một phần không quay lại, còn
+  quay lại hay không nằm ở tin nhắn trước khi thợ đi
+  (playbook nghỉ phép cho beauty pro solo 12/2026; guide
+  salon: báo trước 3–6 tuần, tin kết bằng lựa chọn thì được
+  trả lời, tin chỉ thông báo thì bị đọc rồi quên; thợ cover
+  có tên kèm ghi chú của thợ chính, tuần đầu về mở cho khách
+  quen trước). Social đầy thợ tự làm bài thông báo nghỉ +
+  đẩy pre-book bằng tay — nhu cầu thật, đang làm thủ công.
+  Khác tech call-out (đột xuất cùng ngày) và holiday hours
+  (tiệm đóng): đây là một thợ vắng nhiều tuần, tiệm vẫn mở.
+  Đã thêm free tool `/free-nail-tech-vacation-text-generator`
+  (3 khoảnh khắc: báo trước hai lựa chọn trước-khi-đi/tuần-
+  đầu-về reply 1/2, ghế cuối trước chuyến đi, thợ về khách
+  quen chọn trước không guilt; độ dài nghỉ/dịch vụ/hai giờ/
+  kế hoạch cover chỉ là chip chủ tự chọn, tên thợ + thợ cover
+  là định danh gập tuỳ chọn, trống thì trung tính không bịa
+  ngày/tên/lý do đi/giá, không cọc/gói trả trước/gift card)
+  + campaign trong app `tech_vacation` (template + luật AI
+  cùng hàng rào, nhóm vận hành tiệm, kênh mặc định SMS),
+  activation source `tech-vacation` dẫn thẳng campaign đó,
+  dẫn về waitlist/trial. Đây là cầu nối chuyến đi dài → sổ
+  lịch vẫn đầy khi thợ về: nghỉ một tháng không còn nghĩa là
+  mất một phần khách quen vào tiệm bên cạnh.
