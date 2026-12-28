@@ -68,6 +68,7 @@ export function GET() {
 - [Free late arrival text generator](${base}/free-late-arrival-text-generator)
 - [Free no-show text generator](${base}/free-no-show-text-generator)
 - [Free running behind text generator](${base}/free-running-behind-text-generator)
+- [Free double-booked text generator](${base}/free-double-booked-text-generator)
 - [Free Christmas nail booking text generator](${base}/free-christmas-nail-booking-text-generator)
 - [Free Mother's Day nail booking text generator](${base}/free-mothers-day-nail-booking-text-generator)
 - [Free salon rebooking script generator](${base}/free-rebooking-script-generator)

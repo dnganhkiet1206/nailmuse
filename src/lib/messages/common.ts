@@ -80,6 +80,7 @@ const en = {
       late_arrival: "Late arrival rescue (keep the day on time)",
       no_show: "No-show rescue (rebook the missed chair)",
       running_behind: "Running behind rescue (warn her before the wait)",
+      double_booked: "Double-booked rescue (keep both clients)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -174,6 +175,7 @@ const vi: CommonDictionary = {
       late_arrival: "Khách đến trễ — giữ cả ngày đúng giờ",
       no_show: "Khách không đến — chốt lại ghế đã lỡ",
       running_behind: "Tiệm chạy trễ — báo trước, khách khỏi chờ",
+      double_booked: "Trùng lịch hai khách — giữ cả hai",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

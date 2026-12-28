@@ -55,6 +55,7 @@ export const ACTIVATION_SOURCES = [
   "late-arrival",
   "no-show",
   "running-behind",
+  "double-booked",
 ] as const;
 export type ActivationSource = (typeof ACTIVATION_SOURCES)[number];
 
@@ -112,6 +113,7 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   "late-arrival": "/app/campaigns?type=late_arrival",
   "no-show": "/app/campaigns?type=no_show",
   "running-behind": "/app/campaigns?type=running_behind",
+  "double-booked": "/app/campaigns?type=double_booked",
 };
 
 export function activationNextHref(source: string | undefined | null): string | null {

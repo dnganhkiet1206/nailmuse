@@ -86,6 +86,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   late_arrival: "your chair is held just for you — running late? Text us and we will make a plan together",
   no_show: "we missed you today and hope you are okay — reply with a day and we will hold a new chair for you",
   running_behind: "running a little behind today — come a bit later and walk straight into the chair, no wait",
+  double_booked: "we double-booked your chair and that is on us — keep today with another tech, or take first pick of a priority time, reply 1 or 2",
   default: "a little something special",
 };
 
@@ -1202,6 +1203,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the concrete new arrival time in the offer field in your own words (for example: 'running about 20 minutes behind — come at 3:20 instead of 3:00, no wait'). A new time beats a delay number: she can plan around 3:20, she cannot plan around '20 minutes'.",
       "Send the moment you know, apologize once, and do not over-explain why or name the client before her. Past about 30 minutes, add the real exit — come later, or move the visit, reply 1 or 2 — most will push the time, and the ones who cannot will remember you offered.",
       "After she waits, one warm thank-you that rebooks the next chair banks the goodwill. No deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  double_booked: {
+    title: "Double-booked rescue",
+    subject: "Honest heads-up from {salon} — we double-booked, here is the fix 💅",
+    smsHeadline: "We double-booked your chair — two choices inside",
+    sms: "{salon}: {offer}. Reply 1 or 2: {link}",
+    email:
+      "Hi there,\n\nHonest heads-up from {salon}: {offer}.\n\nThat mistake is on us, not you. Whichever you pick, we will take great care of you — and your next chair gets first pick of the book.\n\nThank you for understanding,\n{salon}",
+    dmHeadline: "We double-booked — here is the fix 💅",
+    dm: "Hi! Honest heads-up from {salon}: we double-booked your chair and that is on us. Keep today with another tech, or take first pick of a priority time — reply 1 or 2, whichever suits your day.",
+    cta: "Reply 1 or 2",
+    tips: [
+      "Two clients, one chair: the mistake is not what loses her — feeling brushed off is. The client who gets a verdict leaves the review and never returns; the client who gets honesty and a choice stays.",
+      "Put both real options in the offer field in your own words (for example: 'we double-booked today 3pm — keep today with Anna, or Thu 2pm held for you first, reply 1 or 2'). Only offer a tech and a time you will really hold.",
+      "Own it in one plain sentence and send the moment you catch it — before she arrives saves her the trip. Never blame the other client, the app or the front desk, and never make her feel she is the extra one.",
+      "Afterwards, one make-it-right text that holds her next chair at first pick turns your worst day into proof you take care of people. No deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };

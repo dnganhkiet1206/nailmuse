@@ -69,6 +69,7 @@ export const CAMPAIGN_TYPES = [
   { value: "late_arrival", label: "Late arrival rescue (keep the day on time)" },
   { value: "no_show", label: "No-show rescue (rebook the missed chair)" },
   { value: "running_behind", label: "Running behind rescue (warn her before the wait)" },
+  { value: "double_booked", label: "Double-booked rescue (keep both clients)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

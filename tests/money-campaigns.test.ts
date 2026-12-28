@@ -35,6 +35,7 @@ const NEW_TYPES = [
   "late_arrival",
   "no_show",
   "running_behind",
+  "double_booked",
 ] as const;
 
 const profile = {

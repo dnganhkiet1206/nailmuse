@@ -276,6 +276,12 @@ const TOOLS = [
     body: "The set before her ran long: one early heads-up with a concrete new arrival time, so she spends those minutes anywhere but your lobby. Past 30 minutes, a real choice — come later or move, reply 1 or 2.",
   },
   {
+    href: "/free-double-booked-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Double-booked rescue texts",
+    body: "Two clients, one chair: own the mistake in one sentence — never blame the other client — then two real choices, keep today with another tech or first pick of a priority time, reply 1 or 2. Keep both clients.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
