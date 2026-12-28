@@ -91,6 +91,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   fully_booked: "fully booked right now, and thank you for choosing us — here are our next two real openings, reply 1 or 2 and the chair is held for you",
   tech_vacation: "your tech will be away soon, and her regulars hear it first — reply 1 for a chair before she goes, or 2 for her first week back",
   tech_departure: "your tech has moved on, and we wish her well — meet the tech who will look after you, your notes are saved here, reply 1 or 2",
+  salon_move: "we are moving to a new home — same team, same chair with your name on it, regulars get first pick of the first chairs, reply 1 or 2",
   default: "a little something special",
 };
 
@@ -1292,6 +1293,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the new tech, the saved notes and two real times in the offer field in your own words (for example: 'Linh has moved on — Mai will look after you, your usual color and shape are saved here, reply 1 for Thu 2pm or 2 for Sat 11am'). Only claim notes you really kept.",
       "Brief, warm and honest: never criticise her, never share why she left or where she went, and never pretend she is just away. If a client follows her, wish her well and leave the door open.",
       "No blanket discount to win her back, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  salon_move: {
+    title: "Salon move rescue",
+    subject: "We are moving, {salon} regulars — your chair comes with us 💅",
+    smsHeadline: "New door, same regulars",
+    sms: "{salon}: {offer}. Reply 1 or 2: {link}",
+    email:
+      "Hi there,\n\nHappy news from {salon}: {offer}.\n\nSame team, same phone number, same chair with your name on it — only the door changes. Regulars get first pick of the first chairs at the new place.\n\nThank you for following us,\n{salon}",
+    dmHeadline: "We are moving — come with us 💅",
+    dm: "Hi! {salon} is moving to a new home. Same team who knows your color and shape — regulars get first pick of the first chairs. Reply 1 or 2 for yours.",
+    cta: "Reply 1 or 2",
+    tips: [
+      "Three touches keep the book: a calm heads-up two to three weeks before, a note around the last day at the old spot, and an opening-day message — clients booked in the first week also get a reminder that their appointment is at the new location, same time. Only to clients who agreed to salon messages.",
+      "Put the timing, new address, parking and two real times in the offer field in your own words (for example: 'we open at the new place in about two weeks, same plaza a few doors down, easy parking out front — reply 1 for Thu 2pm or 2 for Sat 11am'). Only state an address, date or parking detail that is really true.",
+      "Three facts carry it: we are moving, here is where and when, here is how to book. A late announcement reads like an emergency; an early one reads like a business opening.",
+      "No blanket discount for following you, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };
