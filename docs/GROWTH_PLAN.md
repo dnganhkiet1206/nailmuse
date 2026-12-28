@@ -1026,3 +1026,28 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   waitlist/trial. Đây là cầu nối một ngày chạy trễ → khách
   quen ở lại và review được giữ: ghế vẫn đầy, chỉ là khách
   chờ ở nơi họ chọn thay vì sảnh tiệm.
+- Double-booked rescue (28/12/2026): nghiên cứu web cùng
+  ngày — tiền tiệm mất ở ghế trống giữa ngày, khách trôi
+  lặng lẽ và huỷ không được lấp lại (tổng hợp 12/2026);
+  trong chuỗi cứu lịch hôm nay (#198 thợ nghỉ, #199 khách
+  trễ, #200 no-show, #201 tiệm chạy trễ) còn thiếu ca chủ
+  tiệm sợ nhất: hai khách một ghế. Cái làm mất khách không
+  phải lỗi trùng lịch mà là cảm giác bị gạt sang một bên —
+  khách nhận "phán quyết" để lại review xấu và không quay
+  lại, khách được thành thật + có lựa chọn thì ở lại. Tin
+  chạy được: nhận lỗi một câu rõ ràng, không đổ cho khách
+  kia/app/quầy lễ tân, đưa hai lựa chọn thật — giữ hôm nay
+  với thợ khác hoặc ưu tiên giờ đẹp giữ riêng — reply 1/2;
+  phát hiện trước khi khách tới thì cứu cả chuyến đi, sau
+  đó một tin bù đắp chốt ghế lần sau ở lượt chọn đầu tiên.
+  Đã thêm free tool `/free-double-booked-text-generator`
+  (3 khoảnh khắc trên; dịch vụ/giờ gốc/giờ ưu tiên/perk chỉ
+  là chip chủ tự chọn, tên thợ thay thế là định danh gập
+  tuỳ chọn, trống thì trung tính không bịa tên/giờ/giá,
+  không cọc/gói trả trước/gift card) + campaign trong app
+  `double_booked` (template + luật AI cùng hàng rào, nhóm
+  vận hành tiệm, kênh mặc định SMS), activation source
+  `double-booked` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối ngày lịch tệ nhất → giữ
+  cả hai khách: một ghế trùng không còn nghĩa là mất một
+  khách quen kèm review xấu.

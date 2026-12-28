@@ -48,6 +48,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/free-late-arrival-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-no-show-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-running-behind-text-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-double-booked-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-christmas-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-mothers-day-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-rebooking-script-generator", priority: 0.9, changeFrequency: "monthly" },
