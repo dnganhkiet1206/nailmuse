@@ -82,6 +82,7 @@ const en = {
       running_behind: "Running behind rescue (warn her before the wait)",
       double_booked: "Double-booked rescue (keep both clients)",
       weather_closure: "Weather closure rescue (snow day, keep the book)",
+      fully_booked: "Fully booked capture (turned away today, booked tomorrow)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -178,6 +179,7 @@ const vi: CommonDictionary = {
       running_behind: "Tiệm chạy trễ — báo trước, khách khỏi chờ",
       double_booked: "Trùng lịch hai khách — giữ cả hai",
       weather_closure: "Đóng cửa vì bão tuyết — giữ nguyên sổ lịch",
+      fully_booked: "Lịch đầy — khách bị từ chối hôm nay, chốt lịch ngày mai",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

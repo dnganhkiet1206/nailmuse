@@ -37,6 +37,7 @@ const NEW_TYPES = [
   "running_behind",
   "double_booked",
   "weather_closure",
+  "fully_booked",
 ] as const;
 
 const profile = {

@@ -56,6 +56,7 @@ const PUBLIC = [
   '/free-running-behind-text-generator',
   '/free-double-booked-text-generator',
   '/free-weather-closure-text-generator',
+  '/free-fully-booked-text-generator',
   '/free-christmas-nail-booking-text-generator',
   '/free-mothers-day-nail-booking-text-generator',
   '/free-rebooking-script-generator',

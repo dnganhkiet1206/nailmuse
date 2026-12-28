@@ -223,6 +223,21 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "the heavy snow",
         ],
       };
+    case "fullPeriod":
+      return {
+        emptyLabel: "Fully booked (no stretch shown)",
+        values: ["today", "this weekend", "through Saturday", "this week"],
+      };
+    case "holdUntil":
+      return {
+        emptyLabel: "No hold shown",
+        values: [
+          "for 15 minutes",
+          "for an hour",
+          "until tonight",
+          "until tomorrow morning",
+        ],
+      };
     case "reason":
       return {
         emptyLabel: "No reason shown",
