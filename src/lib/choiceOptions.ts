@@ -258,6 +258,24 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "while she is away, we will keep your usual rhythm with the team",
         ],
       };
+    case "notesPlan":
+      return {
+        emptyLabel: "No saved notes shown",
+        values: [
+          "we have your usual color and shape saved here",
+          "your notes and last color are on file, so you never start over",
+          "we kept your usual set on file for your next visit",
+        ],
+      };
+    case "fitPlan":
+      return {
+        emptyLabel: "No fit shown",
+        values: [
+          "she does the same clean, natural style you love",
+          "she is known for detailed nail art",
+          "she is gentle and great with sensitive nails",
+        ],
+      };
     case "reason":
       return {
         emptyLabel: "No reason shown",
