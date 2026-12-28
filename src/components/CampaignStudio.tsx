@@ -61,7 +61,7 @@ const CAMPAIGN_GROUPS: Array<{
   },
   {
     en: "Run the salon", vi: "Vận hành tiệm",
-    types: ["appointment_confirmation", "service_recovery", "aftercare", "walkin_wait", "tech_callout", "late_arrival", "no_show", "running_behind", "double_booked", "weather_closure", "fully_booked", "tech_vacation", "tech_departure", "price_increase", "hours_update"],
+    types: ["appointment_confirmation", "service_recovery", "aftercare", "walkin_wait", "tech_callout", "late_arrival", "no_show", "running_behind", "double_booked", "weather_closure", "fully_booked", "tech_vacation", "tech_departure", "salon_move", "price_increase", "hours_update"],
   },
 ];
 
@@ -275,6 +275,7 @@ export default function CampaignStudio({
     fully_booked: "SMS",
     tech_vacation: "SMS",
     tech_departure: "SMS",
+    salon_move: "SMS",
   };
 
   async function generate(

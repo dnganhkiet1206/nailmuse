@@ -306,6 +306,12 @@ const TOOLS = [
     body: "When a tech quits, her regulars follow the person who remembered their color and shape — unless you reach them first. Honest news in 48 hours, one new tech by name, her notes saved here, two real times — reply 1 or 2. Her book stays.",
   },
   {
+    href: "/free-salon-moving-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Salon move rescue texts",
+    body: "Moving the salon? Regulars who find a locked door book next door. A calm heads-up weeks ahead, last days at the old spot, first chairs at the new home — address, parking, two real times, reply 1 or 2. New door, same regulars.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

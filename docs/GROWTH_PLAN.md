@@ -1158,3 +1158,28 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   waitlist/trial. Đây là cầu nối thợ nghỉ việc → sổ lịch ở
   lại với tiệm: mất một thợ không còn nghĩa là mất cả bàn
   khách quen của cô ấy.
+- Salon move rescue (28/12/2026): nghiên cứu web cùng
+  ngày — tiệm dời địa điểm là ca mất khách quen âm thầm
+  nhất: khách tới cửa khoá mới biết tiệm đã đi thì đặt
+  tiệm bên cạnh ngay hôm đó. Guide dời tiệm/thông báo thay
+  đổi 12/2026 cùng một công thức ba chạm: báo trước 2–3
+  tuần kèm ngày + địa chỉ mới, một tin quanh ngày cuối ở
+  chỗ cũ, tin ngày mở chỗ mới kèm đậu xe/lối vào; khách
+  đã đặt tuần đầu nhận nhắc lịch hẹn ở địa điểm mới, cùng
+  giờ. Ba sự thật gánh tin nhắn — đang dời, ở đâu khi nào,
+  đặt ghế tiếp theo thế nào — cộng một câu đậu xe cứu mười
+  cuộc gọi hỏi đường; báo muộn nghe như khẩn cấp, báo sớm
+  nghe như khai trương. Khác grand opening (tiệm mới), tech
+  departure (một người đi) và hours update (cùng cửa, giờ
+  mới): đây là cả sổ lịch đổi cửa. Đã thêm free tool
+  `/free-salon-moving-text-generator` (3 khoảnh khắc: báo
+  trước, ngày cuối chỗ cũ, nhà mới ghế đầu; thời điểm/
+  khoảng cách/đậu xe/dịch vụ/hai giờ chỉ là chip chủ tự
+  chọn, địa chỉ mới là định danh gập tuỳ chọn, trống thì
+  trung tính không bịa địa chỉ/ngày/khoảng cách/giá,
+  không cọc/gói trả trước/gift card) + campaign trong app
+  `salon_move` (template + luật AI cùng hàng rào, nhóm vận
+  hành tiệm, kênh mặc định SMS), activation source
+  `salon-move` dẫn thẳng campaign đó, dẫn về waitlist/trial.
+  Đây là cầu nối dời tiệm → khách quen đi theo: cửa mới,
+  khách quen vẫn nguyên.

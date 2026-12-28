@@ -276,6 +276,34 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "she is gentle and great with sensitive nails",
         ],
       };
+    case "movePlan":
+      return {
+        emptyLabel: "No move timing shown",
+        values: [
+          "we open at the new place in about three weeks",
+          "we open at the new place in about two weeks",
+          "we open at the new place next week",
+          "this is our last week at the old place",
+        ],
+      };
+    case "distancePlan":
+      return {
+        emptyLabel: "No distance shown",
+        values: [
+          "it is in the same plaza, just a few doors down",
+          "it is on the same street, about five minutes away",
+          "it is about ten minutes away, still close to home",
+        ],
+      };
+    case "parkingPlan":
+      return {
+        emptyLabel: "No parking shown",
+        values: [
+          "there is easy parking right out front",
+          "parking is in the lot behind the building",
+          "come in through the front door facing the street",
+        ],
+      };
     case "reason":
       return {
         emptyLabel: "No reason shown",

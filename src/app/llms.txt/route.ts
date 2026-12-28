@@ -73,6 +73,7 @@ export function GET() {
 - [Free fully booked text generator](${base}/free-fully-booked-text-generator)
 - [Free nail tech vacation text generator](${base}/free-nail-tech-vacation-text-generator)
 - [Free nail tech left text generator](${base}/free-nail-tech-left-text-generator)
+- [Free salon moving text generator](${base}/free-salon-moving-text-generator)
 - [Free Christmas nail booking text generator](${base}/free-christmas-nail-booking-text-generator)
 - [Free Mother's Day nail booking text generator](${base}/free-mothers-day-nail-booking-text-generator)
 - [Free salon rebooking script generator](${base}/free-rebooking-script-generator)

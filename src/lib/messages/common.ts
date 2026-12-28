@@ -85,6 +85,7 @@ const en = {
       fully_booked: "Fully booked capture (turned away today, booked tomorrow)",
       tech_vacation: "Tech vacation capture (away for weeks, book stays full)",
       tech_departure: "Tech departure rescue (she moved on, her book stays)",
+      salon_move: "Salon move rescue (new door, same regulars)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -184,6 +185,7 @@ const vi: CommonDictionary = {
       fully_booked: "Lịch đầy — khách bị từ chối hôm nay, chốt lịch ngày mai",
       tech_vacation: "Thợ nghỉ dài — khách quen vẫn giữ, sổ lịch vẫn đầy",
       tech_departure: "Thợ nghỉ việc — khách quen ở lại, sổ lịch vẫn đầy",
+      salon_move: "Tiệm dời địa điểm — cửa mới, khách quen vẫn nguyên",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",
