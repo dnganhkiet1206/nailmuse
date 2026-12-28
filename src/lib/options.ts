@@ -68,6 +68,7 @@ export const CAMPAIGN_TYPES = [
   { value: "tech_callout", label: "Tech call-out rescue (save today's book)" },
   { value: "late_arrival", label: "Late arrival rescue (keep the day on time)" },
   { value: "no_show", label: "No-show rescue (rebook the missed chair)" },
+  { value: "running_behind", label: "Running behind rescue (warn her before the wait)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

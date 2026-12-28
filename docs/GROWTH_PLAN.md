@@ -1003,3 +1003,26 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   dẫn về waitlist/trial. Đây là cầu nối ghế đã lỡ → khách
   quen quay lại: khách cảm thấy bị trách là mất luôn, khách
   được hỏi thăm là đặt lại.
+- Running-behind rescue (27/12/2026): nghiên cứu web cùng
+  ngày — bộ móng lố giờ là chuyện thường (tháo móng lâu hơn
+  dự kiến, vẽ chi tiết, khách trước đến trễ; Adella Pasos
+  12/2026). Cái làm mất khách không phải độ trễ mà là bị
+  "phục kích": khách được báo trước khi ra khỏi nhà thấy
+  được tôn trọng và lấy lại được thời gian, khách tới nơi
+  mới biết phải chờ là người để lại review xấu (ChairCal
+  08/2026; mẫu CutieCure 11/2026). Tin chạy được: gửi ngay
+  khi biết, cho giờ đến mới cụ thể thay vì chỉ nói số phút
+  trễ, xin lỗi một lần không giải trình dài, quá ~30 phút
+  thêm lối thoát thật — đến muộn hơn hoặc dời lịch, reply
+  1/2; sau khi khách đã chờ, một tin cảm ơn chốt ghế lần
+  sau. Đã thêm free tool
+  `/free-running-behind-text-generator` (3 khoảnh khắc trên;
+  độ trễ/dịch vụ/giờ gốc/giờ mới/giờ thay thế/perk chỉ là
+  chip chủ tự chọn, trống thì trung tính không bịa phút/
+  giờ/giá, không cọc/gói trả trước/gift card) + campaign
+  trong app `running_behind` (template + luật AI cùng hàng
+  rào, nhóm vận hành tiệm, kênh mặc định SMS), activation
+  source `running-behind` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối một ngày chạy trễ → khách
+  quen ở lại và review được giữ: ghế vẫn đầy, chỉ là khách
+  chờ ở nơi họ chọn thay vì sảnh tiệm.

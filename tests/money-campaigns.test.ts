@@ -34,6 +34,7 @@ const NEW_TYPES = [
   "tech_callout",
   "late_arrival",
   "no_show",
+  "running_behind",
 ] as const;
 
 const profile = {

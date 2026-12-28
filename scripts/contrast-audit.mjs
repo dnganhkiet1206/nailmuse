@@ -53,6 +53,7 @@ const PUBLIC = [
   '/free-tech-call-out-reschedule-text-generator',
   '/free-late-arrival-text-generator',
   '/free-no-show-text-generator',
+  '/free-running-behind-text-generator',
   '/free-christmas-nail-booking-text-generator',
   '/free-mothers-day-nail-booking-text-generator',
   '/free-rebooking-script-generator',

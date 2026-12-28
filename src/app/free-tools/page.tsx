@@ -270,6 +270,12 @@ const TOOLS = [
     body: "She never showed and the chair sat empty: one warm same-day text — check she is okay, two real times, reply 1 or 2 — one gentle follow-up, then stop. A second no-show gets a kind boundary, never a fee.",
   },
   {
+    href: "/free-running-behind-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Running behind rescue texts",
+    body: "The set before her ran long: one early heads-up with a concrete new arrival time, so she spends those minutes anywhere but your lobby. Past 30 minutes, a real choice — come later or move, reply 1 or 2.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
