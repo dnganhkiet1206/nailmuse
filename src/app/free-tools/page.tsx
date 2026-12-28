@@ -288,6 +288,12 @@ const TOOLS = [
     body: "One storm puts a whole day of chairs at risk: heads-up tonight, one clear call in the morning, safety first — and two real makeup times in the same text, reply 1 or 2, storm clients first. A moved day, not a lost week.",
   },
   {
+    href: "/free-fully-booked-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Fully booked capture texts",
+    body: "A vague “sorry, we’re full” sends her to the next salon on Google. Thank her, name the full stretch, give two real next openings — reply 1 or 2 — hold her pick, and book the sure thing now. Full today, booked tomorrow.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
@@ -303,7 +309,7 @@ const TOOLS = [
     href: "/free-rebooking-script-generator",
     kind: "Ready-made scripts · Kịch bản nói sẵn",
     title: "Checkout rebooking scripts",
-    body: "The next visit is easiest to book before she leaves: name the refresh timing by service cycle, offer two real choices, and turn \u201cI'll call later\u201d into one consented reminder — no discount, no deposit.",
+    body: "The next visit is easiest to book before she leaves: name the refresh timing by service cycle, offer two real choices, and turn “I'll call later” into one consented reminder — no discount, no deposit.",
   },
   {
     href: "/empty-chair-calculator",

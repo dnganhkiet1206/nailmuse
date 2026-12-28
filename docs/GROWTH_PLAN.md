@@ -1077,3 +1077,30 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   campaign đó, dẫn về waitlist/trial. Đây là cầu nối ngày
   bão → tuần vẫn đầy: đóng một ngày vì an toàn không còn
   nghĩa là mất cả tuần khách quen.
+- Fully booked capture (28/12/2026): nghiên cứu web/social
+  cùng ngày — câu "sorry, we're full" mơ hồ đẩy khách sang
+  tên tiệm kế tiếp trên Google; tiệm trả lời kèm giờ thật
+  trước thường thắng lịch (playbook fully-booked cho salon
+  12/2026; hướng dẫn chuyển đổi walk-in: không bao giờ tiễn
+  khách chỉ bằng một lời từ chối, mời sáng mai và giữ ghế
+  ngay). Cái giữ khách không phải bài xin lỗi: cảm ơn đã
+  chọn tiệm, nói thẳng quãng nào đã đầy, đưa hai giờ trống
+  thật kế tiếp trong cùng tin (reply 1/2), nói rõ giữ ghế
+  tới khi nào, chốt lịch chắc chắn ngay rồi đôn lên trước
+  nếu có ghế trống; danh sách chờ huỷ chỉ khi chủ thật sự
+  vận hành. Khác walk-in wait (khách chờ hôm nay) và
+  cancellation fill (ghế vừa trống): đây là khoảnh khắc từ
+  chối khách — nhu cầu đã chứng minh, một tin tốt biến nó
+  thành sổ lịch ngày mai. Đã thêm free tool
+  `/free-fully-booked-text-generator` (3 khoảnh khắc: đầy
+  hôm nay hai giờ kế tiếp, kín lịch giữ ghế, không ngày nào
+  hợp thì danh sách chờ huỷ; quãng đầy/dịch vụ/hai giờ/giữ
+  ghế chỉ là chip chủ tự chọn, trống thì trung tính không
+  bịa giờ/giá/danh sách chờ, không cọc/gói trả trước/gift
+  card, không giảm giá vì đông khách) + campaign trong app
+  `fully_booked` (template + luật AI cùng hàng rào, nhóm
+  vận hành tiệm, kênh mặc định SMS), activation source
+  `fully-booked` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối thứ Bảy kín lịch → sổ lịch
+  tuần sau vẫn đầy: đầy hôm nay nghĩa là kín ngày mai,
+  không phải mất khách vào tiệm bên cạnh.

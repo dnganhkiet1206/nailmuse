@@ -88,6 +88,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   running_behind: "running a little behind today — come a bit later and walk straight into the chair, no wait",
   double_booked: "we double-booked your chair and that is on us — keep today with another tech, or take first pick of a priority time, reply 1 or 2",
   weather_closure: "closed today for the weather, safety first — storm clients get first pick of makeup times, reply 1 or 2",
+  fully_booked: "fully booked right now, and thank you for choosing us — here are our next two real openings, reply 1 or 2 and the chair is held for you",
   default: "a little something special",
 };
 
@@ -1238,6 +1239,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Heads-up the evening before, then one clear call early in the morning — never a stream of maybes. Put the weather and two real makeup times in the offer field in your own words (for example: 'closed today for the snow storm — reply 1 for Thu 2pm or 2 for Sat 11am'). Only offer times you will really hold.",
       "Safety first in plain words: tell her not to travel on unsafe roads, and give storm clients first pick in their original booking order so nobody has to ask. A vague 'let me know what works' loses the day.",
       "When you reopen, one warm text giving displaced clients first pick closes the loop before a competitor does. No deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  fully_booked: {
+    title: "Fully booked capture",
+    subject: "Fully booked at {salon} — your next two openings inside 💅",
+    smsHeadline: "Fully booked — two real openings inside",
+    sms: "{salon}: {offer}. Reply 1 or 2: {link}",
+    email:
+      "Hi there,\n\nThank you for choosing {salon}: {offer}.\n\nBook the sure thing now and you can stop calling around — if a sooner chair opens, you move up first.\n\nThank you for thinking of us,\n{salon}",
+    dmHeadline: "Fully booked — here are your openings 💅",
+    dm: "Hi! Thank you for choosing {salon}. We are fully booked right now, but our next two real openings are easy to claim — reply 1 or 2 and the chair is held for you.",
+    cta: "Reply 1 or 2",
+    tips: [
+      "A vague 'sorry, we're full' sends her straight to the next salon on Google. The salon that answers with a real time first usually wins the booking — full today should mean booked tomorrow, not lost.",
+      "Put the full stretch and two real next openings in the offer field in your own words (for example: 'fully booked this weekend — reply 1 for Tue 10am or 2 for Thu 2pm, held until tonight'). Only offer openings and a hold you will really keep.",
+      "Thank her, say plainly what is full, and book the sure thing now — then move her up first if a chair opens. Offer a cancellation list only if you really work one; a list nobody checks is worse than no list.",
+      "Regulars hear about openings first, so a regular asking for an extra visit never competes with a stranger. No discount for being full, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };

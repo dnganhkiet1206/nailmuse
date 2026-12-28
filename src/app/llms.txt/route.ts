@@ -70,6 +70,7 @@ export function GET() {
 - [Free running behind text generator](${base}/free-running-behind-text-generator)
 - [Free double-booked text generator](${base}/free-double-booked-text-generator)
 - [Free snow day & weather closure text generator](${base}/free-weather-closure-text-generator)
+- [Free fully booked text generator](${base}/free-fully-booked-text-generator)
 - [Free Christmas nail booking text generator](${base}/free-christmas-nail-booking-text-generator)
 - [Free Mother's Day nail booking text generator](${base}/free-mothers-day-nail-booking-text-generator)
 - [Free salon rebooking script generator](${base}/free-rebooking-script-generator)
