@@ -39,6 +39,7 @@ const NEW_TYPES = [
   "weather_closure",
   "fully_booked",
   "tech_vacation",
+  "tech_departure",
 ] as const;
 
 const profile = {

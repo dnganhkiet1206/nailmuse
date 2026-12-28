@@ -300,6 +300,12 @@ const TOOLS = [
     body: "A long trip home puts every regular’s fill cycle inside the gap. Tell them early, give two real choices — before she goes or her first week back — name the cover tech she trusts, and she returns to a full book.",
   },
   {
+    href: "/free-nail-tech-left-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Tech departure rescue texts",
+    body: "When a tech quits, her regulars follow the person who remembered their color and shape — unless you reach them first. Honest news in 48 hours, one new tech by name, her notes saved here, two real times — reply 1 or 2. Her book stays.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

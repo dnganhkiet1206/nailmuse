@@ -84,6 +84,7 @@ const en = {
       weather_closure: "Weather closure rescue (snow day, keep the book)",
       fully_booked: "Fully booked capture (turned away today, booked tomorrow)",
       tech_vacation: "Tech vacation capture (away for weeks, book stays full)",
+      tech_departure: "Tech departure rescue (she moved on, her book stays)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -182,6 +183,7 @@ const vi: CommonDictionary = {
       weather_closure: "Đóng cửa vì bão tuyết — giữ nguyên sổ lịch",
       fully_booked: "Lịch đầy — khách bị từ chối hôm nay, chốt lịch ngày mai",
       tech_vacation: "Thợ nghỉ dài — khách quen vẫn giữ, sổ lịch vẫn đầy",
+      tech_departure: "Thợ nghỉ việc — khách quen ở lại, sổ lịch vẫn đầy",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

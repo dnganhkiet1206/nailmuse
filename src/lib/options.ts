@@ -73,6 +73,7 @@ export const CAMPAIGN_TYPES = [
   { value: "weather_closure", label: "Weather closure rescue (snow day, keep the book)" },
   { value: "fully_booked", label: "Fully booked capture (turned away today, booked tomorrow)" },
   { value: "tech_vacation", label: "Tech vacation capture (away for weeks, book stays full)" },
+  { value: "tech_departure", label: "Tech departure rescue (she moved on, her book stays)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

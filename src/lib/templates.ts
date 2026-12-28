@@ -90,6 +90,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   weather_closure: "closed today for the weather, safety first — storm clients get first pick of makeup times, reply 1 or 2",
   fully_booked: "fully booked right now, and thank you for choosing us — here are our next two real openings, reply 1 or 2 and the chair is held for you",
   tech_vacation: "your tech will be away soon, and her regulars hear it first — reply 1 for a chair before she goes, or 2 for her first week back",
+  tech_departure: "your tech has moved on, and we wish her well — meet the tech who will look after you, your notes are saved here, reply 1 or 2",
   default: "a little something special",
 };
 
@@ -1274,6 +1275,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the away length, two real times and the cover plan in the offer field in your own words (for example: 'Linh is away about a month — reply 1 for Thu 2pm before she goes, or 2 for Tue 10am her first week back; Mai, who she trusts, has her notes'). Only name a cover tech who really agreed.",
       "Open her first week back to regulars before anyone else, and when she returns, text regulars first — no guilt for anyone who saw the cover tech, either chair is fine.",
       "Never share why she is away beyond what she wants shared. No blanket discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  tech_departure: {
+    title: "Tech departure rescue",
+    subject: "A change at {salon} — your chair and your notes are safe 💅",
+    smsHeadline: "She moved on — your book stays",
+    sms: "{salon}: {offer}. Reply 1 or 2: {link}",
+    email:
+      "Hi there,\n\nAn honest note from {salon}: {offer}.\n\nWe wish her well, and we would love to keep looking after you — same chair, same usual set, no starting over.\n\nThank you for being a regular,\n{salon}",
+    dmHeadline: "Your chair is safe with us 💅",
+    dm: "Hi! Your tech at {salon} has moved on, and we wish her well. Meet the tech who will look after you — your notes are saved here. Reply 1 or 2 for your next chair.",
+    cta: "Reply 1 or 2",
+    tips: [
+      "Reach her clients in the first 48 hours, before they go looking for her: clients booked in the next two weeks first, then her regulars, one personal text each — only to clients who agreed to salon messages.",
+      "Put the new tech, the saved notes and two real times in the offer field in your own words (for example: 'Linh has moved on — Mai will look after you, your usual color and shape are saved here, reply 1 for Thu 2pm or 2 for Sat 11am'). Only claim notes you really kept.",
+      "Brief, warm and honest: never criticise her, never share why she left or where she went, and never pretend she is just away. If a client follows her, wish her well and leave the door open.",
+      "No blanket discount to win her back, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };

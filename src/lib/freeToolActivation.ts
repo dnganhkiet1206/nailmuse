@@ -59,6 +59,7 @@ export const ACTIVATION_SOURCES = [
   "weather-closure",
   "fully-booked",
   "tech-vacation",
+  "tech-departure",
 ] as const;
 export type ActivationSource = (typeof ACTIVATION_SOURCES)[number];
 
@@ -120,6 +121,7 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   "weather-closure": "/app/campaigns?type=weather_closure",
   "fully-booked": "/app/campaigns?type=fully_booked",
   "tech-vacation": "/app/campaigns?type=tech_vacation",
+  "tech-departure": "/app/campaigns?type=tech_departure",
 };
 
 export function activationNextHref(source: string | undefined | null): string | null {

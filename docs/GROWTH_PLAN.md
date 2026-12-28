@@ -1131,3 +1131,30 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   dẫn về waitlist/trial. Đây là cầu nối chuyến đi dài → sổ
   lịch vẫn đầy khi thợ về: nghỉ một tháng không còn nghĩa là
   mất một phần khách quen vào tiệm bên cạnh.
+- Tech departure rescue (28/12/2026): nghiên cứu web/social
+  cùng ngày — thợ nghỉ việc hẳn là ca mất tiền lớn nhất của
+  tiệm: khách quen theo người nhớ màu/dáng/chu kỳ của họ, và
+  đối thủ trực tiếp Benadep vừa đăng đúng playbook này
+  26/12/2026 (chạm khách của thợ trong 48 giờ đầu trước khi
+  họ tự đi tìm thợ, khách đã đặt lịch 2 tuần tới trước, giới
+  thiệu một thợ khác có tên, giữ đúng set quen thuộc); guide
+  salon 12/2026 cùng một công thức: ngắn, ấm, thành thật,
+  không chê thợ cũ, không nói lý do/đi đâu, thợ mới có tên
+  kèm ghi chú đã lưu. Khách nói sẽ theo thợ ruột nhưng chỉ
+  một phần thật sự đi — phần tiệm chạm trước, cầm sẵn ghi
+  chú, là phần ở lại. Khác tech vacation (thợ sẽ về) và tech
+  call-out (nghỉ hôm nay): đây là thợ đi hẳn, sổ lịch phải
+  ở lại. Đã thêm free tool
+  `/free-nail-tech-left-text-generator` (3 khoảnh khắc: đã
+  đặt lịch sớm giữ ghế reply 1/2, khách quen trong 48 giờ
+  gặp thợ mới, khách lặng đi cửa vẫn mở không guilt; dịch
+  vụ/hai giờ/ghi chú đã lưu/độ hợp thợ mới chỉ là chip chủ
+  tự chọn, tên thợ cũ + thợ mới là định danh gập tuỳ chọn,
+  trống thì trung tính không bịa tên/ghi chú/lý do/điểm đến/
+  giá, không cọc/gói trả trước/gift card) + campaign trong
+  app `tech_departure` (template + luật AI cùng hàng rào,
+  nhóm vận hành tiệm, kênh mặc định SMS), activation source
+  `tech-departure` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối thợ nghỉ việc → sổ lịch ở
+  lại với tiệm: mất một thợ không còn nghĩa là mất cả bàn
+  khách quen của cô ấy.
