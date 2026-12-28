@@ -89,6 +89,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   double_booked: "we double-booked your chair and that is on us — keep today with another tech, or take first pick of a priority time, reply 1 or 2",
   weather_closure: "closed today for the weather, safety first — storm clients get first pick of makeup times, reply 1 or 2",
   fully_booked: "fully booked right now, and thank you for choosing us — here are our next two real openings, reply 1 or 2 and the chair is held for you",
+  tech_vacation: "your tech will be away soon, and her regulars hear it first — reply 1 for a chair before she goes, or 2 for her first week back",
   default: "a little something special",
 };
 
@@ -1256,6 +1257,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the full stretch and two real next openings in the offer field in your own words (for example: 'fully booked this weekend — reply 1 for Tue 10am or 2 for Thu 2pm, held until tonight'). Only offer openings and a hold you will really keep.",
       "Thank her, say plainly what is full, and book the sure thing now — then move her up first if a chair opens. Offer a cancellation list only if you really work one; a list nobody checks is worse than no list.",
       "Regulars hear about openings first, so a regular asking for an extra visit never competes with a stranger. No discount for being full, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  tech_vacation: {
+    title: "Tech vacation capture",
+    subject: "Your tech at {salon} is away soon — regulars hear it first 💅",
+    smsHeadline: "Away soon — two chairs held for regulars",
+    sms: "{salon}: {offer}. Reply 1 or 2: {link}",
+    email:
+      "Hi there,\n\nA heads-up from {salon}: {offer}.\n\nBook before she goes or claim her first week back — either way your rhythm stays on track, and we will look after you while she is away.\n\nThank you for being a regular,\n{salon}",
+    dmHeadline: "Away soon — your chair is held 💅",
+    dm: "Hi! Your tech at {salon} will be away soon, and her regulars hear it first — reply 1 for a chair before she goes, or 2 for her first week back.",
+    cta: "Reply 1 or 2",
+    tips: [
+      "A long trip puts every regular's fill cycle inside the gap. Tell regulars three to six weeks ahead, personally — a message that ends with a choice gets answered, an announcement gets read and forgotten.",
+      "Put the away length, two real times and the cover plan in the offer field in your own words (for example: 'Linh is away about a month — reply 1 for Thu 2pm before she goes, or 2 for Tue 10am her first week back; Mai, who she trusts, has her notes'). Only name a cover tech who really agreed.",
+      "Open her first week back to regulars before anyone else, and when she returns, text regulars first — no guilt for anyone who saw the cover tech, either chair is fine.",
+      "Never share why she is away beyond what she wants shared. No blanket discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };
