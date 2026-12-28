@@ -81,6 +81,7 @@ const en = {
       no_show: "No-show rescue (rebook the missed chair)",
       running_behind: "Running behind rescue (warn her before the wait)",
       double_booked: "Double-booked rescue (keep both clients)",
+      weather_closure: "Weather closure rescue (snow day, keep the book)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -176,6 +177,7 @@ const vi: CommonDictionary = {
       no_show: "Khách không đến — chốt lại ghế đã lỡ",
       running_behind: "Tiệm chạy trễ — báo trước, khách khỏi chờ",
       double_booked: "Trùng lịch hai khách — giữ cả hai",
+      weather_closure: "Đóng cửa vì bão tuyết — giữ nguyên sổ lịch",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

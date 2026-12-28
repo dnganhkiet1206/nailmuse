@@ -87,6 +87,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   no_show: "we missed you today and hope you are okay — reply with a day and we will hold a new chair for you",
   running_behind: "running a little behind today — come a bit later and walk straight into the chair, no wait",
   double_booked: "we double-booked your chair and that is on us — keep today with another tech, or take first pick of a priority time, reply 1 or 2",
+  weather_closure: "closed today for the weather, safety first — storm clients get first pick of makeup times, reply 1 or 2",
   default: "a little something special",
 };
 
@@ -1220,6 +1221,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put both real options in the offer field in your own words (for example: 'we double-booked today 3pm — keep today with Anna, or Thu 2pm held for you first, reply 1 or 2'). Only offer a tech and a time you will really hold.",
       "Own it in one plain sentence and send the moment you catch it — before she arrives saves her the trip. Never blame the other client, the app or the front desk, and never make her feel she is the extra one.",
       "Afterwards, one make-it-right text that holds her next chair at first pick turns your worst day into proof you take care of people. No deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  weather_closure: {
+    title: "Weather closure rescue",
+    subject: "Snow day at {salon} — safety first, your chair is moved not lost 💅",
+    smsHeadline: "Closed for weather — two makeup times inside",
+    sms: "{salon}: {offer}. Reply 1 or 2: {link}",
+    email:
+      "Hi there,\n\nWeather update from {salon}: {offer}.\n\nYour safety comes first — please do not travel if your route feels unsafe. Clients moved by the closure choose their makeup times first, in the order they were booked.\n\nStay warm and safe,\n{salon}",
+    dmHeadline: "Snow day — your chair is moved, not lost 💅",
+    dm: "Hi! Weather update from {salon}: we are closed for safety, and your appointment is moved, not lost. Storm clients get first pick of makeup times — reply 1 or 2, whichever suits your week.",
+    cta: "Reply 1 or 2",
+    tips: [
+      "One storm can put a whole day of chairs at risk, and displaced fills that slip past their 2–3 week window quietly never rebook. The closure decision does not save the book — the message does.",
+      "Heads-up the evening before, then one clear call early in the morning — never a stream of maybes. Put the weather and two real makeup times in the offer field in your own words (for example: 'closed today for the snow storm — reply 1 for Thu 2pm or 2 for Sat 11am'). Only offer times you will really hold.",
+      "Safety first in plain words: tell her not to travel on unsafe roads, and give storm clients first pick in their original booking order so nobody has to ask. A vague 'let me know what works' loses the day.",
+      "When you reopen, one warm text giving displaced clients first pick closes the loop before a competitor does. No deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };

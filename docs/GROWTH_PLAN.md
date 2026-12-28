@@ -1051,3 +1051,29 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   waitlist/trial. Đây là cầu nối ngày lịch tệ nhất → giữ
   cả hai khách: một ghế trùng không còn nghĩa là mất một
   khách quen kèm review xấu.
+- Weather closure rescue (28/12/2026): nghiên cứu web cùng
+  ngày — một cơn bão mùa đông đặt cả sổ lịch một ngày vào
+  thế nguy, và thiệt hại lan dây chuyền: lượt fill bị dời
+  trượt khỏi cửa sổ 2–3 tuần, rơi vào tuần đã đầy, rồi lặng
+  lẽ không bao giờ đặt lại (playbook snow day cho chủ salon
+  12/2026; policy thời tiết của tiệm nail công bố theo cấp
+  cảnh báo tuyết). Cái cứu sổ lịch không phải quyết định
+  đóng cửa mà là tin nhắn: báo trước tối hôm trước khi dự
+  báo xấu, một lời chốt rõ ràng sáng sớm (không phải chuỗi
+  "có thể"), an toàn trước bằng lời thẳng — đừng lái xe khi
+  đường không an toàn — và hai giờ bù thật trong cùng tin,
+  reply 1/2, khách bị bão dời được chọn trước theo thứ tự
+  đặt gốc. "Cứ nhắn giờ nào hợp" là mất cả ngày; hai giờ cụ
+  thể bấm một chạm là giữ được. Mở lại thì một tin ấm cho
+  khách bị dời chọn trước, khép vòng trước tiệm bên cạnh.
+  Đã thêm free tool `/free-weather-closure-text-generator`
+  (3 khoảnh khắc: báo trước tối nay, đóng hôm nay hai giờ
+  bù, mở lại chọn trước; thời tiết/dịch vụ/giờ gốc/hai giờ
+  bù/perk chỉ là chip chủ tự chọn, trống thì trung tính
+  không bịa dự báo/giờ/giá, không cọc/gói trả trước/gift
+  card) + campaign trong app `weather_closure` (template +
+  luật AI cùng hàng rào, nhóm vận hành tiệm, kênh mặc định
+  SMS), activation source `weather-closure` dẫn thẳng
+  campaign đó, dẫn về waitlist/trial. Đây là cầu nối ngày
+  bão → tuần vẫn đầy: đóng một ngày vì an toàn không còn
+  nghĩa là mất cả tuần khách quen.

@@ -282,6 +282,12 @@ const TOOLS = [
     body: "Two clients, one chair: own the mistake in one sentence — never blame the other client — then two real choices, keep today with another tech or first pick of a priority time, reply 1 or 2. Keep both clients.",
   },
   {
+    href: "/free-weather-closure-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Snow day & weather closure texts",
+    body: "One storm puts a whole day of chairs at risk: heads-up tonight, one clear call in the morning, safety first — and two real makeup times in the same text, reply 1 or 2, storm clients first. A moved day, not a lost week.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

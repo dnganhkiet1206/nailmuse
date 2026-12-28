@@ -212,6 +212,17 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "graduation",
         ],
       };
+    case "weatherCondition":
+      return {
+        emptyLabel: "The weather",
+        values: [
+          "the snow storm",
+          "the icy roads",
+          "the winter storm warning",
+          "the freezing rain",
+          "the heavy snow",
+        ],
+      };
     case "reason":
       return {
         emptyLabel: "No reason shown",
