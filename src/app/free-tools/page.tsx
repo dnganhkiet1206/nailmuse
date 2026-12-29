@@ -330,6 +330,12 @@ const TOOLS = [
     body: "Adding Gel-X, builder gel or a deluxe pedicure? One Instagram post gets a trickle. Regulars hear first, matched to the client it fits, a small perk instead of an intro discount, two real openings — reply 1 or 2. New menu, regulars first.",
   },
   {
+    href: "/free-discount-request-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Discount request replies",
+    body: "Client asking for money off, or saying it is cheaper elsewhere? Every discount dollar comes out of the owner's share. Same price for everyone, what is included, a simpler set instead, two real openings — reply 1 or 2. Hold your price, keep the client.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

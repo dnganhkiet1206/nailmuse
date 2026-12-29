@@ -1267,3 +1267,30 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   waitlist/trial. Đây là cầu nối thêm món mới → vé cao hơn
   từ khách quen: menu mới có khách ngay tuần đầu, không
   cần giảm giá.
+- Price-hold reply (29/12/2026): nghiên cứu web/social cùng
+  ngày — DM đòi giảm giá là nỗi đau hằng ngày: social tuần
+  này có thợ than khách mới vẫn đòi bớt dù full set $55 đã
+  kèm art (Facebook 28/12/2026); guide salon cập nhật
+  12/2026 cùng một công thức trả lời: ngắn, không xin lỗi,
+  một giá cho mọi khách, nêu cái đã gồm trong giá, đổi
+  giảm giá lấy một lựa chọn khác — set đơn giản hơn, ghế
+  giờ vắng, quyền chọn trước tuần bận cho khách quen,
+  hoặc perk chi phí thấp. Mặc cả theo % dạy khách mặc cả
+  mọi lần ghé, và giá riêng cho một khách hiếm khi dừng ở
+  một khách. Với tiệm ăn chia, thợ nhận theo tổng service
+  gốc (5/5, 6/4, 62/38) nên mỗi đồng giảm ăn trọn phần
+  chủ giữ — giữ giá mà không mất khách là biên thuần.
+  Khác price-inquiry (báo giá lần đầu) và price-increase
+  (thông báo menu mới): đây là lúc khách ép giá sau khi đã
+  báo. Đã thêm free tool
+  `/free-discount-request-text-generator` (3 khoảnh khắc:
+  chỗ khác rẻ hơn, khách quen/bạn bè xin giá riêng, ngân
+  sách chật; dịch vụ/cái đã gồm/set đơn giản hơn/perk chỉ
+  là chip chủ tự chọn, trống thì trung tính không bịa
+  giá/cái đã gồm/giờ, không khớp giá đối thủ, không cọc/
+  gói trả trước/gift card) + nâng campaign sẵn có
+  `price_increase` (tips ba chạm + luật AI cùng hàng rào,
+  reply 1/2 hai ghế thật) thay vì đẻ campaign trùng,
+  activation source `price-hold` dẫn thẳng campaign đó,
+  dẫn về waitlist/trial. Đây là cầu nối giữ giá → giữ
+  biên: câu trả lời tử tế có sẵn trước khi khách hỏi.

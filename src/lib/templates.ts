@@ -701,9 +701,9 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
     dm: "Hi! Quick heads-up from {salon}: {offer}. Already booked? Ask us and we'll confirm your price before your visit. Thank you for supporting us!",
     cta: "Book at the current menu",
     tips: [
-      "Put the exact change and start date in the offer field (for example: 'gel fills move to $55 starting Feb 1') — vague price news worries clients more than clear news.",
-      "Announce 3–4 weeks ahead and honor the old price for appointments already booked; that one promise prevents most pushback.",
-      "Lead with gratitude and quality, never apologize at length or blame clients. Post it once, pin it, and train the front desk on one calm sentence.",
+      "Put the exact change and start date in the offer field (for example: 'gel fills move to $55 starting Feb 1') — vague price news worries clients more than clear news. Announce 3–4 weeks ahead, honor the old price for appointments already booked, lead with gratitude and quality, never over-apologize.",
+      "When a client asks for money off or says it is cheaper elsewhere, keep the reply short and ready before she asks: same price for everyone, what is included, then a trade instead of a cut — a simpler set, first pick of busy-week chairs for regulars, or a low-cost perk — ending with two real openings, reply 1 or 2. Put the included items and the two times in the offer field.",
+      "Never haggle over percentages: it teaches her to haggle every visit, and one client's special price rarely stays with one client. Techs are paid on the original service total, so every discount dollar comes out of the owner's share — a kind no that keeps the client is pure margin. Train every tech on the same calm sentence.",
     ],
   },
   first_visit_followup: {
