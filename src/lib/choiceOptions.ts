@@ -409,6 +409,27 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "a weekday morning chair",
         ],
       };
+    case "anniversaryYears":
+      return {
+        emptyLabel: "No year count shown",
+        values: [
+          "our first year",
+          "two years",
+          "three years",
+          "five years",
+          "ten years",
+        ],
+      };
+    case "anniversaryWindow":
+      return {
+        emptyLabel: "No dates shown",
+        values: [
+          "We are celebrating all week",
+          "We are celebrating this weekend",
+          "Anniversary chairs are open this week",
+          "We are celebrating all month",
+        ],
+      };
     case "reason":
       return {
         emptyLabel: "No reason shown",

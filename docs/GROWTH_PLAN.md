@@ -1294,3 +1294,31 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   activation source `price-hold` dẫn thẳng campaign đó,
   dẫn về waitlist/trial. Đây là cầu nối giữ giá → giữ
   biên: câu trả lời tử tế có sẵn trước khi khách hỏi.
+- Salon anniversary thank-you (29/12/2026): nghiên cứu web
+  cùng ngày — kỷ niệm tiệm là một trong số ít lý do thật để
+  chạm mọi khách tiệm từng phục vụ mà không nghe như quảng
+  cáo (guide anniversary 11/2026: câu chuyện trước, khách
+  quen nghe trước công khai một tuần, khách lặng là lớp thứ
+  hai với lý do quay lại mềm nhất, công khai cuối cùng khi
+  ghế đầu đã có người — quảng cáo tốt nhất). Lỗi lớn nhất là
+  giảm giá đại trà: một tuần cắt giá lấp bảy ngày, dạy khách
+  chờ đợt sale sau, và với tiệm ăn chia mỗi đồng giảm ăn
+  trọn phần chủ giữ vì thợ nhận theo tổng service gốc
+  (5/5, 6/4, 62/38). Một dịch vụ đặc trưng vào ghế vắng
+  ngày thường + perk cảm ơn chi phí thấp lấp cùng số ghế ở
+  giá đầy. Khác grand opening (tiệm mới), birthday (ngày
+  của khách) và win-back (cứu khách lặng không dịp): đây là
+  mốc của chính tiệm để cảm ơn khách quen, mở lại khách
+  lặng và lấp ghế vắng — mỗi tiệm đều có một lần mỗi năm.
+  Đã thêm free tool `/free-salon-anniversary-text-generator`
+  (3 khoảnh khắc: khách quen nghe trước, khách lặng quay
+  lại mềm, ghế cuối rủ bạn ngồi cạnh; số năm/cửa sổ kỷ
+  niệm/dịch vụ/perk chỉ là chip chủ tự chọn, trống thì
+  trung tính không bịa năm/ngày/giờ/giá, không giảm giá đại
+  trà, không cọc/gói trả trước/gift card) + campaign trong
+  app `salon_anniversary` (template + luật AI cùng hàng
+  rào, nhóm kéo khách quay lại, kênh mặc định SMS),
+  activation source `anniversary` dẫn thẳng campaign đó,
+  dẫn về waitlist/trial. Đây là cầu nối mốc tiệm → ghế vắng
+  kín lịch giá đầy: cảm ơn đúng thứ tự biến một ngày kỷ
+  niệm thành một tuần đầy ghế.

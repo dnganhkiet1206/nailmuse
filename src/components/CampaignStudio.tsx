@@ -53,7 +53,7 @@ const CAMPAIGN_GROUPS: Array<{
   },
   {
     en: "Bring clients back", vi: "Kéo khách quay lại",
-    types: ["win_back", "rebook", "standing_appointment", "first_visit_followup", "birthday", "referral"],
+    types: ["win_back", "rebook", "standing_appointment", "first_visit_followup", "birthday", "referral", "salon_anniversary"],
   },
   {
     en: "Grow trust & ticket", vi: "Tăng tin tưởng & hoá đơn",
@@ -276,6 +276,7 @@ export default function CampaignStudio({
     tech_vacation: "SMS",
     tech_departure: "SMS",
     salon_move: "SMS",
+    salon_anniversary: "SMS",
   };
 
   async function generate(

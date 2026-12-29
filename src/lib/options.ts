@@ -75,6 +75,7 @@ export const CAMPAIGN_TYPES = [
   { value: "tech_vacation", label: "Tech vacation capture (away for weeks, book stays full)" },
   { value: "tech_departure", label: "Tech departure rescue (she moved on, her book stays)" },
   { value: "salon_move", label: "Salon move rescue (new door, same regulars)" },
+  { value: "salon_anniversary", label: "Salon anniversary thank-you (regulars first, quiet chairs full)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];
