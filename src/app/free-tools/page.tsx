@@ -342,6 +342,12 @@ const TOOLS = [
     body: "Your anniversary is the one honest reason to message every client you have ever served. Regulars first, quiet clients next, public last — a small thank-you perk in quiet weekday chairs, never a blanket discount. Two real openings, reply 1 or 2.",
   },
   {
+    href: "/free-nail-retail-script-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Take-home retail scripts",
+    body: "The shelf by the desk is margin without chair time. One product she already felt in the chair — cuticle oil first — a routine she can keep, and a refill text before the bottle runs dry. No bundle discount, no pressure.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
