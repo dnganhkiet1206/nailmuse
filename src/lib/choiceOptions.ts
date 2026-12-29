@@ -389,6 +389,26 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "booking opens next week",
         ],
       };
+    case "priceIncludes":
+      return {
+        emptyLabel: "Nothing claimed",
+        values: [
+          "it includes shaping, cuticle care and a glossy finish",
+          "it includes removal of the old set and nail-art on two nails",
+          "it includes a full hour with your tech, never rushed",
+          "it includes our fix-it window if a nail lifts early",
+        ],
+      };
+    case "simplerOption":
+      return {
+        emptyLabel: "No simpler set",
+        values: [
+          "a shorter, simpler set",
+          "a classic manicure instead of extensions",
+          "a solid color instead of hand-painted art",
+          "a weekday morning chair",
+        ],
+      };
     case "reason":
       return {
         emptyLabel: "No reason shown",
