@@ -56,6 +56,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/free-salon-moving-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-salon-hours-change-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-new-nail-tech-welcome-text-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-new-nail-service-launch-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-christmas-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-mothers-day-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-rebooking-script-generator", priority: 0.9, changeFrequency: "monthly" },

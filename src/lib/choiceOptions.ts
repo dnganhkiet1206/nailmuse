@@ -356,6 +356,39 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "she is already taking clients now",
         ],
       };
+    case "newService":
+      return {
+        emptyLabel: "No service shown",
+        values: [
+          "Gel-X extensions",
+          "builder gel (structured gel)",
+          "a deluxe spa pedicure",
+          "hand-painted nail art",
+          "chrome and cat-eye finishes",
+          "a soak-off and fresh set",
+        ],
+      };
+    case "serviceProblem":
+      return {
+        emptyLabel: "No match shown",
+        values: [
+          "it is made for nails that keep breaking",
+          "it is for anyone who wants length without the wait",
+          "it keeps a natural nail looking strong and clean",
+          "it is the slower, pampering version of your usual visit",
+          "it is for the set you have been saving photos of",
+        ],
+      };
+    case "serviceLaunch":
+      return {
+        emptyLabel: "No launch shown",
+        values: [
+          "it joins the menu this week",
+          "regulars can book it starting Monday",
+          "it is on the menu now",
+          "booking opens next week",
+        ],
+      };
     case "reason":
       return {
         emptyLabel: "No reason shown",
