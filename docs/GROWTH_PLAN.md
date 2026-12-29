@@ -1322,3 +1322,29 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   dẫn về waitlist/trial. Đây là cầu nối mốc tiệm → ghế vắng
   kín lịch giá đầy: cảm ơn đúng thứ tự biến một ngày kỷ
   niệm thành một tuần đầy ghế.
+- Take-home retail (29/12/2026): nghiên cứu web/social cùng
+  ngày — bán lẻ là dòng doanh thu tiệm bỏ quên trên kệ: chuẩn
+  ngành 10–20% doanh thu dịch vụ, tiệm trung bình chỉ đạt
+  3–5% (PBA qua Rework, cập nhật 03/2026), biên gộp 40–50%,
+  không tốn phút ghế nào. Dầu dưỡng móng là món bán lẻ số
+  một: rẻ, dùng hết phải mua lại, và đã nằm trong buổi làm
+  nên lời giới thiệu là lời khuyên chăm sóc chứ không phải
+  chào bán — thoa trong lúc làm, đưa chai khi set đang khô,
+  nêu giá một lần, từ chối dễ. Social đầy nội dung bán dầu
+  dưỡng, kể cả khoảnh khắc khách dùng hết chai rồi hỏi mua
+  thêm. Khác add-on tại ghế (dịch vụ cộng thêm), ra mắt dịch
+  vụ mới (món mới trên menu) và aftercare (hướng dẫn chăm
+  sóc): đây là bán sản phẩm mang về nhà rồi nhắc trước khi
+  chai cạn để lần mua lại rơi đúng buổi hẹn kế. Đã thêm free
+  tool `/free-nail-retail-script-generator` (3 khoảnh khắc:
+  tại ghế "cái em vừa dùng cho chị", bộ chăm sóc tại quầy,
+  nhắc mua lại khi sắp hết; sản phẩm/lợi ích/thói quen/giá
+  chỉ là chip chủ tự chọn, trống thì trung tính không bịa
+  sản phẩm/giá/lời hứa y tế, không giảm giá gói, không cọc/
+  gói trả trước/gift card, trả tại quầy khi lấy) + campaign
+  trong app `retail_take_home` (template + luật AI cùng hàng
+  rào, nhóm tăng hoá đơn, kênh mặc định SMS), activation
+  source `retail` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối kệ hàng → hoá đơn cao hơn
+  mỗi lượt khách: một chai dầu dưỡng bán cho một phần tám
+  khách là tiền thật mỗi tháng mà không cần thêm ghế.

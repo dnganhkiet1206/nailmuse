@@ -430,6 +430,43 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "We are celebrating all month",
         ],
       };
+    case "retailProduct":
+      return {
+        emptyLabel: "No product shown",
+        values: [
+          "a cuticle oil pen",
+          "a bottle of cuticle oil",
+          "a hand cream",
+          "a glass nail file",
+          "the polish color you wore today",
+          "a take-home care kit with oil, cream and a file",
+        ],
+      };
+    case "retailBenefit":
+      return {
+        emptyLabel: "No benefit claimed",
+        values: [
+          "keeps cuticles from looking dry between visits",
+          "helps your set look fresh until your next fill",
+          "lets you smooth a snag instead of picking at the gel",
+          "keeps hands soft after all the hand-washing",
+        ],
+      };
+    case "retailRoutine":
+      return {
+        emptyLabel: "No routine shown",
+        values: [
+          "once a day before bed",
+          "a drop on each nail, morning and night",
+          "keep it in your bag and use it after washing hands",
+          "once a day, it takes ten seconds",
+        ],
+      };
+    case "retailPrice":
+      return {
+        emptyLabel: "No price shown",
+        values: ["$10", "$12", "$14", "$15", "$18"].map((n) => `${n} at the desk`),
+      };
     case "reason":
       return {
         emptyLabel: "No reason shown",

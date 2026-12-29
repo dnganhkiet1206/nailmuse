@@ -87,6 +87,7 @@ const en = {
       tech_departure: "Tech departure rescue (she moved on, her book stays)",
       salon_move: "Salon move rescue (new door, same regulars)",
       salon_anniversary: "Salon anniversary thank-you (regulars first, quiet chairs full)",
+      retail_take_home: "Take-home retail (sell the aftercare she already loves)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -188,6 +189,7 @@ const vi: CommonDictionary = {
       tech_departure: "Thợ nghỉ việc — khách quen ở lại, sổ lịch vẫn đầy",
       salon_move: "Tiệm dời địa điểm — cửa mới, khách quen vẫn nguyên",
       salon_anniversary: "Kỷ niệm tiệm — khách quen nghe trước, ghế vắng kín lịch",
+      retail_take_home: "Bán lẻ mang về nhà — dầu dưỡng, kem tay, mua lại đúng lúc",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

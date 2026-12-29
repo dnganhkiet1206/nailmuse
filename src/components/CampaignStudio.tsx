@@ -57,7 +57,7 @@ const CAMPAIGN_GROUPS: Array<{
   },
   {
     en: "Grow trust & ticket", vi: "Tăng tin tưởng & hoá đơn",
-    types: ["review_request", "new_service", "tech_spotlight", "add_on_upsell", "tax_refund", "holiday"],
+    types: ["review_request", "new_service", "tech_spotlight", "add_on_upsell", "retail_take_home", "tax_refund", "holiday"],
   },
   {
     en: "Run the salon", vi: "Vận hành tiệm",
@@ -277,6 +277,7 @@ export default function CampaignStudio({
     tech_departure: "SMS",
     salon_move: "SMS",
     salon_anniversary: "SMS",
+    retail_take_home: "SMS",
   };
 
   async function generate(

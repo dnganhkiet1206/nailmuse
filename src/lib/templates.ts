@@ -93,6 +93,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   tech_departure: "your tech has moved on, and we wish her well — meet the tech who will look after you, your notes are saved here, reply 1 or 2",
   salon_move: "we are moving to a new home — same team, same chair with your name on it, regulars get first pick of the first chairs, reply 1 or 2",
   salon_anniversary: "we are celebrating our anniversary — regulars hear first before we post it, a small thank-you perk in quiet weekday chairs, reply 1 or 2",
+  retail_take_home: "the aftercare we use on you in the chair can go home with you — cuticle oil and take-home care at the desk, pick it up at your next visit",
   default: "a little something special",
 };
 
@@ -1330,6 +1331,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the milestone, celebration window, signature service, thank-you perk and two real quiet-slot times in the offer field in your own words (for example: 'three years this week — a free accent nail with your usual set, reply 1 for Tue 10am or 2 for Thu 2pm'). Only state years, dates or a perk that are really true.",
       "Story first, not a sale: one honest line about how the salon started thanks clients better than any percentage. A blanket discount teaches clients to wait for the next sale, and every discount dollar comes out of the owner's share while techs are paid on the original service total.",
       "No deposit, prepaid plan, membership or gift card — she pays at the salon on the day, and a friend she brings pays on the day too.",
+    ],
+  },
+  retail_take_home: {
+    title: "Take-home retail",
+    subject: "The aftercare from your visit can go home with you 💅",
+    smsHeadline: "Take-home care at the desk",
+    sms: "{salon}: {offer}. Reply and we will set one aside for your next visit: {link}",
+    email:
+      "Hi there,\n\nA quick note from {salon}: {offer}.\n\nIt is the same care we use on you in the chair, in a size that lives in your bag — a few seconds a day keeps your set looking fresh between visits. Pick it up at your next appointment, or swing by any day we are open and pay at the desk.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Take-home care, now at the desk 💅",
+    dm: "Hi! The aftercare we use on you in the chair at {salon} can go home with you now — ask at the desk next time you are in, or reply and we will set one aside with your name on it.",
+    cta: "Reply to set one aside",
+    tips: [
+      "One product per appointment, the one she just felt on her own nails — cuticle oil first. Apply it during the service, hand her the bottle while the set cures, name the price once, and make no easy: aftercare advice converts, a sales pitch does not. Only to clients who agreed to salon messages.",
+      "Put the product, the simple routine and the price in the offer field in your own words (for example: 'cuticle oil pens at the desk, $14 — a drop on each nail before bed keeps cuticles from looking dry between fills'). Only state a product, routine or price that is really true.",
+      "Refills are the quiet repeat sale: a consumable she finishes is a reason to return. Nudge buyers before the bottle runs dry and have a fresh one waiting at her next visit — and pay techs a small retail commission so the recommendation actually happens.",
+      "No bundle discount, no medical claims, and no deposit, prepaid plan, membership or gift card — she pays at the desk when she picks it up.",
     ],
   },
 };
