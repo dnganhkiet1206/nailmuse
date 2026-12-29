@@ -334,6 +334,28 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "if your booked time is affected, we will message you personally with two new choices",
         ],
       };
+    case "specialtyPlan":
+      return {
+        emptyLabel: "No specialty shown",
+        values: [
+          "she is wonderful with chrome and cat-eye sets",
+          "she does detailed hand-painted nail art",
+          "she keeps a natural set looking perfect",
+          "she is our Gel-X and extension specialist",
+          "she gives a spa pedicure clients rave about",
+          "she is gentle, patient and great with first-timers",
+        ],
+      };
+    case "techStartPlan":
+      return {
+        emptyLabel: "No start shown",
+        values: [
+          "her book is open starting this week",
+          "her book opens this coming Monday",
+          "she starts taking clients next week",
+          "she is already taking clients now",
+        ],
+      };
     case "reason":
       return {
         emptyLabel: "No reason shown",

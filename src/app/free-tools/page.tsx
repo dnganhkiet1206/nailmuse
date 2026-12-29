@@ -318,6 +318,12 @@ const TOOLS = [
     body: "Resetting hours for the new year? New hours sit empty until regulars hear, and a cut day silently deletes a regular's usual slot. What changed, when it starts, booked appointments protected, two real times — reply 1 or 2. New hours, same regulars.",
   },
   {
+    href: "/free-new-nail-tech-welcome-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "New tech welcome texts",
+    body: "Just hired? Her first two weeks decide her book — an empty chair is hours you pay for. Name her, what she does best, when her book opens, a small perk instead of a discount, two real openings — reply 1 or 2. Regulars hear first.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
