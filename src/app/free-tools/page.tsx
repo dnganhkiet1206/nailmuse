@@ -336,6 +336,12 @@ const TOOLS = [
     body: "Client asking for money off, or saying it is cheaper elsewhere? Every discount dollar comes out of the owner's share. Same price for everyone, what is included, a simpler set instead, two real openings — reply 1 or 2. Hold your price, keep the client.",
   },
   {
+    href: "/free-salon-anniversary-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Salon anniversary thank-you texts",
+    body: "Your anniversary is the one honest reason to message every client you have ever served. Regulars first, quiet clients next, public last — a small thank-you perk in quiet weekday chairs, never a blanket discount. Two real openings, reply 1 or 2.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

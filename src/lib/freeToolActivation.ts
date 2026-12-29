@@ -65,6 +65,7 @@ export const ACTIVATION_SOURCES = [
   "new-tech",
   "new-service",
   "price-hold",
+  "anniversary",
 ] as const;
 export type ActivationSource = (typeof ACTIVATION_SOURCES)[number];
 
@@ -132,6 +133,7 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   "new-tech": "/app/campaigns?type=tech_spotlight",
   "new-service": "/app/campaigns?type=add_on_upsell",
   "price-hold": "/app/campaigns?type=price_increase",
+  anniversary: "/app/campaigns?type=salon_anniversary",
 };
 
 export function activationNextHref(source: string | undefined | null): string | null {

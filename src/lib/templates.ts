@@ -92,6 +92,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   tech_vacation: "your tech will be away soon, and her regulars hear it first — reply 1 for a chair before she goes, or 2 for her first week back",
   tech_departure: "your tech has moved on, and we wish her well — meet the tech who will look after you, your notes are saved here, reply 1 or 2",
   salon_move: "we are moving to a new home — same team, same chair with your name on it, regulars get first pick of the first chairs, reply 1 or 2",
+  salon_anniversary: "we are celebrating our anniversary — regulars hear first before we post it, a small thank-you perk in quiet weekday chairs, reply 1 or 2",
   default: "a little something special",
 };
 
@@ -1312,6 +1313,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the timing, new address, parking and two real times in the offer field in your own words (for example: 'we open at the new place in about two weeks, same plaza a few doors down, easy parking out front — reply 1 for Thu 2pm or 2 for Sat 11am'). Only state an address, date or parking detail that is really true.",
       "Three facts carry it: we are moving, here is where and when, here is how to book. A late announcement reads like an emergency; an early one reads like a business opening.",
       "No blanket discount for following you, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  salon_anniversary: {
+    title: "Salon anniversary thank-you",
+    subject: "Thank you for being part of {salon} — regulars hear first 💅",
+    smsHeadline: "Our anniversary, your first pick",
+    sms: "{salon}: {offer}. Reply 1 or 2: {link}",
+    email:
+      "Hi there,\n\nWe are celebrating at {salon}: {offer}.\n\nClients like you are the reason we are still here, so regulars hear first — before we post it anywhere. Pick a quiet weekday chair, bring a friend if you like, and let us say thank you properly.\n\nWith gratitude,\n{salon}",
+    dmHeadline: "Our anniversary — regulars first 💅",
+    dm: "Hi! {salon} is celebrating our anniversary and regulars hear first, before we post it. A small thank-you in a quiet weekday chair — reply 1 or 2 for yours.",
+    cta: "Reply 1 or 2",
+    tips: [
+      "Layer it, do not blast it: regulars a week before the public, then clients who went quiet (an anniversary is the softest reason to return), then public — by then the first chairs are taken, which is the best advertisement. Only to clients who agreed to salon messages.",
+      "Put the milestone, celebration window, signature service, thank-you perk and two real quiet-slot times in the offer field in your own words (for example: 'three years this week — a free accent nail with your usual set, reply 1 for Tue 10am or 2 for Thu 2pm'). Only state years, dates or a perk that are really true.",
+      "Story first, not a sale: one honest line about how the salon started thanks clients better than any percentage. A blanket discount teaches clients to wait for the next sale, and every discount dollar comes out of the owner's share while techs are paid on the original service total.",
+      "No deposit, prepaid plan, membership or gift card — she pays at the salon on the day, and a friend she brings pays on the day too.",
     ],
   },
 };

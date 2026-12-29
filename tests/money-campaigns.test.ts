@@ -41,6 +41,7 @@ const NEW_TYPES = [
   "tech_vacation",
   "tech_departure",
   "salon_move",
+  "salon_anniversary",
 ] as const;
 
 const profile = {
