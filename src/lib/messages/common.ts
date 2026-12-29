@@ -88,6 +88,7 @@ const en = {
       salon_move: "Salon move rescue (new door, same regulars)",
       salon_anniversary: "Salon anniversary thank-you (regulars first, quiet chairs full)",
       retail_take_home: "Take-home retail (sell the aftercare she already loves)",
+      new_neighbor_welcome: "New neighbor welcome (win the new mover first)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -190,6 +191,7 @@ const vi: CommonDictionary = {
       salon_move: "Tiệm dời địa điểm — cửa mới, khách quen vẫn nguyên",
       salon_anniversary: "Kỷ niệm tiệm — khách quen nghe trước, ghế vắng kín lịch",
       retail_take_home: "Bán lẻ mang về nhà — dầu dưỡng, kem tay, mua lại đúng lúc",
+      new_neighbor_welcome: "Chào hàng xóm mới — thắng khách mới chuyển tới trước",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

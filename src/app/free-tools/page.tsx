@@ -348,6 +348,12 @@ const TOOLS = [
     body: "The shelf by the desk is margin without chair time. One product she already felt in the chair — cuticle oil first — a routine she can keep, and a refill text before the bottle runs dry. No bundle discount, no pressure.",
   },
   {
+    href: "/free-new-neighbor-welcome-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "New neighbor welcome texts",
+    body: "Someone just moved in nearby and has no nail salon yet — she chooses in the first few weeks, then sticks for years. The leasing-office pitch, the welcome card, and the gentle follow-up. A small perk, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

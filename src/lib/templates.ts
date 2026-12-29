@@ -94,6 +94,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   salon_move: "we are moving to a new home — same team, same chair with your name on it, regulars get first pick of the first chairs, reply 1 or 2",
   salon_anniversary: "we are celebrating our anniversary — regulars hear first before we post it, a small thank-you perk in quiet weekday chairs, reply 1 or 2",
   retail_take_home: "the aftercare we use on you in the chair can go home with you — cuticle oil and take-home care at the desk, pick it up at your next visit",
+  new_neighbor_welcome: "new to the neighborhood? Welcome — we would love to be your nail home, reply with a day and we will hold your first chair",
   default: "a little something special",
 };
 
@@ -1348,6 +1349,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the product, the simple routine and the price in the offer field in your own words (for example: 'cuticle oil pens at the desk, $14 — a drop on each nail before bed keeps cuticles from looking dry between fills'). Only state a product, routine or price that is really true.",
       "Refills are the quiet repeat sale: a consumable she finishes is a reason to return. Nudge buyers before the bottle runs dry and have a fresh one waiting at her next visit — and pay techs a small retail commission so the recommendation actually happens.",
       "No bundle discount, no medical claims, and no deposit, prepaid plan, membership or gift card — she pays at the desk when she picks it up.",
+    ],
+  },
+  new_neighbor_welcome: {
+    title: "New neighbor welcome",
+    subject: "New to the neighborhood? Your nail home is nearby 💅",
+    smsHeadline: "Welcome to the neighborhood",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nWelcome to the neighborhood from {salon}: {offer}.\n\nFinding your places takes a few weeks, so here is one sorted. Start with one visit, meet the team, and we will book your next chair before you leave so the rhythm sticks.\n\nSee you soon,\n{salon}",
+    dmHeadline: "New here? Start with a welcome visit 💅",
+    dm: "Hi! New to the area? {salon} would love to be your nail home — reply with a day that suits you and we will hold your first chair.",
+    cta: "Reply with a day",
+    tips: [
+      "Win her in the first weeks: a new mover chooses her salon early, then rebooks every two to three weeks. Start with three partners within a short drive — a leasing office, a realtor, the hair salon or gym nearby — and give each a small stack of welcome cards they can hand over in one sentence. Keep their cards at your desk in return.",
+      "Put the partner, first service, welcome perk, directions and two real openings in the offer field in your own words (for example: 'welcome cards at the leasing office next door, gel manicure first visit, free accent nail, easy parking out front, Thu 2pm or Sat 11am, reply 1 or 2'). Only state a partner, perk, direction or time that is really true.",
+      "Consent first: the partner hands the card over — never ask for or buy anyone's contact details, and only message neighbors who asked to hear from the salon. One gentle follow-up while she settles in, then stop.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };

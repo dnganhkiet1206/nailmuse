@@ -1348,3 +1348,31 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   waitlist/trial. Đây là cầu nối kệ hàng → hoá đơn cao hơn
   mỗi lượt khách: một chai dầu dưỡng bán cho một phần tám
   khách là tiền thật mỗi tháng mà không cần thêm ghế.
+- New neighbor welcome (29/12/2026): nghiên cứu web/social
+  cùng ngày — người mới chuyển tới chọn các chỗ quen trong
+  2–8 tuần đầu, và tiệm nail là kiểu chọn một lần rồi gắn
+  bó: thắng buổi đầu là khách quay lại mỗi 2–3 tuần nhiều
+  năm. Cửa vào rẻ nhất không phải ads mà là người gặp cô
+  ấy trước — leasing office chung cư, realtor trao chìa
+  khoá, tiệm tóc/gym/quán cà phê gần đó — với thẻ chào nhỏ
+  đưa tay trong một câu; social đầy bài "new client
+  welcome offer" và hướng dẫn buổi hẹn đầu cùng lý do.
+  Khác khai trương (tiệm mới), chăm khách lần đầu (đã đến
+  rồi) và giới thiệu (khách cũ gửi bạn): đây là khách mới
+  tới khu vực, chưa có tiệm ruột. Đã thêm free tool
+  `/free-new-neighbor-welcome-text-generator` (3 khoảnh
+  khắc: mời đối tác địa phương phát thẻ chào, thẻ chào/
+  bài đăng cho hàng xóm mới, nhắc nhẹ khi đang ổn định
+  chỉ cho người đã đồng ý nhận tin; đối tác/dịch vụ/perk/
+  đường đi/giờ chỉ là chip chủ tự chọn, trống thì trung
+  tính không bịa giá/khoảng cách/chỗ đậu/giờ, perk chi phí
+  thấp thay giảm giá đại trà, không cọc/gói trả trước/
+  gift card, trả tại tiệm trong ngày; đối tác tự đưa thẻ,
+  không xin/mua thông tin liên lạc của ai) + campaign
+  trong app `new_neighbor_welcome` (template + luật AI
+  cùng hàng rào đồng ý, nhóm tăng tin tưởng & hoá đơn,
+  kênh mặc định SMS), activation source `new-neighbor`
+  dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây là
+  cầu nối hàng xóm mới → khách quen nhiều năm: một đối
+  tác tốt gửi hai khách quen mỗi tháng đáng hơn nhiều
+  tháng đăng bài.

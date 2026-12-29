@@ -467,6 +467,27 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
         emptyLabel: "No price shown",
         values: ["$10", "$12", "$14", "$15", "$18"].map((n) => `${n} at the desk`),
       };
+    case "neighborPartner":
+      return {
+        emptyLabel: "No partner shown",
+        values: [
+          "your leasing office",
+          "your welcome packet",
+          "your closing packet",
+          "your front desk",
+          "your staff room",
+        ],
+      };
+    case "neighborFindUs":
+      return {
+        emptyLabel: "No directions shown",
+        values: [
+          "easy parking right out front",
+          "a short walk from the apartments nearby",
+          "right by the grocery store",
+          "free parking behind the salon",
+        ],
+      };
     case "reason":
       return {
         emptyLabel: "No reason shown",
