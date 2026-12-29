@@ -1236,3 +1236,34 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   đó, dẫn về waitlist/trial. Đây là cầu nối tuyển được thợ
   → ghế đầy hai tuần đầu: thợ ở lại, chủ không trả tiền
   giờ trống.
+- New service launch (29/12/2026): nghiên cứu web/social
+  cùng ngày — chủ tiệm thêm dịch vụ giá vé cao (Gel-X,
+  builder/structured gel, deluxe pedicure, nail art) rồi
+  đăng Instagram một lần và nhận khách nhỏ giọt; social chỉ
+  chạm một phần người theo dõi, bảng hiệu cửa sổ chỉ chạm
+  người đã ở trong tiệm (ThatBusy, cập nhật ~11/2026).
+  Guide ra mắt (MenuHoster) cùng công thức: 2–4 tuần tạo
+  chờ đợi, cập nhật menu trước, khách hiện có là khán giả
+  ấm nhất, nhắn/email trực tiếp tới danh sách khách, một
+  lần nhắc lại. Tháng 1 là quãng chậm nhất (KIM/PBA: doanh
+  thu 01/2026 −11,9% so với 12/2025 ở tiệm chia hoa hồng)
+  nên dịch vụ mới giá vé cao bán cho khách quen nâng vé mà
+  không giảm giá — giảm % ra mắt chủ chịu toàn bộ vì thợ
+  nhận theo tổng service gốc (chia 5/5, 6/4, 62/38), perk
+  chi phí thấp thắng. Khác add-on tại ghế (bán thêm trong
+  buổi hẹn) và new tech welcome (một con người): một món
+  mới trên menu phải đầy những tuần đầu từ chính khách cũ.
+  Đã thêm free tool
+  `/free-new-nail-service-launch-text-generator` (3 khoảnh
+  khắc: khách quen nghe trước khi đăng công khai, khớp
+  đúng khách có vấn đề đó, còn ghế nhắc nhẹ một lần; dịch
+  vụ/vấn đề/thời điểm ra mắt/perk chỉ là lựa chọn chip của
+  chủ, trống thì trung tính không bịa lợi ích/giá/ngày/
+  giờ/chứng chỉ/y tế, không cọc/gói trả trước/gift card)
+  + nâng campaign sẵn có `add_on_upsell` (fallback + tips
+  ba chạm + luật AI cùng hàng rào, reply 1/2 hai ghế thật)
+  thay vì đẻ campaign trùng, activation source
+  `new-service` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối thêm món mới → vé cao hơn
+  từ khách quen: menu mới có khách ngay tuần đầu, không
+  cần giảm giá.

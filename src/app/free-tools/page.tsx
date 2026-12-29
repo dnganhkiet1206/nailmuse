@@ -324,6 +324,12 @@ const TOOLS = [
     body: "Just hired? Her first two weeks decide her book — an empty chair is hours you pay for. Name her, what she does best, when her book opens, a small perk instead of a discount, two real openings — reply 1 or 2. Regulars hear first.",
   },
   {
+    href: "/free-new-nail-service-launch-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "New service launch texts",
+    body: "Adding Gel-X, builder gel or a deluxe pedicure? One Instagram post gets a trickle. Regulars hear first, matched to the client it fits, a small perk instead of an intro discount, two real openings — reply 1 or 2. New menu, regulars first.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
