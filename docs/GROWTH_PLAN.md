@@ -1183,3 +1183,30 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   `salon-move` dẫn thẳng campaign đó, dẫn về waitlist/trial.
   Đây là cầu nối dời tiệm → khách quen đi theo: cửa mới,
   khách quen vẫn nguyên.
+- Hours change rescue (28/12/2026): nghiên cứu web/social
+  cùng ngày — 1/1 là mốc tiệm reset lịch: social cuối tháng
+  12 đầy bài thông báo giờ mới hiệu lực 1/1 (cắt ngày cho
+  gia đình, đóng một ngày trong tuần, mở muộn buổi tối);
+  guide giờ mới 12/2026 cùng một công thức ba chạm: báo
+  trước 1–2 tuần, nhắc ngày trước, đăng lại ngày đầu; nêu
+  ngày bắt đầu + đúng cái gì thay đổi vì khách quen thuộc
+  giờ cũ và sẽ đoán phần thiếu; cập nhật giờ Google/Facebook
+  đúng ngày đổi vì bài đăng không đổi giờ Google hiện. Tiền
+  chạy hai chiều: giờ mở thêm là ghế mới nằm trống tới khi
+  khách quen nghe tin, còn cắt ngày/đóng sớm âm thầm xoá
+  ghế quen của khách — cô ấy không phàn nàn, cô ấy đặt tiệm
+  giờ còn hợp. Khác holiday hours (đóng tạm), salon move
+  (đổi cửa) và tech vacation (một người vắng): cùng cửa,
+  cùng đội, nhịp tuần mới. Đã thêm free tool
+  `/free-salon-hours-change-text-generator` (3 khoảnh khắc:
+  thêm giờ lấp ghế mới, bớt giờ dời ghế quen sang hai giờ
+  gần nhất, nhắc tuần đầu; cái gì đổi/khi nào bắt đầu/lịch
+  đã đặt ra sao chỉ là chip chủ tự chọn, trống thì trung
+  tính không bịa ngày/giờ/giá/lời hứa lịch đã đặt, không
+  cọc/gói trả trước/gift card) + nâng campaign sẵn có
+  `hours_update` (fallback + tips ba chạm + luật AI cùng
+  hàng rào, reply 1/2 hai giờ thật trong giờ mới) thay vì
+  đẻ campaign trùng, activation source `hours-change` dẫn
+  thẳng campaign đó, dẫn về waitlist/trial. Đây là cầu nối
+  đổi giờ đầu năm → sổ lịch nguyên vẹn: giờ mới có khách,
+  khách quen không lặng lẽ rời đi.

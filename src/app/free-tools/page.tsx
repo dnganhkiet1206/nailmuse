@@ -312,6 +312,12 @@ const TOOLS = [
     body: "Moving the salon? Regulars who find a locked door book next door. A calm heads-up weeks ahead, last days at the old spot, first chairs at the new home — address, parking, two real times, reply 1 or 2. New door, same regulars.",
   },
   {
+    href: "/free-salon-hours-change-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Hours change rescue texts",
+    body: "Resetting hours for the new year? New hours sit empty until regulars hear, and a cut day silently deletes a regular's usual slot. What changed, when it starts, booked appointments protected, two real times — reply 1 or 2. New hours, same regulars.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

@@ -60,6 +60,7 @@ const PUBLIC = [
   '/free-nail-tech-vacation-text-generator',
   '/free-nail-tech-left-text-generator',
   '/free-salon-moving-text-generator',
+  '/free-salon-hours-change-text-generator',
   '/free-christmas-nail-booking-text-generator',
   '/free-mothers-day-nail-booking-text-generator',
   '/free-rebooking-script-generator',
