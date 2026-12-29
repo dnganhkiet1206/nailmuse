@@ -59,7 +59,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   first_visit_followup: "a thank-you for your first visit",
   tech_spotlight: "a new face on our team we'd love you to meet",
   add_on_upsell: "ask about adding a little extra to your next set",
-  hours_update: "a quick update to our hours",
+  hours_update: "our hours are changing — what changed, when it starts, and two real times in the new hours, reply 1 or 2; appointments already booked stay exactly as they are",
   group_party: "bring your favorite people — group chairs are open",
   mothers_day_prebook: "first pick of Mother's Day week times for regulars",
   appointment_confirmation: "a friendly confirmation so your chair stays held for you",
@@ -765,9 +765,11 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
     dm: "Hi! Quick update from {salon}: {offer}. Need to move a time? Message us and we'll sort it out together.",
     cta: "See open times",
     tips: [
-      "Put the exact dates and hours in the offer field (for example: 'closed Dec 25–26, open Dec 27 at 10am') — clients plan around specifics, not announcements.",
-      "Post it everywhere the same day: Google Business Profile hours first (that is where new clients check), then social, then a sign on the door.",
-      "For weather closures, send the reopening text the moment you know — the first salon to reopen after a storm collects everyone's overdue fills.",
+      "Three touches keep the book: announce one to two weeks before, remind the day before, post again on the first day of the new hours. State the start date and exactly what changed — regulars know the old hours and guess at anything missing. Only to clients who agreed to salon messages.",
+      "Put what changed, when it starts and two real times in the offer field in your own words (for example: 'now open Sundays, starting next week — reply 1 for Sun 11am or 2 for Sun 2pm; already-booked appointments stay exactly as they are'). Only state a day, hour or date that is really true.",
+      "More hours are new inventory: they sit empty until regulars hear, so end every notice with a chair to book. Fewer hours delete a regular's usual slot: message those regulars first with the two closest chairs before she quietly books a salon whose hours still fit.",
+      "Update Google Business Profile and Facebook hours the day the change starts — a post does not change what Google shows. Then social, then a sign on the door.",
+      "No blanket discount for a schedule change, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
   group_party: {

@@ -304,6 +304,36 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "come in through the front door facing the street",
         ],
       };
+    case "changePlan":
+      return {
+        emptyLabel: "No change shown",
+        values: [
+          "we are now open on Sundays",
+          "we now stay open later on weekday evenings",
+          "we now open earlier on weekday mornings",
+          "we will be closed on Mondays",
+          "we will close earlier on Saturdays",
+          "our weekday hours are shifting a little",
+        ],
+      };
+    case "startPlan":
+      return {
+        emptyLabel: "No start date shown",
+        values: [
+          "the new hours start next week",
+          "the new hours start this coming Monday",
+          "the new hours start at the beginning of next month",
+          "the new hours are already in effect",
+        ],
+      };
+    case "bookedPlan":
+      return {
+        emptyLabel: "No booked-appointment note shown",
+        values: [
+          "appointments already booked stay exactly as they are",
+          "if your booked time is affected, we will message you personally with two new choices",
+        ],
+      };
     case "reason":
       return {
         emptyLabel: "No reason shown",

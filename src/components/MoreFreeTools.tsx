@@ -52,6 +52,7 @@ const TOOLS = [
   { href: "/free-nail-tech-vacation-text-generator", label: "Free nail tech vacation texts" },
   { href: "/free-nail-tech-left-text-generator", label: "Free nail tech left texts" },
   { href: "/free-salon-moving-text-generator", label: "Free salon moving texts" },
+  { href: "/free-salon-hours-change-text-generator", label: "Free salon hours change texts" },
   { href: "/free-christmas-nail-booking-text-generator", label: "Free Christmas nail booking texts" },
   { href: "/free-mothers-day-nail-booking-text-generator", label: "Free Mother's Day booking texts" },
   { href: "/free-rebooking-script-generator", label: "Free rebooking scripts" },
