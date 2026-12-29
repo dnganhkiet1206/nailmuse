@@ -354,6 +354,12 @@ const TOOLS = [
     body: "Someone just moved in nearby and has no nail salon yet — she chooses in the first few weeks, then sticks for years. The leasing-office pitch, the welcome card, and the gentle follow-up. A small perk, never a blanket discount.",
   },
   {
+    href: "/free-just-engaged-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Just engaged nail texts",
+    body: "December is proposal month and her ring is about to be in a hundred close-up photos. The congrats text, the engagement-photo set, and the planning rhythm that keep her until the bridal party chairs. A small perk, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

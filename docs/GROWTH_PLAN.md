@@ -1376,3 +1376,29 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   cầu nối hàng xóm mới → khách quen nhiều năm: một đối
   tác tốt gửi hai khách quen mỗi tháng đáng hơn nhiều
   tháng đăng bài.
+- Just engaged / ring-ready (29/12/2026): nghiên cứu
+  web/social cùng ngày — khoảng 40% màn cầu hôn rơi
+  Thanksgiving→Valentine, tháng 12 là tháng đỉnh, gần 60%
+  cặp đôi bắt đầu lên kế hoạch trong một tháng (The Knot
+  2026 Real Weddings Study qua báo chí 12/2026); báo ngành
+  salon cùng tuần nêu ghế tụt sau Giáng sinh, tháng 1–2 là
+  mùa chậm và khuyên chạm cô dâu trước khi cô ấy tìm tiệm
+  khác. Nhu cầu móng đầu tiên của cô ấy là ngay tuần có
+  nhẫn — ảnh cận nhẫn ai cũng zoom — rồi ảnh/tiệc đính hôn,
+  rồi hơn một năm ghế đều đặn trước ghế bridal party. Khác
+  bridal party (nhóm tuần cưới) và Valentine (bộ hẹn hò):
+  đây là bắt cô dâu từ tuần khoe nhẫn, đúng lúc ghế tháng 1
+  đang vắng. Đã thêm free tool
+  `/free-just-engaged-nail-text-generator` (3 khoảnh khắc:
+  chúc mừng + bộ khoe nhẫn, ảnh/tiệc đính hôn, giữ nhịp tới
+  ngày cưới; kiểu móng/khoảnh khắc ảnh/dịch vụ/perk/hai giờ
+  chỉ là chip chủ tự chọn, trống thì trung tính không bịa
+  ngày cưới/giá/giờ/khan hiếm, không cọc/gói trả trước/
+  gift card, chỉ nhắn người đã chia sẻ tin vui hoặc đồng ý
+  nhận tin — không cào/mua thông báo đính hôn) + campaign
+  trong app `just_engaged` (template + luật AI cùng hàng
+  rào đồng ý, nhóm tăng tin tưởng & hoá đơn, kênh mặc định
+  SMS), activation source `just-engaged` dẫn thẳng campaign
+  đó, dẫn về waitlist/trial. Đây là cầu nối nhẫn mới → cô
+  dâu của tiệm cả năm: một ghế khoe nhẫn tháng 1 kéo theo
+  nhịp đều đặn và ghế nhóm ngày cưới.

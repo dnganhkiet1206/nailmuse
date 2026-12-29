@@ -478,6 +478,27 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "your staff room",
         ],
       };
+    case "engagementLook":
+      return {
+        emptyLabel: "No look shown",
+        values: [
+          "soft French",
+          "milky white",
+          "blush pink",
+          "pearl chrome",
+          "clean nude with a tiny sparkle",
+        ],
+      };
+    case "engagementPhoto":
+      return {
+        emptyLabel: "No photo moment shown",
+        values: [
+          "before your engagement photos",
+          "before the engagement party",
+          "for the ring announcement photos",
+          "for dress shopping",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",

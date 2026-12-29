@@ -95,6 +95,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   salon_anniversary: "we are celebrating our anniversary — regulars hear first before we post it, a small thank-you perk in quiet weekday chairs, reply 1 or 2",
   retail_take_home: "the aftercare we use on you in the chair can go home with you — cuticle oil and take-home care at the desk, pick it up at your next visit",
   new_neighbor_welcome: "new to the neighborhood? Welcome — we would love to be your nail home, reply with a day and we will hold your first chair",
+  just_engaged: "just engaged? Congratulations — your ring is about to be in a hundred close-up photos, reply with a day and we will hold your ring-photo chair",
   default: "a little something special",
 };
 
@@ -1365,6 +1366,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Win her in the first weeks: a new mover chooses her salon early, then rebooks every two to three weeks. Start with three partners within a short drive — a leasing office, a realtor, the hair salon or gym nearby — and give each a small stack of welcome cards they can hand over in one sentence. Keep their cards at your desk in return.",
       "Put the partner, first service, welcome perk, directions and two real openings in the offer field in your own words (for example: 'welcome cards at the leasing office next door, gel manicure first visit, free accent nail, easy parking out front, Thu 2pm or Sat 11am, reply 1 or 2'). Only state a partner, perk, direction or time that is really true.",
       "Consent first: the partner hands the card over — never ask for or buy anyone's contact details, and only message neighbors who asked to hear from the salon. One gentle follow-up while she settles in, then stop.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  just_engaged: {
+    title: "Just engaged",
+    subject: "Congratulations! Your ring-photo set is waiting 💅",
+    smsHeadline: "Just engaged? Congrats!",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nCongratulations from {salon}: {offer}.\n\nFrom ring photos to the aisle, we would love to be your nail home — stay on your usual rhythm through planning, and when the big day gets close we will line up chairs for your whole party side by side.\n\nSee you soon,\n{salon}",
+    dmHeadline: "She said yes — ring-ready nails 💅",
+    dm: "Hi! Congratulations on the engagement! {salon} would love to do your first ring-photo set — reply with a day that suits you and we will hold a chair.",
+    cta: "Reply with a day",
+    tips: [
+      "December is proposal month: about 40% of proposals land between Thanksgiving and Valentine's Day, and most couples start planning within weeks. Post one ring-ready set now, and text every regular who shared her happy news — the salon she picks this week keeps her through the wedding.",
+      "Put the look, photo moment, service, congrats perk and two real openings in the offer field in your own words (for example: 'soft French ring-photo set before your engagement photos, free accent nail, Thu 2pm or Sat 11am, reply 1 or 2'). Only state a look, moment, perk or time that is really true.",
+      "Consent first: only message a bride-to-be who shared her news with the salon or asked to hear from you — never scrape or buy engagement announcements. One congrats, one photo-moment invite, then her usual rhythm.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
