@@ -43,6 +43,7 @@ const NEW_TYPES = [
   "salon_move",
   "salon_anniversary",
   "retail_take_home",
+  "new_neighbor_welcome",
 ] as const;
 
 const profile = {
