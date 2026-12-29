@@ -1210,3 +1210,29 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   thẳng campaign đó, dẫn về waitlist/trial. Đây là cầu nối
   đổi giờ đầu năm → sổ lịch nguyên vẹn: giờ mới có khách,
   khách quen không lặng lẽ rời đi.
+- New tech welcome (28/12/2026): nghiên cứu web/social cùng
+  ngày — sổ lịch trống của thợ mới là chi phí ẩn của tuyển
+  dụng; guide 11–12/2026 (Rezzy, Zyna, Kalanto) cùng công
+  thức: chỉ thông báo khi cô ấy đặt lịch được thật, nêu tên
+  + việc cô ấy giỏi nhất + khi nào sổ mở, kết bằng một bước
+  đặt lịch; khách quen nghe trước (waitlist, người hay xin
+  giờ sớm, khách của thợ kín lịch), giới thiệu ngắn ấm hơn
+  tiểu sử dài, perk chi phí thấp hơn giảm giá (giảm giá dạy
+  khách định giá cô ấy bằng nửa giá, và phần giảm chủ chịu
+  toàn bộ); một nhắc lại sau một tuần chỉ khi còn ghế trống.
+  Khác hiring (tuyển cô ấy), tech departure (cô ấy rời đi)
+  và tech vacation (cô ấy vắng): một ghế mới phải đầy trong
+  hai tuần đầu, không thì chủ trả tiền giờ trống và cô ấy
+  lặng lẽ bỏ đi. Đã thêm free tool
+  `/free-new-nail-tech-welcome-text-generator` (3 khoảnh
+  khắc: gặp cô ấy khách quen nghe trước, chuyên môn khớp
+  đúng khách, còn ghế trống nhắc nhẹ một lần; tên/chuyên
+  môn/ngày mở sổ/perk chỉ là lựa chọn của chủ, trống thì
+  trung tính không bịa người/chứng chỉ/ngày/giờ/giá, không
+  cọc/gói trả trước/gift card) + nâng campaign sẵn có
+  `tech_spotlight` (fallback + tips ba chạm + luật AI cùng
+  hàng rào, reply 1/2 hai ghế thật) thay vì đẻ campaign
+  trùng, activation source `new-tech` dẫn thẳng campaign
+  đó, dẫn về waitlist/trial. Đây là cầu nối tuyển được thợ
+  → ghế đầy hai tuần đầu: thợ ở lại, chủ không trả tiền
+  giờ trống.
