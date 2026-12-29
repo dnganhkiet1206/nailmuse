@@ -89,6 +89,7 @@ const en = {
       salon_anniversary: "Salon anniversary thank-you (regulars first, quiet chairs full)",
       retail_take_home: "Take-home retail (sell the aftercare she already loves)",
       new_neighbor_welcome: "New neighbor welcome (win the new mover first)",
+      just_engaged: "Just engaged (ring-ready set, bride captured early)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -192,6 +193,7 @@ const vi: CommonDictionary = {
       salon_anniversary: "Kỷ niệm tiệm — khách quen nghe trước, ghế vắng kín lịch",
       retail_take_home: "Bán lẻ mang về nhà — dầu dưỡng, kem tay, mua lại đúng lúc",
       new_neighbor_welcome: "Chào hàng xóm mới — thắng khách mới chuyển tới trước",
+      just_engaged: "Mới đính hôn — bộ móng khoe nhẫn, giữ cô dâu từ sớm",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",
