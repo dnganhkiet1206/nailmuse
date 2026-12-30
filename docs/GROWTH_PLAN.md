@@ -1487,3 +1487,28 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   campaign đó, dẫn về waitlist/trial. Đây là cầu nối
   organizer → kín hàng ghế ngày thường quanh năm: thắng một
   organizer tháng 1, nhận cả team giá đầy mỗi quý.
+- Competition team / comp-season row (30/12/2026): nghiên
+  cứu web/social cùng ngày — mùa thi đấu cheer/dance đỉnh
+  tháng 1–3 (nationals/regionals dồn từ giữa tháng 1), đúng
+  quãng ghế vắng sau lễ; social đầy bộ móng cheer-mom màu
+  đội, mẹ đeo màu đội trên khán đài còn vận động viên cần
+  móng ngắn chắc cho sân khấu/ảnh. Khác prom (một đêm
+  trường), group_party (bạn bè ăn mừng) và team_appreciation
+  (đồng nghiệp): ở đây một team mom/coach đặt cả hàng ghế
+  đội + các mẹ giá đầy, và lịch lặp lại vài tuần một lần
+  suốt mùa. Đã thêm free tool
+  `/free-competition-team-nail-text-generator` (3 khoảnh
+  khắc: pitch team mom thắng sớm, đặt đội + mẹ cạnh nhau,
+  tuần thi + cảm ơn chốt giải sau; giải/nhóm/dịch vụ/perk/
+  hai giờ chỉ là chip chủ tự chọn, trống thì trung tính
+  không bịa ngày/giá/giờ/khan hiếm, không cọc/gói trả
+  trước/gift card, cả nhóm trả tại tiệm trong ngày; luôn
+  kiểm luật móng của coach trước — nhiều đội bắt móng
+  ngắn/trung tính trên sân khấu — không nhắc rượu, chỉ nhắn
+  team mom/coach đã hỏi hoặc khách quen giới thiệu, không
+  cào danh sách đội/phụ huynh) + campaign trong app
+  `competition_team` (template + luật AI cùng hàng rào,
+  nhóm tăng tin tưởng & hoá đơn, kênh mặc định SMS),
+  activation source `competition-team` dẫn thẳng campaign
+  đó, dẫn về waitlist/trial. Đây là cầu nối team mom →
+  kín hàng ghế tháng vắng và lặp suốt mùa giải.

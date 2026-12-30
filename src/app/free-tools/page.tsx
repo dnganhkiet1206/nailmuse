@@ -378,6 +378,12 @@ const TOOLS = [
     body: "One organizer books your quiet weekday row: coworkers side by side, a short set menu, planned weeks out and repeated quarterly. The organizer pitch, group booking and thank-you text. A small perk, never a blanket discount.",
   },
   {
+    href: "/free-competition-team-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Competition team nail texts",
+    body: "Comp season peaks January–March when chairs sit quiet: one team mom books the team and their moms side by side, short stage-ready sets in team colors, repeated every comp. The pitch, group booking and thank-you text. A small perk, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

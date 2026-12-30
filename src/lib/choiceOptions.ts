@@ -562,6 +562,27 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "the office crew together",
         ],
       };
+    case "compOccasion":
+      return {
+        emptyLabel: "No competition shown",
+        values: [
+          "the next regional competition",
+          "nationals week",
+          "the first comp of the season",
+          "the home showcase",
+          "the state championship",
+        ],
+      };
+    case "compGroup":
+      return {
+        emptyLabel: "No group shown",
+        values: [
+          "the whole squad and their moms",
+          "the dance team and their moms",
+          "the cheer team side by side",
+          "the team captains and their moms",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",

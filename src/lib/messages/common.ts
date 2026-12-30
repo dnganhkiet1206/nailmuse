@@ -93,6 +93,7 @@ const en = {
       quinceanera: "Quinceañera court (dress-matched set, damas + mom side by side)",
       baby_shower: "Baby shower (mom-to-be + friends side by side)",
       team_appreciation: "Team appreciation (one organizer, weekday row)",
+      competition_team: "Competition team (team + moms row, comp season)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -200,6 +201,7 @@ const vi: CommonDictionary = {
       quinceanera: "Quinceañera — bộ móng khớp váy, damas và mẹ ngồi cạnh nhau",
       baby_shower: "Baby shower — mẹ bầu và bạn bè ngồi cạnh nhau",
       team_appreciation: "Team appreciation — một người tổ chức, kín hàng ghế ngày thường",
+      competition_team: "Đội thi đấu — cả đội và các mẹ một hàng ghế, mùa giải",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",
