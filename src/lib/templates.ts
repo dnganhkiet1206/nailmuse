@@ -99,6 +99,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   quinceanera: "planning a quinceañera? Bring a dress photo and we will match her set to it — damas and mom side by side, reply with a day and we will hold the row",
   baby_shower: "planning a baby shower? Mom-to-be and her favorite people side by side, soft set matched to the theme — reply with a day and we will hold the row",
   team_appreciation: "planning a team thank-you? One organizer, coworkers side by side on a calm weekday, short set menu — reply with a day and we will hold the row",
+  competition_team: "comp season is here? The team and their moms side by side, short stage-ready sets in team colors, coach rules checked first — reply with a day and we will hold the row",
   default: "a little something special",
 };
 
@@ -1438,6 +1439,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the occasion, who sits side by side, service menu, organizer perk and two real openings in the offer field in your own words (for example: 'a quarterly team thank-you, your whole team side by side, free accent nail, Tue 10am or Wed 2pm, reply 1 or 2'). Only state an occasion, group size, perk or time that is really true.",
       "Consent first: only message an organizer who asked, or a regular who offered the intro — never scrape or buy employee contacts and never message a whole staff list. Ask about accessibility needs ahead of the day, keep everyone welcome, and never mention alcohol at a work event.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — payment is settled at the salon on the day. Thank the organizer after, and offer the same row next quarter.",
+    ],
+  },
+  competition_team: {
+    title: "Competition team",
+    subject: "A whole row for the team + moms 💅",
+    smsHeadline: "Comp season nails?",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nCompetition season is here, and {salon} would love to help: {offer}.\n\nWe seat the team and their moms side by side, keep sets short and stage-ready in team colors, and check the coach's nail rules first — one booking, everyone photo-ready together.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Comp week chairs 💅",
+    dm: "Hi! Comp season is here — {salon} seats the team and their moms side by side, short stage-ready sets in team colors, coach rules checked first. Reply with a day before the comp and we will hold the row.",
+    cta: "Reply with a day",
+    tips: [
+      "Win the team mom early: cheer/dance comp season peaks January–March, right when chairs sit quiet. One parent books the whole row at full price, and the same row rebooks every few weeks all season.",
+      "Put the competition, who sits side by side, service, team-mom perk and two real openings in the offer field in your own words (for example: 'the next regional, the whole squad and their moms, free accent nail, Thu 4pm or Fri 5pm, reply 1 or 2'). Only state a competition, group size, perk or time that is really true.",
+      "Consent first: only message a team mom or coach who asked, or a regular who offered the intro — never scrape team rosters and never message a whole parent list. Parent-welcome always, never mention alcohol, and always check the coach's nail rules first — many teams require short or neutral nails on stage.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — everyone pays at the salon on the day. Thank the team mom after, and offer the same row for the next comp.",
     ],
   },
 };
