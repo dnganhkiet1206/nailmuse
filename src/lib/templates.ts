@@ -97,6 +97,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   new_neighbor_welcome: "new to the neighborhood? Welcome — we would love to be your nail home, reply with a day and we will hold your first chair",
   just_engaged: "just engaged? Congratulations — your ring is about to be in a hundred close-up photos, reply with a day and we will hold your ring-photo chair",
   quinceanera: "planning a quinceañera? Bring a dress photo and we will match her set to it — damas and mom side by side, reply with a day and we will hold the row",
+  baby_shower: "planning a baby shower? Mom-to-be and her favorite people side by side, soft set matched to the theme — reply with a day and we will hold the row",
   default: "a little something special",
 };
 
@@ -1401,6 +1402,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Win the court in planning season: families plan the look months ahead, groups of five or more book three to five weeks out with one contact person, and the set itself lands one to three days before the celebration. Post one dress-matched set now and invite a dress photo — the salon picked early seats the whole row.",
       "Put the look, who sits side by side, service, family perk and two real openings in the offer field in your own words (for example: 'dress-matched blush with rhinestones, her damas and mom side by side, free accent nail, Thu 2pm or Sat 11am, reply 1 or 2'). Only state a look, court size, perk or time that is really true.",
       "Family-welcome always: speak to the family planning the day, keep one contact person for the whole court, agree the base style before the day, and never mention alcohol. Only message a family who shared their news or asked to hear from you.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — everyone pays at the salon on the day.",
+    ],
+  },
+  baby_shower: {
+    title: "Baby shower",
+    subject: "A soft set for the mom-to-be 💅",
+    smsHeadline: "Planning a baby shower?",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nPlanning a baby shower? {salon} would love to help: {offer}.\n\nWe seat mom-to-be and her favorite people side by side, match a soft set to the shower theme, and keep the pace comfortable and unhurried. Please tell your tech she is expecting, and check with her doctor first if she has any concerns.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Baby shower chairs 💅",
+    dm: "Hi! Planning a baby shower? {salon} seats mom-to-be and her friends side by side with a soft set matched to the theme — reply with a day that suits your group and we will hold the row.",
+    cta: "Reply with a day",
+    tips: [
+      "Win the shower early: a host usually organizes for the mom-to-be, small groups book one to two weeks ahead (larger groups earlier), and guest count plus services agreed before the day keep every chair ready together. One message to the host takes the nails off her planning list.",
+      "Put the look, who sits side by side, service, host perk and two real openings in the offer field in your own words (for example: 'soft pastel with a tiny bow accent, mom-to-be and her closest friends side by side, free accent nail, Thu 2pm or Sat 11am, reply 1 or 2'). Only state a look, group size, perk or time that is really true.",
+      "Comfort first: invite her to tell the tech she is expecting, keep chairs comfortable and the pace unhurried, and suggest checking with her doctor if she has any concerns. Never claim products are pregnancy-safe, never mention alcohol, and only message a host or mom-to-be who shared the news or asked to hear from you.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — everyone pays at the salon on the day.",
     ],
   },

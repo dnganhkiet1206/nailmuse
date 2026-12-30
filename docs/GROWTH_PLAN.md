@@ -1429,3 +1429,32 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   `quinceanera` dẫn thẳng campaign đó, dẫn về waitlist/trial.
   Đây là cầu nối mùa lên kế hoạch → kín một hàng ghế tuần
   lễ: thắng gia đình từ tháng 1, nhận cả đoàn giá đầy.
+- Baby shower (29/12/2026): nghiên cứu web/social cùng
+  ngày — trang đặt nhóm của tiệm cập nhật vài tuần gần đây
+  coi baby shower là một dịp nhóm riêng, không phải sinh
+  nhật thêm chủ đề: mẹ bầu là nhân vật chính, thường một
+  người host tổ chức hộ, bạn bè ngồi cạnh nhau ở ghế
+  pedicure, màu pastel mềm khớp chủ đề tiệc, nhóm nhỏ đặt
+  trước 1–2 tuần (nhóm lớn sớm hơn) với số khách + dịch vụ
+  chốt trước ngày làm. Social đầy bộ gender-reveal/baby
+  shower nên kiểu móng được lên kế hoạch, không phải ghé
+  ngang. Khác bridal party (nhóm tuần cưới), quinceañera
+  (đoàn gia đình) và Mother's Day (cặp mẹ-con): ở đây một
+  host đặt cả hàng ghế quanh một mẹ bầu, quanh năm — đúng
+  khối ghế lấp tuần vắng tháng 1 ở giá đầy. Đã thêm free
+  tool `/free-baby-shower-nail-text-generator` (3 khoảnh
+  khắc: mời host lúc lên kế hoạch, đặt mẹ bầu + bạn bè
+  cạnh nhau, tuần tiệc xác nhận ghế; kiểu móng/nhóm/dịch
+  vụ/perk/hai giờ chỉ là chip chủ tự chọn, trống thì trung
+  tính không bịa ngày/giá/giờ/khan hiếm, không cọc/gói trả
+  trước/gift card, cả nhóm trả tại tiệm trong ngày; thoải
+  mái trước — mời khách nói với thợ là đang mang thai và
+  hỏi bác sĩ nếu lo lắng, không khẳng định sản phẩm an
+  toàn cho thai kỳ, không nhắc rượu, chỉ nhắn host/mẹ bầu
+  đã chia sẻ tin hoặc đồng ý nhận tin) + campaign trong
+  app `baby_shower` (template + luật AI cùng hàng rào,
+  nhóm tăng tin tưởng & hoá đơn, kênh mặc định SMS),
+  activation source `baby-shower` dẫn thẳng campaign đó,
+  dẫn về waitlist/trial. Đây là cầu nối host lên kế hoạch
+  → kín một hàng ghế quanh năm: thắng host từ sớm, nhận
+  cả nhóm giá đầy.

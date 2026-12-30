@@ -366,6 +366,12 @@ const TOOLS = [
     body: "One morning can fill a row: her dress-matched set, damas and mom side by side, booked weeks ahead in planning season. The planning invite, court booking and celebration-week text. A small perk, never a blanket discount.",
   },
   {
+    href: "/free-baby-shower-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Baby shower nail texts",
+    body: "A host books a row of chairs around one mom-to-be, year-round: soft set matched to the theme, friends side by side, booked a week or two ahead. The host invite, group booking and shower-week text. A small perk, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
