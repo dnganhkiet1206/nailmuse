@@ -499,6 +499,27 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "for dress shopping",
         ],
       };
+    case "quinceLook":
+      return {
+        emptyLabel: "No look shown",
+        values: [
+          "dress-matched blush with rhinestones",
+          "long almond with 3D flowers",
+          "soft pink with a gold crown accent",
+          "glitter French matched to her dress",
+          "pearl chrome with tiny butterflies",
+        ],
+      };
+    case "quinceCourt":
+      return {
+        emptyLabel: "No court shown",
+        values: [
+          "her damas and mom",
+          "mom, sister and her damas",
+          "the whole court",
+          "her damas",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",

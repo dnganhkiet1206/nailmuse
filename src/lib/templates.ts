@@ -96,6 +96,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   retail_take_home: "the aftercare we use on you in the chair can go home with you — cuticle oil and take-home care at the desk, pick it up at your next visit",
   new_neighbor_welcome: "new to the neighborhood? Welcome — we would love to be your nail home, reply with a day and we will hold your first chair",
   just_engaged: "just engaged? Congratulations — your ring is about to be in a hundred close-up photos, reply with a day and we will hold your ring-photo chair",
+  quinceanera: "planning a quinceañera? Bring a dress photo and we will match her set to it — damas and mom side by side, reply with a day and we will hold the row",
   default: "a little something special",
 };
 
@@ -1384,6 +1385,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the look, photo moment, service, congrats perk and two real openings in the offer field in your own words (for example: 'soft French ring-photo set before your engagement photos, free accent nail, Thu 2pm or Sat 11am, reply 1 or 2'). Only state a look, moment, perk or time that is really true.",
       "Consent first: only message a bride-to-be who shared her news with the salon or asked to hear from you — never scrape or buy engagement announcements. One congrats, one photo-moment invite, then her usual rhythm.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  quinceanera: {
+    title: "Quinceañera court",
+    subject: "Her quinceañera set, matched to the dress 💅",
+    smsHeadline: "Planning a quinceañera?",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nPlanning a quinceañera? {salon} would love to help: {offer}.\n\nBring a photo or swatch of the dress and we will match her set to it, seat her damas and mom side by side, and time the fresh set a few days before the celebration so it is flawless for every photo.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Quinceañera court chairs 💅",
+    dm: "Hi! Planning a quinceañera? {salon} seats her damas and mom side by side and matches her set to the dress — reply with a day that suits your family and we will hold the row.",
+    cta: "Reply with a day",
+    tips: [
+      "Win the court in planning season: families plan the look months ahead, groups of five or more book three to five weeks out with one contact person, and the set itself lands one to three days before the celebration. Post one dress-matched set now and invite a dress photo — the salon picked early seats the whole row.",
+      "Put the look, who sits side by side, service, family perk and two real openings in the offer field in your own words (for example: 'dress-matched blush with rhinestones, her damas and mom side by side, free accent nail, Thu 2pm or Sat 11am, reply 1 or 2'). Only state a look, court size, perk or time that is really true.",
+      "Family-welcome always: speak to the family planning the day, keep one contact person for the whole court, agree the base style before the day, and never mention alcohol. Only message a family who shared their news or asked to hear from you.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — everyone pays at the salon on the day.",
     ],
   },
 };

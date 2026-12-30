@@ -79,6 +79,7 @@ export const CAMPAIGN_TYPES = [
   { value: "retail_take_home", label: "Take-home retail (sell the aftercare she already loves)" },
   { value: "new_neighbor_welcome", label: "New neighbor welcome (win the new mover first)" },
   { value: "just_engaged", label: "Just engaged (ring-ready set, bride captured early)" },
+  { value: "quinceanera", label: "Quinceañera court (dress-matched set, damas + mom side by side)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];
