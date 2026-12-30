@@ -520,6 +520,27 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "her damas",
         ],
       };
+    case "babyShowerLook":
+      return {
+        emptyLabel: "No look shown",
+        values: [
+          "soft pastel with a tiny bow accent",
+          "milky pink with pearl chrome",
+          "gentle French with a small heart accent",
+          "soft sage and cream matched to the theme",
+          "blush ombre with tiny flowers",
+        ],
+      };
+    case "babyShowerGroup":
+      return {
+        emptyLabel: "No group shown",
+        values: [
+          "mom-to-be and her closest friends",
+          "mom-to-be, her mom and her sister",
+          "the whole shower crew",
+          "mom-to-be and her host",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",
