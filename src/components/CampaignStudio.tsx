@@ -57,7 +57,7 @@ const CAMPAIGN_GROUPS: Array<{
   },
   {
     en: "Grow trust & ticket", vi: "Tăng tin tưởng & hoá đơn",
-    types: ["review_request", "new_service", "tech_spotlight", "add_on_upsell", "retail_take_home", "new_neighbor_welcome", "just_engaged", "quinceanera", "baby_shower", "team_appreciation", "competition_team", "tax_refund", "holiday"],
+    types: ["review_request", "new_service", "tech_spotlight", "add_on_upsell", "retail_take_home", "new_neighbor_welcome", "just_engaged", "quinceanera", "baby_shower", "team_appreciation", "competition_team", "job_interview", "tax_refund", "holiday"],
   },
   {
     en: "Run the salon", vi: "Vận hành tiệm",
@@ -284,6 +284,7 @@ export default function CampaignStudio({
     baby_shower: "SMS",
     team_appreciation: "SMS",
     competition_team: "SMS",
+    job_interview: "SMS",
   };
 
   async function generate(

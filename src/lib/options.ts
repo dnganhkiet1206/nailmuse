@@ -83,6 +83,7 @@ export const CAMPAIGN_TYPES = [
   { value: "baby_shower", label: "Baby shower (mom-to-be + friends side by side)" },
   { value: "team_appreciation", label: "Team appreciation (one organizer, weekday row)" },
   { value: "competition_team", label: "Competition team (team + moms row, comp season)" },
+  { value: "job_interview", label: "Job interview / new job (interview-ready set, first-week rhythm)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

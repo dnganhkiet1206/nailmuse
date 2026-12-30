@@ -583,6 +583,28 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "the team captains and their moms",
         ],
       };
+    case "interviewOccasion":
+      return {
+        emptyLabel: "No career moment shown",
+        values: [
+          "your interview this week",
+          "your final-round interview",
+          "your first week at the new job",
+          "a big presentation at work",
+          "your first day back at work",
+        ],
+      };
+    case "interviewLook":
+      return {
+        emptyLabel: "No look shown",
+        values: [
+          "sheer nude, short and polished",
+          "soft pink, clean and neat",
+          "milky white, short and tidy",
+          "clean French, office-ready",
+          "deep red, confident and classic",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",

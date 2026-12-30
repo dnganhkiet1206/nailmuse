@@ -1512,3 +1512,27 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   activation source `competition-team` dẫn thẳng campaign
   đó, dẫn về waitlist/trial. Đây là cầu nối team mom →
   kín hàng ghế tháng vắng và lặp suốt mùa giải.
+- Job interview / new job (30/12/2026): nghiên cứu web/social
+  cùng ngày — tháng 1 là mùa ứng tuyển đỉnh (ngân sách mới,
+  quyết tâm năm mới), đúng quãng ghế vắng sau lễ; web/social
+  đầy nội dung móng phỏng vấn (ngắn vừa, nude trong/hồng nhẹ,
+  đặt trước 2–4 ngày cho tươi mà settled, gel bền qua nhiều
+  vòng; salon đăng guide phỏng vấn ngay tháng 12, reel móng
+  phỏng vấn 24/12). Tiền nằm ở cả vòng cung, không một bộ:
+  tuần phỏng vấn lấp ghế ngày thường giá đầy, vòng cuối
+  refresh, tuần đầu việc mới là lúc khách một lần thành nhịp
+  quen theo chu kỳ. Khác standing_appointment (nhịp của khách
+  quen sẵn) và january_prebook (khách tháng 12). Đã thêm free
+  tool `/free-job-interview-nail-text-generator` (3 khoảnh
+  khắc: tuần phỏng vấn đặt trước 1–2 ngày, vòng cuối refresh
+  bền, được việc tuần đầu + nhịp quen; khoảnh khắc nghề/look/
+  dịch vụ/perk/hai giờ chỉ là chip chủ tự chọn, trống thì
+  trung tính không bịa ngày/giá/giờ/khan hiếm, không hứa kết
+  quả phỏng vấn, không cọc/gói trả trước/gift card, trả tại
+  tiệm trong ngày; riêng tư trước — chỉ nhắn khách đã chia sẻ
+  tin hoặc đã hỏi, không cào job board/profile, không nêu tên
+  công ty, không đoán lý do tìm việc) + campaign trong app
+  `job_interview` (template + luật AI cùng hàng rào, nhóm tăng
+  tin tưởng & hoá đơn, kênh mặc định SMS), activation source
+  `job-interview` dẫn thẳng campaign đó, dẫn về waitlist/trial.
+  Đây là cầu nối khoảnh khắc nghề tháng 1 → khách quen cả năm.
