@@ -70,6 +70,7 @@ const PUBLIC = [
   '/free-just-engaged-nail-text-generator',
   '/free-quinceanera-nail-text-generator',
   '/free-baby-shower-nail-text-generator',
+  '/free-team-appreciation-nail-text-generator',
   '/free-christmas-nail-booking-text-generator',
   '/free-mothers-day-nail-booking-text-generator',
   '/free-rebooking-script-generator',

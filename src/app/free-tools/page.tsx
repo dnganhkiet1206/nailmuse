@@ -372,6 +372,12 @@ const TOOLS = [
     body: "A host books a row of chairs around one mom-to-be, year-round: soft set matched to the theme, friends side by side, booked a week or two ahead. The host invite, group booking and shower-week text. A small perk, never a blanket discount.",
   },
   {
+    href: "/free-team-appreciation-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Team appreciation nail texts",
+    body: "One organizer books your quiet weekday row: coworkers side by side, a short set menu, planned weeks out and repeated quarterly. The organizer pitch, group booking and thank-you text. A small perk, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

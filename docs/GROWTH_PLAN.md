@@ -1458,3 +1458,32 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   dẫn về waitlist/trial. Đây là cầu nối host lên kế hoạch
   → kín một hàng ghế quanh năm: thắng host từ sớm, nhận
   cả nhóm giá đầy.
+- Team appreciation / corporate weekday row (30/12/2026):
+  nghiên cứu web/social cùng ngày — hướng dẫn đặt nhóm của
+  tiệm cập nhật vài tuần gần đây xếp corporate/team event vào
+  đúng khối lịch mỏng nhất (sáng thứ Hai/Ba, chiều ngày
+  thường): ngoài giờ cao điểm chính là sản phẩm, một người tổ
+  chức, giờ bắt đầu cố định, menu rút gọn 2–3 dịch vụ để cả
+  nhóm xong cùng lúc, lên kế hoạch trước khoảng 3 tuần cho
+  nhóm nhỏ; bài tháng 1 nêu văn phòng lên kế hoạch wellness
+  day là cửa pitch khi ghế đang vắng. Social đầy team outing
+  và employee-appreciation salon day. Khác group_party (bạn bè
+  ăn mừng), bridal/baby shower (một nhân vật chính) và
+  slow_day (một khách giờ vắng): ở đây một organizer đặt cả
+  hàng ghế ngày thường giá đầy, và một ngày tốt lặp lại theo
+  quý. Đã thêm free tool
+  `/free-team-appreciation-nail-text-generator` (3 khoảnh
+  khắc: pitch organizer thắng sớm, đặt cả team cạnh nhau,
+  tuần sự kiện + cảm ơn chốt lần sau; dịp/nhóm/dịch vụ/perk/
+  hai giờ chỉ là chip chủ tự chọn, trống thì trung tính không
+  bịa ngày/giá/giờ/khan hiếm, không cọc/gói trả trước/gift
+  card, thanh toán tại tiệm trong ngày; chỉ nhắn organizer đã
+  hỏi hoặc khách quen giới thiệu, không cào/mua liên lạc nhân
+  viên, không nhắn cả danh sách nhân viên, không nhắc rượu
+  ở sự kiện công ty, hỏi nhu cầu tiếp cận trước ngày làm) +
+  campaign trong app `team_appreciation` (template + luật AI
+  cùng hàng rào, nhóm tăng tin tưởng & hoá đơn, kênh mặc
+  định SMS), activation source `team-appreciation` dẫn thẳng
+  campaign đó, dẫn về waitlist/trial. Đây là cầu nối
+  organizer → kín hàng ghế ngày thường quanh năm: thắng một
+  organizer tháng 1, nhận cả team giá đầy mỗi quý.
