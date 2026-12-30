@@ -62,6 +62,7 @@ const TOOLS = [
   { href: "/free-just-engaged-nail-text-generator", label: "Free just engaged nail texts" },
   { href: "/free-quinceanera-nail-text-generator", label: "Free quinceañera nail texts" },
   { href: "/free-baby-shower-nail-text-generator", label: "Free baby shower nail texts" },
+  { href: "/free-team-appreciation-nail-text-generator", label: "Free team appreciation nail texts" },
   { href: "/free-christmas-nail-booking-text-generator", label: "Free Christmas nail booking texts" },
   { href: "/free-mothers-day-nail-booking-text-generator", label: "Free Mother's Day booking texts" },
   { href: "/free-rebooking-script-generator", label: "Free rebooking scripts" },

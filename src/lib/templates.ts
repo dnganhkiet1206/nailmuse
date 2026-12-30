@@ -98,6 +98,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   just_engaged: "just engaged? Congratulations — your ring is about to be in a hundred close-up photos, reply with a day and we will hold your ring-photo chair",
   quinceanera: "planning a quinceañera? Bring a dress photo and we will match her set to it — damas and mom side by side, reply with a day and we will hold the row",
   baby_shower: "planning a baby shower? Mom-to-be and her favorite people side by side, soft set matched to the theme — reply with a day and we will hold the row",
+  team_appreciation: "planning a team thank-you? One organizer, coworkers side by side on a calm weekday, short set menu — reply with a day and we will hold the row",
   default: "a little something special",
 };
 
@@ -1420,6 +1421,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the look, who sits side by side, service, host perk and two real openings in the offer field in your own words (for example: 'soft pastel with a tiny bow accent, mom-to-be and her closest friends side by side, free accent nail, Thu 2pm or Sat 11am, reply 1 or 2'). Only state a look, group size, perk or time that is really true.",
       "Comfort first: invite her to tell the tech she is expecting, keep chairs comfortable and the pace unhurried, and suggest checking with her doctor if she has any concerns. Never claim products are pregnancy-safe, never mention alcohol, and only message a host or mom-to-be who shared the news or asked to hear from you.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — everyone pays at the salon on the day.",
+    ],
+  },
+  team_appreciation: {
+    title: "Team appreciation",
+    subject: "A weekday row for your whole team 💅",
+    smsHeadline: "Planning a team thank-you?",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nPlanning a team thank-you? {salon} would love to help: {offer}.\n\nWe seat coworkers side by side on a calm weekday, keep services to a short set menu so everyone finishes together, and one organizer is all it takes — no group-chat chaos.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Team day chairs 💅",
+    dm: "Hi! Planning a team thank-you? {salon} seats coworkers side by side on a calm weekday with a short set menu — reply with a day that suits your team and we will hold the row.",
+    cta: "Reply with a day",
+    tips: [
+      "Win the organizer early: team days are planned about three weeks out, and the calm weekday row (Monday/Tuesday, weekday afternoons) is the product — off-peak chairs at full price instead of a Saturday discount. One simple plan beats a dozen separate bookings.",
+      "Put the occasion, who sits side by side, service menu, organizer perk and two real openings in the offer field in your own words (for example: 'a quarterly team thank-you, your whole team side by side, free accent nail, Tue 10am or Wed 2pm, reply 1 or 2'). Only state an occasion, group size, perk or time that is really true.",
+      "Consent first: only message an organizer who asked, or a regular who offered the intro — never scrape or buy employee contacts and never message a whole staff list. Ask about accessibility needs ahead of the day, keep everyone welcome, and never mention alcohol at a work event.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — payment is settled at the salon on the day. Thank the organizer after, and offer the same row next quarter.",
     ],
   },
 };

@@ -541,6 +541,27 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "mom-to-be and her host",
         ],
       };
+    case "teamOccasion":
+      return {
+        emptyLabel: "No occasion shown",
+        values: [
+          "a quarterly team thank-you",
+          "a busy-season reset for your team",
+          "a milestone celebration with your team",
+          "a welcome day for new team members",
+          "a wellness afternoon for your team",
+        ],
+      };
+    case "teamGroup":
+      return {
+        emptyLabel: "No group shown",
+        values: [
+          "your whole team side by side",
+          "a small team of coworkers",
+          "your top performers and a coworker each",
+          "the office crew together",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",
