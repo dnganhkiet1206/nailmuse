@@ -49,6 +49,7 @@ const NEW_TYPES = [
   "baby_shower",
   "team_appreciation",
   "competition_team",
+  "job_interview",
 ] as const;
 
 const profile = {

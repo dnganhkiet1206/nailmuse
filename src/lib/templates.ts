@@ -100,6 +100,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   baby_shower: "planning a baby shower? Mom-to-be and her favorite people side by side, soft set matched to the theme — reply with a day and we will hold the row",
   team_appreciation: "planning a team thank-you? One organizer, coworkers side by side on a calm weekday, short set menu — reply with a day and we will hold the row",
   competition_team: "comp season is here? The team and their moms side by side, short stage-ready sets in team colors, coach rules checked first — reply with a day and we will hold the row",
+  job_interview: "interview coming up? A clean, polished set booked a day or two ahead, fresh but settled — reply with a day and we will hold your chair",
   default: "a little something special",
 };
 
@@ -1456,6 +1457,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the competition, who sits side by side, service, team-mom perk and two real openings in the offer field in your own words (for example: 'the next regional, the whole squad and their moms, free accent nail, Thu 4pm or Fri 5pm, reply 1 or 2'). Only state a competition, group size, perk or time that is really true.",
       "Consent first: only message a team mom or coach who asked, or a regular who offered the intro — never scrape team rosters and never message a whole parent list. Parent-welcome always, never mention alcohol, and always check the coach's nail rules first — many teams require short or neutral nails on stage.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — everyone pays at the salon on the day. Thank the team mom after, and offer the same row for the next comp.",
+    ],
+  },
+  job_interview: {
+    title: "Job interview / new job",
+    subject: "Interview-ready nails, one calm visit 💅",
+    smsHeadline: "Interview coming up?",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nJanuary is job-search season, and {salon} would love to help: {offer}.\n\nWe keep the set short, neat and polished — booked a day or two before so it looks fresh but settled, and a gel finish lasts through several rounds. Got the job? The first-week chair can become your usual rhythm.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Interview-week chairs 💅",
+    dm: "Hi! Interview coming up? {salon} does clean, polished sets timed a day or two ahead — sheer nude, soft pink or clean French, nothing that steals focus. Reply with a day and we will hold your chair.",
+    cta: "Reply with a day",
+    tips: [
+      "January is peak job-search season, right when chairs sit quiet. The money is the arc: interview-week set at full price, a final-round refresh, then the first week at the new job becomes her usual rhythm.",
+      "Put the career moment, look, service, small perk and two real openings in the offer field in your own words (for example: 'your interview this week, sheer nude short and polished, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state a moment, look, perk or time that is really true.",
+      "Privacy first: only message a client who shared her news or asked to hear from the salon — job hunting is private, never scrape job boards or profiles, never name an employer, never assume why she is looking, and never promise an interview outcome.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day. Congratulate her after, and offer the standing rhythm.",
     ],
   },
 };

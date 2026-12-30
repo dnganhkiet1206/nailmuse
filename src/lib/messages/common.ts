@@ -94,6 +94,7 @@ const en = {
       baby_shower: "Baby shower (mom-to-be + friends side by side)",
       team_appreciation: "Team appreciation (one organizer, weekday row)",
       competition_team: "Competition team (team + moms row, comp season)",
+      job_interview: "Job interview / new job (interview-ready set, first-week rhythm)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -202,6 +203,7 @@ const vi: CommonDictionary = {
       baby_shower: "Baby shower — mẹ bầu và bạn bè ngồi cạnh nhau",
       team_appreciation: "Team appreciation — một người tổ chức, kín hàng ghế ngày thường",
       competition_team: "Đội thi đấu — cả đội và các mẹ một hàng ghế, mùa giải",
+      job_interview: "Phỏng vấn / việc mới — bộ móng sẵn sàng, tuần đầu thành nhịp quen",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

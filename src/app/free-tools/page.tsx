@@ -384,6 +384,12 @@ const TOOLS = [
     body: "Comp season peaks January–March when chairs sit quiet: one team mom books the team and their moms side by side, short stage-ready sets in team colors, repeated every comp. The pitch, group booking and thank-you text. A small perk, never a blanket discount.",
   },
   {
+    href: "/free-job-interview-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Job interview / new job nail texts",
+    body: "January is peak job-search season when chairs sit quiet: interview set booked a day or two ahead, final-round refresh, then the first week at the new job becomes her usual rhythm. A small perk, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
