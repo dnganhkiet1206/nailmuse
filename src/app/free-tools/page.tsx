@@ -360,6 +360,12 @@ const TOOLS = [
     body: "December is proposal month and her ring is about to be in a hundred close-up photos. The congrats text, the engagement-photo set, and the planning rhythm that keep her until the bridal party chairs. A small perk, never a blanket discount.",
   },
   {
+    href: "/free-quinceanera-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Quinceañera court nail texts",
+    body: "One morning can fill a row: her dress-matched set, damas and mom side by side, booked weeks ahead in planning season. The planning invite, court booking and celebration-week text. A small perk, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

@@ -82,6 +82,7 @@ export function GET() {
 - [Free nail salon retail script generator](${base}/free-nail-retail-script-generator)
 - [Free new neighbor welcome text generator](${base}/free-new-neighbor-welcome-text-generator)
 - [Free just engaged nail text generator](${base}/free-just-engaged-nail-text-generator)
+- [Free quinceanera nail text generator](${base}/free-quinceanera-nail-text-generator)
 - [Free Christmas nail booking text generator](${base}/free-christmas-nail-booking-text-generator)
 - [Free Mother's Day nail booking text generator](${base}/free-mothers-day-nail-booking-text-generator)
 - [Free salon rebooking script generator](${base}/free-rebooking-script-generator)

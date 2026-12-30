@@ -1402,3 +1402,30 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   đó, dẫn về waitlist/trial. Đây là cầu nối nhẫn mới → cô
   dâu của tiệm cả năm: một ghế khoe nhẫn tháng 1 kéo theo
   nhịp đều đặn và ghế nhóm ngày cưới.
+- Quinceañera court (29/12/2026): nghiên cứu web/social cùng
+  ngày — trang tiệm cập nhật vài tuần gần đây coi đoàn
+  quinceañera là một ca đặt nhóm riêng, không phải sinh nhật
+  thêm người: cô bé, các damas và mẹ chụp cùng nhau cả ngày,
+  bộ móng khớp màu váy (mang ảnh/mẫu vải/ruy băng), nhóm từ
+  năm người đặt trước 3–5 tuần với một người liên hệ và kiểu
+  nền chốt trước, bộ móng làm 1–3 ngày trước lễ để tươi cho
+  nhà thờ, ảnh và điệu waltz cuối. Social đầy bộ quince dài,
+  khớp váy, hoa 3D/đá — gia đình lên kế hoạch trước nhiều
+  tháng nên mùa lên kế hoạch tháng 1 là lúc tiệm được chọn,
+  đúng quãng ghế vắng. Khác bridal party (nhóm tuần cưới),
+  prom (một đêm trường) và birthday (một nhân vật chính): ở
+  đây mẹ thường đặt và trả, cả đoàn ngồi cạnh nhau, một buổi
+  sáng kín một hàng ghế giá đầy. Đã thêm free tool
+  `/free-quinceanera-nail-text-generator` (3 khoảnh khắc: mời
+  lúc lên kế hoạch, đặt đoàn damas + mẹ, tuần lễ bộ tươi +
+  xác nhận đoàn; kiểu móng/đoàn/dịch vụ/perk/hai giờ chỉ là
+  chip chủ tự chọn, trống thì trung tính không bịa ngày/
+  giá/giờ/khan hiếm, không cọc/gói trả trước/gift card, cả
+  đoàn trả tại tiệm trong ngày; nói với gia đình lên kế
+  hoạch, không nhắc rượu, chỉ nhắn gia đình đã chia sẻ tin
+  hoặc đồng ý nhận tin) + campaign trong app `quinceanera`
+  (template + luật AI cùng hàng rào, nhóm tăng tin tưởng &
+  hoá đơn, kênh mặc định SMS), activation source
+  `quinceanera` dẫn thẳng campaign đó, dẫn về waitlist/trial.
+  Đây là cầu nối mùa lên kế hoạch → kín một hàng ghế tuần
+  lễ: thắng gia đình từ tháng 1, nhận cả đoàn giá đầy.

@@ -45,6 +45,7 @@ const NEW_TYPES = [
   "retail_take_home",
   "new_neighbor_welcome",
   "just_engaged",
+  "quinceanera",
 ] as const;
 
 const profile = {
