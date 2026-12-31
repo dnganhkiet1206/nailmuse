@@ -103,6 +103,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   job_interview: "interview coming up? A clean, polished set booked a day or two ahead, fresh but settled — reply with a day and we will hold your chair",
   healthcare_nails: "work in healthcare? A short, neat, policy-first manicure on a quiet weekday chair between shifts — reply with a day and we will hold your chair",
   mens_grooming: "first time? A clean, simple men's manicure — no polish needed, quiet weekday chair at lunch or after work — reply with a day and we will hold your chair",
+  senior_weekday: "weekday mornings are calm and unhurried — a gentle manicure or pedicure at a comfortable pace, bring a friend and sit side by side — reply with a day and we will hold your chair",
   default: "a little something special",
 };
 
@@ -1510,6 +1511,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the occasion, finish, service, small perk and two real openings in the offer field in your own words (for example: 'the wedding next month, matte clear no shine, free paraffin dip, Tue 12pm or Thu 5pm, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
       "Welcome first: never mock, never 'real men' talk, never assume color is wanted or unwanted. Never promise to treat ingrown nails, fungus, pain or any condition. Only message a client who asked to hear from the salon, or invite through a regular who asked to bring him; never scrape or buy contact lists.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — he pays at the salon on the day.",
+    ],
+  },
+  senior_weekday: {
+    title: "Senior weekday",
+    subject: "Calm weekday mornings, made for you 💅",
+    smsHeadline: "A quiet weekday chair",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nWeekday mornings at {salon} are calm and unhurried: {offer}.\n\nNo rush and no crowd — gentle care at a comfortable pace, the same friendly faces every visit, and a rhythm every few weeks that fits your week. Bring a friend and sit side by side, or book a day or two before a family visit so you walk in fresh.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Calm weekday chairs 💅",
+    dm: "Hi! Weekday mornings at {salon} are peaceful and unhurried — a gentle manicure or pedicure at a comfortable pace, bring a friend if you like. Reply with a day and we will hold your chair.",
+    cta: "Reply with a day",
+    tips: [
+      "The empty chair is a weekday chair: Tue-Thu late morning to early afternoon, when regulars are at work. Retired and senior clients already have those hours free, stay loyal to a calm unhurried salon, and a friend or daughter who joins her turns one quiet chair into two at full price.",
+      "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'your family visit next week, soft pink short and tidy, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state an occasion, look, perk or time that is really true; accessibility details only if they are really true.",
+      "Respect first: never age-shame, never assume mobility, health, hearing, eyesight or budget limits, never talk down. Never promise to treat diabetes, circulation, arthritis, ingrown nails, fungus or pain. Only message a client who asked to hear from the salon, or invite through a regular or family member who asked to bring her; never scrape senior-living, church or club lists.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };

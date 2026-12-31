@@ -1592,3 +1592,34 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   source `mens-manicure` dẫn thẳng campaign đó, dẫn về
   waitlist/trial. Đây là cầu nối lần đầu dễ dàng → ghế
   bảo dưỡng cố định giá đầy quanh năm.
+- Senior weekday / khách hưu trí giờ trưa (30/12/2026):
+  nghiên cứu web cùng ngày — hướng dẫn tháng 1 đồng thuận
+  ghế trống là ghế ngày thường Tue–Thu cuối buổi sáng tới
+  đầu giờ chiều, khi khách quen đang đi làm và trẻ con ở
+  trường; cách thắng là lấp bằng người có lịch sẵn khớp
+  khung đó chứ không giảm giá đại trà, và khách hưu trí/
+  senior chính là phân khúc đó (giờ trưa linh hoạt, trung
+  thành khi tiệm yên tĩnh không vội, nhịp manicure/
+  pedicure đều vài tuần, bạn/con gái đi cùng biến một ghế
+  vắng thành hai ghế giá đầy). Khác slow_day (perk giờ vắng
+  cho mọi người) và standing_appointment (nhịp khách quen
+  sẵn có): ở đây trigger là giai đoạn đời có giờ trống
+  trùng giờ vắng nhất của tiệm. Đã thêm free tool
+  `/free-senior-weekday-nail-text-generator` (3 khoảnh khắc:
+  ghế trưa yên tĩnh không vội, rủ bạn hai ghế cạnh nhau,
+  bộ tươi trước khi gia đình tới thăm; dịp/look/dịch vụ/
+  perk/hai giờ chỉ là chip chủ tự chọn, trống thì trung
+  tính không bịa ngày/giá/giờ/khan hiếm, không cọc/gói trả
+  trước/gift card, trả tại tiệm trong ngày; tôn trọng
+  trước — không chê tuổi, không giả định hạn chế sức
+  khoẻ/vận động/ngân sách, không hứa điều trị tiểu đường/
+  tuần hoàn/viêm khớp/móng quặp/nấm/đau, chi tiết tiếp cận
+  chỉ khi chủ tự chọn và thật, chỉ nhắn khách đã đồng ý
+  hoặc mời qua khách quen/gia đình đã hỏi, không cào danh
+  sách viện dưỡng lão/nhà thờ/câu lạc bộ) + campaign trong
+  app `senior_weekday` (template + luật AI cùng hàng rào,
+  nhóm tăng tin tưởng & hoá đơn, kênh mặc định SMS),
+  activation source `senior-weekday` dẫn thẳng campaign đó,
+  dẫn về waitlist/trial. Đây là cầu nối giờ trưa trống →
+  khách quen trung thành lấp đúng ghế vắng nhất quanh năm
+  giá đầy.
