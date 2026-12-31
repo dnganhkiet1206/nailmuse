@@ -73,6 +73,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/free-snowbird-nail-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-vacation-nail-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-new-mom-nail-text-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-college-campus-nail-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-christmas-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-mothers-day-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-rebooking-script-generator", priority: 0.9, changeFrequency: "monthly" },

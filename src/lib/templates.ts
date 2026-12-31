@@ -107,6 +107,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   snowbird_season: "welcome back for the season — book your first chair this week, then the same weekday rhythm all season, visiting guests side by side — reply with a day and we will hold your chair",
   vacation_trip: "trip coming up? Book your manicure and pedicure 1–3 days before you leave, travel buddy side by side, welcome-home reset after — reply with a day and we will hold your chair",
   new_mom_reset: "we have missed you — whenever you are ready for one quiet hour, a gentle manicure, short and easy, your person side by side if you like — reply with a day and we will hold your chair",
+  college_campus: "back to campus? A fresh set before classes, roommates side by side in one row, a weekday rhythm between classes all semester — reply with a day and we will hold your chair",
   default: "a little something special",
 };
 
@@ -1582,6 +1583,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'your first week back at work, short and smooth soft pink, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
       "Care first: no guilt about time away, no comments on her body or appearance, no assumptions about feeding, sleep, childcare or how she feels, never promise to treat any condition. Only message a client who shared her news or asked to hear from you, or invite through a regular who asked to bring her; never scrape mom groups, registries or hospital lists.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  college_campus: {
+    title: "College campus",
+    subject: "Welcome back to campus 💅",
+    smsHeadline: "Back to campus",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nWelcome back to campus — {salon} is ready for the semester: {offer}.\n\nA fresh set before classes, your roommates beside you if you like, and a weekday rhythm between classes that repeats all term. When you are here, we will set the next chair so it fits your schedule.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Back to campus 💅",
+    dm: "Hi! Back on campus? {salon} has a fresh set waiting before classes — bring your roommates and sit side by side. Reply with a day and we will hold your chair.",
+    cta: "Reply with a day",
+    tips: [
+      "One returning student is a whole semester of chairs: a fresh set before classes or recruitment week, roommates and friends seated side by side in one row, then a between-classes weekday rhythm that repeats all term at full price, plus formals and photo days.",
+      "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'recruitment week, clean almond soft pink, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
+      "Respect first: never promise a recruitment, grade or social outcome, never mention alcohol, never assume her age, budget or who pays, never promise to treat any condition. Only message a client who shared her plans or asked to hear from you, or invite through a regular who asked to bring her friends; never scrape dorm, sorority, class or campus lists.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid semester plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };

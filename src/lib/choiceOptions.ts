@@ -803,6 +803,39 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "a gel manicure, short and neat",
         ],
       };
+    case "collegeOccasion":
+      return {
+        emptyLabel: "No occasion shown",
+        values: [
+          "recruitment week",
+          "the first week of classes",
+          "formal coming up",
+          "family weekend",
+          "the new semester",
+        ],
+      };
+    case "collegeLook":
+      return {
+        emptyLabel: "No look shown",
+        values: [
+          "clean almond, soft pink",
+          "short squoval, sheer and natural",
+          "classic French, neat and polished",
+          "soft neutral, easy to keep",
+          "a little color, still polished",
+        ],
+      };
+    case "collegeService":
+      return {
+        emptyLabel: "No service shown",
+        values: [
+          "a fresh gel manicure",
+          "a manicure and pedicure together",
+          "a soak-off and fresh set",
+          "a dip manicure, neat and durable",
+          "a relaxing spa pedicure",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",

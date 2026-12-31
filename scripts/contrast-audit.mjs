@@ -79,6 +79,7 @@ const PUBLIC = [
   '/free-snowbird-nail-text-generator',
   '/free-vacation-nail-text-generator',
   '/free-new-mom-nail-text-generator',
+  '/free-college-campus-nail-text-generator',
   '/free-christmas-nail-booking-text-generator',
   '/free-mothers-day-nail-booking-text-generator',
   '/free-rebooking-script-generator',

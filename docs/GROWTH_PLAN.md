@@ -1705,3 +1705,30 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   source `new-mom` dẫn thẳng campaign đó, dẫn về
   waitlist/trial. Đây là cầu nối giờ yên tĩnh đầu tiên →
   khách quen giá đầy quay lại nhiều năm.
+- College campus / sinh viên quay lại campus (31/12/2026):
+  nghiên cứu web/social cùng ngày — hướng dẫn tiệm cập nhật
+  tháng này đồng thuận tháng 1 là mùa vắng, thắng bằng lấp
+  ghế ngày thường cụ thể chứ không giảm giá đại trà; social
+  tuần này đầy sorority primary recruitment tháng 1 (ví dụ
+  28–31/1) đúng lúc sinh viên quay lại campus học kỳ xuân.
+  Tiền nằm ở cả học kỳ, không một bộ: bộ tươi trước khi vào
+  lớp/tuần recruitment, bạn cùng phòng ngồi cạnh nhau kín một
+  hàng ghế, nhịp ngày thường giữa các tiết lặp lại cả kỳ giá
+  đầy, cộng formal/ngày chụp ảnh. Khác back_to_school (K-12
+  tháng 8), competition_team (mùa thi đấu) và prom (một đêm
+  trường): ở đây trigger là chính học kỳ. Đã thêm free tool
+  `/free-college-campus-nail-text-generator` (3 khoảnh khắc:
+  quay lại campus trước khi vào lớp, bạn cùng phòng một hàng
+  ghế, nhịp học kỳ giữa các tiết; dịp/look/dịch vụ/perk/hai
+  giờ chỉ là chip chủ tự chọn, trống thì trung tính không bịa
+  ngày/giá/giờ/khan hiếm, không hứa kết quả recruitment/học
+  tập/xã hội, không nhắc rượu, không giả định tuổi/ngân sách/
+  ai trả, không hứa điều trị, không cọc/gói học kỳ trả trước/
+  membership/gift card, trả tại tiệm trong ngày; chỉ nhắn
+  khách đã chia sẻ kế hoạch hoặc đã hỏi, không cào danh sách
+  ký túc xá/sorority/lớp học/campus) + campaign trong app
+  `college_campus` (template + luật AI cùng hàng rào, nhóm
+  tăng tin tưởng & hoá đơn, kênh mặc định SMS), activation
+  source `college-campus` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối tuần quay lại campus → cả
+  học kỳ ghế ngày thường giá đầy.

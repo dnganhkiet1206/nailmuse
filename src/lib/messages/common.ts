@@ -101,6 +101,7 @@ const en = {
       snowbird_season: "Snowbird season (arrival week, season rhythm, visiting guests)",
       vacation_trip: "Vacation trip (before you go, travel buddies, welcome home)",
       new_mom_reset: "New mom reset (first quiet hour, bring your person, back to rhythm)",
+      college_campus: "College campus (back to campus, roommates row, semester rhythm)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -216,6 +217,7 @@ const vi: CommonDictionary = {
       snowbird_season: "Khách trú đông — tuần mới tới, nhịp cả mùa, khách tới thăm",
       vacation_trip: "Du lịch — trước khi đi, bạn đồng hành, chào về nhà",
       new_mom_reset: "Mẹ mới — giờ yên tĩnh đầu tiên, rủ người thân, nhịp quen trở lại",
+      college_campus: "Sinh viên — quay lại campus, hàng ghế bạn cùng phòng, nhịp cả học kỳ",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",
