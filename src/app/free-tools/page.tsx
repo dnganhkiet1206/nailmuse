@@ -438,6 +438,12 @@ const TOOLS = [
     body: "The big game lands on Valentine's Day: party-ready team-color sets, watch-party friends side by side, a calm reset after — full price, never a blanket discount.",
   },
   {
+    href: "/free-galentine-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Galentine's nail texts",
+    body: "Galentine's falls on a Saturday: the organizer books a row of friends side by side, one shared accent, a March refresh after — full price, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

@@ -103,6 +103,7 @@ const en = {
       new_mom_reset: "New mom reset (first quiet hour, bring your person, back to rhythm)",
       college_campus: "College campus (back to campus, roommates row, semester rhythm)",
       game_day: "Game day (party-ready set, watch-party row, after-game reset)",
+      galentine_party: "Galentine's party (organizer books the row, matching accent, March refresh)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -220,6 +221,7 @@ const vi: CommonDictionary = {
       new_mom_reset: "Mẹ mới — giờ yên tĩnh đầu tiên, rủ người thân, nhịp quen trở lại",
       college_campus: "Sinh viên — quay lại campus, hàng ghế bạn cùng phòng, nhịp cả học kỳ",
       game_day: "Ngày thi đấu — bộ sẵn sàng tiệc, hàng ghế xem chung, reset sau trận",
+      galentine_party: "Galentine's — người tổ chức đặt cả hàng ghế, điểm nhấn chung, refresh tháng 3",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

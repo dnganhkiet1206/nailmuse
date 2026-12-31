@@ -1760,3 +1760,30 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   activation source `game-day` dẫn thẳng campaign đó, dẫn về
   waitlist/trial. Đây là cầu nối cuối tuần hai deadline → ghế
   giá đầy giữa mùa vắng nhất và khách quen sau trận.
+- Galentine's party / hàng ghế bạn bè (31/12/2026): nghiên cứu
+  web/social cùng ngày — Galentine's 13/2/2027 rơi đúng thứ Bảy,
+  một ngày trọn cho nhóm bạn ngay trước Valentine; kế hoạch nhóm
+  làm từ tháng 1 cùng tuần đặt Valentine và nhóm cần thời gian
+  chốt ngày nên người tổ chức cần kế hoạch rõ từ sớm; social cuối
+  tháng 12 đã có tiệm đăng sự kiện Galentine's và tiệc pedi nhóm
+  bạn. Tiền nằm ở một người tổ chức lấp cả hàng: hai–bốn bạn ngồi
+  cạnh nhau giá đầy, một điểm nhấn chung (cùng màu khác dáng, một
+  tim nhỏ, bảng màu chung), refresh tháng 3 chốt trước khi rời
+  ghế, mỗi khách thành khách quen. Khác valentine_prebook (chính
+  ngày hẹn, Galentine's chỉ là một khoảnh khắc), game_day (tiệc
+  xem chung) và group_party (tiệc bất kỳ): ở đây trigger là ngày
+  của nhóm bạn và người tổ chức đặt hàng ghế. Đã thêm free tool
+  `/free-galentine-nail-text-generator` (3 khoảnh khắc: lên kế
+  hoạch tháng 1 đặt hàng ghế, điểm nhấn chung, refresh tháng 3;
+  dịp/look/dịch vụ/perk/hai giờ chỉ là chip chủ tự chọn, trống
+  thì trung tính không bịa ngày/giá/sĩ số/giờ/khan hiếm, không
+  cọc/gói trả trước/membership/gift card, trả tại tiệm trong
+  ngày; tôn trọng trước — không giả định độc thân/đang hẹn hò/
+  ăn mừng kiểu nào, không nhắc rượu, không hứa điều trị, chỉ
+  nhắn khách đã chia sẻ kế hoạch hoặc đã hỏi, không cào danh
+  sách bạn bè/nhóm/khu phố) + campaign trong app
+  `galentine_party` (template + luật AI cùng hàng rào, nhóm tăng
+  tin tưởng & hoá đơn, kênh mặc định SMS), activation source
+  `galentine` dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây
+  là cầu nối kế hoạch tháng 1 → hàng ghế giá đầy thứ Bảy và
+  khách quen tháng 3.

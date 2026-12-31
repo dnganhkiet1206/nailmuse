@@ -109,6 +109,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   new_mom_reset: "we have missed you — whenever you are ready for one quiet hour, a gentle manicure, short and easy, your person side by side if you like — reply with a day and we will hold your chair",
   college_campus: "back to campus? A fresh set before classes, roommates side by side in one row, a weekday rhythm between classes all semester — reply with a day and we will hold your chair",
   game_day: "big game weekend? A party-ready set in team colors, friends side by side before the watch party, calm reset after — reply with a day and we will hold your chair",
+  galentine_party: "Galentine's with your favorite people? A row of chairs side by side, one shared accent, March refresh after — reply with a day and we will hold the row",
   default: "a little something special",
 };
 
@@ -1618,6 +1619,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'the big game Sunday, team colors one accent nail, free paraffin dip, Thu 2pm or Sat 11am, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
       "Respect first: team colors only, never a team logo or trademarked mark, never promise a win, never mention alcohol or betting, never assume she is a fan or which team she follows, never promise to treat any condition. Only message a client who shared her plans or asked to hear from you, or invite through a regular who asked to bring her friends; never scrape fan, party or neighborhood lists.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  galentine_party: {
+    title: "Galentine's party",
+    subject: "Galentine's chairs are open 💗",
+    smsHeadline: "A row for you and your favorite people",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nGalentine's is coming — {salon} is ready: {offer}.\n\nFriends side by side, one shared accent, and a March refresh set before you leave so the rhythm keeps going.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Galentine's 💗",
+    dm: "Hi! Planning Galentine's with your favorite people? {salon} can seat your group side by side. Reply with a day and we will hold the row.",
+    cta: "Reply with a day",
+    tips: [
+      "Galentine's falls on a Saturday this year and group plans are made in January: give the organizer a row to book early — two to four friends side by side at full price, one shared accent (same color, different shapes; one tiny heart; a shared palette), then a March refresh rebooked before they leave so every guest becomes a regular.",
+      "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'Galentine's Saturday, one tiny heart accent, free paraffin dip, Fri 5pm or Sat 11am, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
+      "Respect first: never assume she is single, dating or celebrating any particular way, never mention alcohol, never promise to treat any condition. Only message a client who shared her plans or asked to hear from you, or invite through a regular who asked to bring her friends; never scrape friend, group or neighborhood lists.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — everyone pays at the salon on the day.",
     ],
   },
 };
