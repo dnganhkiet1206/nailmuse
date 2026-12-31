@@ -704,6 +704,39 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "a paraffin hand treatment",
         ],
       };
+    case "snowbirdOccasion":
+      return {
+        emptyLabel: "No occasion shown",
+        values: [
+          "your first week in town",
+          "friends visiting next week",
+          "family coming to visit",
+          "your club luncheon coming up",
+          "heading home soon",
+        ],
+      };
+    case "snowbirdLook":
+      return {
+        emptyLabel: "No look shown",
+        values: [
+          "fresh, neat and easy to wear",
+          "bright coral, sandal-ready",
+          "soft pink, clean and polished",
+          "classic red, neat and polished",
+          "sheer and natural, easy to wear",
+        ],
+      };
+    case "snowbirdService":
+      return {
+        emptyLabel: "No service shown",
+        values: [
+          "a fresh manicure",
+          "a relaxing spa pedicure",
+          "a manicure and pedicure together",
+          "a soak-off and fresh set",
+          "a gel manicure that lasts the season",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",

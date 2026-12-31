@@ -408,6 +408,12 @@ const TOOLS = [
     body: "The empty chair is a weekday chair: retired and senior clients already have midday free. Calm unhurried care, bring-a-friend chairs side by side, a fresh set before family visits — a loyal rhythm at full price, never a blanket discount.",
   },
   {
+    href: "/free-snowbird-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Snowbird season nail texts",
+    body: "One winter resident is a whole season of chairs: win the arrival-week chair, book the same weekday rhythm all season, seat visiting guests side by side — full price, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

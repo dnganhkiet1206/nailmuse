@@ -76,6 +76,7 @@ const PUBLIC = [
   '/free-nurse-friendly-nail-text-generator',
   '/free-mens-manicure-text-generator',
   '/free-senior-weekday-nail-text-generator',
+  '/free-snowbird-nail-text-generator',
   '/free-christmas-nail-booking-text-generator',
   '/free-mothers-day-nail-booking-text-generator',
   '/free-rebooking-script-generator',

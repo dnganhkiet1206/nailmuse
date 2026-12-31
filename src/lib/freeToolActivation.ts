@@ -77,6 +77,7 @@ export const ACTIVATION_SOURCES = [
   "nurse-friendly",
   "mens-manicure",
   "senior-weekday",
+  "snowbird",
 ] as const;
 export type ActivationSource = (typeof ACTIVATION_SOURCES)[number];
 
@@ -156,6 +157,7 @@ export const ACTIVATION_NEXT: Record<ActivationSource, string> = {
   "nurse-friendly": "/app/campaigns?type=healthcare_nails",
   "mens-manicure": "/app/campaigns?type=mens_grooming",
   "senior-weekday": "/app/campaigns?type=senior_weekday",
+  snowbird: "/app/campaigns?type=snowbird_season",
 };
 
 export function activationNextHref(source: string | undefined | null): string | null {
