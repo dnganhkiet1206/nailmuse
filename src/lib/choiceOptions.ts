@@ -671,6 +671,39 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "a quick tidy and cuticle care",
         ],
       };
+    case "seniorOccasion":
+      return {
+        emptyLabel: "No occasion shown",
+        values: [
+          "your family visit next week",
+          "your granddaughter's recital",
+          "the church social coming up",
+          "your birthday week",
+          "your trip coming up",
+        ],
+      };
+    case "seniorLook":
+      return {
+        emptyLabel: "No look shown",
+        values: [
+          "short, tidy and comfortable",
+          "soft pink, short and tidy",
+          "classic red, neat and polished",
+          "sheer and natural, easy to wear",
+          "clean shape, gentle cuticle care",
+        ],
+      };
+    case "seniorService":
+      return {
+        emptyLabel: "No service shown",
+        values: [
+          "a gentle manicure",
+          "a relaxing spa pedicure",
+          "a manicure and pedicure together",
+          "a polish change and tidy-up",
+          "a paraffin hand treatment",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",

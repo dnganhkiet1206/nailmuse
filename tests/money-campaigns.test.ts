@@ -52,6 +52,7 @@ const NEW_TYPES = [
   "job_interview",
   "healthcare_nails",
   "mens_grooming",
+  "senior_weekday",
 ] as const;
 
 const profile = {

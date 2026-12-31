@@ -402,6 +402,12 @@ const TOOLS = [
     body: "Men's nail care is the fastest-growing salon segment: an easy no-polish-needed first visit, quiet weekday chairs at lunch or after work, event-ready grooming that becomes a standing rhythm. A small perk, never a blanket discount.",
   },
   {
+    href: "/free-senior-weekday-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Senior weekday nail texts",
+    body: "The empty chair is a weekday chair: retired and senior clients already have midday free. Calm unhurried care, bring-a-friend chairs side by side, a fresh set before family visits — a loyal rhythm at full price, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
