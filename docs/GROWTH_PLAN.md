@@ -1623,3 +1623,34 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   dẫn về waitlist/trial. Đây là cầu nối giờ trưa trống →
   khách quen trung thành lấp đúng ghế vắng nhất quanh năm
   giá đầy.
+- Snowbird season / khách trú đông (31/12/2026): nghiên cứu
+  web/social cùng ngày — khách trú đông tới các bang ấm
+  tháng 11–1 và ở nhiều tháng, không phải vài ngày: hướng
+  dẫn tiệm cập nhật mùa này nói đặt ghế đầu tiên ngay tuần
+  mới tới, bộ móng mang theo thường đã vài tuần tuổi từ nơi
+  xa (tháo + bộ mới, không fill đè sản phẩm không rõ), rồi
+  đặt cả mùa — cùng ghế, cùng giờ, vài tuần một lần, khung
+  cuối buổi sáng–đầu giờ chiều ngày thường khi khách địa
+  phương muốn tối/cuối tuần; tháng 1 là đỉnh của các tiệm
+  này vì một khách trú đông là cả mùa ghế lặp lại giá đầy,
+  cộng bạn bè/gia đình tới thăm ngồi cạnh nhau, và năm sau
+  cô ấy quay lại với tiệm đã giữ nhịp cho mình. Khác
+  senior_weekday (giai đoạn đời địa phương lấp giờ trưa) và
+  new_neighbor_welcome (chuyển nhà hẳn): ở đây trigger là
+  mùa trú đông mà ghế đầu tiên quyết định cả mùa. Đã thêm
+  free tool `/free-snowbird-nail-text-generator` (3 khoảnh
+  khắc: tuần mới tới ghế đầu mùa, nhịp cùng ghế cả mùa,
+  khách tới thăm ngồi cạnh nhau; dịp/look/dịch vụ/perk/hai
+  giờ chỉ là chip chủ tự chọn, trống thì trung tính không
+  bịa ngày/giá/giờ/khan hiếm, không cọc/gói trả trước/gift
+  card, trả tại tiệm trong ngày từng ghế; tôn trọng trước —
+  không giả định tuổi/sức khoẻ/ngân sách, không chê tiệm
+  quê nhà hay bộ móng mang theo, hỏi rõ sản phẩm đang có,
+  không hứa điều trị, chỉ nhắn khách trú đông cũ đã đồng ý
+  hoặc mời qua khách quen đã hỏi, không cào danh sách
+  condo/HOA/RV park/câu lạc bộ) + campaign trong app
+  `snowbird_season` (template + luật AI cùng hàng rào, nhóm
+  tăng tin tưởng & hoá đơn, kênh mặc định SMS), activation
+  source `snowbird` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối tuần mới tới → cả mùa ghế
+  giá đầy và năm sau quay lại.

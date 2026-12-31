@@ -104,6 +104,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   healthcare_nails: "work in healthcare? A short, neat, policy-first manicure on a quiet weekday chair between shifts — reply with a day and we will hold your chair",
   mens_grooming: "first time? A clean, simple men's manicure — no polish needed, quiet weekday chair at lunch or after work — reply with a day and we will hold your chair",
   senior_weekday: "weekday mornings are calm and unhurried — a gentle manicure or pedicure at a comfortable pace, bring a friend and sit side by side — reply with a day and we will hold your chair",
+  snowbird_season: "welcome back for the season — book your first chair this week, then the same weekday rhythm all season, visiting guests side by side — reply with a day and we will hold your chair",
   default: "a little something special",
 };
 
@@ -1528,6 +1529,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'your family visit next week, soft pink short and tidy, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state an occasion, look, perk or time that is really true; accessibility details only if they are really true.",
       "Respect first: never age-shame, never assume mobility, health, hearing, eyesight or budget limits, never talk down. Never promise to treat diabetes, circulation, arthritis, ingrown nails, fungus or pain. Only message a client who asked to hear from the salon, or invite through a regular or family member who asked to bring her; never scrape senior-living, church or club lists.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  snowbird_season: {
+    title: "Snowbird season",
+    subject: "Welcome back — your season chair is ready 💅",
+    smsHeadline: "Your season chair",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nWelcome back for the season. {salon} would love to be your nail home while you are here: {offer}.\n\nBook the first chair in arrival week, then keep the same weekday rhythm all season — same time, same friendly faces, no chasing appointments. Friends or family visiting? Bring them in and sit side by side.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Winter resident chairs 💅",
+    dm: "Hi! In town for the season? {salon} keeps calm weekday chairs for winter residents — book the first chair this week, then the same rhythm all season. Reply with a day and we will hold your chair.",
+    cta: "Reply with a day",
+    tips: [
+      "One winter resident is a whole season of chairs: she stays for months, prefers mid-morning weekday times locals do not want, brings visiting guests side by side, and returns next year to whoever held her rhythm. Win the arrival-week chair and the season follows.",
+      "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'your first week in town, bright coral sandal-ready, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
+      "Respect first: never assume age, health or budget, never badmouth her home salon or the set she arrived with — ask what is on her nails and confirm the plan in the chair. Never promise to treat any condition. Only message a returning seasonal client who asked to hear from you, or invite through a regular who asked to bring her; never scrape condo, HOA, RV park or club lists.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day, chair by chair.",
     ],
   },
 };

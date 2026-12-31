@@ -87,6 +87,7 @@ export const CAMPAIGN_TYPES = [
   { value: "healthcare_nails", label: "Healthcare / nurse-friendly nails (short, policy-first, shift rhythm)" },
   { value: "mens_grooming", label: "Men's grooming (first visit, weekday rhythm, event-ready)" },
   { value: "senior_weekday", label: "Senior weekday (calm midday chair, bring a friend, family visit)" },
+  { value: "snowbird_season", label: "Snowbird season (arrival week, season rhythm, visiting guests)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

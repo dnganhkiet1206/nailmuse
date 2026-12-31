@@ -53,6 +53,7 @@ const NEW_TYPES = [
   "healthcare_nails",
   "mens_grooming",
   "senior_weekday",
+  "snowbird_season",
 ] as const;
 
 const profile = {
