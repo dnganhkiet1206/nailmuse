@@ -91,6 +91,7 @@ export const CAMPAIGN_TYPES = [
   { value: "vacation_trip", label: "Vacation trip (before you go, travel buddies, welcome home)" },
   { value: "new_mom_reset", label: "New mom reset (first quiet hour, bring your person, back to rhythm)" },
   { value: "college_campus", label: "College campus (back to campus, roommates row, semester rhythm)" },
+  { value: "game_day", label: "Game day (party-ready set, watch-party row, after-game reset)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

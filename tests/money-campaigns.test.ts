@@ -57,6 +57,7 @@ const NEW_TYPES = [
   "vacation_trip",
   "new_mom_reset",
   "college_campus",
+  "game_day",
 ] as const;
 
 const profile = {

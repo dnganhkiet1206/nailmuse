@@ -108,6 +108,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   vacation_trip: "trip coming up? Book your manicure and pedicure 1–3 days before you leave, travel buddy side by side, welcome-home reset after — reply with a day and we will hold your chair",
   new_mom_reset: "we have missed you — whenever you are ready for one quiet hour, a gentle manicure, short and easy, your person side by side if you like — reply with a day and we will hold your chair",
   college_campus: "back to campus? A fresh set before classes, roommates side by side in one row, a weekday rhythm between classes all semester — reply with a day and we will hold your chair",
+  game_day: "big game weekend? A party-ready set in team colors, friends side by side before the watch party, calm reset after — reply with a day and we will hold your chair",
   default: "a little something special",
 };
 
@@ -1600,6 +1601,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'recruitment week, clean almond soft pink, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
       "Respect first: never promise a recruitment, grade or social outcome, never mention alcohol, never assume her age, budget or who pays, never promise to treat any condition. Only message a client who shared her plans or asked to hear from you, or invite through a regular who asked to bring her friends; never scrape dorm, sorority, class or campus lists.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid semester plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  game_day: {
+    title: "Game day",
+    subject: "Game week chairs are open 🏈",
+    smsHeadline: "Party-ready for the big game",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nGame week is here — {salon} is ready: {offer}.\n\nA party-ready set before the weekend, your friends beside you if you like, and a calm reset after the game. When you are here, we will set the next chair so the rhythm keeps going.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Game week 🏈",
+    dm: "Hi! Big game weekend? {salon} has party-ready chairs open — bring your friends and sit side by side. Reply with a day and we will hold your chair.",
+    cta: "Reply with a day",
+    tips: [
+      "This year the big game lands on Valentine's Day, so one weekend holds two deadlines: fill Thursday to Saturday chairs first with team-color or heart-and-team-color sets that work for the watch party and the date, seat the host and her friends side by side in one row, then book the calm reset after the game that turns a party guest into a regular.",
+      "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'the big game Sunday, team colors one accent nail, free paraffin dip, Thu 2pm or Sat 11am, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
+      "Respect first: team colors only, never a team logo or trademarked mark, never promise a win, never mention alcohol or betting, never assume she is a fan or which team she follows, never promise to treat any condition. Only message a client who shared her plans or asked to hear from you, or invite through a regular who asked to bring her friends; never scrape fan, party or neighborhood lists.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };
