@@ -390,6 +390,12 @@ const TOOLS = [
     body: "January is peak job-search season when chairs sit quiet: interview set booked a day or two ahead, final-round refresh, then the first week at the new job becomes her usual rhythm. A small perk, never a blanket discount.",
   },
   {
+    href: "/free-nurse-friendly-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Nurse-friendly / healthcare nail texts",
+    body: "Healthcare workers run on shifts and strict nail rules: a policy-first short manicure, quiet weekday chairs on days off, PTO color with a back-to-work reset. A small perk, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

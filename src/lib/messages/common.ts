@@ -95,6 +95,7 @@ const en = {
       team_appreciation: "Team appreciation (one organizer, weekday row)",
       competition_team: "Competition team (team + moms row, comp season)",
       job_interview: "Job interview / new job (interview-ready set, first-week rhythm)",
+      healthcare_nails: "Healthcare / nurse-friendly nails (short, policy-first, shift rhythm)",
     },
     feedback: {
       yes: "Yes, I'd use it",
@@ -204,6 +205,7 @@ const vi: CommonDictionary = {
       team_appreciation: "Team appreciation — một người tổ chức, kín hàng ghế ngày thường",
       competition_team: "Đội thi đấu — cả đội và các mẹ một hàng ghế, mùa giải",
       job_interview: "Phỏng vấn / việc mới — bộ móng sẵn sàng, tuần đầu thành nhịp quen",
+      healthcare_nails: "Nhân viên y tế — móng ngắn đúng quy định, nhịp theo ca",
     },
     feedback: {
       yes: "Có, tôi sẽ dùng",

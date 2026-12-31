@@ -84,6 +84,7 @@ export const CAMPAIGN_TYPES = [
   { value: "team_appreciation", label: "Team appreciation (one organizer, weekday row)" },
   { value: "competition_team", label: "Competition team (team + moms row, comp season)" },
   { value: "job_interview", label: "Job interview / new job (interview-ready set, first-week rhythm)" },
+  { value: "healthcare_nails", label: "Healthcare / nurse-friendly nails (short, policy-first, shift rhythm)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

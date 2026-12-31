@@ -67,6 +67,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/free-team-appreciation-nail-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-competition-team-nail-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-job-interview-nail-text-generator", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/free-nurse-friendly-nail-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-christmas-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-mothers-day-nail-booking-text-generator", priority: 0.9, changeFrequency: "monthly" },
   { path: "/free-rebooking-script-generator", priority: 0.9, changeFrequency: "monthly" },

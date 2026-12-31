@@ -605,6 +605,39 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "deep red, confident and classic",
         ],
       };
+    case "healthcareOccasion":
+      return {
+        emptyLabel: "No shift moment shown",
+        values: [
+          "your next stretch of shifts",
+          "your days off this week",
+          "your PTO coming up",
+          "Nurses Week",
+          "your night-shift stretch",
+        ],
+      };
+    case "healthcareLook":
+      return {
+        emptyLabel: "No look shown",
+        values: [
+          "short, bare and neat",
+          "sheer pink, short and tidy",
+          "clear finish, clean cuticles",
+          "milky nude, fingertip length",
+          "soft neutral, chip-invisible",
+        ],
+      };
+    case "healthcareService":
+      return {
+        emptyLabel: "No service shown",
+        values: [
+          "a natural-nail manicure",
+          "a bare-nail tidy and cuticle care",
+          "a short sheer manicure",
+          "a spa pedicure, color on toes",
+          "a gentle soak-off and reset",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",

@@ -101,6 +101,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   team_appreciation: "planning a team thank-you? One organizer, coworkers side by side on a calm weekday, short set menu — reply with a day and we will hold the row",
   competition_team: "comp season is here? The team and their moms side by side, short stage-ready sets in team colors, coach rules checked first — reply with a day and we will hold the row",
   job_interview: "interview coming up? A clean, polished set booked a day or two ahead, fresh but settled — reply with a day and we will hold your chair",
+  healthcare_nails: "work in healthcare? A short, neat, policy-first manicure on a quiet weekday chair between shifts — reply with a day and we will hold your chair",
   default: "a little something special",
 };
 
@@ -1474,6 +1475,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the career moment, look, service, small perk and two real openings in the offer field in your own words (for example: 'your interview this week, sheer nude short and polished, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state a moment, look, perk or time that is really true.",
       "Privacy first: only message a client who shared her news or asked to hear from the salon — job hunting is private, never scrape job boards or profiles, never name an employer, never assume why she is looking, and never promise an interview outcome.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day. Congratulate her after, and offer the standing rhythm.",
+    ],
+  },
+  healthcare_nails: {
+    title: "Healthcare / nurse-friendly nails",
+    subject: "Short, neat, policy-first — a chair between shifts 💅",
+    smsHeadline: "Healthcare hands, cared for",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nIf you work in healthcare, {salon} keeps a nurse-friendly chair: {offer}.\n\nYour workplace policy always comes first — bring the wording and we will build the set around it, bare and well-kept included. Days off landing midweek are perfect: quiet chairs, a calm hour, and a rhythm that follows your rotation. PTO color? We will pair it with a back-to-work reset before your next stretch.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Nurse-friendly chairs 💅",
+    dm: "Hi! Work in healthcare? {salon} does short, neat, policy-first manicures timed to your days off — sheer or bare, smooth edges, nothing to catch on gloves. Reply with a day and we will hold your chair.",
+    cta: "Reply with a day",
+    tips: [
+      "Healthcare workers run on shifts, so days off land on quiet weekday chairs, and short natural maintenance repeats every two to three weeks. The money is the segment: policy-first tidy, weekday rhythm, PTO color paired with a back-to-work reset.",
+      "Put the shift moment, look, service, small perk and two real openings in the offer field in your own words (for example: 'your days off this week, sheer pink short and tidy, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state a moment, look, perk or time that is really true.",
+      "Policy first: many units ban polish and enhancements entirely — never claim a set is compliant, never pitch extensions for direct patient care, and invite her to bring her unit wording. Only message a client who shared her work or asked to hear from the salon; never scrape staff lists, never name her employer or unit.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };
