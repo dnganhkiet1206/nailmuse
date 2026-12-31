@@ -102,6 +102,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   competition_team: "comp season is here? The team and their moms side by side, short stage-ready sets in team colors, coach rules checked first — reply with a day and we will hold the row",
   job_interview: "interview coming up? A clean, polished set booked a day or two ahead, fresh but settled — reply with a day and we will hold your chair",
   healthcare_nails: "work in healthcare? A short, neat, policy-first manicure on a quiet weekday chair between shifts — reply with a day and we will hold your chair",
+  mens_grooming: "first time? A clean, simple men's manicure — no polish needed, quiet weekday chair at lunch or after work — reply with a day and we will hold your chair",
   default: "a little something special",
 };
 
@@ -1492,6 +1493,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the shift moment, look, service, small perk and two real openings in the offer field in your own words (for example: 'your days off this week, sheer pink short and tidy, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state a moment, look, perk or time that is really true.",
       "Policy first: many units ban polish and enhancements entirely — never claim a set is compliant, never pitch extensions for direct patient care, and invite her to bring her unit wording. Only message a client who shared her work or asked to hear from the salon; never scrape staff lists, never name her employer or unit.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  mens_grooming: {
+    title: "Men's grooming",
+    subject: "Clean, simple, no polish needed — a weekday chair 💅",
+    smsHeadline: "Men's grooming, made easy",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nMen's nail care is mostly maintenance, and {salon} keeps it straightforward: {offer}.\n\nNo polish needed unless you want it — clean shape, tidy cuticles, a finish that is yours to pick. Quiet weekday chairs fit lunch or after work, and a standing rhythm every few weeks keeps it easy. Big event coming up? Book a day or two before, then lock the next chair so the rhythm sticks.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Men's grooming chairs 💅",
+    dm: "Hi! First time thinking about it? {salon} does clean, simple men's manicures and pedicures — no polish needed, quiet weekday chairs at lunch or after work. Reply with a day and we will hold your chair.",
+    cta: "Reply with a day",
+    tips: [
+      "Men's nail care is the fastest-growing salon segment and most first visits are maintenance, not color. The barrier is not price, it is not knowing what to ask for: name the service plainly, say no polish is needed, and an easy first visit becomes a standing weekday rhythm at full price.",
+      "Put the occasion, finish, service, small perk and two real openings in the offer field in your own words (for example: 'the wedding next month, matte clear no shine, free paraffin dip, Tue 12pm or Thu 5pm, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
+      "Welcome first: never mock, never 'real men' talk, never assume color is wanted or unwanted. Never promise to treat ingrown nails, fungus, pain or any condition. Only message a client who asked to hear from the salon, or invite through a regular who asked to bring him; never scrape or buy contact lists.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — he pays at the salon on the day.",
     ],
   },
 };

@@ -1563,3 +1563,32 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   mặc định SMS), activation source `nurse-friendly` dẫn thẳng
   campaign đó, dẫn về waitlist/trial. Đây là cầu nối luật nơi
   làm + lịch ca → khách quen ngày thường quanh năm giá đầy.
+- Men's grooming / khách nam quanh năm (30/12/2026):
+  nghiên cứu web/social cùng ngày — chăm sóc móng nam là
+  phân khúc tăng nhanh nhất của tiệm (bài ngành ghi lượt
+  đặt của nam tăng mạnh theo năm, nhóm 25–40 là nhóm mới
+  lớn nhất; social tuần này đầy reel manicure/pedicure nam
+  từ tiệm thường, không chỉ concept nam-only). Lần đầu
+  phần lớn là bảo dưỡng không phải màu: dáng gọn, chăm
+  cuticle, pedicure mềm da chai, finish matte/không sơn.
+  Rào cản không phải giá mà là không biết gọi tên dịch vụ
+  gì — thắng bằng nói thẳng tên dịch vụ, "không cần sơn",
+  ghế ngày thường giờ trưa/sau giờ làm. Khác fathers_day
+  (quà cho bố một lần/năm) và healthcare_nails (luật nơi
+  làm): ở đây trigger là phân khúc quanh năm chưa khai
+  thác. Đã thêm free tool
+  `/free-mens-manicure-text-generator` (3 khoảnh khắc:
+  lần đầu dễ dàng không cần sơn, nhịp bảo dưỡng ngày
+  thường, sẵn sàng sự kiện + chốt lịch tiếp; dịp/finish/
+  dịch vụ/perk/hai giờ chỉ là chip chủ tự chọn, trống thì
+  trung tính không bịa ngày/giá/giờ/khan hiếm, không cọc/
+  gói trả trước/gift card, trả tại tiệm trong ngày; chào
+  đón trước — không trêu chọc, không "real men", không
+  giả định muốn/không muốn màu, không hứa điều trị móng
+  quặp/nấm/đau hay chẩn đoán, chỉ nhắn khách đã đồng ý
+  hoặc mời qua khách quen đã hỏi) + campaign trong app
+  `mens_grooming` (template + luật AI cùng hàng rào, nhóm
+  tăng tin tưởng & hoá đơn, kênh mặc định SMS), activation
+  source `mens-manicure` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối lần đầu dễ dàng → ghế
+  bảo dưỡng cố định giá đầy quanh năm.
