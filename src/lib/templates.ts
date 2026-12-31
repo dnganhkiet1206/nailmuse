@@ -105,6 +105,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   mens_grooming: "first time? A clean, simple men's manicure — no polish needed, quiet weekday chair at lunch or after work — reply with a day and we will hold your chair",
   senior_weekday: "weekday mornings are calm and unhurried — a gentle manicure or pedicure at a comfortable pace, bring a friend and sit side by side — reply with a day and we will hold your chair",
   snowbird_season: "welcome back for the season — book your first chair this week, then the same weekday rhythm all season, visiting guests side by side — reply with a day and we will hold your chair",
+  vacation_trip: "trip coming up? Book your manicure and pedicure 1–3 days before you leave, travel buddy side by side, welcome-home reset after — reply with a day and we will hold your chair",
   default: "a little something special",
 };
 
@@ -1546,6 +1547,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'your first week in town, bright coral sandal-ready, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
       "Respect first: never assume age, health or budget, never badmouth her home salon or the set she arrived with — ask what is on her nails and confirm the plan in the chair. Never promise to treat any condition. Only message a returning seasonal client who asked to hear from you, or invite through a regular who asked to bring her; never scrape condo, HOA, RV park or club lists.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day, chair by chair.",
+    ],
+  },
+  vacation_trip: {
+    title: "Vacation trip",
+    subject: "Before you go — your trip chair is ready 💅",
+    smsHeadline: "Your trip chair",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nTrip coming up? {salon} would love to get you ready: {offer}.\n\nThe sweet spot is 1–3 days before you leave — fresh for photos, with time to fix anything before you pack. Traveling with a friend? Sit side by side. And when you are home, book the reset and keep the rhythm going.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Vacation nails 💅",
+    dm: "Hi! Trip coming up? {salon} books manicure + pedicure 1–3 days before you leave, travel buddies side by side. Reply with a day and we will hold your chair.",
+    cta: "Reply with a day",
+    tips: [
+      "A trip is a full-price mani + pedi ticket in one visit, and the departure date is already fixed: book 1–3 days before she leaves (gel about 2 days out, toes 2–3), seat her travel buddy beside her, then win the welcome-home reset that turns a trip client into a rhythm regular.",
+      "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'your cruise next week, bright coral sandal-ready, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
+      "Care first: never promise a set will last a specific number of days, never promise to treat any condition, never invent her destination or dates. Only message a client who shared her trip plans or asked, or invite through a regular who asked to bring her travel buddy; never scrape travel, cruise or airline lists.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
 };

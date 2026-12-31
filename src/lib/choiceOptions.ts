@@ -737,6 +737,39 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "a gel manicure that lasts the season",
         ],
       };
+    case "vacationOccasion":
+      return {
+        emptyLabel: "No occasion shown",
+        values: [
+          "your cruise next week",
+          "your beach trip coming up",
+          "your winter getaway",
+          "your trip this weekend",
+          "coming home from your trip",
+        ],
+      };
+    case "vacationLook":
+      return {
+        emptyLabel: "No look shown",
+        values: [
+          "bright coral, sandal-ready",
+          "clean white, goes with everything",
+          "soft pink, fresh and polished",
+          "ocean blue with one accent nail",
+          "sheer and natural, easy to wear",
+        ],
+      };
+    case "vacationService":
+      return {
+        emptyLabel: "No service shown",
+        values: [
+          "a manicure and pedicure together",
+          "a gel manicure and gel pedicure",
+          "a dip manicure and spa pedicure",
+          "a relaxing spa pedicure",
+          "a fresh gel set for the trip",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",

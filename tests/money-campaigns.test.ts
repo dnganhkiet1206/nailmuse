@@ -54,6 +54,7 @@ const NEW_TYPES = [
   "mens_grooming",
   "senior_weekday",
   "snowbird_season",
+  "vacation_trip",
 ] as const;
 
 const profile = {

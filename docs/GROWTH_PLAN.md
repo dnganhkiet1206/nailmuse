@@ -1654,3 +1654,26 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   source `snowbird` dẫn thẳng campaign đó, dẫn về
   waitlist/trial. Đây là cầu nối tuần mới tới → cả mùa ghế
   giá đầy và năm sau quay lại.
+- Vacation trip / móng trước chuyến đi (31/12/2026): nghiên cứu
+  web/social cùng ngày — hướng dẫn tiệm cập nhật tháng này đồng
+  thuận một luật thời điểm: đặt mani + pedi 1–3 ngày trước khi đi
+  (gel ~2 ngày, acrylic/dip và chân 2–3 ngày, sơn thường hôm
+  trước), chọn finish theo độ dài chuyến, tay + chân một lượt
+  ghế; social tháng 12 đầy nội dung pre-vacation maintenance và
+  cruise nails đúng lúc khách lên kế hoạch chuyến tháng 1. Tiền
+  nằm ở vé combo mani+pedi giá đầy, bạn đồng hành ngồi cạnh nhau,
+  và reset chào về nhà biến khách một chuyến thành khách nhịp
+  quen. Khác spring_break (một tuần lịch trường) và snowbird (ở
+  nhiều tháng): ở đây trigger là ngày khởi hành khách đã chốt.
+  Đã thêm free tool `/free-vacation-nail-text-generator` (3 khoảnh
+  khắc: trước khi đi 1–3 ngày, bạn đồng hành cạnh nhau, chào về
+  nhà reset + nhịp tiếp; dịp/look/dịch vụ/perk/hai giờ chỉ là chip
+  chủ tự chọn, trống thì trung tính không bịa ngày/giá/giờ/điểm
+  đến/khan hiếm, không hứa bộ móng bền số ngày cụ thể, không hứa
+  điều trị, không cọc/gói trả trước/gift card, trả tại tiệm trong
+  ngày; chỉ nhắn khách đã chia sẻ kế hoạch đi hoặc đã hỏi, không
+  cào danh sách du lịch/cruise/hãng bay) + campaign trong app
+  `vacation_trip` (template + luật AI cùng hàng rào, nhóm tăng
+  tin tưởng & hoá đơn, kênh mặc định SMS), activation source
+  `vacation` dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây là
+  cầu nối ngày khởi hành đã chốt → vé combo giá đầy và khách quen.
