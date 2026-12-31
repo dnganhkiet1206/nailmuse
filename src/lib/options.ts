@@ -90,6 +90,7 @@ export const CAMPAIGN_TYPES = [
   { value: "snowbird_season", label: "Snowbird season (arrival week, season rhythm, visiting guests)" },
   { value: "vacation_trip", label: "Vacation trip (before you go, travel buddies, welcome home)" },
   { value: "new_mom_reset", label: "New mom reset (first quiet hour, bring your person, back to rhythm)" },
+  { value: "college_campus", label: "College campus (back to campus, roommates row, semester rhythm)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

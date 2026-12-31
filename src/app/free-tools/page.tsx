@@ -426,6 +426,12 @@ const TOOLS = [
     body: "A regular who disappeared for the baby is a full-price regular again: one quiet reset hour, her person side by side, a rhythm that fits — full price, never a blanket discount.",
   },
   {
+    href: "/free-college-campus-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "College campus nail texts",
+    body: "Students are back for the semester: a fresh set before classes, roommates side by side in one row, a weekday rhythm between classes — full price, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
