@@ -770,6 +770,39 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "a fresh gel set for the trip",
         ],
       };
+    case "newMomOccasion":
+      return {
+        emptyLabel: "No occasion shown",
+        values: [
+          "your first week back at work",
+          "a quiet weekday morning",
+          "your first outing just for you",
+          "family photos coming up",
+          "whenever you are ready",
+        ],
+      };
+    case "newMomLook":
+      return {
+        emptyLabel: "No look shown",
+        values: [
+          "short and smooth, soft pink",
+          "short squoval, sheer and natural",
+          "clean and neat, no polish needed",
+          "soft neutral, easy to keep",
+          "a little color, still practical",
+        ],
+      };
+    case "newMomService":
+      return {
+        emptyLabel: "No service shown",
+        values: [
+          "a gentle manicure",
+          "a manicure and pedicure together",
+          "a relaxing spa pedicure",
+          "a soak-off and fresh short set",
+          "a gel manicure, short and neat",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",

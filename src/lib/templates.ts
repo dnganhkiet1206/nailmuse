@@ -106,6 +106,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   senior_weekday: "weekday mornings are calm and unhurried — a gentle manicure or pedicure at a comfortable pace, bring a friend and sit side by side — reply with a day and we will hold your chair",
   snowbird_season: "welcome back for the season — book your first chair this week, then the same weekday rhythm all season, visiting guests side by side — reply with a day and we will hold your chair",
   vacation_trip: "trip coming up? Book your manicure and pedicure 1–3 days before you leave, travel buddy side by side, welcome-home reset after — reply with a day and we will hold your chair",
+  new_mom_reset: "we have missed you — whenever you are ready for one quiet hour, a gentle manicure, short and easy, your person side by side if you like — reply with a day and we will hold your chair",
   default: "a little something special",
 };
 
@@ -1563,6 +1564,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "A trip is a full-price mani + pedi ticket in one visit, and the departure date is already fixed: book 1–3 days before she leaves (gel about 2 days out, toes 2–3), seat her travel buddy beside her, then win the welcome-home reset that turns a trip client into a rhythm regular.",
       "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'your cruise next week, bright coral sandal-ready, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
       "Care first: never promise a set will last a specific number of days, never promise to treat any condition, never invent her destination or dates. Only message a client who shared her trip plans or asked, or invite through a regular who asked to bring her travel buddy; never scrape travel, cruise or airline lists.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
+    ],
+  },
+  new_mom_reset: {
+    title: "New mom reset",
+    subject: "Your chair is still here 💅",
+    smsHeadline: "Welcome back",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nWe have missed you at {salon}: {offer}.\n\nNo rush and no pressure — one quiet hour, short and easy nails, and your person beside you if you like. When you are here, we will set the next chair so the rhythm fits your weeks now.\n\nSee you soon,\n{salon}",
+    dmHeadline: "New mom reset 💅",
+    dm: "Hi! We have missed you at {salon}. Whenever you are ready for one quiet hour — a gentle manicure, short and easy — reply with a day and we will hold your chair.",
+    cta: "Reply with a day",
+    tips: [
+      "A regular who disappeared during pregnancy and the newborn weeks is a full-price regular again: the first quiet reset decides whether she returns to your rhythm or drifts to whoever is closest. Short, smooth, low-maintenance nails suit constant handwashing; polish is her choice, never a requirement.",
+      "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'your first week back at work, short and smooth soft pink, free paraffin dip, Tue 10am or Thu 2pm, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
+      "Care first: no guilt about time away, no comments on her body or appearance, no assumptions about feeding, sleep, childcare or how she feels, never promise to treat any condition. Only message a client who shared her news or asked to hear from you, or invite through a regular who asked to bring her; never scrape mom groups, registries or hospital lists.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — she pays at the salon on the day.",
     ],
   },
