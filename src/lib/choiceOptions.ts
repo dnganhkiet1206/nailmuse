@@ -869,6 +869,39 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "a relaxing spa pedicure",
         ],
       };
+    case "galentineOccasion":
+      return {
+        emptyLabel: "No occasion shown",
+        values: [
+          "Galentine's Saturday",
+          "Galentine's weekend",
+          "your Galentine's get-together",
+          "a friends' day out",
+          "Galentine's brunch day",
+        ],
+      };
+    case "galentineLook":
+      return {
+        emptyLabel: "No look shown",
+        values: [
+          "one tiny heart accent on everyone",
+          "the same pink, each in her own shape",
+          "a shared palette, each set her own",
+          "soft pink chrome with a gold dot",
+          "classic French with a red heart tip",
+        ],
+      };
+    case "galentineService":
+      return {
+        emptyLabel: "No service shown",
+        values: [
+          "a fresh gel manicure",
+          "a manicure and pedicure together",
+          "a soak-off and fresh set",
+          "a dip manicure, neat and durable",
+          "a relaxing spa pedicure",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",
