@@ -414,6 +414,12 @@ const TOOLS = [
     body: "One winter resident is a whole season of chairs: win the arrival-week chair, book the same weekday rhythm all season, seat visiting guests side by side — full price, never a blanket discount.",
   },
   {
+    href: "/free-vacation-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Vacation trip nail texts",
+    body: "A trip is a full-price mani + pedi ticket: book 1–3 days before departure, seat travel buddies side by side, win the welcome-home reset — full price, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
