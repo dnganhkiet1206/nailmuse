@@ -420,6 +420,12 @@ const TOOLS = [
     body: "A trip is a full-price mani + pedi ticket: book 1–3 days before departure, seat travel buddies side by side, win the welcome-home reset — full price, never a blanket discount.",
   },
   {
+    href: "/free-new-mom-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "New mom reset nail texts",
+    body: "A regular who disappeared for the baby is a full-price regular again: one quiet reset hour, her person side by side, a rhythm that fits — full price, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

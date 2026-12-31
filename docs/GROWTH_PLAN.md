@@ -1677,3 +1677,31 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   tin tưởng & hoá đơn, kênh mặc định SMS), activation source
   `vacation` dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây là
   cầu nối ngày khởi hành đã chốt → vé combo giá đầy và khách quen.
+- New mom reset / mẹ mới quay lại (31/12/2026): nghiên cứu
+  web/social cùng ngày — social tháng 12 đầy nội dung "first
+  set postpartum" và "New Mommy Reset": khách quen biến mất
+  lúc bầu và những tuần đầu sau sinh, ghế đầu tiên quay lại
+  quyết định cô ấy thành khách nhịp quen trở lại hay trôi
+  sang tiệm gần nhất; hướng dẫn chăm móng cho mẹ mới đồng
+  thuận bộ ngắn, mịn, ít bảo dưỡng chịu được rửa tay liên
+  tục, sơn là lựa chọn không bắt buộc. Tiền nằm ở khách quen
+  đã biết quay lại giá đầy, ghế ngày thường yên tĩnh hợp lịch
+  của cô ấy, người thân/bạn ngồi cạnh biến một ghế thành
+  hai, nhịp đi làm lại giữ khách nhiều năm. Khác baby_shower
+  (tiệc trước sinh) và mothers_day (một ngày quà/năm): ở đây
+  trigger là chính cô ấy quay lại. Đã thêm free tool
+  `/free-new-mom-nail-text-generator` (3 khoảnh khắc: giờ yên
+  tĩnh đầu tiên, rủ người thân hai ghế cạnh nhau, nhịp quen
+  trở lại; dịp/look/dịch vụ/perk/hai giờ chỉ là chip chủ tự
+  chọn, trống thì trung tính không bịa ngày/giá/giờ/khan
+  hiếm, không cọc/gói trả trước/gift card, trả tại tiệm
+  trong ngày; chăm sóc trước — không guilt vì vắng lâu,
+  không nhận xét cơ thể/ngoại hình, không giả định cho bú/
+  ngủ/chăm con/cảm xúc, không hứa điều trị, chỉ nhắn khách
+  đã chia sẻ tin vui hoặc đã hỏi, không cào group mẹ/bỉm,
+  registry hay danh sách bệnh viện) + campaign trong app
+  `new_mom_reset` (template + luật AI cùng hàng rào, nhóm
+  tăng tin tưởng & hoá đơn, kênh mặc định SMS), activation
+  source `new-mom` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối giờ yên tĩnh đầu tiên →
+  khách quen giá đầy quay lại nhiều năm.
