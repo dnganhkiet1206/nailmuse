@@ -1536,3 +1536,30 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   tin tưởng & hoá đơn, kênh mặc định SMS), activation source
   `job-interview` dẫn thẳng campaign đó, dẫn về waitlist/trial.
   Đây là cầu nối khoảnh khắc nghề tháng 1 → khách quen cả năm.
+- Healthcare / nurse-friendly nails (30/12/2026): nghiên cứu
+  web/social cùng ngày — hướng dẫn móng cho nhân viên y tế cập
+  nhật tháng này dày đặc vì luật thật và khó hiểu: hướng dẫn
+  quốc gia nói móng tự nhiên ngắn không quá đầu ngón tay,
+  nhiều khu lâm sàng cấm sơn và móng nối hoàn toàn vì kiểm
+  soát nhiễm khuẩn, chính sách từng cơ sở là quyết định cuối;
+  tiệm gần bệnh viện đã đăng menu nurse-friendly + giờ hợp ca.
+  Tiền nằm ở phân khúc, không một bộ: nhân viên y tế chạy ca
+  nên ngày nghỉ rơi đúng ghế ngày thường vắng, bảo dưỡng móng
+  tự nhiên ngắn lặp 2–3 tuần, màu thường ở chân khi tay bị
+  hạn chế, màu PTO cần reset trước ca kế. Khác job_interview
+  (khoảnh khắc nghề) và standing_appointment (nhịp khách quen
+  sẵn): ở đây trigger là luật nơi làm + lịch ca. Đã thêm free
+  tool `/free-nurse-friendly-nail-text-generator` (3 khoảnh
+  khắc: menu policy-first, nhịp ca ghế ngày thường, màu PTO +
+  reset đi làm lại; khoảnh khắc ca/look/dịch vụ/perk/hai giờ
+  chỉ là chip chủ tự chọn, trống thì trung tính không bịa
+  ngày/giá/giờ/khan hiếm, không khẳng định đạt chuẩn, không
+  chào móng nối cho chăm sóc trực tiếp, móng trần gọn gàng là
+  lựa chọn thật, không cọc/gói trả trước/gift card, trả tại
+  tiệm trong ngày; chỉ nhắn khách đã chia sẻ công việc hoặc
+  đã hỏi, không cào danh sách nhân viên, không nêu tên cơ
+  sở/khoa) + campaign trong app `healthcare_nails` (template
+  + luật AI cùng hàng rào, nhóm tăng tin tưởng & hoá đơn, kênh
+  mặc định SMS), activation source `nurse-friendly` dẫn thẳng
+  campaign đó, dẫn về waitlist/trial. Đây là cầu nối luật nơi
+  làm + lịch ca → khách quen ngày thường quanh năm giá đầy.
