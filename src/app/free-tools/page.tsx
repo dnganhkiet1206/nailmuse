@@ -432,6 +432,12 @@ const TOOLS = [
     body: "Students are back for the semester: a fresh set before classes, roommates side by side in one row, a weekday rhythm between classes — full price, never a blanket discount.",
   },
   {
+    href: "/free-game-day-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Game day nail texts",
+    body: "The big game lands on Valentine's Day: party-ready team-color sets, watch-party friends side by side, a calm reset after — full price, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

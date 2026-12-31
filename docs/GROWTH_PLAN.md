@@ -1732,3 +1732,31 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   source `college-campus` dẫn thẳng campaign đó, dẫn về
   waitlist/trial. Đây là cầu nối tuần quay lại campus → cả
   học kỳ ghế ngày thường giá đầy.
+- Game day / Super Bowl trùng Valentine (31/12/2026): nghiên cứu
+  web/social cùng ngày — Super Bowl LXI rơi đúng Chủ nhật
+  14/2/2027, trùng Valentine (lịch NFL qua các hướng dẫn nail
+  game-day cập nhật tháng này), một cuối tuần hai deadline:
+  watch party và date night; social đầy bài tiệm đăng "game day
+  ready" và "2 spots open tomorrow" phút chót tuần thi đấu,
+  trong khi hướng dẫn tháng 1 đồng thuận tháng vắng thắng bằng
+  lấp ghế cụ thể giá đầy chứ không giảm đại trà. Tiền nằm ở ghế
+  thứ Năm–thứ Bảy trước trận: bộ màu đội hoặc tim+màu đội dùng
+  được cả tiệc lẫn hẹn hò, chủ tiệc và bạn bè ngồi cạnh nhau một
+  hàng, rồi reset trung tính sau trận biến khách tiệc thành nhịp
+  quen. Khác valentine_prebook (chính ngày hẹn), tet_valentine
+  (đỉnh kép của tiệm Việt) và group_party (tiệc bất kỳ): ở đây
+  trigger là cuối tuần thi đấu trùng Valentine. Đã thêm free tool
+  `/free-game-day-nail-text-generator` (3 khoảnh khắc: sẵn sàng
+  tiệc trước trận, hàng ghế watch party, reset sau trận; dịp/
+  look/dịch vụ/perk/hai giờ chỉ là chip chủ tự chọn, trống thì
+  trung tính không bịa ngày/giá/giờ/khan hiếm, không cọc/gói trả
+  trước/membership/gift card, trả tại tiệm trong ngày; tôn trọng
+  trước — chỉ màu đội không logo/thương hiệu đội, không hứa thắng
+  trận, không nhắc rượu/cá cược, không giả định khách là fan hay
+  theo đội nào, không hứa điều trị, chỉ nhắn khách đã chia sẻ kế
+  hoạch hoặc đã hỏi, không cào danh sách fan/tiệc/khu phố) +
+  campaign trong app `game_day` (template + luật AI cùng hàng
+  rào, nhóm tăng tin tưởng & hoá đơn, kênh mặc định SMS),
+  activation source `game-day` dẫn thẳng campaign đó, dẫn về
+  waitlist/trial. Đây là cầu nối cuối tuần hai deadline → ghế
+  giá đầy giữa mùa vắng nhất và khách quen sau trận.

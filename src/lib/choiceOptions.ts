@@ -836,6 +836,39 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "a relaxing spa pedicure",
         ],
       };
+    case "gameDayOccasion":
+      return {
+        emptyLabel: "No occasion shown",
+        values: [
+          "the big game Sunday",
+          "game weekend",
+          "the watch party",
+          "Valentine's weekend",
+          "the championship game",
+        ],
+      };
+    case "gameDayLook":
+      return {
+        emptyLabel: "No look shown",
+        values: [
+          "team colors, one accent nail",
+          "hearts in team colors, soft and fun",
+          "chrome in your team color",
+          "classic French with a team-color tip",
+          "black and gold, trophy-night shine",
+        ],
+      };
+    case "gameDayService":
+      return {
+        emptyLabel: "No service shown",
+        values: [
+          "a fresh gel manicure",
+          "a manicure and pedicure together",
+          "a soak-off and fresh set",
+          "a dip manicure, neat and durable",
+          "a relaxing spa pedicure",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",
