@@ -51,6 +51,7 @@ const NEW_TYPES = [
   "competition_team",
   "job_interview",
   "healthcare_nails",
+  "mens_grooming",
 ] as const;
 
 const profile = {

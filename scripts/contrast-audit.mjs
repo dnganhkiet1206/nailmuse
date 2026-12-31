@@ -74,6 +74,7 @@ const PUBLIC = [
   '/free-competition-team-nail-text-generator',
   '/free-job-interview-nail-text-generator',
   '/free-nurse-friendly-nail-text-generator',
+  '/free-mens-manicure-text-generator',
   '/free-christmas-nail-booking-text-generator',
   '/free-mothers-day-nail-booking-text-generator',
   '/free-rebooking-script-generator',

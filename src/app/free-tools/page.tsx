@@ -396,6 +396,12 @@ const TOOLS = [
     body: "Healthcare workers run on shifts and strict nail rules: a policy-first short manicure, quiet weekday chairs on days off, PTO color with a back-to-work reset. A small perk, never a blanket discount.",
   },
   {
+    href: "/free-mens-manicure-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Men's manicure / grooming texts",
+    body: "Men's nail care is the fastest-growing salon segment: an easy no-polish-needed first visit, quiet weekday chairs at lunch or after work, event-ready grooming that becomes a standing rhythm. A small perk, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",

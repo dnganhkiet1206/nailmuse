@@ -638,6 +638,39 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "a gentle soak-off and reset",
         ],
       };
+    case "mensOccasion":
+      return {
+        emptyLabel: "No occasion shown",
+        values: [
+          "the wedding next month",
+          "your photos coming up",
+          "your first week at the new job",
+          "the big game weekend",
+          "your vacation coming up",
+        ],
+      };
+    case "mensLook":
+      return {
+        emptyLabel: "No finish shown",
+        values: [
+          "clean, short and natural",
+          "matte clear, no shine",
+          "buffed with a light shine",
+          "short and tidy, bare finish",
+          "clean shape, healthy-looking cuticles",
+        ],
+      };
+    case "mensService":
+      return {
+        emptyLabel: "No service shown",
+        values: [
+          "a men's manicure",
+          "a sport pedicure",
+          "a manicure and pedicure together",
+          "a callus-care pedicure",
+          "a quick tidy and cuticle care",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",
