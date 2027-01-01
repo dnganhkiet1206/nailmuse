@@ -82,6 +82,7 @@ const PUBLIC = [
   '/free-college-campus-nail-text-generator',
   '/free-game-day-nail-text-generator',
   '/free-galentine-nail-text-generator',
+  '/free-mardi-gras-nail-text-generator',
   '/free-christmas-nail-booking-text-generator',
   '/free-mothers-day-nail-booking-text-generator',
   '/free-rebooking-script-generator',

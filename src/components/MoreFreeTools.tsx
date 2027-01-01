@@ -74,6 +74,7 @@ const TOOLS = [
   { href: "/free-college-campus-nail-text-generator", label: "Free college campus nail texts" },
   { href: "/free-game-day-nail-text-generator", label: "Free game day nail texts" },
   { href: "/free-galentine-nail-text-generator", label: "Free Galentine's nail texts" },
+  { href: "/free-mardi-gras-nail-text-generator", label: "Free Mardi Gras nail texts" },
   { href: "/free-christmas-nail-booking-text-generator", label: "Free Christmas nail booking texts" },
   { href: "/free-mothers-day-nail-booking-text-generator", label: "Free Mother's Day booking texts" },
   { href: "/free-rebooking-script-generator", label: "Free rebooking scripts" },

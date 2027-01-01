@@ -93,6 +93,7 @@ export const CAMPAIGN_TYPES = [
   { value: "college_campus", label: "College campus (back to campus, roommates row, semester rhythm)" },
   { value: "game_day", label: "Game day (party-ready set, watch-party row, after-game reset)" },
   { value: "galentine_party", label: "Galentine's party (organizer books the row, matching accent, March refresh)" },
+  { value: "mardi_gras", label: "Mardi Gras / Carnival (season set, parade row, Valentine refresh)" },
 ] as const;
 
 export type CampaignTypeValue = (typeof CAMPAIGN_TYPES)[number]["value"];

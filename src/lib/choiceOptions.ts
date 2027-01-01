@@ -902,6 +902,39 @@ function bankFor(field: string): { emptyLabel: string; values: string[] } {
           "a relaxing spa pedicure",
         ],
       };
+    case "mardiGrasOccasion":
+      return {
+        emptyLabel: "No occasion shown",
+        values: [
+          "Carnival season",
+          "parade weekend",
+          "Fat Tuesday",
+          "your king cake party",
+          "the first parade of the season",
+        ],
+      };
+    case "mardiGrasLook":
+      return {
+        emptyLabel: "No look shown",
+        values: [
+          "purple, green and gold skittles",
+          "purple French tips with a gold line",
+          "emerald cat-eye with a gold accent",
+          "deep purple with a gold glitter fade",
+          "milky lavender with gold flecks",
+        ],
+      };
+    case "mardiGrasService":
+      return {
+        emptyLabel: "No service shown",
+        values: [
+          "a fresh gel manicure",
+          "a manicure and pedicure together",
+          "a soak-off and fresh set",
+          "a dip manicure, neat and durable",
+          "a relaxing spa pedicure",
+        ],
+      };
     case "neighborFindUs":
       return {
         emptyLabel: "No directions shown",

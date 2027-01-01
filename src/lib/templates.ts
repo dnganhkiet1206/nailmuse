@@ -110,6 +110,7 @@ const FALLBACK_OFFERS: Partial<Record<string, string>> = {
   college_campus: "back to campus? A fresh set before classes, roommates side by side in one row, a weekday rhythm between classes all semester — reply with a day and we will hold your chair",
   game_day: "big game weekend? A party-ready set in team colors, friends side by side before the watch party, calm reset after — reply with a day and we will hold your chair",
   galentine_party: "Galentine's with your favorite people? A row of chairs side by side, one shared accent, March refresh after — reply with a day and we will hold the row",
+  mardi_gras: "Carnival season is open? A purple, green and gold set before parade weekend, friends side by side, Valentine refresh after — reply with a day and we will hold your chair",
   default: "a little something special",
 };
 
@@ -1635,6 +1636,23 @@ const CAMPAIGN_TEMPLATES: Record<CampaignTypeValue, CampaignTemplate> = {
       "Galentine's falls on a Saturday this year and group plans are made in January: give the organizer a row to book early — two to four friends side by side at full price, one shared accent (same color, different shapes; one tiny heart; a shared palette), then a March refresh rebooked before they leave so every guest becomes a regular.",
       "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'Galentine's Saturday, one tiny heart accent, free paraffin dip, Fri 5pm or Sat 11am, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
       "Respect first: never assume she is single, dating or celebrating any particular way, never mention alcohol, never promise to treat any condition. Only message a client who shared her plans or asked to hear from you, or invite through a regular who asked to bring her friends; never scrape friend, group or neighborhood lists.",
+      "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — everyone pays at the salon on the day.",
+    ],
+  },
+  mardi_gras: {
+    title: "Mardi Gras / Carnival",
+    subject: "Carnival chairs are open 💜💚💛",
+    smsHeadline: "Purple, green and gold, your way",
+    sms: "{salon}: {offer}. Book here: {link}",
+    email:
+      "Hi there,\n\nCarnival season is here — {salon} is ready: {offer}.\n\nA purple, green and gold set before parade weekend, friends side by side if you like, then a Valentine refresh after Fat Tuesday so the rhythm keeps going.\n\nSee you soon,\n{salon}",
+    dmHeadline: "Mardi Gras 💜💚💛",
+    dm: "Hi! Carnival season plans? {salon} has purple, green and gold chairs open — bring your friends and sit side by side. Reply with a day and we will hold your chair.",
+    cta: "Reply with a day",
+    tips: [
+      "Carnival season opens January 6 and Fat Tuesday lands February 9, five days before Valentine's Day: book the purple, green and gold parade set early at full price, seat friends side by side before parade weekend, then rebook the Valentine refresh before she leaves — two full-price visits in one week, then a regular rhythm.",
+      "Put the occasion, look, service, small perk and two real openings in the offer field in your own words (for example: 'parade weekend, purple French with a gold line, free paraffin dip, Thu 2pm or Fri 5pm, reply 1 or 2'). Only state an occasion, look, perk or time that is really true.",
+      "Respect first: colors only, never a krewe name, logo or trademarked mark, never mention alcohol, never assume she attends parades or observes Lent any particular way, never promise to heal any condition. Only message a client who shared her plans or asked to hear from you, or invite through a regular who asked to bring her friends; never scrape krewe, parade or neighborhood lists.",
       "A small low-cost perk beats a discount, which comes entirely out of the owner share while techs are paid on the original service total. No blanket or % discount, and no deposit, prepaid plan, membership or gift card — everyone pays at the salon on the day.",
     ],
   },
