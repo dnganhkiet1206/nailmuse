@@ -1787,3 +1787,31 @@ quyết định của Kiệt 20/12/2026; code sẵn sàng để bật trong mộ
   `galentine` dẫn thẳng campaign đó, dẫn về waitlist/trial. Đây
   là cầu nối kế hoạch tháng 1 → hàng ghế giá đầy thứ Bảy và
   khách quen tháng 3.
+- Mardi Gras / Carnival (31/12/2026): nghiên cứu web/social
+  cùng ngày — mùa Carnival mở 6/1, Fat Tuesday rơi thứ Ba
+  9/2/2027, ba ngày sau Tết 6/2 và năm ngày trước Valentine;
+  các hướng dẫn nail cập nhật tháng này đã lên kế hoạch bộ tím/
+  xanh lá/vàng (skittles, French tím viền vàng, cat-eye ngọc
+  lục, glitter vàng), parade weekend và tiệc king cake lấp các
+  tuần giữa. Tiền nằm ở hai lần ghế giá đầy trong một tuần: bộ
+  parade đặt sớm, bạn bè ngồi cạnh nhau trước parade, rồi
+  refresh Valentine đổi màu chốt trước khi rời ghế thành nhịp
+  quen. Khác tet_valentine (đỉnh Tết), valentine_prebook
+  (chính ngày hẹn), galentine_party (ngày nhóm bạn) và
+  group_party (tiệc bất kỳ): ở đây trigger là mùa Carnival và
+  lịch parade. Đã thêm free tool
+  `/free-mardi-gras-nail-text-generator` (3 khoảnh khắc: mùa
+  Carnival mở bộ đầu tiên, hàng ghế parade, refresh Valentine;
+  dịp/look/dịch vụ/perk/hai giờ chỉ là chip chủ tự chọn, trống
+  thì trung tính không bịa ngày/giá/sĩ số/giờ/khan hiếm, không
+  cọc/gói trả trước/membership/gift card, trả tại tiệm trong
+  ngày; tôn trọng trước — chỉ màu, không tên/logo krewe hay
+  thương hiệu, không nhắc rượu, không giả định khách đi parade
+  hay giữ Mùa Chay kiểu nào, không hứa điều trị, chỉ nhắn
+  khách đã chia sẻ kế hoạch hoặc đã hỏi, không cào danh sách
+  krewe/parade/khu phố) + campaign trong app `mardi_gras`
+  (template + luật AI cùng hàng rào, nhóm tăng tin tưởng & hoá
+  đơn, kênh mặc định SMS), activation source `mardi-gras` dẫn
+  thẳng campaign đó, dẫn về waitlist/trial. Đây là cầu nối mùa
+  Carnival → hai ghế giá đầy trong một tuần và khách quen sau
+  Fat Tuesday.

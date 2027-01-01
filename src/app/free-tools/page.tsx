@@ -444,6 +444,12 @@ const TOOLS = [
     body: "Galentine's falls on a Saturday: the organizer books a row of friends side by side, one shared accent, a March refresh after — full price, never a blanket discount.",
   },
   {
+    href: "/free-mardi-gras-nail-text-generator",
+    kind: "Ready-made templates · Mẫu sẵn xoay vòng",
+    title: "Mardi Gras nail texts",
+    body: "Carnival opens January 6, Fat Tuesday is February 9: purple, green and gold sets, parade-weekend rows side by side, a Valentine refresh after — full price, never a blanket discount.",
+  },
+  {
     href: "/free-christmas-nail-booking-text-generator",
     kind: "Ready-made templates · Mẫu sẵn xoay vòng",
     title: "Christmas nails",
